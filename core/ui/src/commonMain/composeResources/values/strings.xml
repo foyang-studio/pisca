@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Franc CFA (XAF) : le symbole écrit et le nom lu par TalkBack. Le pack pays les fournira (M2). -->
+    <string name="currency_xaf_symbol">F</string>
+    <string name="currency_xaf_spoken">francs CFA</string>
+    <!-- Lecture d'un montant : les chiffres sans séparateur, TalkBack les dit en toutes lettres. -->
+    <string name="money_spoken">%1$s %2$s</string>
+    <string name="money_spoken_negative">moins %1$s %2$s</string>
+    <!-- Fourchette : « Environ 235, entre 230 et 241, d'après la pesée du 2 décembre ». -->
+    <string name="range_spoken">Environ %1$s, entre %2$s et %3$s, %4$s</string>
+    <!-- Jauge de coût. -->
+    <string name="cost_per_kg">Coût %1$s/kg</string>
+    <string name="margin_per_kg">Marge %1$s/kg</string>
+    <string name="loss_per_kg">%1$s/kg</string>
+    <string name="loss">Perte</string>
+    <string name="cost_spoken">Coût %1$s le kilo, prix %2$s, marge %3$s</string>
+    <string name="cost_spoken_loss">Coût %1$s le kilo, prix %2$s, perte de %3$s</string>
+    <string name="cost_parts_expand">voir les postes</string>
+    <string name="cost_parts_collapse">masquer les postes</string>
+    <!-- Écran d'ouverture (identite.md §5). Le logotype s'écrit avec un i sans point : la goutte d'or le remplace. -->
+    <string name="opening_wordmark">pısca</string>
+    <string name="opening_name">Pisca</string>
+    <string name="opening_studio">Foyang Studio</string>
+    <string name="opening_tagline">UN STUDIO DE FOYANG TECH</string>
+    <string name="opening_version">Version %1$s</string>
+</resources>

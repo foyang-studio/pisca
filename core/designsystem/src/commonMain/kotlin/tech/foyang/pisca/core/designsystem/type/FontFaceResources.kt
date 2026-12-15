@@ -27,3 +27,7 @@ internal fun rememberFontFamilies(pairing: PiscaTypePairing): PiscaFontFamilies 
         PiscaFontFamilies(display = display, text = text, num = if (pairing.num == FontRole.Display) display else text)
     }
 }
+
+/** La famille du logotype « pısca » : Sora, quel que soit l'accord choisi (identite.md §3). */
+@Composable
+internal fun rememberWordmarkFamily(): FontFamily = FontFace.Sora.family()

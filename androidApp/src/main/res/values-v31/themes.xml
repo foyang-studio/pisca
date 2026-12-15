@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ : le splash du système, fond deepWater et monogramme de 160 dp. -->
+    <style name="Theme.Pisca.Starting">
+        <item name="android:windowSplashScreenBackground">@color/brand_deep_water</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+    </style>
+</resources>

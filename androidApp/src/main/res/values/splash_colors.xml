@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs du premier étage de l'ouverture (ADR-004) : recopie de sys.brand (tokens.json). Le splash système
+     ne lit pas les tokens Compose ; une valeur changée dans tokens.json se reporte ici. -->
+<resources>
+    <color name="brand_deep_water">#FF113834</color>
+    <color name="brand_mark">#FFA13419</color>
+    <color name="brand_on_mark">#FFFEF9EF</color>
+    <color name="brand_gold">#FFF4BD48</color>
+</resources>

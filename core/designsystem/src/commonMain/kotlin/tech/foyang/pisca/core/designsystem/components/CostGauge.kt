@@ -1,0 +1,243 @@
+package tech.foyang.pisca.core.designsystem.components
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
+import tech.foyang.pisca.core.designsystem.PiscaTheme
+import tech.foyang.pisca.core.designsystem.shape.toShape
+import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
+import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import kotlin.math.log10
+import kotlin.math.pow
+
+/** Un poste du coût de revient (aliment, alevins, autres), montré quand la jauge se déplie. */
+@Immutable
+public data class CostPart(
+    val label: String,
+    val amountText: String,
+    val amount: Long,
+)
+
+/**
+ * La jauge de coût (composants.md §6) : le coût de revient du kg face au prix de vente, sans graphique à lire.
+ *
+ * Une barre de 0 au plafond (le plus grand du prix et du coût, arrondi à 1, 2 ou 5 × 10ⁿ : une base tronquée
+ * exagère) ; le segment rempli est le coût, un repère vertical marque le prix. Le remplissage est `primary`
+ * sous 85 % du prix, latérite de 85 à 100 %, `error` au-delà, avec une icône et [lossText]. Un appui déplie
+ * la barre en postes ([parts]) : une seule forme arrondie, remplie de segments à angles droits.
+ *
+ * @param cost et [price] en unités mineures du même kg : ils ne servent qu'à la géométrie et au seuil.
+ * @param costText « 1 080 F/kg » ; [marginText] « marge 920 F/kg ».
+ * @param spokenText « Coût de revient 1 080 francs le kilo, prix de vente 2 000, marge 920 francs le kilo, 54 % du prix ».
+ */
+@Composable
+public fun CostGauge(
+    cost: Long,
+    price: Long,
+    costText: String,
+    marginText: String,
+    lossText: String,
+    spokenText: String,
+    modifier: Modifier = Modifier,
+    parts: List<CostPart> = emptyList(),
+    expandedLabel: String? = null,
+    collapsedLabel: String? = null,
+) {
+    require(cost >= 0 && price > 0) { "coût positif et prix strictement positif attendus" }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val motion = PiscaTheme.motion
+    val zone = CostZone.of(cost, price)
+    val fill = zone.color()
+    val ceiling = niceCeiling(maxOf(cost, price))
+    val costShare by animateFloatAsState(cost.toFloat() / ceiling, motion.defaultSpatial())
+    val priceShare = price.toFloat() / ceiling
+    val partColors = partColors()
+    val expandable = parts.isNotEmpty()
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .then(if (expandable) Modifier.clickable { expanded = !expanded } else Modifier)
+                .clearAndSetSemantics {
+                    contentDescription = spokenText
+                    if (expandable) {
+                        role = Role.Button
+                        (if (expanded) expandedLabel else collapsedLabel)?.let { stateDescription = it }
+                    }
+                },
+        verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
+    ) {
+        Text(costText, style = PiscaTheme.numeric.moneyMedium, color = MaterialTheme.colorScheme.onSurface)
+        GaugeBar(costShare, priceShare, fill, parts.takeIf { expanded && expandable }.orEmpty(), partColors)
+        MarginLine(zone == CostZone.Loss, fill, lossText, marginText)
+        AnimatedVisibility(
+            visible = expanded && expandable,
+            enter = expandVertically(motion.defaultSpatial()) + fadeIn(motion.defaultEffects()),
+            exit = shrinkVertically(motion.defaultSpatial()) + fadeOut(motion.fastEffects()),
+        ) {
+            PartsLegend(parts, partColors)
+        }
+    }
+}
+
+/** La barre : [fillShare] (le coût) rempli (ou découpé en postes, [parts] non vide), le trait du prix à [markerShare]. */
+@Composable
+private fun GaugeBar(
+    fillShare: Float,
+    markerShare: Float,
+    fill: Color,
+    parts: List<CostPart>,
+    partColors: List<Color>,
+) {
+    val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val outline = MaterialTheme.colorScheme.outline
+    val marker = MaterialTheme.colorScheme.onSurface
+    Canvas(Modifier.fillMaxWidth().height(PiscaComponentTokens.CostGauge.height)) {
+        val corner = CornerRadius(size.height / 2)
+        drawRoundRect(track, cornerRadius = corner)
+        drawRoundRect(outline, cornerRadius = corner, style = Stroke(width = Stroke.HairlineWidth))
+        val filled = size.width * fillShare.coerceIn(0f, 1f)
+        if (parts.isNotEmpty()) {
+            val total = parts.sumOf { it.amount }.coerceAtLeast(1)
+            val outlinePath = Path().apply { addRoundRect(RoundRect(0f, 0f, filled, size.height, corner)) }
+            clipPath(outlinePath) {
+                var x = 0f
+                parts.forEachIndexed { i, part ->
+                    val w = filled * part.amount / total
+                    drawRect(partColors[i % partColors.size], topLeft = Offset(x, 0f), size = Size(w, size.height))
+                    x += w
+                }
+            }
+        } else {
+            drawRoundRect(fill, size = Size(filled, size.height), cornerRadius = corner)
+        }
+        val px = size.width * markerShare
+        val m = PiscaComponentTokens.CostGauge.marker.toPx()
+        drawRect(marker, topLeft = Offset(px - m / 2, -m), size = Size(m, size.height + 2 * m))
+    }
+}
+
+/** La marge au kg ; en perte, l'icône, le mot et la perte au kg, dans la couleur d'erreur. */
+@Composable
+private fun MarginLine(
+    loss: Boolean,
+    fill: Color,
+    lossText: String,
+    marginText: String,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
+        if (loss) {
+            Icon(PiscaIcons.Warning, contentDescription = null, tint = fill, modifier = Modifier.size(PiscaSpacing.space5))
+            Text(lossText, style = MaterialTheme.typography.labelLarge, color = fill)
+            Text(marginText, style = MaterialTheme.typography.bodyMedium, color = fill)
+        } else {
+            Text(marginText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** La légende des postes, dépliée sous la barre. */
+@Composable
+private fun PartsLegend(
+    parts: List<CostPart>,
+    partColors: List<Color>,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
+        parts.forEachIndexed { i, part ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space2)) {
+                Box(
+                    Modifier
+                        .size(PiscaSpacing.space3)
+                        .clip(PiscaComponentTokens.CostGauge.shape.toShape())
+                        .background(partColors[i % partColors.size]),
+                )
+                Text(part.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(part.amountText, style = PiscaTheme.numeric.moneySmall)
+            }
+        }
+    }
+}
+
+/** La zone du coût par rapport au prix : marge, attention (85 à 100 %), perte. */
+internal enum class CostZone {
+    Margin,
+    Attention,
+    Loss,
+    ;
+
+    companion object {
+        fun of(
+            cost: Long,
+            price: Long,
+        ): CostZone =
+            when {
+                cost > price -> Loss
+                cost * RATIO_SCALE >= price * (PiscaComponentTokens.CostGauge.ATTENTION_RATIO * RATIO_SCALE).toLong() -> Attention
+                else -> Margin
+            }
+
+        /** Le seuil se compare en entiers, sans virgule flottante sur les montants (R1). */
+        private const val RATIO_SCALE = 100L
+    }
+}
+
+/** Le plafond de l'échelle : la première valeur 1, 2 ou 5 × 10ⁿ au moins égale à [value]. */
+internal fun niceCeiling(value: Long): Float {
+    if (value <= 0) return 1f
+    val exponent = log10(value.toDouble()).toInt()
+    val base = 10.0.pow(exponent)
+    val step = NICE_STEPS.first { it * base >= value }
+    return (step * base).toFloat()
+}
+
+private val NICE_STEPS = listOf(1.0, 2.0, 5.0, 10.0)
+
+@Composable
+private fun CostZone.color(): Color =
+    when (this) {
+        CostZone.Margin -> MaterialTheme.colorScheme.primary
+        CostZone.Attention -> PiscaTheme.domain.attention.color
+        CostZone.Loss -> MaterialTheme.colorScheme.error
+    }
+
+@Composable
+private fun partColors(): List<Color> =
+    listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.secondary)

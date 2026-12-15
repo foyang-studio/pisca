@@ -6,6 +6,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.Dp
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens
+import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 
 /**
  * Le mouvement de Pisca, et le seul endroit qui décide de sa version réduite (mouvement.md §2) :
@@ -37,7 +38,7 @@ public class PiscaMotion internal constructor(
     public val decorative: Boolean get() = !reduced
 
     /** Montée d'un élément qui entre ; nulle en mouvement réduit. */
-    public val rise: Dp get() = if (reduced) Dp(0f) else MotionTokens.Choreography.rise
+    public val rise: Dp get() = if (reduced) PiscaSpacing.space0 else MotionTokens.Choreography.rise
 
     public val staggerMillis: Int get() = MotionTokens.Choreography.STAGGER_MS
     public val staggerMaxItems: Int get() = MotionTokens.Choreography.STAGGER_MAX_ITEMS
@@ -45,6 +46,9 @@ public class PiscaMotion internal constructor(
     public val celebrationMaxMillis: Int get() = MotionTokens.Choreography.CELEBRATION_MAX_MS
     public val skeletonDelayMillis: Int get() = MotionTokens.Choreography.SKELETON_DELAY_MS
     public val pressScale: Float get() = MotionTokens.Choreography.PRESS_SCALE
+
+    /** Durée de la puce de variation sous un montant (« −1 450 F »), puis elle s'efface. */
+    public val changeChipHoldMillis: Int get() = MotionTokens.Choreography.CHANGE_CHIP_HOLD_MS
     public val backScaleMin: Float get() = MotionTokens.Choreography.BACK_SCALE_MIN
 
     public val hapticConfirm: HapticFeedbackType get() = MotionTokens.Haptics.confirm.type

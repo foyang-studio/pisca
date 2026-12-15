@@ -20,7 +20,7 @@ android {
         minSdk = Android.MIN_SDK
         targetSdk = Android.TARGET_SDK
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = providers.gradleProperty("pisca.versionName").get()
     }
     buildTypes {
         release {

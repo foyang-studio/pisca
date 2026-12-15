@@ -36,6 +36,7 @@ public object PiscaComponentTokens {
         public val height: Dp = 12.dp
         public val shape: PiscaShapeToken = PiscaShapeToken.Full
         public val marker: Dp = 3.dp
+        public const val ATTENTION_RATIO: Float = 0.85f
     }
 
     public object FigureRange {

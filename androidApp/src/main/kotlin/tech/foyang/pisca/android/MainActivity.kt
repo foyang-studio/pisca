@@ -1,15 +1,23 @@
 package tech.foyang.pisca.android
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import tech.foyang.pisca.R
 import tech.foyang.pisca.app.App
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Le thème de démarrage a servi de splash système ; l'écran Compose prend le relais (ADR-004).
+        setTheme(R.style.Theme_Pisca)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Retirée sans animation de sortie : la première image Compose est la même.
+            splashScreen.setOnExitAnimationListener { view -> view.remove() }
+        }
         setContent { App(platform = "Android", crashRecorder = (application as PiscaApplication).crashRecorder) }
     }
 }

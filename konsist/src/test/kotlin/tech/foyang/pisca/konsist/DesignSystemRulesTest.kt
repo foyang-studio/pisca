@@ -34,19 +34,19 @@ class DesignSystemRulesTest {
     }
 
     @Test
-    fun `R4 - aucune spécification d'animation hors du design system`() {
+    fun `R4 - aucune spécification d'animation hors de PiscaMotion`() {
         val violations =
             production.files
-                .filterNot { it.unixPath.contains(DESIGN_SYSTEM) }
+                .filterNot { it.unixPath.contains(MOTION) || it.unixPath.contains(GENERATED_TOKENS) }
                 .flatMap { file -> ANIMATION_SPEC.findAll(code(file)).map { "${file.relativePath} : ${it.value}" }.toList() }
         assertNone("R4 : un ressort ou une durée vient de PiscaTheme.motion, jamais d'un spring, tween, snap ou keyframes écrit", violations)
     }
 
     @Test
-    fun `R4 - aucune dimension littérale hors du design system`() {
+    fun `R4 - aucune dimension littérale hors des tokens générés`() {
         val violations =
             production.files
-                .filterNot { it.unixPath.contains(DESIGN_SYSTEM) }
+                .filterNot { it.unixPath.contains(GENERATED_TOKENS) }
                 .flatMap { file -> DIMENSION_LITERAL.findAll(code(file)).map { "${file.relativePath} : ${it.value}" }.toList() }
         assertNone("R4 : une dimension vient des tokens (PiscaSpacing, PiscaLayout, PiscaComponentTokens)", violations)
     }
@@ -118,7 +118,8 @@ class DesignSystemRulesTest {
 
     private companion object {
         const val PREVIEW = "Preview"
-        const val DESIGN_SYSTEM = "/core/designsystem/src/"
+        /** Le seul endroit qui construit des ressorts : PiscaMotion et SpringToken, lus dans les tokens. */
+        const val MOTION = "/core/designsystem/src/commonMain/kotlin/tech/foyang/pisca/core/designsystem/motion/"
         /** Le générateur OKLCH : il calcule les couleurs (tons 0 et 100 = noir et blanc), il n'en choisit aucune. */
         const val COLOR_GENERATOR = "/core/designsystem/src/commonMain/kotlin/tech/foyang/pisca/core/designsystem/color/"
         const val BACKSLASH = "\\"
@@ -126,29 +127,53 @@ class DesignSystemRulesTest {
         val LINE_COMMENT = Regex("""//[^\n]*""")
 
         /**
-         * Text("…"), et tout argument nommé qui porte du texte lu ou entendu : text = "…" à n'importe quelle
-         * place, title, label, contentDescription, placeholder, message, hint, et leurs dérivés.
+         * Text("…"), Text(if (…) "…" else …), Snackbar("…"), append("…") dans un texte construit, et tout argument
+         * nommé qui porte du texte lu ou entendu : text = "…" à n'importe quelle place, title, label,
+         * contentDescription, placeholder, message, hint, et leurs dérivés.
          */
         val LITERAL_TEXT =
-            Regex("""\bText\(\s*"|\b\w*([Tt]ext|[Tt]itle|[Ll]abel|[Dd]escription|[Pp]laceholder|[Mm]essage|[Hh]int)\s*=\s*"""")
+            Regex(
+                """\b(Text|Snackbar)\(\s*(if\s*\([^)]*\)\s*)?"|\b\w*([Tt]ext|[Tt]itle|[Ll]abel|[Dd]escription|[Pp]laceholder|[Mm]essage|[Hh]int)\s*=\s*"""" +
+                    """|\bappend\(\s*"[^"]*\p{L}""",
+            )
 
-        /** Color(0xFF…), Color(255, 0, 0), Color(red = 1f, …), et les couleurs nommées (Color.Red…). */
+        /**
+         * Color(0xFF…), Color(255, 0, 0), Color(red = 1f, …) dans n'importe quel ordre, Color.hsv(…), Color.hsl(…),
+         * et les couleurs nommées (Color.Red…).
+         */
         val COLOR_LITERAL =
             Regex(
-                """\bColor\(\s*(0x[0-9A-Fa-f]+|\d|(red|alpha)\s*=\s*\d)|\bColor\.(Red|Green|Blue|Black|White|Gray|DarkGray|LightGray|Yellow|Cyan|Magenta)\b""",
+                """\bColor\(\s*(0x[0-9A-Fa-f]+|\d|(red|green|blue|alpha)\s*=\s*\d)|\bColor\.(hsv|hsl)\(""" +
+                    """|\bColor\.(Red|Green|Blue|Black|White|Gray|DarkGray|LightGray|Yellow|Cyan|Magenta)\b""",
             )
 
-        /** 16.dp, 4.5.dp, 14.sp, (8 * 2).dp, Dp(16f), Dp(value = 16f), TextUnit(16f, …). */
+        /**
+         * 16.dp, 4.5.dp, 14.sp, 0.5.em, (8 * 2).dp, n.dp sur un nombre venu d'ailleurs, Dp(16f), Dp(value = 16f),
+         * TextUnit(16f, …), DpSize(…), DpOffset(…), et une conversion de pixels écrits : 16.toDp(), 16f.toSp().
+         * Une constante de token (MotionTokens.Splash.WORDMARK_SP_LARGE.sp) reste permise : elle vient du générateur.
+         */
         val DIMENSION_LITERAL =
             Regex(
-                """\b\d+(\.\d+)?f?\.(dp|sp)\b|\([^()]*\d[^()]*\)\.(dp|sp)\b|\b(Dp|TextUnit)\(\s*(value\s*=\s*)?\d""",
+                """\b\d+(\.\d+)?f?\.(dp|sp|em)\b|\([^()]*\d[^()]*\)\.(dp|sp|em)\b""" +
+                    """|\b(Dp|TextUnit|DpSize|DpOffset)\(\s*((value|width|height|x|y)\s*=\s*)?\d|\b\d+(\.\d+)?f?\.to(Dp|Sp)\(""" +
+                    """|\b(?!unit\b)[a-z]\w*\.(dp|sp|em)\b""",
             )
 
-        /** tween(300), tween<Float>(300), tween(durationMillis = 300), keyframes { durationMillis = 300 }, delayMillis = 300. */
+        /**
+         * tween(300), tween<Float>(300), tween(durationMillis = 300), keyframes { durationMillis = 300 }, delayMillis = 300,
+         * et une attente écrite dans une animation : delay(300), 300.milliseconds, 2.seconds.
+         */
         val DURATION_LITERAL =
-            Regex("""\b(tween|snap)(<[^>]*>)?\(\s*(durationMillis\s*=\s*|delayMillis\s*=\s*)?\d|\b(durationMillis|delayMillis)\s*=\s*\d""")
+            Regex(
+                """\b(tween|snap)(<[^>]*>)?\(\s*(durationMillis\s*=\s*|delayMillis\s*=\s*)?\d|\b(durationMillis|delayMillis)\s*=\s*\d""" +
+                    """|\bdelay\(\s*\d|\b\d+(\.\d+)?\.(milliseconds|seconds)\b""",
+            )
 
-        /** spring(…), tween(…), snap(…), keyframes { … }, y compris avec une constante locale. */
-        val ANIMATION_SPEC = Regex("""\b(spring|tween|snap|keyframes|repeatable|infiniteRepeatable)(<[^>]*>)?\s*[({]""")
+        /** spring(…), tween(…), snap(…), keyframes { … }, y compris avec une constante locale, et SpringSpec(…), TweenSpec(…). */
+        val ANIMATION_SPEC =
+            Regex(
+                """\b(spring|tween|snap|keyframes|repeatable|infiniteRepeatable)(<[^>]*>)?\s*[({]""" +
+                    """|\b(SpringSpec|TweenSpec|SnapSpec|KeyframesSpec|RepeatableSpec|InfiniteRepeatableSpec)(<[^>]*>)?\(""",
+            )
     }
 }

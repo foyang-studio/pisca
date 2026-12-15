@@ -37,6 +37,7 @@ internal object MotionTokens {
         const val AMBIENT_LOOP_MS: Int = 4000
         const val PRESS_SCALE: Float = 0.96f
         const val BACK_SCALE_MIN: Float = 0.9f
+        const val CHANGE_CHIP_HOLD_MS: Int = 2000
     }
 
     object Splash {
@@ -52,6 +53,7 @@ internal object MotionTokens {
         val mark: Dp = 96.dp
         const val HOLD_PULSE_MS: Int = 1200
         val signatureTracking: TextUnit = 3.sp
+        const val WORDMARK_TRACKING: Float = -0.035f
     }
 
     object Haptics {

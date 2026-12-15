@@ -510,6 +510,7 @@
   --ch-ambient-loop-ms: 4000ms;
   --ch-press-scale: 0.96;
   --ch-back-scale-min: 0.9;
+  --ch-change-chip-hold-ms: 2000ms;
   --comp-feed-button-height: 56px;
   --comp-feed-button-min-width: 120px;
   --comp-feed-button-shape: var(--shape-full);
@@ -527,6 +528,7 @@
   --comp-cost-gauge-height: 12px;
   --comp-cost-gauge-shape: var(--shape-full);
   --comp-cost-gauge-marker: 3px;
+  --comp-cost-gauge-attention-ratio: 0.85px;
   --comp-figure-range-band-opacity: 0.28;
   --comp-floating-toolbar-height: 64px;
   --comp-floating-toolbar-shape: var(--shape-full);

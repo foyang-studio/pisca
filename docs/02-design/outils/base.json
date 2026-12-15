@@ -77,9 +77,9 @@
       "splash": {
         "$comment": "Écran d'ouverture (identite.md §5, ADR-004). Plafonds durs : l'animation est coupée dès que les données sont prêtes, jamais allongée. long ≤ ENF-3.1 (1 500 ms jusqu'à Aujourd'hui).",
         "longMaxMs": 1400, "shortMaxMs": 700, "handoffMs": 220, "signatureDelayMs": 380,
-        "letterStaggerMs": 40, "riseDp": 24, "iconDp": 160, "wordmarkSp": 56, "wordmarkSpLarge": 72, "markDp": 96, "holdPulseMs": 1200, "signatureTrackingSp": 3
+        "letterStaggerMs": 40, "riseDp": 24, "iconDp": 160, "wordmarkSp": 56, "wordmarkSpLarge": 72, "markDp": 96, "holdPulseMs": 1200, "signatureTrackingSp": 3, "wordmarkTracking": -0.035
       },
-      "choreography": {"$comment": "Chorégraphie commune (mouvement.md §3). Durées plafonds, jamais des attentes.", "staggerMs": 30, "staggerMaxItems": 6, "riseDp": 16, "countMaxMs": 600, "celebrationMaxMs": 900, "skeletonDelayMs": 300, "shimmerMs": 1400, "ambientLoops": 2, "ambientLoopMs": 4000, "pressScale": 0.96, "backScaleMin": 0.9},
+      "choreography": {"$comment": "Chorégraphie commune (mouvement.md §3). Durées plafonds, jamais des attentes.", "staggerMs": 30, "staggerMaxItems": 6, "riseDp": 16, "countMaxMs": 600, "celebrationMaxMs": 900, "skeletonDelayMs": 300, "shimmerMs": 1400, "ambientLoops": 2, "ambientLoopMs": 4000, "pressScale": 0.96, "backScaleMin": 0.9, "changeChipHoldMs": 2000},
       "haptics": {
         "$comment": "Retours haptiques Android (HapticFeedbackConstants). Un seul par geste confirmé.",
         "confirm": "CONFIRM", "reject": "REJECT", "tick": "SEGMENT_FREQUENT_TICK", "longPress": "LONG_PRESS"
@@ -91,7 +91,7 @@
     "quickEntry": {"fabSize": 80, "itemHeight": 56, "shape": "extraLarge", "menuItemShape": "full"},
     "advisorCard": {"shape": "extraLarge", "padding": 20, "accentBar": 4},
     "taskRow": {"minHeight": 72, "timeWidth": 56},
-    "costGauge": {"height": 12, "shape": "full", "marker": 3},
+    "costGauge": {"height": 12, "shape": "full", "marker": 3, "attentionRatio": 0.85},
     "figureRange": {"bandOpacity": 0.28},
     "floatingToolbar": {"height": 64, "shape": "full", "offsetBottom": 16, "itemSize": 48},
     "dayRibbon": {"height": 108, "event": 32, "lanes": 2, "laneGapMinutes": 70, "nowMarker": 2},
