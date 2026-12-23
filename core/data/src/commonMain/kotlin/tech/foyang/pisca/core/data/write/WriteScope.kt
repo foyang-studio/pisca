@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonObject
 import tech.foyang.pisca.core.data.PiscaDatabase
 import tech.foyang.pisca.core.data.dao.FarmWriteDao
 import tech.foyang.pisca.core.data.dao.PartyWriteDao
+import tech.foyang.pisca.core.data.dao.TankWriteDao
 import tech.foyang.pisca.core.data.entity.LocalSequenceEntity
 import tech.foyang.pisca.core.data.entity.OutboxEntity
 import tech.foyang.pisca.core.model.PiscaId
@@ -16,7 +17,7 @@ import kotlin.time.Instant
  * une écriture sans ligne d'outbox y est refusée.
  */
 public class WriteScope internal constructor(
-    /** Pour les lectures dans la transaction ; les écritures passent par [farmWrites] et [partyWrites]. */
+    /** Pour les lectures dans la transaction ; les écritures passent par [farmWrites], [partyWrites] et [tankWrites]. */
     public val db: PiscaDatabase,
     private val now: Instant,
     private val deviceId: String,
@@ -31,6 +32,9 @@ public class WriteScope internal constructor(
 
     public val partyWrites: PartyWriteDao
         get() = db.partyWriteDao().also { wrote = true }
+
+    public val tankWrites: TankWriteDao
+        get() = db.tankWriteDao().also { wrote = true }
 
     /** Colonnes communes ; `seq` est incrémenté dans la transaction et ne recule jamais. */
     public suspend fun stamp(source: RecordSource = RecordSource.Entry): Stamp =

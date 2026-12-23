@@ -1,0 +1,15 @@
+package tech.foyang.pisca.core.domain.welcome
+
+/**
+ * Les réponses de l'accueil (CA-01.1), complètes. Le pays, la devise et le fuseau viennent du pack
+ * pays ; l'espèce, du pack espèce.
+ */
+public data class FarmDraft(
+    val name: String,
+    val countryCode: String,
+    val timeZone: String,
+    val speciesId: String,
+    val cycleStarted: Boolean,
+    val measuringBoxGrams: Int?,
+    val tanks: List<TankDraft>,
+)

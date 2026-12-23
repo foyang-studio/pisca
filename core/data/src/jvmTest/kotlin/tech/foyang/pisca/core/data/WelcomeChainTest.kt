@@ -1,0 +1,104 @@
+package tech.foyang.pisca.core.data
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import tech.foyang.pisca.core.data.farm.DataStoreActiveFarm
+import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
+import tech.foyang.pisca.core.domain.welcome.FarmDraft
+import tech.foyang.pisca.core.domain.welcome.InvalidWelcomeException
+import tech.foyang.pisca.core.domain.welcome.ResolveStart
+import tech.foyang.pisca.core.domain.welcome.StartDestination
+import tech.foyang.pisca.core.domain.welcome.TankDraft
+import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
+import tech.foyang.pisca.core.model.TankKind
+import tech.foyang.pisca.core.model.TankShape
+import java.nio.file.Files
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+/**
+ * Le test de chaîne de M1 (tests.md §2.1) : base vide, fichier DataStore vide, aucune doublure. Les
+ * vrais dépôts et les vrais cas d'usage, de l'accueil jusqu'à ce que lit l'écran suivant. Chaque
+ * étape est vérifiée sur ce que lit l'étape d'après, jamais sur ce qu'elle vient d'écrire.
+ */
+class WelcomeChainTest {
+    private val base = TestBase()
+    private val directory = Files.createTempDirectory("chain").toFile()
+
+    @AfterTest
+    fun cleanUp() {
+        directory.deleteRecursively()
+    }
+
+    @Test
+    fun `de la base vide a l'ecran Aujourd'hui, puis apres une relance`() =
+        runTest {
+            val job = Job()
+            val scope = CoroutineScope(coroutineContext + job)
+            val active = DataStoreActiveFarm(DataStoreActiveFarm.store(directory.path, scope), base.farms, scope)
+            val start = ResolveStart(active, base.tanks)
+            val welcome = CompleteWelcome(base.setup, active)
+
+            // 1. Base vide : la porte ouvre l'accueil, jamais Aujourd'hui (CA-01.5).
+            assertEquals(StartDestination.Welcome, start.destination.first { it != StartDestination.Loading })
+
+            // 2. Un accueil incomplet n'écrit rien : la porte reste sur l'accueil.
+            val incomplete =
+                FarmDraft(
+                    "Audrey Aqua Fish",
+                    "CM",
+                    "Africa/Douala",
+                    "clarias-gariepinus",
+                    cycleStarted = true,
+                    measuringBoxGrams = 0,
+                    tanks = emptyList(),
+                )
+            val refused = assertFailsWith<InvalidWelcomeException> { welcome(incomplete) }
+            assertEquals(listOf(WelcomeProblem.NoTank, WelcomeProblem.MeasuringBoxNotPositive), refused.problems)
+            assertEquals(0, base.count("farm"))
+            assertEquals(StartDestination.Welcome, start.destination.first { it != StartDestination.Loading })
+
+            // 3. L'accueil complet : ce que lit la porte, c'est la ferme rendue active.
+            val farm =
+                welcome(
+                    incomplete.copy(
+                        measuringBoxGrams = 180,
+                        tanks = listOf(TankDraft("Bac A", TankKind.Tarp, TankShape.Rectangular(200, 200, 100))),
+                    ),
+                )
+            assertEquals(StartDestination.Today(farm.id), start.destination.first { it is StartDestination.Today })
+
+            // 4. Ce que liront Aujourd'hui et les rations : la ferme, son espèce, sa boîte, son bac et son volume.
+            val todayFarm = (start.destination.first() as StartDestination.Today).farmId
+            val read = checkNotNull(base.farms.farm(todayFarm))
+            assertEquals(listOf("Audrey Aqua Fish", "CM", "clarias-gariepinus"), listOf(read.name, read.countryCode, read.speciesId))
+            assertEquals(180, read.measuringBoxGrams)
+            assertEquals(true, read.cycleStarted)
+            assertEquals(listOf(4_000L), base.tanks.tanks(todayFarm).map { it.volumeLiters })
+
+            // 5. L'écriture a laissé ses lignes d'outbox : la ferme et le bac partiront au serveur.
+            assertEquals(
+                listOf("farm", "tank"),
+                base.db
+                    .outboxDao()
+                    .forScope("farm:${todayFarm.value}")
+                    .map { it.entityType },
+            )
+            job.cancelAndJoin()
+
+            // 6. Relance : nouveau DataStore sur le même fichier, la porte rouvre Aujourd'hui sans accueil.
+            val again = Job()
+            val relaunchScope = CoroutineScope(coroutineContext + again)
+            val relaunched = DataStoreActiveFarm(DataStoreActiveFarm.store(directory.path, relaunchScope), base.farms, relaunchScope)
+            assertEquals(
+                StartDestination.Today(farm.id),
+                ResolveStart(relaunched, base.tanks).destination.first { it != StartDestination.Loading },
+            )
+            again.cancelAndJoin()
+        }
+}

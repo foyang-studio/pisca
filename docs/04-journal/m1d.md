@@ -39,6 +39,34 @@ Branche `m1d/accueil-recherche`, PR brouillon #20.
   - Une mise à jour hors bornes est refusée, et rien n'est écrit.
 - Tests : `AppearanceTest`, 4 tests sur un vrai fichier DataStore. Ils couvrent la relance de l'app et un fichier abîmé.
 
+## 4. Bacs, boîte de mesure et porte de l'app (US-01 à US-03, CA-01.5)
+- `core:model` :
+  - `Tank`, `TankId`, `TankKind` (bâche, béton, plastique, étang, cage) ;
+  - `TankShape` : rectangulaire, rond, ou volume connu. Les dimensions sont en centimètres, la hauteur est celle de l'eau.
+  - `Farm` gagne l'espèce, le cycle déjà commencé et la boîte de mesure. Ces champs restent à `null` pour une ferme créée sans accueil.
+- `core:domain` :
+  - `TankRules` : le volume au litre (π d²/4 × h pour un bac rond), et les problèmes champ par champ (CA-02.4 : valeur ≤ 0, ou plus de 1 000 m³).
+  - `CompleteWelcome` vérifie les réponses, enregistre, puis rend la ferme active.
+  - `ResolveStart` est la porte de l'app : l'accueil tant qu'il n'y a ni ferme active ni bac, jamais pendant la lecture.
+- `core:data` :
+  - table `tank` ;
+  - `RoomTankRepository` ;
+  - `RoomFarmSetup` : la ferme et ses bacs en **une** transaction ; un bac refusé annule tout.
+  - La purge d'une ferme emporte ses bacs.
+  - Le schéma 1 est modifié sans migration, parce qu'aucun schéma n'est encore publié (`tests.md` §2.5).
+- Gardes :
+  - `DataRulesTest` connaît `TankWriteDao` ;
+  - la lecture `tanks(farmId)` est exercée par `FarmIsolationTest` (deux fermes, puis purge de l'une).
+
+## 5. Test de chaîne sans doublure (`WelcomeChainTest`)
+Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts et les vrais cas d'usage. Chaque étape est vérifiée sur ce que lit l'étape suivante :
+1. Base vide : la porte ouvre l'accueil.
+2. Accueil incomplet (aucun bac, boîte à 0 g) : il est refusé et rien n'est écrit.
+3. Accueil complet : la porte lit la ferme active et ouvre Aujourd'hui.
+4. La ferme et le bac sont relus par la porte et par les dépôts : espèce, boîte de 180 g, bac de 4 000 L.
+5. Le scope de la ferme dans l'outbox porte `farm`, puis `tank`.
+6. Relance sur le même fichier : Aujourd'hui s'ouvre sans repasser par l'accueil.
+
 ## Non vérifié à ce stade
 - La règle « chaque article cite au moins un écran » (tests.md §2.2) n'est **pas encore appliquée**. Les routes de l'accueil, des paramètres, de la recherche et de l'aide n'existent pas encore : elles arrivent avec leurs écrans, après M1c. Seul l'article Aujourd'hui cite un écran. La règle sera activée avec les routes.
 - `feature:help` n'est encore importé par aucun module : `composeApp` le branchera avec les écrans.
@@ -46,3 +74,6 @@ Branche `m1d/accueil-recherche`, PR brouillon #20.
 - La garde de la recherche (les actions et les réglages du registre ont leur article) n'est pas encore écrite : aucun contributeur d'actions ou de réglages n'existe encore.
 - La performance de la recherche (≤ 50 ms par frappe) n'est pas mesurée.
 - Le fichier d'apparence n'est pas encore dans la sauvegarde : la sauvegarde arrive plus tard (ADR-015 §3).
+- Le test de chaîne s'arrête à ce que lit la porte et aux dépôts. Les ViewModels d'E1 et l'écran Aujourd'hui ne sont pas encore dans la chaîne ; ils y entreront avec les écrans.
+- L'espèce « données provisoires » (CA-01.4) n'est pas exercée : un seul pack espèce est embarqué (Clarias), avec le statut `complete`.
+- Le mode d'alimentation par bac (CA-20b.1), choisi à l'accueil, n'est pas encore modélisé : il arrive en M2.

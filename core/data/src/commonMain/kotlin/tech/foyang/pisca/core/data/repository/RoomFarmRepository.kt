@@ -7,6 +7,7 @@ import tech.foyang.pisca.core.data.entity.FarmEntity
 import tech.foyang.pisca.core.data.write.LocalWriter
 import tech.foyang.pisca.core.data.write.OutboxKind
 import tech.foyang.pisca.core.data.write.OutboxScope
+import tech.foyang.pisca.core.data.write.WriteScope
 import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
@@ -19,50 +20,55 @@ public class RoomFarmRepository(
         name: String,
         countryCode: String,
         timeZone: String,
-    ): Farm =
-        writer.write {
-            val farm = Farm(FarmId.new(), name, countryCode, timeZone)
-            val stamp = stamp()
-            farmWrites.insert(
-                FarmEntity(
-                    farmId = farm.id.value,
-                    name = name,
-                    countryCode = countryCode,
-                    timeZone = timeZone,
-                    recordedAt = stamp.recordedAt,
-                    seq = stamp.seq,
-                    deviceId = stamp.deviceId,
-                    source = stamp.source.code,
-                    importBatchId = null,
-                    deletedAt = null,
-                ),
-            )
-            outbox(
-                scope = OutboxScope.Farm(farm.id),
-                entityType = ENTITY,
-                entityId = farm.id.value,
-                kind = OutboxKind.UpsertEntity,
-                payload =
-                    buildJsonObject {
-                        put("v", PAYLOAD_VERSION)
-                        put("farmId", farm.id.value)
-                        put("name", name)
-                        put("countryCode", countryCode)
-                        put("timeZone", timeZone)
-                        put("seq", stamp.seq)
-                    },
-            )
-            farm
-        }
+    ): Farm = writer.write { insertFarm(Farm(FarmId.new(), name, countryCode, timeZone)) }
 
     override suspend fun farm(farmId: FarmId): Farm? = db.farmDao().farm(farmId.value)?.toFarm()
 
     override suspend fun farms(): List<Farm> = db.farmDao().farms().map { it.toFarm() }
 
-    private fun FarmEntity.toFarm(): Farm = Farm(FarmId.of(farmId), name, countryCode, timeZone)
+    private fun FarmEntity.toFarm(): Farm = Farm(FarmId.of(farmId), name, countryCode, timeZone, speciesId, cycleStarted, measuringBoxGrams)
+}
 
-    private companion object {
-        const val ENTITY = "farm"
-        const val PAYLOAD_VERSION = 1
-    }
+private const val FARM_ENTITY = "farm"
+private const val FARM_PAYLOAD_VERSION = 1
+
+/** La ferme et sa ligne d'outbox, dans la transaction de l'appelant (création seule, ou accueil). */
+internal suspend fun WriteScope.insertFarm(farm: Farm): Farm {
+    val stamp = stamp()
+    farmWrites.insert(
+        FarmEntity(
+            farmId = farm.id.value,
+            name = farm.name,
+            countryCode = farm.countryCode,
+            timeZone = farm.timeZone,
+            speciesId = farm.speciesId,
+            cycleStarted = farm.cycleStarted,
+            measuringBoxGrams = farm.measuringBoxGrams,
+            recordedAt = stamp.recordedAt,
+            seq = stamp.seq,
+            deviceId = stamp.deviceId,
+            source = stamp.source.code,
+            importBatchId = null,
+            deletedAt = null,
+        ),
+    )
+    outbox(
+        scope = OutboxScope.Farm(farm.id),
+        entityType = FARM_ENTITY,
+        entityId = farm.id.value,
+        kind = OutboxKind.UpsertEntity,
+        payload =
+            buildJsonObject {
+                put("v", FARM_PAYLOAD_VERSION)
+                put("farmId", farm.id.value)
+                put("name", farm.name)
+                put("countryCode", farm.countryCode)
+                put("timeZone", farm.timeZone)
+                put("speciesId", farm.speciesId)
+                put("cycleStarted", farm.cycleStarted)
+                put("measuringBoxGrams", farm.measuringBoxGrams)
+                put("seq", stamp.seq)
+            },
+    )
+    return farm
 }
