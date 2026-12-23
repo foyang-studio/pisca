@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le monogramme du splash système (identite/icones/b-monogramme.svg). Boîte de 288 dp, celle que le splash
+     d'Android 12 donne à une icône sans fond ; le disque y mesure 160 dp, comme la première image Compose. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 160 dp sur 288 : le disque de 72 ramené à 60 unités. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.8333333"
+        android:scaleY="0.8333333">
+        <path
+            android:fillColor="@color/brand_mark"
+            android:pathData="M54,18a36,36 0,1 1,0 72a36,36 0,1 1,0 -72z" />
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:scaleX="0.84"
+            android:scaleY="0.84">
+            <path
+                android:fillColor="@color/brand_on_mark"
+                android:fillType="evenOdd"
+                android:pathData="M32 40a6 6 0 0 1 6-6h14c13 0 22 8 22 19s-9 19-22 19h-8v8a6 6 0 0 1-12 0zM52 46a7 7 0 1 0 0 14 7 7 0 1 0 0-14z" />
+            <path
+                android:fillColor="@color/brand_gold"
+                android:pathData="M74 53l9-7v14z" />
+        </group>
+    </group>
+</vector>

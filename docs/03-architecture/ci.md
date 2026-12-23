@@ -18,7 +18,7 @@ Décision : ADR-003 (GitHub Actions ; runners hébergés Ubuntu et Windows ; tes
 
 **Avant le spike de M1**, les étapes Gradle se signalent et passent, sans échouer : le dépôt n'a pas encore de projet Gradle. Le job `packs` est, lui, réel dès ce lot.
 
-**Les images de référence sont le rendu Linux de la CI**, car le texte se rend légèrement autrement sous Windows (constat du spike). Pour enregistrer ou changer une image : lancer le workflow manuel `roborazzi-record` (Ubuntu), télécharger l'artefact `images-de-reference`, relire chaque image, puis la versionner.
+**Les images de référence sont le rendu Linux de la CI**, car le texte se rend légèrement autrement sous Windows (constat du spike). Pour enregistrer ou changer une image : lancer le workflow manuel `roborazzi-record` (Ubuntu), télécharger l'artefact `images-de-reference`, relire chaque image, puis la versionner. **La vérification des images ne fait foi qu'en CI** : sur un poste Windows, `verifyRoborazziJvm` échoue sur des références pourtant justes. La porte locale se lance donc avec `-x verifyRoborazziJvm`, et c'est la CI qui tranche.
 
 **Rien ne se vérifie en enregistrant.** `gradle test` *enregistre* les images Roborazzi, il ne les compare pas. La CI lance `verifyRoborazziJvm` (constat du spike). Les images de référence sont versionnées, et une image changée se valide en PR en regardant le diff.
 
@@ -26,7 +26,7 @@ Décision : ADR-003 (GitHub Actions ; runners hébergés Ubuntu et Windows ; tes
 
 Le dépôt est **public** depuis le 2026-12-10 (révision de l'ADR-003). La protection de branche, refusée par l'API pour un dépôt privé en offre gratuite (HTTP 403), est donc devenue possible. Elle est active.
 
-**État relu par l'API**, le 2026-12-10 (`GET /repos/Foyang-Studio/pisca/branches/main/protection`) :
+**État relu par l'API**, le 2026-12-10 (`GET /repos/Foyang-Studio/pisca/branches/main/protection` ; le dépôt s'appelle depuis `foyang-studio/pisca`, et c'est ce nom que prennent les commandes `gh --repo`) :
 - historique linéaire exigé ;
 - ni force-push, ni suppression ;
 - check **« Packs et tokens »** requis sur les PR.

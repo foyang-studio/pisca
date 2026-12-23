@@ -37,6 +37,7 @@ internal object MotionTokens {
         const val AMBIENT_LOOP_MS: Int = 4000
         const val PRESS_SCALE: Float = 0.96f
         const val BACK_SCALE_MIN: Float = 0.9f
+        const val CHANGE_CHIP_HOLD_MS: Int = 2000
     }
 
     object Splash {
@@ -52,6 +53,77 @@ internal object MotionTokens {
         val mark: Dp = 96.dp
         const val HOLD_PULSE_MS: Int = 1200
         val signatureTracking: TextUnit = 3.sp
+        const val WORDMARK_TRACKING: Float = -0.035f
+    }
+
+    object Goutte {
+        const val GLOW_END: Float = 0.5f
+        const val GLOW_HEIGHT: Float = 0.85f
+        const val GLOW_ALPHA: Float = 0.45f
+        const val GLOW_REACH: Float = 0.55f
+        const val CAUSTICS_LONG: Float = 0.26f
+        const val CAUSTICS_SHORT: Float = 0.35f
+        const val CAUSTICS_END: Float = 0.45f
+        const val CAUSTIC_CELL_UNITS: Float = 2.5f
+        const val CAUSTIC_STEP: Float = 0.2f
+        const val CAUSTIC_SHARPNESS: Float = 3.5f
+        const val CAUSTICS_FRAME_BUDGET_MS: Int = 34
+        const val CAUSTICS_DROPPED_FRAMES: Int = 3
+        const val BUBBLES_START: Float = 0.1f
+        const val BUBBLES_END: Float = 0.5f
+        const val BUBBLE_DENSITY: Float = 0.32f
+        const val BUBBLE_RADIUS_RANGE: Float = 3.0f
+        const val BUBBLE_SPEED_MIN: Float = 0.02f
+        const val BUBBLE_SPEED_RANGE: Float = 0.05f
+        const val BUBBLE_DEPTH_MIN: Float = 0.4f
+        const val BUBBLE_SWAY_MS: Int = 600
+        const val BUBBLE_SWAY: Float = 3.0f
+        const val BUBBLE_ALPHA: Float = 0.55f
+        const val BUBBLE_STROKE: Float = 0.35f
+        const val BUBBLE_SHINE: Float = 0.6f
+        const val BUBBLE_SHINE_SIZE: Float = 0.25f
+        const val BUBBLE_SHINE_SHIFT: Float = 0.3f
+        const val RING_COUNT: Int = 3
+        const val RING_STAGGER: Float = 0.1f
+        const val RING_LENGTH: Float = 0.6f
+        const val RING_REACH: Float = 0.6f
+        const val RING_ALPHA: Float = 0.55f
+        const val RING_STROKE: Float = 0.5f
+        const val RING_INNER: Float = 0.9f
+        const val RING_INNER_ALPHA: Float = 0.45f
+        const val RING_INNER_STROKE: Float = 0.2f
+        const val MARK_START: Float = 0.2f
+        const val MARK_END: Float = 0.62f
+        const val SHORT_MARK_END: Float = 0.8f
+        const val MONOGRAM_SCALE: Float = 0.84f
+        const val ICON_UNITS: Float = 80.0f
+        const val MIN_STRENGTH: Float = 0.01f
+        const val FALL_START: Float = 0.46f
+        const val LAND: Float = 0.74f
+        const val SHORT_DROP_START: Float = 0.4f
+        const val SHORT_DROP_END: Float = 0.8f
+        const val DROP_ROTATION: Float = -45.0f
+        const val DOT_HEIGHT: Float = 0.12f
+        const val DOT_SIZE: Float = 0.2f
+        const val FALL_NARROW: Float = 0.15f
+        const val FALL_STRETCH: Float = 0.45f
+        const val SQUASH: Float = 0.35f
+        const val SPLASH_DROP: Float = 0.4f
+        const val SPLASH_FROM: Float = 0.6f
+        const val SPLASH_TO: Float = 5.0f
+        const val SPLASH_ALPHA: Float = 0.8f
+        const val SPLASH_FLATTEN: Float = 0.32f
+        const val GLINT_REACH: Float = 4.0f
+        const val GLINT_ALPHA: Float = 0.6f
+        const val SONAR_REACH: Float = 2.2f
+        const val SONAR_ALPHA: Float = 0.5f
+        const val LETTERS: Float = 0.36f
+        const val SHORT_LETTERS: Float = 0.1f
+        const val SHORT_DETAILS: Float = 0.3f
+        const val DETAILS_LATEST: Float = 0.85f
+        const val DETAILS_RISE: Float = 0.5f
+        const val DIP_LENGTH: Float = 0.16f
+        const val DIP_DEPTH: Float = 0.3f
     }
 
     object Haptics {

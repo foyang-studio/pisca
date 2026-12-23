@@ -257,7 +257,7 @@ Les tableaux qui suivent nomment les familles de l'accord par défaut, Pisca : *
 | `figureRange` | Figtree | 500 | 14/20 | Fourchette « 230 – 241 » |
 | `clock` | Sora | 600 | 14/20 | Heures du ruban et des tâches |
 
-Le symbole « F » ou « FCFA » est posé par le formateur de la locale (espace insécable, ENF-6.3), jamais concaténé. À 200 % de taille de police (ENF-5.4), `moneyHero` passe sur deux lignes plutôt que de rétrécir.
+Le symbole « F » ou « FCFA » est posé par le formateur de la locale (ENF-6.3), jamais concaténé, après une espace sécable : c'est le seul endroit où un montant passe à la ligne. À 200 % de taille de police (ENF-5.4), un montant passe sur deux lignes plutôt que de rétrécir ; le nombre lui-même ne se coupe jamais (composants.md §1).
 
 ## 4. Espacements et mise en page
 
