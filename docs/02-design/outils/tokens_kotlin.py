@@ -215,6 +215,8 @@ def typographie(tokens):
     corps += '}\n\n/** Taille du texte dans l\'app, multipliée par la taille système. */\ninternal object TextScaleTokens {\n'
     corps += f'    const val DEFAULT: Float = {num(ts["default"])}\n'
     corps += f'    const val MAX_COMBINED: Float = {num(ts["maxCombined"])}\n'
+    corps += '\n    /** Au-delà de cette taille cumulée, deux cartes côte à côte coupent leurs mots : une par ligne. */\n'
+    corps += f'    const val SINGLE_COLUMN: Float = {num(ts["singleColumn"])}\n'
     corps += '    val steps: List<Float> = listOf(' + ', '.join(num(v) for v in ts['steps']) + ')\n'
     corps += '}\n'
     imports = ['tech.foyang.pisca.core.designsystem.type.FontRole', 'tech.foyang.pisca.core.designsystem.type.TypeToken']
