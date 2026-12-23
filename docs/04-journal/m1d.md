@@ -28,9 +28,21 @@ Branche `m1d/accueil-recherche`, PR brouillon #20.
   - chaque texte existe en français et n'est pas vide ;
   - les articles entrent dans la recherche.
 
+## 3. Apparence (US-01a, US-01b) : modèle et persistance
+- `core:model` :
+  - `Appearance` : thème, palette, accord typographique, taille du texte (85 à 130 %, CA-01b.3), date du dernier changement ;
+  - `ThemeMode`.
+- La palette et l'accord sont gardés **par leur nom**. Le modèle ne connaît pas le design system : c'est l'écran qui confronte le nom aux palettes livrées.
+- `core:domain` : l'interface `AppearanceStore`.
+- `core:data` : `DataStoreAppearance`, un fichier par appareil (`appearance.preferences_pb`), daté à l'horloge injectée (R7).
+  - Une valeur illisible, thème inconnu ou taille hors bornes, se lit comme la valeur par défaut de son champ.
+  - Une mise à jour hors bornes est refusée, et rien n'est écrit.
+- Tests : `AppearanceTest`, 4 tests sur un vrai fichier DataStore. Ils couvrent la relance de l'app et un fichier abîmé.
+
 ## Non vérifié à ce stade
 - La règle « chaque article cite au moins un écran » (tests.md §2.2) n'est **pas encore appliquée**. Les routes de l'accueil, des paramètres, de la recherche et de l'aide n'existent pas encore : elles arrivent avec leurs écrans, après M1c. Seul l'article Aujourd'hui cite un écran. La règle sera activée avec les routes.
 - `feature:help` n'est encore importé par aucun module : `composeApp` le branchera avec les écrans.
 - Langue anglaise : aucune ressource. M1 ne livre que le français.
 - La garde de la recherche (les actions et les réglages du registre ont leur article) n'est pas encore écrite : aucun contributeur d'actions ou de réglages n'existe encore.
 - La performance de la recherche (≤ 50 ms par frappe) n'est pas mesurée.
+- Le fichier d'apparence n'est pas encore dans la sauvegarde : la sauvegarde arrive plus tard (ADR-015 §3).
