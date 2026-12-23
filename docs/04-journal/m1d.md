@@ -175,13 +175,20 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 **Ferme purgée : l'état publié.**
 - `ActiveFarmTest` vérifie désormais que l'état publié passe à « aucune » après la purge, et plus seulement `current()`.
 - Violation : avec un état publié qui ne vérifie plus l'existence de la ferme, le test attend « aucune » sans jamais le recevoir.
-- **Un fait que je n'explique pas :** le flux de la ferme active ne surveille que la table `installation` (code généré par Room, `arrayOf("installation")`), et la purge n'y touchait pas. Pourtant, l'état repassait déjà à « aucune ».
-  - Je n'ai pas voulu m'appuyer sur un comportement que le code ne garantit pas. La purge efface donc aussi le choix enregistré, dans la même transaction (`PurgeDao.deactivate`).
-  - Le test le vérifie sur la valeur enregistrée. Sans `deactivate`, il échoue : « expected null, but was <l'identifiant de la ferme> ».
+- **Pourquoi l'état suivait déjà la purge (cause trouvée) :** c'était une course dans le test, pas un chemin de l'app.
+  - Le flux de la ferme active ne surveille que `installation` : le code généré cite `arrayOf("installation")`, et les seuls déclencheurs de Room dans la base sont ceux de cette table. La purge n'y touchait pas, et le journal des modifications de Room restait inchangé après elle.
+  - Ce qui réémettait, c'est l'invalidation laissée par le `select` : Room la remet plus tard, sur sa propre coroutine. Le flux relit alors la base, et si la purge est déjà passée, le contrôle d'existence rend « aucune ».
+  - Mesure, sans `deactivate`, sur 15 tours chacun :
+    - sans attente avant la purge, l'état final vaut « aucune » 13 fois et reste « choisie » 2 fois ;
+    - avec 300 ms d'attente réelle avant la purge, la seconde lecture arrive avant elle, et l'état **reste « choisie » 15 fois sur 15**.
+  - Sans `deactivate`, l'app aurait donc gardé active une ferme purgée. `PurgeDao.deactivate` reste : il écrit `installation`, ce qui fait relire le flux par construction.
+  - Le test vérifie l'état publié **et** la valeur enregistrée. Le second contrôle échoue sans `deactivate` (« expected null, but was <l'identifiant> »), quelle que soit l'issue de la course.
+  - La sonde a été retirée après la mesure.
 
 **Index de recherche et aide, éprouvés par violation.**
 - Recherche qui ne retire plus les accents : 4 tests échouent, dont « les accents et la casse sont ignorés » (« thème » ne trouve plus `theme` en tête) et les noms camerounais (« ŋgɔ »).
-  - La recherche « boite » de l'aide trouve encore « boîte » : la tolérance d'une faute la rattrape. Ce n'est pas une preuve du repli des accents.
+  - La recherche « boite » de l'aide trouve encore « boîte » : la tolérance d'une faute la rattrape, donc ce n'est pas une preuve.
+  - D'où un test décisif, « deux accents ou un mot court se trouvent sans accent » : « eleve » doit trouver « Poids élevé » (deux accents, deux écarts, alors que la tolérance n'en pardonne qu'un) ; « ete » doit trouver « Bac d’été » (un mot de trois lettres n'a aucune tolérance). Sans le repli des accents, chacun des deux cas échoue, éprouvé séparément.
 - Aide dont un article manque dans l'index (`HelpSearchContributor` saute le premier) : « les articles entrent dans la recherche » échoue sur « expected 6 but was 5 ».
 - Le code a été restauré après chaque violation.
 
@@ -199,4 +206,4 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - Les ViewModels ne sont pas encore dans le graphe Koin : ils y entreront avec les écrans.
 - L'arrêt est simulé par une transaction qui échoue, sur une base en mémoire : la mort réelle du processus, sur un fichier de base et sur appareil, n'est pas jouée.
 - `onSaveFailure` n'est relié à rien tant que les ViewModels ne sont pas dans Koin.
-- Pourquoi l'état publié suivait la purge avant `PurgeDao.deactivate` : non expliqué (voir §9).
+- Le délai réel de Room pour remettre une invalidation sur appareil : mesuré seulement sur la JVM, avec une base en mémoire (§9).

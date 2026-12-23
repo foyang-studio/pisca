@@ -38,6 +38,33 @@ class SearchIndexTest {
         assertEquals(listOf("theme", "couleurs"), ids("thème")[SearchGroup.Settings])
     }
 
+    /**
+     * La preuve qui ne dépend pas de la tolérance : deux accents font deux écarts, et la tolérance n'en
+     * pardonne qu'un ; un mot de trois lettres n'a aucune tolérance. Seul le repli des accents les trouve.
+     */
+    @Test
+    fun `deux accents ou un mot court se trouvent sans accent`() {
+        val eleve = entry("eleve", SearchGroup.Data, "Poids élevé")
+        val ete = entry("ete", SearchGroup.Data, "Bac d’été")
+        val accents = SearchIndex(listOf(eleve, ete))
+        assertEquals(
+            listOf("eleve"),
+            accents
+                .search("eleve")
+                .single()
+                .entries
+                .map { it.id },
+        )
+        assertEquals(
+            listOf("ete"),
+            accents
+                .search("ete")
+                .single()
+                .entries
+                .map { it.id },
+        )
+    }
+
     @Test
     fun `les mots-cles anglais trouvent leur reglage`() {
         assertEquals(listOf("police"), ids("font")[SearchGroup.Settings])
