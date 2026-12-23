@@ -110,6 +110,28 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
   - Ils tournent sur une doublure du `FarmSetup` et de la ferme active, et sur un magasin d'apparence en mémoire.
   - L'enregistrement réel est éprouvé sans doublure par `WelcomeChainTest` et `AppearanceTest`.
 
+## 7. Nom de la ferme, facultatif (décision de la Coordination)
+- **Amendement de CA-01.1 dans `prd.md`.** Les 3 questions restent : pays, espèce, cycle. S'y ajoute le nom de la ferme, facultatif, que lit le splash (CA-00.1), et plus tard le reçu (CA-51.2). Le nom n'a pas de réponse par défaut, et c'est pourquoi il n'est pas obligatoire.
+- **Modèle et base :** `Farm.name` et la colonne `farm.name` deviennent nullables. C'est encore le schéma 1, et le fichier exporté est régénéré.
+- **`FarmRules`** (`core:domain`) :
+  - le nom est nettoyé : espaces retirés ; vide ou absent, il devient `null` ;
+  - `MAX_NAME_LENGTH` = 60 caractères.
+  - `insertFarm` refuse un nom non nettoyé ou trop long. Aucun chemin d'écriture ne contourne donc la règle.
+- **`ReadFarmName`** est ce que lit le splash : le nom de la ferme active, ou `null`.
+- **Accueil :**
+  - le champ commence vide et peut rester vide ;
+  - un nom trop long donne `WelcomeProblem.FarmNameTooLong` ;
+  - l'ancien `FarmNameBlank` disparaît.
+- **Textes (R2, au tutoiement) :**
+  - libellé, mention « Facultatif », aide et erreur dans `feature:settings` ;
+  - nouvelle étape dans l'aide de l'accueil.
+- **Test de chaîne, deux cas :**
+  - Avec un nom : avant l'accueil, le splash ne lit rien ; au lancement suivant, il lit « Audrey Aqua Fish », nettoyé de ses espaces.
+  - Sans nom : la ferme est créée et Aujourd'hui s'ouvre ; le nom est `null` en base et dans l'outbox ; au lancement suivant, le splash ne lit rien.
+- **Écarts choisis :**
+  - **La limite de 60 caractères vient de moi.** Le modèle de données ne fixe aucune longueur. Elle laisse un nom de raison sociale entier, et tient en deux lignes sur le splash avant l'ellipse (identite.md).
+  - **Le nom manquera au reçu.** Le pack CM rend `farm_name` obligatoire sur un reçu (`receipt.fields.required`). Le parcours du reçu (M3) devra donc demander le nom s'il manque, avant le premier reçu.
+
 ## Non vérifié à ce stade
 - La règle « chaque article cite au moins un écran » (tests.md §2.2) n'est **pas encore appliquée**. Les routes de l'accueil, des paramètres, de la recherche et de l'aide n'existent pas encore : elles arrivent avec leurs écrans, après M1c. Seul l'article Aujourd'hui cite un écran. La règle sera activée avec les routes.
 - `feature:help` n'est encore importé par aucun module : `composeApp` le branchera avec les écrans.
@@ -120,5 +142,5 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - Le test de chaîne s'arrête à ce que lit la porte et aux dépôts. Les ViewModels d'E1 et l'écran Aujourd'hui ne sont pas encore dans la chaîne ; ils y entreront avec les écrans.
 - L'espèce « données provisoires » (CA-01.4) n'est pas exercée : un seul pack espèce est embarqué (Clarias), avec le statut `complete`.
 - Le mode d'alimentation par bac (CA-20b.1) est enregistré et relu, mais le défaut « À satiété » est écrit dans `TankDraft` au lieu d'être lu dans `meals.defaultMode` du pack. Les horaires préréglés (CA-20b.2) arrivent en M2.
-- Le nom de la ferme est demandé à l'accueil, en plus des trois questions de CA-01.1, parce que le splash l'affiche (CA-00.1). C'est à confirmer avec le fondateur.
+- Le nom de la ferme n'a ni écran ni paramètre de ferme pour l'ajouter plus tard : les deux arrivent avec les écrans.
 - Les ViewModels ne sont pas encore dans le graphe Koin : ils y entreront avec les écrans.

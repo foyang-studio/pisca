@@ -96,7 +96,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 ### E1 — Accueil et paramètres (M1)
 
 **US-01** — En tant que nouvelle éleveuse, je configure ma ferme en moins de 2 minutes pour que les calculs parlent ma langue et ma monnaie.
-- CA-01.1 : l'accueil pose 3 questions (pays, espèce, cycle déjà commencé ou non), comme le prototype. Chacune a une réponse par défaut et peut être corrigée plus tard dans les paramètres.
+- CA-01.1 : l'accueil pose 3 questions (pays, espèce, cycle déjà commencé ou non), comme le prototype, plus le nom de la ferme, facultatif, que lit le splash (CA-00.1) et plus tard le reçu (CA-51.2). Chacune des 3 questions a une réponse par défaut ; le nom n'en a pas et peut rester vide. Tout peut être corrigé plus tard dans les paramètres.
 - CA-01.2 : choisir « Cameroun » règle sans autre saisie la devise XAF (0 décimale), le français, le régime fiscal « IGS » et les moyens de paiement (espèces, MTN MoMo, Orange Money), tous lus depuis le `CountryPack` CM.
 - CA-01.3 : sans réseau, l'accueil se termine entièrement (les packs sont embarqués).
 - CA-01.4 : une espèce marquée « données provisoires » dans son pack (hybride, *Heterobranchus*) l'affiche à côté de son nom.

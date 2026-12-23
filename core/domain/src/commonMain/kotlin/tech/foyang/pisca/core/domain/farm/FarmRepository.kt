@@ -5,8 +5,9 @@ import tech.foyang.pisca.core.model.FarmId
 
 /** Fermes de l'installation. Chaque écriture ajoute sa ligne d'outbox dans la même transaction. */
 public interface FarmRepository {
+    /** [name] est facultatif : nettoyé par [FarmRules.name] avant l'écriture. */
     public suspend fun create(
-        name: String,
+        name: String?,
         countryCode: String,
         timeZone: String,
     ): Farm

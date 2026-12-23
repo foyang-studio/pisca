@@ -9,6 +9,7 @@ import tech.foyang.pisca.core.data.write.OutboxKind
 import tech.foyang.pisca.core.data.write.OutboxScope
 import tech.foyang.pisca.core.data.write.WriteScope
 import tech.foyang.pisca.core.domain.farm.FarmRepository
+import tech.foyang.pisca.core.domain.farm.FarmRules
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
 
@@ -17,10 +18,10 @@ public class RoomFarmRepository(
     private val writer: LocalWriter,
 ) : FarmRepository {
     override suspend fun create(
-        name: String,
+        name: String?,
         countryCode: String,
         timeZone: String,
-    ): Farm = writer.write { insertFarm(Farm(FarmId.new(), name, countryCode, timeZone)) }
+    ): Farm = writer.write { insertFarm(Farm(FarmId.new(), FarmRules.name(name), countryCode, timeZone)) }
 
     override suspend fun farm(farmId: FarmId): Farm? = db.farmDao().farm(farmId.value)?.toFarm()
 
@@ -32,8 +33,12 @@ public class RoomFarmRepository(
 private const val FARM_ENTITY = "farm"
 private const val FARM_PAYLOAD_VERSION = 1
 
-/** La ferme et sa ligne d'outbox, dans la transaction de l'appelant (création seule, ou accueil). */
+/**
+ * La ferme et sa ligne d'outbox, dans la transaction de l'appelant (création seule, ou accueil). Un
+ * nom trop long est refusé ici aussi : aucun chemin d'écriture ne contourne [FarmRules].
+ */
 internal suspend fun WriteScope.insertFarm(farm: Farm): Farm {
+    require(farm.name == FarmRules.name(farm.name) && FarmRules.nameFits(farm.name)) { "Nom de ferme non nettoyé ou trop long" }
     val stamp = stamp()
     farmWrites.insert(
         FarmEntity(

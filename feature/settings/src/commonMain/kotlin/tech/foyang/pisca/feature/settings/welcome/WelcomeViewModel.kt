@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import tech.foyang.pisca.core.domain.farm.FarmRules
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
@@ -39,6 +40,7 @@ public class WelcomeViewModel(
         }
     }
 
+    /** Facultatif : un nom laissé vide n'empêche rien (CA-01.1). */
     public fun setFarmName(name: String): Unit = edit { it.copy(farmName = name) }
 
     public fun selectCountry(code: String): Unit =
@@ -103,7 +105,7 @@ public class WelcomeViewModel(
             null
         } else {
             FarmDraft(
-                name = farmName,
+                name = FarmRules.name(farmName),
                 countryCode = country.code,
                 timeZone = country.timeZone,
                 speciesId = species,

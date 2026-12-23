@@ -1,5 +1,6 @@
 package tech.foyang.pisca.feature.settings.welcome
 
+import tech.foyang.pisca.core.domain.farm.FarmRules
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.CountryChoice
 import tech.foyang.pisca.core.domain.welcome.SpeciesChoice
@@ -8,7 +9,8 @@ import tech.foyang.pisca.core.model.FarmId
 
 /**
  * L'accueil en cours (US-01 à US-03). Chaque question a sa réponse par défaut (CA-01.1) : le premier
- * pays et la première espèce du catalogue, un cycle pas encore commencé, aucune boîte.
+ * pays et la première espèce du catalogue, un cycle pas encore commencé, aucune boîte. Le nom de la
+ * ferme est facultatif et commence vide : il n'a pas de réponse par défaut.
  *
  * @property problems ce qu'il reste à corriger, rempli seulement après une tentative de [WelcomeViewModel.submit].
  * @property completed la ferme créée : l'écran passe alors à Aujourd'hui.
@@ -20,6 +22,7 @@ public data class WelcomeUiState(
     val speciesId: String? = null,
     val cycleStarted: Boolean = false,
     val farmName: String = "",
+    val farmNameMaxLength: Int = FarmRules.MAX_NAME_LENGTH,
     val measuringBoxGrams: Int? = null,
     val tanks: List<TankDraft> = emptyList(),
     val problems: List<WelcomeProblem> = emptyList(),

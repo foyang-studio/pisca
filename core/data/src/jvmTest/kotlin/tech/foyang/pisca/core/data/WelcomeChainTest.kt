@@ -6,9 +6,11 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import tech.foyang.pisca.core.data.farm.DataStoreActiveFarm
+import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
@@ -24,6 +26,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 
 /**
  * Le test de chaîne de M1 (tests.md §2.1) : base vide, fichier DataStore vide, aucune doublure. Les
@@ -48,13 +51,14 @@ class WelcomeChainTest {
             val start = ResolveStart(active, base.tanks)
             val welcome = CompleteWelcome(base.setup, active)
 
-            // 1. Base vide : la porte ouvre l'accueil, jamais Aujourd'hui (CA-01.5).
+            // 1. Base vide : la porte ouvre l'accueil, jamais Aujourd'hui (CA-01.5), et le splash n'a pas de nom (CA-00.1).
             assertEquals(StartDestination.Welcome, start.destination.first { it != StartDestination.Loading })
+            assertNull(ReadFarmName(active, base.farms)())
 
             // 2. Un accueil incomplet n'écrit rien : la porte reste sur l'accueil.
             val incomplete =
                 FarmDraft(
-                    "Audrey Aqua Fish",
+                    " Audrey Aqua Fish ",
                     "CM",
                     "Africa/Douala",
                     "clarias-gariepinus",
@@ -109,6 +113,50 @@ class WelcomeChainTest {
                 StartDestination.Today(farm.id),
                 ResolveStart(relaunched, base.tanks).destination.first { it != StartDestination.Loading },
             )
+            // 7. Le splash du lancement suivant lit le nom donné à l'accueil (CA-00.1).
+            assertEquals("Audrey Aqua Fish", ReadFarmName(relaunched, base.farms)())
+            again.cancelAndJoin()
+        }
+
+    @Test
+    fun `un accueil sans nom laisse le splash vide, au lancement suivant aussi`() =
+        runTest {
+            val job = Job()
+            val scope = CoroutineScope(coroutineContext + job)
+            val active = DataStoreActiveFarm(DataStoreActiveFarm.store(directory.path, scope), base.farms, scope)
+            val farm =
+                CompleteWelcome(base.setup, active)(
+                    FarmDraft(
+                        name = "   ",
+                        countryCode = "CM",
+                        timeZone = "Africa/Douala",
+                        speciesId = "clarias-gariepinus",
+                        cycleStarted = false,
+                        measuringBoxGrams = null,
+                        tanks = listOf(TankDraft("Bac A", TankType.Tarp, TankShape.Known(4_000))),
+                    ),
+                )
+            assertEquals(
+                StartDestination.Today(farm.id),
+                ResolveStart(active, base.tanks).destination.first { it is StartDestination.Today },
+            )
+            assertNull(checkNotNull(base.farms.farm(farm.id)).name)
+            val sent =
+                Json
+                    .parseToJsonElement(
+                        base.db
+                            .outboxDao()
+                            .forScope("farm:${farm.id.value}")
+                            .first()
+                            .payload,
+                    ).jsonObject
+            assertEquals(JsonNull, sent.getValue("name"))
+            job.cancelAndJoin()
+
+            val again = Job()
+            val relaunchScope = CoroutineScope(coroutineContext + again)
+            val relaunched = DataStoreActiveFarm(DataStoreActiveFarm.store(directory.path, relaunchScope), base.farms, relaunchScope)
+            assertNull(ReadFarmName(relaunched, base.farms)())
             again.cancelAndJoin()
         }
 }

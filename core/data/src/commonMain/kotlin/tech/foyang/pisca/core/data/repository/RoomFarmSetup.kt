@@ -1,6 +1,7 @@
 package tech.foyang.pisca.core.data.repository
 
 import tech.foyang.pisca.core.data.write.LocalWriter
+import tech.foyang.pisca.core.domain.farm.FarmRules
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.domain.welcome.FarmSetup
 import tech.foyang.pisca.core.model.Farm
@@ -17,7 +18,7 @@ public class RoomFarmSetup(
                 insertFarm(
                     Farm(
                         id = FarmId.new(),
-                        name = draft.name.trim(),
+                        name = FarmRules.name(draft.name),
                         countryCode = draft.countryCode,
                         timeZone = draft.timeZone,
                         speciesId = draft.speciesId,

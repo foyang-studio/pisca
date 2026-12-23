@@ -11,7 +11,7 @@ import androidx.room3.PrimaryKey
 @Entity(tableName = "farm")
 public data class FarmEntity(
     @PrimaryKey val farmId: String,
-    val name: String,
+    val name: String?,
     val countryCode: String,
     val timeZone: String,
     val speciesId: String?,

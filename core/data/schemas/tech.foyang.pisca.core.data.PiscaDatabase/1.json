@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "664af0c444caf80175d589dddb9727d5",
+    "identityHash": "cebb3ad9399ff8b25ad6a8b544679908",
     "entities": [
       {
         "tableName": "farm",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`farmId` TEXT NOT NULL, `name` TEXT NOT NULL, `countryCode` TEXT NOT NULL, `timeZone` TEXT NOT NULL, `speciesId` TEXT, `cycleStarted` INTEGER, `measuringBoxGrams` INTEGER, `recordedAt` INTEGER NOT NULL, `seq` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `source` TEXT NOT NULL, `importBatchId` TEXT, `deletedAt` INTEGER, PRIMARY KEY(`farmId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`farmId` TEXT NOT NULL, `name` TEXT, `countryCode` TEXT NOT NULL, `timeZone` TEXT NOT NULL, `speciesId` TEXT, `cycleStarted` INTEGER, `measuringBoxGrams` INTEGER, `recordedAt` INTEGER NOT NULL, `seq` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `source` TEXT NOT NULL, `importBatchId` TEXT, `deletedAt` INTEGER, PRIMARY KEY(`farmId`))",
         "fields": [
           {
             "fieldPath": "farmId",
@@ -17,8 +17,7 @@
           {
             "fieldPath": "name",
             "columnName": "name",
-            "affinity": "TEXT",
-            "notNull": true
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "countryCode",
@@ -541,7 +540,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '664af0c444caf80175d589dddb9727d5')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cebb3ad9399ff8b25ad6a8b544679908')"
     ]
   }
 }

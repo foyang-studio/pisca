@@ -4,7 +4,8 @@ import tech.foyang.pisca.core.domain.tank.TankProblem
 
 /** Ce qui empêche de terminer l'accueil. */
 public sealed interface WelcomeProblem {
-    public data object FarmNameBlank : WelcomeProblem
+    /** Le nom dépasse [tech.foyang.pisca.core.domain.farm.FarmRules.MAX_NAME_LENGTH] caractères. */
+    public data object FarmNameTooLong : WelcomeProblem
 
     public data object NoTank : WelcomeProblem
 

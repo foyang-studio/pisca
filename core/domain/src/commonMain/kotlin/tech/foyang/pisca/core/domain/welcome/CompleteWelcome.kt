@@ -1,6 +1,7 @@
 package tech.foyang.pisca.core.domain.welcome
 
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
+import tech.foyang.pisca.core.domain.farm.FarmRules
 import tech.foyang.pisca.core.domain.tank.TankRules
 import tech.foyang.pisca.core.model.Farm
 
@@ -14,7 +15,7 @@ public class CompleteWelcome(
 ) {
     public fun problems(draft: FarmDraft): List<WelcomeProblem> =
         buildList {
-            if (draft.name.isBlank()) add(WelcomeProblem.FarmNameBlank)
+            if (!FarmRules.nameFits(draft.name)) add(WelcomeProblem.FarmNameTooLong)
             if (draft.tanks.isEmpty()) add(WelcomeProblem.NoTank)
             if (draft.measuringBoxGrams != null && draft.measuringBoxGrams <= 0) add(WelcomeProblem.MeasuringBoxNotPositive)
             draft.tanks.forEachIndexed { index, tank ->

@@ -43,6 +43,7 @@ import tech.foyang.pisca.feature.help.resources.help_welcome_keywords
 import tech.foyang.pisca.feature.help.resources.help_welcome_step1
 import tech.foyang.pisca.feature.help.resources.help_welcome_step2
 import tech.foyang.pisca.feature.help.resources.help_welcome_step3
+import tech.foyang.pisca.feature.help.resources.help_welcome_step4
 import tech.foyang.pisca.feature.help.resources.help_welcome_tip
 import tech.foyang.pisca.feature.help.resources.help_welcome_title
 
@@ -70,7 +71,13 @@ public object HelpArticles {
                 title = Res.string.help_welcome_title,
                 keywords = Res.string.help_welcome_keywords,
                 brief = Res.string.help_welcome_brief,
-                steps = listOf(Res.string.help_welcome_step1, Res.string.help_welcome_step2, Res.string.help_welcome_step3),
+                steps =
+                    listOf(
+                        Res.string.help_welcome_step1,
+                        Res.string.help_welcome_step2,
+                        Res.string.help_welcome_step3,
+                        Res.string.help_welcome_step4,
+                    ),
                 tip = Res.string.help_welcome_tip,
                 seeAlso = listOf("tank", "box"),
             ),

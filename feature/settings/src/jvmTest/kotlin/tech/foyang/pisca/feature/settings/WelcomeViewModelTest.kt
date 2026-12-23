@@ -87,6 +87,7 @@ class WelcomeViewModelTest {
             assertEquals("clarias-gariepinus", state.speciesId)
             assertFalse(state.cycleStarted)
             assertNull(state.measuringBoxGrams)
+            assertEquals("", state.farmName)
             assertTrue(state.problems.isEmpty())
         }
 
@@ -114,14 +115,15 @@ class WelcomeViewModelTest {
                     .isEmpty(),
             )
 
+            vm.setFarmName("x".repeat(61))
             vm.submit()
             assertEquals(
-                listOf(WelcomeProblem.FarmNameBlank, WelcomeProblem.Tank(0, listOf(TankProblem.DiameterNotPositive))),
+                listOf(WelcomeProblem.FarmNameTooLong, WelcomeProblem.Tank(0, listOf(TankProblem.DiameterNotPositive))),
                 vm.state.value.problems,
             )
             assertTrue(saved.isEmpty())
 
-            vm.setFarmName("Audrey Aqua Fish")
+            vm.setFarmName("")
             assertEquals(listOf(WelcomeProblem.Tank(0, listOf(TankProblem.DiameterNotPositive))), vm.state.value.problems)
             vm.replaceTank(0, tank)
             assertTrue(
@@ -136,7 +138,7 @@ class WelcomeViewModelTest {
     fun `l'accueil complet enregistre une fois et rend la ferme active`() =
         runTest {
             val vm = WelcomeViewModel(catalog, complete)
-            vm.setFarmName("Audrey Aqua Fish")
+            vm.setFarmName("  Audrey Aqua Fish ")
             vm.setCycleStarted(true)
             vm.setMeasuringBox(180)
             vm.addTank(tank)
@@ -148,5 +150,17 @@ class WelcomeViewModelTest {
                 listOf(FarmDraft("Audrey Aqua Fish", "CM", "Africa/Douala", "clarias-gariepinus", true, 180, listOf(tank))),
                 saved,
             )
+        }
+
+    @Test
+    fun `le nom de la ferme se laisse vide (CA-01_1)`() =
+        runTest {
+            val vm = WelcomeViewModel(catalog, complete)
+            vm.setFarmName("   ")
+            vm.addTank(tank)
+            vm.submit()
+
+            assertEquals(farmId, vm.state.value.completed)
+            assertNull(saved.single().name)
         }
 }
