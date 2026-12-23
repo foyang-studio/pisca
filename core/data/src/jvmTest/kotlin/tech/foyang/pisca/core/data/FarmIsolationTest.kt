@@ -1,11 +1,12 @@
 package tech.foyang.pisca.core.data
 
 import kotlinx.coroutines.test.runTest
+import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.Party
 import tech.foyang.pisca.core.model.Tank
-import tech.foyang.pisca.core.model.TankKind
 import tech.foyang.pisca.core.model.TankShape
+import tech.foyang.pisca.core.model.TankType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -39,8 +40,8 @@ class FarmIsolationTest {
             shared = shared,
             onlyA = base.parties.add(a.id, "Papa Ekane", null),
             onlyB = base.parties.add(b.id, "Tantine Biloa", null),
-            tankA = base.tanks.add(a.id, "Bac A", TankKind.Tarp, TankShape.Known(4_000)),
-            tankB = base.tanks.add(b.id, "Bac B", TankKind.Concrete, TankShape.Round(200, 100)),
+            tankA = base.tanks.add(a.id, TankDraft("Bac A", TankType.Tarp, TankShape.Known(4_000))),
+            tankB = base.tanks.add(b.id, TankDraft("Bac B", TankType.Concrete, TankShape.Round(200, 100))),
         )
     }
 

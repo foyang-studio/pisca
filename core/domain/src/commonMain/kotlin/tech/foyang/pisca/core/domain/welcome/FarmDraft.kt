@@ -1,5 +1,7 @@
 package tech.foyang.pisca.core.domain.welcome
 
+import tech.foyang.pisca.core.domain.tank.TankDraft
+
 /**
  * Les réponses de l'accueil (CA-01.1), complètes. Le pays, la devise et le fuseau viennent du pack
  * pays ; l'espèce, du pack espèce.

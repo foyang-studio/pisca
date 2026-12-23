@@ -2,11 +2,11 @@ package tech.foyang.pisca.core.data
 
 import kotlinx.coroutines.test.runTest
 import tech.foyang.pisca.core.domain.tank.InvalidTankException
+import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankProblem
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
-import tech.foyang.pisca.core.domain.welcome.TankDraft
-import tech.foyang.pisca.core.model.TankKind
 import tech.foyang.pisca.core.model.TankShape
+import tech.foyang.pisca.core.model.TankType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -32,8 +32,8 @@ class FarmSetupTest {
             val farm =
                 base.setup.complete(
                     draft(
-                        TankDraft("Bac A", TankKind.Tarp, TankShape.Rectangular(200, 200, 100)),
-                        TankDraft("Bac B", TankKind.Concrete, TankShape.Round(200, 100)),
+                        TankDraft("Bac A", TankType.Tarp, TankShape.Rectangular(200, 200, 100)),
+                        TankDraft("Bac B", TankType.Concrete, TankShape.Round(200, 100)),
                     ),
                 )
             assertEquals("Audrey Aqua Fish", farm.name)
@@ -54,8 +54,8 @@ class FarmSetupTest {
                 assertFailsWith<InvalidTankException> {
                     base.setup.complete(
                         draft(
-                            TankDraft("Bac A", TankKind.Tarp, TankShape.Known(4_000)),
-                            TankDraft("Bac géant", TankKind.Pond, TankShape.Rectangular(10_000, 10_000, 200)),
+                            TankDraft("Bac A", TankType.Tarp, TankShape.Known(4_000)),
+                            TankDraft("Bac géant", TankType.Pond, TankShape.Rectangular(10_000, 10_000, 200)),
                         ),
                     )
                 }
@@ -76,11 +76,11 @@ class FarmSetupTest {
     fun `un bac ajoute plus tard est relu avec son volume et sa forme`() =
         runTest {
             val farm = base.farms.create("Ferme A", "CM", "Africa/Douala")
-            val tank = base.tanks.add(farm.id, " Bac du fond ", TankKind.Plastic, TankShape.Rectangular(150, 100, 80))
+            val tank = base.tanks.add(farm.id, TankDraft(" Bac du fond ", TankType.Plastic, TankShape.Rectangular(150, 100, 80)))
             assertEquals("Bac du fond", tank.name)
             assertEquals(1_200, tank.volumeLiters)
             assertEquals(listOf(tank), base.tanks.tanks(farm.id))
-            assertFailsWith<InvalidTankException> { base.tanks.add(farm.id, "Vide", TankKind.Cage, TankShape.Round(0, 100)) }
+            assertFailsWith<InvalidTankException> { base.tanks.add(farm.id, TankDraft("Vide", TankType.Cage, TankShape.Round(0, 100))) }
             assertEquals(1, base.count("tank"))
         }
 }

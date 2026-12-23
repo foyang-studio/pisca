@@ -25,7 +25,7 @@ public class RoomFarmSetup(
                         measuringBoxGrams = draft.measuringBoxGrams,
                     ),
                 )
-            draft.tanks.forEach { insertTank(farm.id, it.name, it.kind, it.shape) }
+            draft.tanks.forEach { insertTank(farm.id, it) }
             farm
         }
     }

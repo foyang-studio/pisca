@@ -8,6 +8,8 @@ import androidx.room3.PrimaryKey
 /**
  * Un bac. Sa forme fixe les colonnes renseignées : longueur et largeur pour un bac rectangulaire,
  * diamètre pour un bac rond, aucune pour un volume connu. Le volume est figé à l'enregistrement.
+ * Colonnes du modèle documenté (conception-produit §7 : forme, dimensions, volume, type), plus le
+ * mode d'alimentation du bac (CA-20b.1).
  */
 @Entity(
     tableName = "tank",
@@ -18,13 +20,14 @@ public data class TankEntity(
     @PrimaryKey val id: String,
     val farmId: String,
     val name: String,
-    val kind: String,
+    val type: String,
     val shape: String,
     val lengthCm: Int?,
     val widthCm: Int?,
     val diameterCm: Int?,
     val waterDepthCm: Int?,
     val volumeLiters: Long,
+    val feedingMode: String,
     val recordedAt: Long,
     val seq: Long,
     val deviceId: String,

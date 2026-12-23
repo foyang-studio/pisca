@@ -1,7 +1,7 @@
 package tech.foyang.pisca.core.model
 
 /** Le type de bac (CA-02.3). Le code est la valeur enregistrée. */
-public enum class TankKind(
+public enum class TankType(
     public val code: String,
 ) {
     Tarp("tarp"),
@@ -12,6 +12,6 @@ public enum class TankKind(
     ;
 
     public companion object {
-        public fun of(code: String): TankKind = entries.first { it.code == code }
+        public fun of(code: String): TankType = entries.first { it.code == code }
     }
 }

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "605253be7727b242421b4841db36f4a9",
+    "identityHash": "664af0c444caf80175d589dddb9727d5",
     "entities": [
       {
         "tableName": "farm",
@@ -91,7 +91,7 @@
       },
       {
         "tableName": "tank",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `farmId` TEXT NOT NULL, `name` TEXT NOT NULL, `kind` TEXT NOT NULL, `shape` TEXT NOT NULL, `lengthCm` INTEGER, `widthCm` INTEGER, `diameterCm` INTEGER, `waterDepthCm` INTEGER, `volumeLiters` INTEGER NOT NULL, `recordedAt` INTEGER NOT NULL, `seq` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `source` TEXT NOT NULL, `importBatchId` TEXT, `deletedAt` INTEGER, PRIMARY KEY(`id`), FOREIGN KEY(`farmId`) REFERENCES `farm`(`farmId`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `farmId` TEXT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, `shape` TEXT NOT NULL, `lengthCm` INTEGER, `widthCm` INTEGER, `diameterCm` INTEGER, `waterDepthCm` INTEGER, `volumeLiters` INTEGER NOT NULL, `feedingMode` TEXT NOT NULL, `recordedAt` INTEGER NOT NULL, `seq` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `source` TEXT NOT NULL, `importBatchId` TEXT, `deletedAt` INTEGER, PRIMARY KEY(`id`), FOREIGN KEY(`farmId`) REFERENCES `farm`(`farmId`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
         "fields": [
           {
             "fieldPath": "id",
@@ -112,8 +112,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "kind",
-            "columnName": "kind",
+            "fieldPath": "type",
+            "columnName": "type",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -147,6 +147,12 @@
             "fieldPath": "volumeLiters",
             "columnName": "volumeLiters",
             "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "feedingMode",
+            "columnName": "feedingMode",
+            "affinity": "TEXT",
             "notNull": true
           },
           {
@@ -535,7 +541,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '605253be7727b242421b4841db36f4a9')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '664af0c444caf80175d589dddb9727d5')"
     ]
   }
 }

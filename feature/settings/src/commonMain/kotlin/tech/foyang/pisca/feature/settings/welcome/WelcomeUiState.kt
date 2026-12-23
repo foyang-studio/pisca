@@ -1,8 +1,8 @@
 package tech.foyang.pisca.feature.settings.welcome
 
+import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.CountryChoice
 import tech.foyang.pisca.core.domain.welcome.SpeciesChoice
-import tech.foyang.pisca.core.domain.welcome.TankDraft
 import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
 import tech.foyang.pisca.core.model.FarmId
 

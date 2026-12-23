@@ -58,6 +58,34 @@ Branche `m1d/accueil-recherche`, PR brouillon #20.
   - `DataRulesTest` connaît `TankWriteDao` ;
   - la lecture `tanks(farmId)` est exercée par `FarmIsolationTest` (deux fermes, puis purge de l'une).
 
+### Table `tank` et modèle documenté (accord de la Coordination)
+La Coordination a accepté que la table `tank` entre dans le schéma 1 sans migration : aucun schéma n'est publié, et le gel est prévu en M2. Elle a posé quatre conditions.
+
+**1. La table suit le modèle documenté.** Le modèle (conception-produit §7) donne `Tank` (forme, dimensions, volume, type). ADR-006 en fait une entité de référence.
+- Les colonnes :
+  - `type` : bâche, béton, plastique, étang, cage (CA-02.3) ;
+  - `shape` : rectangulaire, rond, ou volume connu ;
+  - `lengthCm`, `widthCm`, `diameterCm`, `waterDepthCm` ;
+  - `volumeLiters`, figé à l'enregistrement ;
+  - `feedingMode` : `satiety` ou `calculated`, les codes de `meals.feedingModes` du pack.
+- Elle porte aussi les colonnes communes d'une entité (ADR-006 §2) et `deletedAt`.
+- **Écarts choisis :**
+  - **Le mode d'alimentation est ajouté**, alors que le modèle ne le cite pas. CA-20b.1 le fixe par bac, le choisit à l'accueil, et le défaut du pack Clarias est « À satiété ». Sans cette colonne, M2 devrait refaire la table.
+  - **Les dimensions sont en centimètres entiers.** Le document ne donne pas d'unité. Le centimètre suffit à l'arrondi de 0,1 m³ (CA-02.1) et évite tout nombre à virgule en base.
+  - **Le nom du bac est une colonne.** Le modèle ne le cite pas, mais le PRD l'emploie partout (« Bac A »).
+  - **Pas de colonne d'archivage.** ADR-006 prévoit l'archivage d'une entité citée, mais aucune table ne cite encore un bac : les lots arrivent en M2. La colonne arrivera avec le premier chemin qui l'écrit, avant le gel. Une colonne que rien n'écrit serait un contrôle qui ne peut pas échouer.
+  - **Pas d'`occurredAt`**, comme pour `farm` (M1b) : une entité n'a pas d'heure de geste.
+
+**2. Les gardes de M1b sont respectées :**
+- `farmId` est obligatoire, avec une clé étrangère vers `farm` ;
+- la lecture `tanks(farmId)` est filtrée par la ferme, et `FarmIsolationTest` l'exerce ;
+- l'écriture passe seulement par `WriteScope.tankWrites`, avec sa ligne d'outbox, qui porte désormais le bac entier ;
+- le fichier `schemas/.../1.json` est régénéré dans la même PR.
+
+**3. Un vrai cas d'usage crée les bacs.** `CompleteWelcome` appelle `RoomFarmSetup`, qui appelle `insertTank` ; un bac ajouté ensuite passe par `TankRepository.add`. Le test de chaîne passe par `CompleteWelcome`. Il relit le type, la forme, le volume et le mode du bac, puis la ligne d'outbox telle que le serveur la recevra. Aucun test ne remplit la table directement.
+
+**4. C'est dit dans la description de la PR.**
+
 ## 5. Test de chaîne sans doublure (`WelcomeChainTest`)
 Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts et les vrais cas d'usage. Chaque étape est vérifiée sur ce que lit l'étape suivante :
 1. Base vide : la porte ouvre l'accueil.
@@ -91,6 +119,6 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - Le fichier d'apparence n'est pas encore dans la sauvegarde : la sauvegarde arrive plus tard (ADR-015 §3).
 - Le test de chaîne s'arrête à ce que lit la porte et aux dépôts. Les ViewModels d'E1 et l'écran Aujourd'hui ne sont pas encore dans la chaîne ; ils y entreront avec les écrans.
 - L'espèce « données provisoires » (CA-01.4) n'est pas exercée : un seul pack espèce est embarqué (Clarias), avec le statut `complete`.
-- Le mode d'alimentation par bac (CA-20b.1), choisi à l'accueil, n'est pas encore modélisé : il arrive en M2.
+- Le mode d'alimentation par bac (CA-20b.1) est enregistré et relu, mais le défaut « À satiété » est écrit dans `TankDraft` au lieu d'être lu dans `meals.defaultMode` du pack. Les horaires préréglés (CA-20b.2) arrivent en M2.
 - Le nom de la ferme est demandé à l'accueil, en plus des trois questions de CA-01.1, parce que le splash l'affiche (CA-00.1). C'est à confirmer avec le fondateur.
 - Les ViewModels ne sont pas encore dans le graphe Koin : ils y entreront avec les écrans.

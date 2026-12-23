@@ -9,13 +9,15 @@ import tech.foyang.pisca.core.data.write.OutboxKind
 import tech.foyang.pisca.core.data.write.OutboxScope
 import tech.foyang.pisca.core.data.write.WriteScope
 import tech.foyang.pisca.core.domain.tank.InvalidTankException
+import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.tank.TankRules
 import tech.foyang.pisca.core.model.FarmId
+import tech.foyang.pisca.core.model.FeedingMode
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankId
-import tech.foyang.pisca.core.model.TankKind
 import tech.foyang.pisca.core.model.TankShape
+import tech.foyang.pisca.core.model.TankType
 
 public class RoomTankRepository(
     private val db: PiscaDatabase,
@@ -23,10 +25,8 @@ public class RoomTankRepository(
 ) : TankRepository {
     override suspend fun add(
         farmId: FarmId,
-        name: String,
-        kind: TankKind,
-        shape: TankShape,
-    ): Tank = writer.write { insertTank(farmId, name, kind, shape) }
+        tank: TankDraft,
+    ): Tank = writer.write { insertTank(farmId, tank) }
 
     override suspend fun tanks(farmId: FarmId): List<Tank> = db.tankDao().tanks(farmId.value).map { it.toTank() }
 
@@ -38,7 +38,7 @@ public class RoomTankRepository(
                 KNOWN -> TankShape.Known(volumeLiters)
                 else -> error("Forme de bac inconnue : $shape")
             }
-        return Tank(TankId.of(id), FarmId.of(farmId), name, TankKind.of(kind), shape, volumeLiters)
+        return Tank(TankId.of(id), FarmId.of(farmId), name, TankType.of(type), shape, volumeLiters, FeedingMode.of(feedingMode))
     }
 }
 
@@ -55,31 +55,36 @@ private const val KNOWN = "known"
  */
 internal suspend fun WriteScope.insertTank(
     farmId: FarmId,
-    name: String,
-    kind: TankKind,
-    shape: TankShape,
+    draft: TankDraft,
 ): Tank {
-    val problems = TankRules.problems(name, shape)
+    val shape = draft.shape
+    val problems = TankRules.problems(draft.name, shape)
     if (problems.isNotEmpty()) throw InvalidTankException(problems)
-    val tank = Tank(TankId.new(), farmId, name.trim(), kind, shape, TankRules.liters(shape))
+    val tank = Tank(TankId.new(), farmId, draft.name.trim(), draft.type, shape, TankRules.liters(shape), draft.feedingMode)
+    val shapeCode =
+        when (shape) {
+            is TankShape.Rectangular -> RECTANGULAR
+            is TankShape.Round -> ROUND
+            is TankShape.Known -> KNOWN
+        }
+    val lengthCm = (shape as? TankShape.Rectangular)?.lengthCm
+    val widthCm = (shape as? TankShape.Rectangular)?.widthCm
+    val diameterCm = (shape as? TankShape.Round)?.diameterCm
+    val waterDepthCm = (shape as? TankShape.Rectangular)?.waterDepthCm ?: (shape as? TankShape.Round)?.waterDepthCm
     val stamp = stamp()
     tankWrites.insert(
         TankEntity(
             id = tank.id.value,
             farmId = farmId.value,
             name = tank.name,
-            kind = kind.code,
-            shape =
-                when (shape) {
-                    is TankShape.Rectangular -> RECTANGULAR
-                    is TankShape.Round -> ROUND
-                    is TankShape.Known -> KNOWN
-                },
-            lengthCm = (shape as? TankShape.Rectangular)?.lengthCm,
-            widthCm = (shape as? TankShape.Rectangular)?.widthCm,
-            diameterCm = (shape as? TankShape.Round)?.diameterCm,
-            waterDepthCm = (shape as? TankShape.Rectangular)?.waterDepthCm ?: (shape as? TankShape.Round)?.waterDepthCm,
+            type = tank.type.code,
+            shape = shapeCode,
+            lengthCm = lengthCm,
+            widthCm = widthCm,
+            diameterCm = diameterCm,
+            waterDepthCm = waterDepthCm,
             volumeLiters = tank.volumeLiters,
+            feedingMode = tank.feedingMode.code,
             recordedAt = stamp.recordedAt,
             seq = stamp.seq,
             deviceId = stamp.deviceId,
@@ -98,8 +103,14 @@ internal suspend fun WriteScope.insertTank(
                 put("v", TANK_PAYLOAD_VERSION)
                 put("farmId", farmId.value)
                 put("name", tank.name)
-                put("kind", kind.code)
+                put("type", tank.type.code)
+                put("shape", shapeCode)
+                put("lengthCm", lengthCm)
+                put("widthCm", widthCm)
+                put("diameterCm", diameterCm)
+                put("waterDepthCm", waterDepthCm)
                 put("volumeLiters", tank.volumeLiters)
+                put("feedingMode", tank.feedingMode.code)
                 put("seq", stamp.seq)
             },
     )

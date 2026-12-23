@@ -5,7 +5,8 @@ public data class Tank(
     val id: TankId,
     val farmId: FarmId,
     val name: String,
-    val kind: TankKind,
+    val type: TankType,
     val shape: TankShape,
     val volumeLiters: Long,
+    val feedingMode: FeedingMode,
 )

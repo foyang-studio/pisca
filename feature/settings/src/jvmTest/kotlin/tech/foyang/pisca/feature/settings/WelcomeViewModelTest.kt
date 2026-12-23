@@ -10,18 +10,18 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
 import tech.foyang.pisca.core.domain.farm.ActiveFarmState
+import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankProblem
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.CountryChoice
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.domain.welcome.SpeciesChoice
-import tech.foyang.pisca.core.domain.welcome.TankDraft
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
 import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
-import tech.foyang.pisca.core.model.TankKind
 import tech.foyang.pisca.core.model.TankShape
+import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.feature.settings.welcome.WelcomeViewModel
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -67,7 +67,7 @@ class WelcomeViewModelTest {
             },
             activeFarm = active,
         )
-    private val tank = TankDraft("Bac A", TankKind.Tarp, TankShape.Rectangular(200, 200, 100))
+    private val tank = TankDraft("Bac A", TankType.Tarp, TankShape.Rectangular(200, 200, 100))
 
     @BeforeTest
     fun main() {

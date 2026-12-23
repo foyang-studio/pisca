@@ -5,16 +5,20 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import tech.foyang.pisca.core.data.farm.DataStoreActiveFarm
+import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.domain.welcome.InvalidWelcomeException
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.StartDestination
-import tech.foyang.pisca.core.domain.welcome.TankDraft
 import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
-import tech.foyang.pisca.core.model.TankKind
+import tech.foyang.pisca.core.model.FeedingMode
 import tech.foyang.pisca.core.model.TankShape
+import tech.foyang.pisca.core.model.TankType
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -68,26 +72,32 @@ class WelcomeChainTest {
                 welcome(
                     incomplete.copy(
                         measuringBoxGrams = 180,
-                        tanks = listOf(TankDraft("Bac A", TankKind.Tarp, TankShape.Rectangular(200, 200, 100))),
+                        tanks = listOf(TankDraft("Bac A", TankType.Tarp, TankShape.Rectangular(200, 200, 100), FeedingMode.Calculated)),
                     ),
                 )
             assertEquals(StartDestination.Today(farm.id), start.destination.first { it is StartDestination.Today })
 
-            // 4. Ce que liront Aujourd'hui et les rations : la ferme, son espèce, sa boîte, son bac et son volume.
+            // 4. Ce que liront Aujourd'hui et les rations : la ferme, son espèce, sa boîte, son bac, son volume et son mode.
             val todayFarm = (start.destination.first() as StartDestination.Today).farmId
             val read = checkNotNull(base.farms.farm(todayFarm))
             assertEquals(listOf("Audrey Aqua Fish", "CM", "clarias-gariepinus"), listOf(read.name, read.countryCode, read.speciesId))
             assertEquals(180, read.measuringBoxGrams)
             assertEquals(true, read.cycleStarted)
-            assertEquals(listOf(4_000L), base.tanks.tanks(todayFarm).map { it.volumeLiters })
+            val tank = base.tanks.tanks(todayFarm).single()
+            assertEquals(TankType.Tarp, tank.type)
+            assertEquals(TankShape.Rectangular(200, 200, 100), tank.shape)
+            assertEquals(4_000L, tank.volumeLiters)
+            assertEquals(FeedingMode.Calculated, tank.feedingMode)
 
-            // 5. L'écriture a laissé ses lignes d'outbox : la ferme et le bac partiront au serveur.
+            // 5. L'outbox porte la ferme puis le bac entier : c'est ce que le serveur recevra (M6).
+            val outbox = base.db.outboxDao().forScope("farm:${todayFarm.value}")
+            assertEquals(listOf("farm", "tank"), outbox.map { it.entityType })
+            val sent = Json.parseToJsonElement(outbox.last().payload).jsonObject
             assertEquals(
-                listOf("farm", "tank"),
-                base.db
-                    .outboxDao()
-                    .forScope("farm:${todayFarm.value}")
-                    .map { it.entityType },
+                listOf("tarp", "rectangular", "200", "200", "100", "4000", "calculated"),
+                listOf("type", "shape", "lengthCm", "widthCm", "waterDepthCm", "volumeLiters", "feedingMode").map {
+                    sent.getValue(it).jsonPrimitive.content
+                },
             )
             job.cancelAndJoin()
 
