@@ -9,7 +9,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import tech.foyang.pisca.core.data.farm.DataStoreActiveFarm
+import tech.foyang.pisca.core.data.farm.RoomActiveFarm
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
@@ -21,35 +21,31 @@ import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
 import tech.foyang.pisca.core.model.FeedingMode
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
-import java.nio.file.Files
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /**
- * Le test de chaîne de M1 (tests.md §2.1) : base vide, fichier DataStore vide, aucune doublure. Les
+ * Le test de chaîne de M1 (tests.md §2.1) : base vide, aucune doublure. Les
  * vrais dépôts et les vrais cas d'usage, de l'accueil jusqu'à ce que lit l'écran suivant. Chaque
  * étape est vérifiée sur ce que lit l'étape d'après, jamais sur ce qu'elle vient d'écrire.
  */
 class WelcomeChainTest {
     private val base = TestBase()
-    private val directory = Files.createTempDirectory("chain").toFile()
 
-    @AfterTest
-    fun cleanUp() {
-        directory.deleteRecursively()
-    }
+    /** La ferme active comme l'app l'ouvre ; une nouvelle instance sur la même base simule une relance. */
+    private fun active(scope: CoroutineScope) = RoomActiveFarm(base.db, base.writer, scope)
 
     @Test
     fun `de la base vide a l'ecran Aujourd'hui, puis apres une relance`() =
         runTest {
             val job = Job()
             val scope = CoroutineScope(coroutineContext + job)
-            val active = DataStoreActiveFarm(DataStoreActiveFarm.store(directory.path, scope), base.farms, scope)
+            val active = active(scope)
             val start = ResolveStart(active, base.tanks)
-            val welcome = CompleteWelcome(base.setup, active)
+            val welcome = CompleteWelcome(base.setup)
 
             // 1. Base vide : la porte ouvre l'accueil, jamais Aujourd'hui (CA-01.5), et le splash n'a pas de nom (CA-00.1).
             assertEquals(StartDestination.Welcome, start.destination.first { it != StartDestination.Loading })
@@ -105,10 +101,10 @@ class WelcomeChainTest {
             )
             job.cancelAndJoin()
 
-            // 6. Relance : nouveau DataStore sur le même fichier, la porte rouvre Aujourd'hui sans accueil.
+            // 6. Relance : nouvelle ferme active sur la même base, la porte rouvre Aujourd'hui sans accueil.
             val again = Job()
             val relaunchScope = CoroutineScope(coroutineContext + again)
-            val relaunched = DataStoreActiveFarm(DataStoreActiveFarm.store(directory.path, relaunchScope), base.farms, relaunchScope)
+            val relaunched = active(relaunchScope)
             assertEquals(
                 StartDestination.Today(farm.id),
                 ResolveStart(relaunched, base.tanks).destination.first { it != StartDestination.Loading },
@@ -123,9 +119,9 @@ class WelcomeChainTest {
         runTest {
             val job = Job()
             val scope = CoroutineScope(coroutineContext + job)
-            val active = DataStoreActiveFarm(DataStoreActiveFarm.store(directory.path, scope), base.farms, scope)
+            val active = active(scope)
             val farm =
-                CompleteWelcome(base.setup, active)(
+                CompleteWelcome(base.setup)(
                     FarmDraft(
                         name = "   ",
                         countryCode = "CM",
@@ -155,8 +151,65 @@ class WelcomeChainTest {
 
             val again = Job()
             val relaunchScope = CoroutineScope(coroutineContext + again)
-            val relaunched = DataStoreActiveFarm(DataStoreActiveFarm.store(directory.path, relaunchScope), base.farms, relaunchScope)
+            val relaunched = active(relaunchScope)
             assertNull(ReadFarmName(relaunched, base.farms)())
             again.cancelAndJoin()
+        }
+
+    @Test
+    fun `un arret pendant l'accueil ne laisse pas de ferme orpheline, et le second accueil n'en cree qu'une`() =
+        runTest {
+            val job = Job()
+            val scope = CoroutineScope(coroutineContext + job)
+            val draft =
+                FarmDraft(
+                    name = "Audrey Aqua Fish",
+                    countryCode = "CM",
+                    timeZone = "Africa/Douala",
+                    speciesId = "clarias-gariepinus",
+                    cycleStarted = true,
+                    measuringBoxGrams = 180,
+                    tanks = listOf(TankDraft("Bac A", TankType.Tarp, TankShape.Known(4_000))),
+                )
+
+            // 1. Arrêt simulé entre l'écriture de la ferme et sa mise en ferme active : la ferme et le bac
+            //    sont déjà écrits dans la transaction quand l'activation échoue.
+            base.exec(
+                "CREATE TRIGGER arret_simule BEFORE UPDATE OF activeFarmId ON installation " +
+                    "BEGIN SELECT RAISE(ABORT, 'arrêt simulé'); END",
+            )
+            assertFails { CompleteWelcome(base.setup)(draft) }
+            base.exec("DROP TRIGGER arret_simule")
+            job.cancelAndJoin()
+
+            // 2. Redémarrage : rien n'est resté, ni ferme, ni bac, ni outbox ; la porte rouvre l'accueil.
+            val again = Job()
+            val relaunchScope = CoroutineScope(coroutineContext + again)
+            val relaunched = active(relaunchScope)
+            assertEquals(listOf(0L, 0L, 0L), listOf(base.count("farm"), base.count("tank"), base.count("outbox")))
+            assertEquals(
+                StartDestination.Welcome,
+                ResolveStart(relaunched, base.tanks).destination.first { it != StartDestination.Loading },
+            )
+
+            // 3. Le second accueil passe : une seule ferme, et c'est elle qui est active.
+            val farm = CompleteWelcome(base.setup)(draft)
+            assertEquals(listOf(farm.id), base.farms.farms().map { it.id })
+            assertEquals(farm.id, relaunched.current())
+            again.cancelAndJoin()
+
+            // 4. Arrêt juste après l'accueil, sans rien d'autre : au redémarrage, la même ferme seule, active.
+            val third = Job()
+            val thirdScope = CoroutineScope(coroutineContext + third)
+            val afterStop = active(thirdScope)
+            assertEquals(
+                StartDestination.Today(farm.id),
+                ResolveStart(afterStop, base.tanks).destination.first {
+                    it !=
+                        StartDestination.Loading
+                },
+            )
+            assertEquals(1L, base.count("farm"))
+            third.cancelAndJoin()
         }
 }

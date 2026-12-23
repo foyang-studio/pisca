@@ -7,7 +7,10 @@ import tech.foyang.pisca.core.domain.welcome.FarmSetup
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
 
-/** L'accueil enregistré en une transaction : la ferme, puis ses bacs, tout ou rien (CA-01.5). */
+/**
+ * L'accueil enregistré en une transaction : la ferme, ses bacs, puis la ferme active, tout ou rien
+ * (CA-01.5). Un arrêt pendant l'accueil ne laisse donc ni ferme orpheline, ni ferme active sans bac.
+ */
 public class RoomFarmSetup(
     private val writer: LocalWriter,
 ) : FarmSetup {
@@ -27,6 +30,7 @@ public class RoomFarmSetup(
                     ),
                 )
             draft.tanks.forEach { insertTank(farm.id, it) }
+            activateFarm(farm.id)
             farm
         }
     }

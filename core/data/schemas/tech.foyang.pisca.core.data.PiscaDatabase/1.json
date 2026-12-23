@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "cebb3ad9399ff8b25ad6a8b544679908",
+    "identityHash": "cb864294216dd9b3953d8364c7e5a42b",
     "entities": [
       {
         "tableName": "farm",
@@ -515,7 +515,7 @@
       },
       {
         "tableName": "installation",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `activeFarmId` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -528,6 +528,11 @@
             "columnName": "deviceId",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "activeFarmId",
+            "columnName": "activeFarmId",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -540,7 +545,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cebb3ad9399ff8b25ad6a8b544679908')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cb864294216dd9b3953d8364c7e5a42b')"
     ]
   }
 }

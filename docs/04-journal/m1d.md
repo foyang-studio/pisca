@@ -132,6 +132,39 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
   - **La limite de 60 caractères vient de moi.** Le modèle de données ne fixe aucune longueur. Elle laisse un nom de raison sociale entier, et tient en deux lignes sur le splash avant l'ellipse (identite.md).
   - **Le nom manquera au reçu.** Le pack CM rend `farm_name` obligatoire sur un reçu (`receipt.fields.required`). CA-51.7, ajouté au PRD, oblige le parcours du reçu (M3) à le demander avant d'émettre.
 
+## 8. Premiers constats de la Revue sur la #20
+**1. La ferme orpheline.**
+- **Le défaut :** la ferme était écrite dans Room, puis rendue active dans DataStore. Un arrêt entre les deux laissait une ferme créée mais pas active, et l'accueil en créait une seconde au redémarrage.
+- **La correction :** la ferme active vit désormais dans la base, colonne `installation.activeFarmId`.
+  - La table `installation` est propre à l'appareil, donc sans `farmId` ; c'est une exception déjà admise.
+  - `RoomFarmSetup` écrit la ferme, ses bacs et la ferme active dans une seule transaction.
+  - « Accueil terminé » n'est pas une colonne à part : c'est une ferme active qui a au moins un bac (`ResolveStart`), et ces trois éléments sont écrits ensemble.
+- **Écart avec la demande de la Coordination :** je n'ai pas gardé DataStore comme cache.
+  - Chaque lecture vérifie dans la base que la ferme existe encore (ferme purgée), donc un cache n'épargnerait aucune lecture.
+  - Il serait aussi une seconde source à tenir d'accord.
+  - `DataStoreActiveFarm` est remplacé par `RoomActiveFarm`, et l'ADR-015 §1 porte la note d'écart.
+  - Aucune version n'a été remise : aucun fichier `active_farm.preferences_pb` n'existe à migrer.
+- **Lecture séparée de l'écriture :** l'activation passe par `WriteScope.activateFarm`, sans ligne d'outbox, car c'est un état de l'appareil qui ne part pas au serveur. La lecture passe par un DAO de lecture à part, `ActiveFarmDao`.
+  - La garde `DataRulesTest` avait refusé une première version, où `RoomActiveFarm` lisait par `DeviceDao`, qui est un DAO d'écriture.
+- **Le test de chaîne :**
+  - Un déclencheur SQLite fait échouer l'activation, après l'écriture de la ferme et du bac, dans la même transaction.
+  - Au redémarrage, il n'y a ni ferme, ni bac, ni outbox, et la porte rouvre l'accueil.
+  - Le second accueil crée **une** ferme, qui est active.
+  - Après un arrêt juste après l'accueil, la même ferme seule s'ouvre sur Aujourd'hui.
+- **La violation volontaire :** j'ai remis l'activation dans une seconde écriture, séparée. Le test échoue alors : « expected [0, 0, 0] but was [1, 1, 2] » (ferme orpheline, son bac et 2 lignes d'outbox). Le code a ensuite été restauré.
+
+**2. Un enregistrement raté laissait l'écran bloqué.**
+- `WelcomeUiState.saveFailed` passe à vrai, les réponses restent, et un nouvel appel à `submit()` réessaie.
+- La panne est remise à `onSaveFailure`, que l'app reliera au journal de plantage local. Elle n'est donc pas perdue, comme detekt l'exigeait (`SwallowedException`).
+- La capture générique porte une suppression motivée : les types d'erreur du stockage vivent dans `core:data`. L'annulation de la coroutine est relancée.
+- Le message et le bouton « Réessayer » sont dans les ressources.
+- Un test joue une panne, puis vérifie que le second essai réussit.
+
+**3. La boîte de mesure reste une colonne de `farm`.**
+- Le modèle de données (conception-produit §3 et §7) n'en fait pas une entité : c'est une unité réglée, « 1 boîte = 180 g ».
+- US-03 parle d'une seule boîte par ferme.
+- Si une boîte par granulé devenait nécessaire (180 g de 6 mm ne pèsent pas autant que 180 g de 2 mm), il faudrait une table. Aucun document ne le demande aujourd'hui.
+
 ## Non vérifié à ce stade
 - La règle « chaque article cite au moins un écran » (tests.md §2.2) n'est **pas encore appliquée**. Les routes de l'accueil, des paramètres, de la recherche et de l'aide n'existent pas encore : elles arrivent avec leurs écrans, après M1c. Seul l'article Aujourd'hui cite un écran. La règle sera activée avec les routes.
 - `feature:help` n'est encore importé par aucun module : `composeApp` le branchera avec les écrans.
@@ -144,3 +177,5 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - Le mode d'alimentation par bac (CA-20b.1) est enregistré et relu, mais le défaut « À satiété » est écrit dans `TankDraft` au lieu d'être lu dans `meals.defaultMode` du pack. Les horaires préréglés (CA-20b.2) arrivent en M2.
 - Le nom de la ferme n'a ni écran ni paramètre de ferme pour l'ajouter plus tard : les deux arrivent avec les écrans.
 - Les ViewModels ne sont pas encore dans le graphe Koin : ils y entreront avec les écrans.
+- L'arrêt est simulé par une transaction qui échoue, sur une base en mémoire : la mort réelle du processus, sur un fichier de base et sur appareil, n'est pas jouée.
+- `onSaveFailure` n'est relié à rien tant que les ViewModels ne sont pas dans Koin.

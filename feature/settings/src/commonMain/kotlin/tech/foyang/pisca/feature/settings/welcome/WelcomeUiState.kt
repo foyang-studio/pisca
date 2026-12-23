@@ -13,6 +13,7 @@ import tech.foyang.pisca.core.model.FarmId
  * ferme est facultatif et commence vide : il n'a pas de réponse par défaut.
  *
  * @property problems ce qu'il reste à corriger, rempli seulement après une tentative de [WelcomeViewModel.submit].
+ * @property saveFailed l'enregistrement a échoué ; les réponses restent, et l'écran propose de réessayer.
  * @property completed la ferme créée : l'écran passe alors à Aujourd'hui.
  */
 public data class WelcomeUiState(
@@ -27,6 +28,7 @@ public data class WelcomeUiState(
     val tanks: List<TankDraft> = emptyList(),
     val problems: List<WelcomeProblem> = emptyList(),
     val saving: Boolean = false,
+    val saveFailed: Boolean = false,
     val completed: FarmId? = null,
 ) {
     val loaded: Boolean get() = countryCode != null && speciesId != null

@@ -2,14 +2,10 @@ package tech.foyang.pisca.feature.settings
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import tech.foyang.pisca.core.domain.farm.ActiveFarm
-import tech.foyang.pisca.core.domain.farm.ActiveFarmState
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankProblem
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
@@ -47,25 +43,20 @@ class WelcomeViewModelTest {
             override suspend fun species() = listOf(clarias, hybrid)
         }
     private val saved = mutableListOf<FarmDraft>()
-    private val selected = mutableListOf<FarmId>()
     private val farmId = FarmId.new()
-    private val active =
-        object : ActiveFarm {
-            override val state: StateFlow<ActiveFarmState> = MutableStateFlow(ActiveFarmState.None)
 
-            override suspend fun current(): FarmId? = selected.lastOrNull()
-
-            override suspend fun select(farmId: FarmId) {
-                selected += farmId
-            }
-        }
+    /** Pannes à jouer avant de réussir : une panne du stockage, telle que `core:data` la lèverait. */
+    private var failuresLeft = 0
     private val complete =
         CompleteWelcome(
             setup = { draft ->
-                saved += draft.also { }
+                if (failuresLeft > 0) {
+                    failuresLeft--
+                    error("disque plein")
+                }
+                saved += draft
                 Farm(farmId, draft.name, draft.countryCode, draft.timeZone, draft.speciesId)
             },
-            activeFarm = active,
         )
     private val tank = TankDraft("Bac A", TankType.Tarp, TankShape.Rectangular(200, 200, 100))
 
@@ -135,7 +126,7 @@ class WelcomeViewModelTest {
         }
 
     @Test
-    fun `l'accueil complet enregistre une fois et rend la ferme active`() =
+    fun `l'accueil complet est enregistre une fois`() =
         runTest {
             val vm = WelcomeViewModel(catalog, complete)
             vm.setFarmName("  Audrey Aqua Fish ")
@@ -145,7 +136,6 @@ class WelcomeViewModelTest {
             vm.submit()
 
             assertEquals(farmId, vm.state.value.completed)
-            assertEquals(listOf(farmId), selected)
             assertEquals(
                 listOf(FarmDraft("Audrey Aqua Fish", "CM", "Africa/Douala", "clarias-gariepinus", true, 180, listOf(tank))),
                 saved,
@@ -162,5 +152,28 @@ class WelcomeViewModelTest {
 
             assertEquals(farmId, vm.state.value.completed)
             assertNull(saved.single().name)
+        }
+
+    @Test
+    fun `un enregistrement rate ne bloque pas l'ecran, et un second essai passe`() =
+        runTest {
+            val reported = mutableListOf<Throwable>()
+            val vm = WelcomeViewModel(catalog, complete, onSaveFailure = { reported += it })
+            vm.addTank(tank)
+            failuresLeft = 1
+
+            vm.submit()
+            val failed = vm.state.value
+            assertTrue(failed.saveFailed)
+            assertFalse(failed.saving)
+            assertNull(failed.completed)
+            assertEquals(listOf(tank), failed.tanks)
+            assertTrue(saved.isEmpty())
+            assertEquals(listOf("disque plein"), reported.map { it.message })
+
+            vm.submit()
+            assertFalse(vm.state.value.saveFailed)
+            assertEquals(farmId, vm.state.value.completed)
+            assertEquals(1, saved.size)
         }
 }

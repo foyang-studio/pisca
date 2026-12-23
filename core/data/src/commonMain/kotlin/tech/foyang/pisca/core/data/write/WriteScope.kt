@@ -7,6 +7,7 @@ import tech.foyang.pisca.core.data.dao.PartyWriteDao
 import tech.foyang.pisca.core.data.dao.TankWriteDao
 import tech.foyang.pisca.core.data.entity.LocalSequenceEntity
 import tech.foyang.pisca.core.data.entity.OutboxEntity
+import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.PiscaId
 import tech.foyang.pisca.core.model.RecordSource
 import kotlin.time.Instant
@@ -35,6 +36,15 @@ public class WriteScope internal constructor(
 
     public val tankWrites: TankWriteDao
         get() = db.tankWriteDao().also { wrote = true }
+
+    /**
+     * Rend [farmId] active, dans la transaction de l'appelant. C'est un état de l'appareil, qui ne part
+     * pas au serveur : aucune ligne d'outbox. L'installation existe déjà, [LocalWriter] l'a créée en
+     * ouvrant la transaction.
+     */
+    public suspend fun activateFarm(farmId: FarmId) {
+        db.deviceDao().activate(farmId.value)
+    }
 
     /** Colonnes communes ; `seq` est incrémenté dans la transaction et ne recule jamais. */
     public suspend fun stamp(source: RecordSource = RecordSource.Entry): Stamp =

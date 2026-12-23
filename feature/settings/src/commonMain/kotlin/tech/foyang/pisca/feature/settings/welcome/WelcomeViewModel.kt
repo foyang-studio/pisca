@@ -2,6 +2,7 @@ package tech.foyang.pisca.feature.settings.welcome
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,6 +13,7 @@ import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
+import tech.foyang.pisca.core.model.Farm
 
 /**
  * L'accueil de configuration (E1). Il ne calcule rien : les règles sont dans [CompleteWelcome] (R5).
@@ -20,6 +22,8 @@ import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
 public class WelcomeViewModel(
     private val catalog: WelcomeCatalog,
     private val completeWelcome: CompleteWelcome,
+    /** Reçoit la panne d'un enregistrement raté, pour le journal de plantage local (ENF-7). */
+    private val onSaveFailure: (Throwable) -> Unit = {},
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(WelcomeUiState())
     public val state: StateFlow<WelcomeUiState> = mutableState.asStateFlow()
@@ -73,7 +77,11 @@ public class WelcomeViewModel(
 
     public fun removeTank(index: Int): Unit = edit { state -> state.copy(tanks = state.tanks.filterIndexed { i, _ -> i != index }) }
 
-    /** Enregistre l'accueil, ou montre ce qu'il faut corriger ; rien n'est écrit tant qu'un problème reste. */
+    /**
+     * Enregistre l'accueil, ou montre ce qu'il faut corriger ; rien n'est écrit tant qu'un problème
+     * reste. Si l'enregistrement échoue, [WelcomeUiState.saveFailed] passe à vrai et les réponses
+     * restent : un nouvel appel réessaie. L'écriture est une seule transaction, donc rien n'est resté.
+     */
     public fun submit() {
         val current = mutableState.value
         val draft = current.toDraft() ?: return
@@ -83,10 +91,10 @@ public class WelcomeViewModel(
             mutableState.update { it.copy(problems = problems) }
             return
         }
-        mutableState.update { it.copy(problems = emptyList(), saving = true) }
+        mutableState.update { it.copy(problems = emptyList(), saving = true, saveFailed = false) }
         viewModelScope.launch {
-            val farm = completeWelcome(draft)
-            mutableState.update { it.copy(saving = false, completed = farm.id) }
+            val farm = completeWelcome.saveOrNull(draft, onSaveFailure)
+            mutableState.update { it.copy(saving = false, saveFailed = farm == null, completed = farm?.id) }
         }
     }
 
@@ -116,3 +124,23 @@ public class WelcomeViewModel(
         }
     }
 }
+
+/**
+ * L'accueil enregistré, ou `null` s'il a échoué. Toute panne du stockage est rattrapée : ses types
+ * vivent dans `core:data`, que ce module ne voit pas, et l'écran doit rester utilisable pour
+ * réessayer. La panne n'est pas perdue, elle part à [onFailure] ; l'annulation de la coroutine, elle,
+ * n'est jamais rattrapée.
+ */
+@Suppress("TooGenericExceptionCaught")
+private suspend fun CompleteWelcome.saveOrNull(
+    draft: FarmDraft,
+    onFailure: (Throwable) -> Unit,
+): Farm? =
+    try {
+        invoke(draft)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        onFailure(failure)
+        null
+    }

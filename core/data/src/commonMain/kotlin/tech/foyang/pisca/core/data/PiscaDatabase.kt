@@ -3,6 +3,7 @@ package tech.foyang.pisca.core.data
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
+import tech.foyang.pisca.core.data.dao.ActiveFarmDao
 import tech.foyang.pisca.core.data.dao.DeviceDao
 import tech.foyang.pisca.core.data.dao.FarmDao
 import tech.foyang.pisca.core.data.dao.FarmWriteDao
@@ -47,6 +48,8 @@ public abstract class PiscaDatabase : RoomDatabase() {
     public abstract fun tankDao(): TankDao
 
     public abstract fun outboxDao(): OutboxDao
+
+    public abstract fun activeFarmDao(): ActiveFarmDao
 
     // Écritures : joignables seulement depuis le paquet `write` et la purge (garde DataRulesTest).
     public abstract fun farmWriteDao(): FarmWriteDao
