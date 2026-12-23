@@ -87,4 +87,23 @@ class OpeningTimelineTest {
         assertTrue(Easings.fastSpatial.settleMillis in 100.0..600.0)
         assertTrue(Easings.slowEffects(0.5f) in 0f..1f)
     }
+
+    @Test
+    fun `le sonar ne se dessine pas pendant un dévoilement à l'heure`() {
+        val frame = long.frameAt(now = 1_290, dataReadyAt = 700)
+        assertTrue(frame.isRevealing)
+        assertNull(frame.holdMillis)
+    }
+
+    @Test
+    fun `le sonar s'arrête quand le dévoilement des données lentes commence`() {
+        assertEquals(620, long.frameAt(now = 1_800, dataReadyAt = null).holdMillis)
+        assertNull(long.frameAt(now = 2_050, dataReadyAt = 2_000).holdMillis)
+    }
+
+    @Test
+    fun `un toucher tardif ne retarde jamais le dévoilement`() {
+        assertEquals(1_180, long.revealAt(dataReadyAt = 700, tapAt = 1_300))
+        assertEquals(2_000, long.revealAt(dataReadyAt = 2_000, tapAt = 2_500))
+    }
 }

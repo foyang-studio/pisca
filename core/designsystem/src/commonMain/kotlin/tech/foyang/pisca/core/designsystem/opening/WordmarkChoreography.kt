@@ -1,10 +1,10 @@
 package tech.foyang.pisca.core.designsystem.opening
 
 import tech.foyang.pisca.core.designsystem.opening.GoutteChoreography.Companion.HALF
-import tech.foyang.pisca.core.designsystem.opening.GoutteChoreography.Companion.LAND
 import tech.foyang.pisca.core.designsystem.opening.GoutteChoreography.Companion.TAU
 import tech.foyang.pisca.core.designsystem.opening.GoutteChoreography.Companion.seg
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens
+import tech.foyang.pisca.core.designsystem.tokens.MotionTokens.Goutte
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.sin
@@ -37,13 +37,13 @@ internal class WordmarkChoreography(
     fun detailsAlpha(u: Float): Float = Easings.defaultEffects(detailsProgress(u))
 
     /** Le nom de la ferme et la version : décalage vertical, en part de la montée du splash. */
-    fun detailsOffset(u: Float): Float = (1 - Easings.standardDefaultSpatial(detailsProgress(u))) * HALF
+    fun detailsOffset(u: Float): Float = (1 - Easings.standardDefaultSpatial(detailsProgress(u))) * Goutte.DETAILS_RISE
 
     private fun letterProgress(
         u: Float,
         j: Int,
     ): Float {
-        val start = if (short) SHORT_LETTERS else LETTERS
+        val start = if (short) Goutte.SHORT_LETTERS else Goutte.LETTERS
         val stagger = if (short) 0f else MotionTokens.Splash.LETTER_STAGGER_MS / span
         val duration = Easings.fastSpatial.settleMillis.toFloat() / span
         val total = stagger * (letterCount - 1) + duration
@@ -55,23 +55,25 @@ internal class WordmarkChoreography(
         u: Float,
         j: Int,
     ): Float {
-        val q = if (short) 0f else seg(u, LAND, min(1f, LAND + DIP_LENGTH))
-        return if (q <= 0f || q >= 1f) 0f else DIP_DEPTH * sin(q * TAU) * (1 - q) / (1 + abs(j - dotIndex))
+        val q = if (short) 0f else seg(u, Goutte.LAND, min(1f, Goutte.LAND + Goutte.DIP_LENGTH))
+        return if (q <= 0f || q >= 1f) 0f else Goutte.DIP_DEPTH * sin(q * TAU) * (1 - q) / (1 + abs(j - dotIndex))
     }
 
     private fun detailsProgress(u: Float): Float {
-        val start = if (short) SHORT_DETAILS else min(DETAILS_LATEST, LETTERS + MotionTokens.Splash.SIGNATURE_DELAY_MS / span)
+        val start =
+            if (short) {
+                Goutte.SHORT_DETAILS
+            } else {
+                min(
+                    Goutte.DETAILS_LATEST,
+                    Goutte.LETTERS + MotionTokens.Splash.SIGNATURE_DELAY_MS / span,
+                )
+            }
         val length = Easings.defaultEffects.settleMillis.toFloat() / span * (if (short) HALF else 1f)
         return seg(u, start, min(1f, start + length))
     }
 
     private companion object {
         const val EPSILON = 1e-6f
-        const val LETTERS = 0.36f
-        const val SHORT_LETTERS = 0.1f
-        const val SHORT_DETAILS = 0.3f
-        const val DETAILS_LATEST = 0.85f
-        const val DIP_LENGTH = 0.16f
-        const val DIP_DEPTH = 0.3f
     }
 }

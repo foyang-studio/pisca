@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -35,6 +37,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -43,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.BrandColorTokens
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens
+import tech.foyang.pisca.core.designsystem.tokens.MotionTokens.Goutte
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.designsystem.type.rememberWordmarkFamily
@@ -50,7 +54,8 @@ import tech.foyang.pisca.core.designsystem.type.rememberWordmarkFamily
 /**
  * L'écran d'ouverture, second étage (ADR-004, identite.md §5) : concept A « Goutte ». Il ne lit aucune
  * horloge : [frame] et [timeMillis] viennent de l'hôte, qui lit celle du processus. Chaque image est donc une
- * fonction du temps, ce que les tests d'image exploitent. Il se pose par-dessus Aujourd'hui, qu'il découvre
+ * fonction du temps, ce que les tests d'image exploitent. Les deux sont lus au dessin seulement, jamais en
+ * composition : une image nouvelle ne recompose rien, elle redessine. Il se pose par-dessus Aujourd'hui, qu'il découvre
  * par un cercle parti du point du i (ou un fondu, en mouvement réduit et en lancement direct).
  *
  * Il n'écrit aucun texte à lui : le logotype, la signature et la version lui sont donnés.
@@ -63,8 +68,8 @@ import tech.foyang.pisca.core.designsystem.type.rememberWordmarkFamily
 @Composable
 public fun OpeningScreen(
     timeline: OpeningTimeline,
-    frame: OpeningFrame,
-    timeMillis: Long,
+    frame: () -> OpeningFrame,
+    timeMillis: () -> Long,
     wordmark: String,
     dotIndex: Int,
     farmName: String,
@@ -75,7 +80,6 @@ public fun OpeningScreen(
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (frame.isDone) return
     val letters = remember(wordmark) { wordmark.map { it.toString() } }
     val choreography =
         remember(timeline, dotIndex, letters.size) {
@@ -83,14 +87,15 @@ public fun OpeningScreen(
         }
     val places = remember { Places() }
     val density = LocalDensity.current
-    // Sous le dévoilement, l'ouverture vit encore, mais dans sa composition finale.
-    val beat = Beat(frame.scene, choreography, if (frame.isRevealing) 1f else frame.progress, MotionTokens.Splash.rise.toPx(density))
+    val risePx = MotionTokens.Splash.rise.toPx(density)
+    val beat = remember(choreography, frame, risePx) { Beat(frame, choreography, risePx) }
+    val currentTap by rememberUpdatedState(onTap)
     BoxWithConstraints(
         modifier =
             modifier
                 .fillMaxSize()
                 .reveal(frame, places)
-                .then(if (frame.isRevealing) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { onTap() } })
+                .pointerInput(Unit) { detectTapGestures { if (!frame().isRevealing) currentTap() } }
                 .clearAndSetSemantics {
                     this.contentDescription = contentDescription
                     role = Role.Image
@@ -108,7 +113,7 @@ public fun OpeningScreen(
                     } else if (beat.scene == OpeningScene.Static) {
                         still(anchors)
                     } else {
-                        play(choreography, anchors.lifted(beat.letterLift(dotIndex)), beat.u, timeMillis, frame.holdMillis)
+                        play(choreography, anchors.lifted(beat.letterLift(dotIndex)), beat.u, timeMillis(), frame().holdMillis)
                     }
                 }
             },
@@ -166,6 +171,7 @@ private fun OpeningWordmark(
                 textAlign = TextAlign.Center,
                 minLines = 1,
                 maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -213,30 +219,38 @@ private fun OpeningFoot(
  * la découpe laisse voir l'écran du dessous.
  */
 private fun Modifier.reveal(
-    frame: OpeningFrame,
+    frame: () -> OpeningFrame,
     places: Places,
-): Modifier {
-    val revealing = frame.revealProgress ?: 0f
-    return graphicsLayer {
+): Modifier =
+    graphicsLayer {
         compositingStrategy = CompositingStrategy.Offscreen
-        alpha = if (frame.reveal == OpeningReveal.Fade) 1 - Easings.defaultEffects(revealing) else 1f
+        val now = frame()
+        alpha = if (now.reveal == OpeningReveal.Fade) 1 - Easings.defaultEffects(now.revealProgress ?: 0f) else 1f
     }.drawWithContent {
         drawContent()
+        val now = frame()
+        val revealing = now.revealProgress ?: 0f
         val dot = places.anchors(MotionTokens.Splash.mark.toPx())?.dot
-        if (frame.reveal == OpeningReveal.Circle && revealing > 0f && dot != null) {
+        if (now.reveal == OpeningReveal.Circle && revealing > 0f && dot != null) {
             val radius = size.farthestCorner(dot) * Easings.standardDefaultSpatial(revealing)
             drawCircle(Cutout, radius, dot, blendMode = BlendMode.Clear)
         }
     }.onPlaced { places.root = it }
-}
 
-/** Une image de la chorégraphie : la scène, l'avancement [u] et la montée des lettres en pixels. */
+/**
+ * La chorégraphie lue à l'image courante : la scène et l'avancement [u], tirés de [frame] au moment du
+ * dessin, et la montée des lettres en pixels.
+ */
 private class Beat(
-    val scene: OpeningScene,
+    private val frame: () -> OpeningFrame,
     val choreography: GoutteChoreography,
-    val u: Float,
     val risePx: Float,
 ) {
+    val scene: OpeningScene get() = frame().scene
+
+    /** Sous le dévoilement, l'ouverture vit encore, mais dans sa composition finale. */
+    val u: Float get() = frame().let { if (it.isRevealing) 1f else it.progress }
+
     fun letterLift(index: Int): Float = choreography.wordmark.letterOffset(u, index) * risePx
 
     /** Une lettre du logotype ; la composition fixe garde tout visible, à sa place. */
@@ -244,6 +258,7 @@ private class Beat(
         layer: GraphicsLayerScope,
         index: Int,
     ) {
+        val scene = scene
         if (scene == OpeningScene.System) layer.alpha = 0f
         if (scene == OpeningScene.Animated) {
             layer.alpha = choreography.wordmark.letterAlpha(u, index)
@@ -253,6 +268,7 @@ private class Beat(
 
     /** Le nom de la ferme et la version : absents du splash système, ils arrivent après le logotype. */
     fun details(layer: GraphicsLayerScope) {
+        val scene = scene
         if (scene == OpeningScene.System) layer.alpha = 0f
         if (scene == OpeningScene.Animated) {
             layer.alpha = choreography.wordmark.detailsAlpha(u)
@@ -295,14 +311,8 @@ private class Places {
         return OpeningAnchors(
             slot = Offset(slotAt.x + slot.size.width / 2f, slotAt.y + slot.size.height / 2f),
             slotDiameter = slotDiameter,
-            dot = Offset(letterAt.x + letter.size.width / 2f, letterAt.y + fontPx * DOT_HEIGHT),
-            dotSize = fontPx * DOT_SIZE,
+            dot = Offset(letterAt.x + letter.size.width / 2f, letterAt.y + fontPx * Goutte.DOT_HEIGHT),
+            dotSize = fontPx * Goutte.DOT_SIZE,
         )
-    }
-
-    private companion object {
-        /** La goutte, en part du corps du logotype : sa hauteur sur la ligne et son côté (identite.md §3). */
-        const val DOT_HEIGHT = 0.12f
-        const val DOT_SIZE = 0.2f
     }
 }

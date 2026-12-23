@@ -27,19 +27,17 @@ public class OpeningTimeline(
     internal val span: Long = (showEndMillis - relayMillis).coerceAtLeast(0)
 
     /**
-     * L'instant du dévoilement : `max(plafond − dévoilement, données prêtes)`, ou dès un toucher si les
-     * données sont prêtes. Nul tant que les données ne le sont pas.
+     * L'instant du dévoilement : `max(plafond − dévoilement, données prêtes)`. Un toucher ne peut que
+     * l'avancer, jamais avant les données ni le relais. Nul tant que les données ne sont pas prêtes.
      */
     public fun revealAt(
         dataReadyAt: Long?,
         tapAt: Long?,
     ): Long? {
         if (dataReadyAt == null) return null
-        return when {
-            version == OpeningVersion.None || version == OpeningVersion.Static -> maxOf(relayMillis, dataReadyAt)
-            tapAt != null -> maxOf(tapAt, dataReadyAt, relayMillis)
-            else -> maxOf(showEndMillis, dataReadyAt, relayMillis)
-        }
+        val played = version == OpeningVersion.Long || version == OpeningVersion.Short
+        val natural = if (played) maxOf(showEndMillis, dataReadyAt, relayMillis) else maxOf(relayMillis, dataReadyAt)
+        return if (tapAt == null || !played) natural else minOf(natural, maxOf(tapAt, dataReadyAt, relayMillis))
     }
 
     /** L'image à l'instant [now] de l'horloge du processus. */
@@ -58,7 +56,8 @@ public class OpeningTimeline(
             }
         // S'il reste moins que la durée du dévoilement, on passe à la composition finale sans animer.
         val progress = if (span == 0L) 1f else ((now - relayMillis).toFloat() / span).coerceIn(0f, 1f)
-        val holding = scene == OpeningScene.Animated && now >= showEndMillis
+        // Le sonar dit « j'attends les données » : il se tait dès que le dévoilement commence.
+        val holding = scene == OpeningScene.Animated && now >= showEndMillis && (reveal == null || now < reveal)
         return OpeningFrame(
             scene = scene,
             progress = if (scene == OpeningScene.Animated) progress else 1f,

@@ -64,6 +64,7 @@ internal fun OpeningPreview(
     @PreviewParameter(OpeningMomentProvider::class) moment: OpeningMoment,
 ) {
     val timeline = OpeningTimeline(moment.version, moment.relayMillis)
+    val frame = timeline.frameAt(moment.now, moment.dataReadyAt)
     ConfiguredPiscaTheme(
         palette = PiscaPalette.Default,
         typePairing = PiscaTypePairing.Default,
@@ -76,8 +77,8 @@ internal fun OpeningPreview(
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
             OpeningScreen(
                 timeline = timeline,
-                frame = timeline.frameAt(moment.now, moment.dataReadyAt),
-                timeMillis = moment.now,
+                frame = { frame },
+                timeMillis = { moment.now },
                 wordmark = "pısca",
                 dotIndex = 1,
                 farmName = if (moment.firstLaunch) "" else "Audrey Aqua Fish",

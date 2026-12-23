@@ -2,10 +2,13 @@ package tech.foyang.pisca.core.ui.opening
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
@@ -52,28 +55,41 @@ internal fun Opening(
     modifier: Modifier,
     clock: () -> Long,
 ) {
+    // L'état survit à la recréation de l'activité (rotation, passage clair/sombre) : l'ouverture reprend où
+    // elle en était, et ne rejoue jamais une fois finie. Après la mort du processus, l'horloge repart de 0 :
+    // un relais sauvé plus tard que maintenant est alors ignoré.
+    var done by rememberSaveable { mutableStateOf(false) }
+    if (done) return
     val reduced = PiscaTheme.motion.reduced
+    var relay by rememberSaveable { mutableStateOf<Long?>(null) }
     val timeline =
         remember(version, reduced) {
             val played = if (reduced && version != OpeningVersion.None) OpeningVersion.Static else version
-            OpeningTimeline(played, relayMillis = clock())
+            val start = clock()
+            val kept = relay?.takeIf { it <= start } ?: start
+            relay = kept
+            OpeningTimeline(played, relayMillis = kept)
         }
-    var now by remember { mutableLongStateOf(timeline.relayMillis) }
-    var readyAt by remember { mutableStateOf<Long?>(null) }
-    var tapAt by remember { mutableStateOf<Long?>(null) }
+    var now by remember { mutableLongStateOf(clock()) }
+    var readyAt by rememberSaveable { mutableStateOf<Long?>(null) }
+    var tapAt by rememberSaveable { mutableStateOf<Long?>(null) }
     LaunchedEffect(dataReady) {
         if (dataReady && readyAt == null) readyAt = clock()
     }
-    val frame = timeline.frameAt(now, readyAt, tapAt)
-    if (frame.isDone) return
+    // Seule la fin se lit en composition ; chaque image ne fait que redessiner l'écran d'ouverture.
+    val finished by remember(timeline) { derivedStateOf { timeline.frameAt(now, readyAt, tapAt).isDone } }
+    if (finished) {
+        SideEffect { done = true }
+        return
+    }
     LaunchedEffect(timeline) {
         while (true) withFrameMillis { now = clock() }
     }
     val wordmark = stringResource(Res.string.opening_wordmark)
     OpeningScreen(
         timeline = timeline,
-        frame = frame,
-        timeMillis = now,
+        frame = { timeline.frameAt(now, readyAt, tapAt) },
+        timeMillis = { now },
         wordmark = wordmark,
         dotIndex = wordmark.indexOf(DOTLESS_I).coerceAtLeast(0),
         farmName = farmName,

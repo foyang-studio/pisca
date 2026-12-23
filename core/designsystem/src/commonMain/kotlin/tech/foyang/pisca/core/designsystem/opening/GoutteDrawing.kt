@@ -6,30 +6,23 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.unit.IntSize
 import tech.foyang.pisca.core.designsystem.opening.GoutteChoreography.Companion.lerp
 import tech.foyang.pisca.core.designsystem.tokens.BrandColorTokens
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens
+import tech.foyang.pisca.core.designsystem.tokens.MotionTokens.Goutte
 import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -54,17 +47,39 @@ internal class GoutteDrawing(
     val size: Size,
     val iconPx: Float,
 ) {
-    private val unit = iconPx / ICON_UNITS
+    private val unit = iconPx / Goutte.ICON_UNITS
     private val center = Offset(size.width / 2, size.height / 2)
     private val diagonal = hypot(size.width, size.height)
     private val bubbles = seedBubbles(size, iconPx, unit)
-    private val causticsSize =
-        IntSize(
-            ceil(size.width / (unit * CAUSTIC_CELL_UNITS)).toInt().coerceAtLeast(1),
-            ceil(size.height / (unit * CAUSTIC_CELL_UNITS)).toInt().coerceAtLeast(1),
-        )
-    private val causticsImage by lazy { ImageBitmap(causticsSize.width, causticsSize.height) }
-    private val causticsScope = CanvasDrawScope()
+    private val caustics = Caustics(size, unit)
+
+    // Ce qui se dessine à chaque image est construit ici, une fois par taille d'écran (identite.md §5.5).
+    private val bubbleStroke = Stroke(unit * Goutte.BUBBLE_STROKE)
+    private val ringStroke = Stroke(unit * Goutte.RING_STROKE)
+    private val ringInnerStroke = Stroke(unit * Goutte.RING_INNER_STROKE)
+
+    /** L'éclat, sur un rayon de 1 : chaque image ne fait que le placer, l'agrandir et varier son opacité. */
+    private val glintBrush = Brush.radialGradient(listOf(BrandColorTokens.gold, BrandColorTokens.gold.copy(alpha = 0f)), Offset.Zero, 1f)
+
+    /** Le point du i, de côté 1, pointe en bas une fois pivoté. */
+    private val dropPath =
+        Path().apply {
+            addRoundRect(
+                RoundRect(
+                    left = -HALF,
+                    top = -HALF,
+                    right = HALF,
+                    bottom = HALF,
+                    topLeftCornerRadius = CornerRadius(HALF),
+                    topRightCornerRadius = CornerRadius(HALF),
+                    bottomRightCornerRadius = CornerRadius(HALF),
+                    bottomLeftCornerRadius = CornerRadius.Zero,
+                ),
+            )
+        }
+
+    /** Les caustiques se sont éteintes : l'appareil a perdu des images. */
+    val causticsDropped: Boolean get() = caustics.dropped
 
     /** L'image du splash système : fond uni, icône au centre. */
     fun DrawScope.system() {
@@ -91,12 +106,13 @@ internal class GoutteDrawing(
         timeMillis: Long,
         holdMillis: Long?,
     ) {
+        caustics.watch(timeMillis)
         background(choreography.glow(u))
-        caustics(timeMillis, choreography.caustics(u))
+        with(caustics) { draw(timeMillis, choreography.caustics(u), frozen = holdMillis != null) }
         bubbles(timeMillis, choreography.bubbles(u))
         choreography.rings(u).forEach { p ->
             if (p > 0f && p < 1f) {
-                ring(center, lerp(iconPx / 2, diagonal * RING_REACH, Easings.slowEffects(p)), RING_ALPHA * (1 - p) * (1 - p))
+                ring(center, lerp(iconPx / 2, diagonal * Goutte.RING_REACH, Easings.slowEffects(p)), Goutte.RING_ALPHA * (1 - p) * (1 - p))
             }
         }
         val m = choreography.mark(u)
@@ -113,22 +129,22 @@ internal class GoutteDrawing(
                 drop(
                     Offset(dot.x, lerp(-anchors.dotSize * 2, dot.y, g)),
                     anchors.dotSize,
-                    scaleX = 1 - FALL_NARROW * fall,
-                    scaleY = 1 + FALL_STRETCH * fall,
+                    scaleX = 1 - Goutte.FALL_NARROW * fall,
+                    scaleY = 1 + Goutte.FALL_STRETCH * fall,
                 )
             }
 
             fall >= 1f -> {
-                val squash = sin(impact * PI.toFloat()) * (1 - impact) * SQUASH
+                val squash = sin(impact * PI.toFloat()) * (1 - impact) * Goutte.SQUASH
                 drop(dot, anchors.dotSize, alpha = choreography.dropAlpha(u), scaleX = 1 + squash, scaleY = 1 - squash)
                 if (impact > 0f && impact < 1f) {
                     ring(
-                        dot.copy(y = dot.y + anchors.dotSize * SPLASH_DROP),
-                        lerp(anchors.dotSize * SPLASH_FROM, anchors.dotSize * SPLASH_TO, Easings.slowEffects(impact)),
-                        SPLASH_ALPHA * (1 - impact),
-                        flatten = SPLASH_FLATTEN,
+                        dot.copy(y = dot.y + anchors.dotSize * Goutte.SPLASH_DROP),
+                        lerp(anchors.dotSize * Goutte.SPLASH_FROM, anchors.dotSize * Goutte.SPLASH_TO, Easings.slowEffects(impact)),
+                        Goutte.SPLASH_ALPHA * (1 - impact),
+                        flatten = Goutte.SPLASH_FLATTEN,
                     )
-                    glint(dot, anchors.dotSize * GLINT_REACH, GLINT_ALPHA * (1 - impact))
+                    glint(dot, anchors.dotSize * Goutte.GLINT_REACH, Goutte.GLINT_ALPHA * (1 - impact))
                 }
             }
         }
@@ -144,17 +160,17 @@ internal class GoutteDrawing(
         val p = (holdMillis % period).toFloat() / period
         ring(
             anchors.slot,
-            lerp(anchors.slotDiameter / 2, anchors.slotDiameter * SONAR_REACH, Easings.slowEffects(p)),
-            SONAR_ALPHA * (1 - p),
+            lerp(anchors.slotDiameter / 2, anchors.slotDiameter * Goutte.SONAR_REACH, Easings.slowEffects(p)),
+            Goutte.SONAR_ALPHA * (1 - p),
         )
     }
 
     /** Le halo, construit une fois par taille d'écran : chaque image ne fait que varier son opacité. */
     private val glowBrush =
         Brush.radialGradient(
-            colors = listOf(BrandColorTokens.water.copy(alpha = GLOW_ALPHA), BrandColorTokens.water.copy(alpha = 0f)),
-            center = Offset(center.x, center.y * GLOW_HEIGHT),
-            radius = diagonal * GLOW_REACH,
+            colors = listOf(BrandColorTokens.water.copy(alpha = Goutte.GLOW_ALPHA), BrandColorTokens.water.copy(alpha = 0f)),
+            center = Offset(center.x, center.y * Goutte.GLOW_HEIGHT),
+            radius = diagonal * Goutte.GLOW_REACH,
         )
 
     private fun DrawScope.background(glow: Float) {
@@ -162,55 +178,23 @@ internal class GoutteDrawing(
         if (glow > 0f) drawRect(glowBrush, alpha = glow.coerceIn(0f, 1f))
     }
 
-    private fun DrawScope.caustics(
-        timeMillis: Long,
-        strength: Float,
-    ) {
-        if (strength <= MIN_STRENGTH) return
-        val seconds = timeMillis / MILLIS
-        val foam = BrandColorTokens.foam
-        causticsScope.draw(
-            this,
-            layoutDirection,
-            Canvas(causticsImage),
-            Size(causticsSize.width.toFloat(), causticsSize.height.toFloat()),
-        ) {
-            for (j in 0 until causticsSize.height) {
-                for (i in 0 until causticsSize.width) {
-                    val x = i * CAUSTIC_STEP
-                    val y = j * CAUSTIC_STEP
-                    val v =
-                        sin(x * 0.9f + seconds * 1.1f) + sin(y * 0.7f - seconds * 0.8f) + sin((x + y) * 0.5f + seconds * 1.3f) +
-                            sin(hypot(x - 4f, y - 7f) * 0.8f - seconds * 1.7f)
-                    val light = (1 - abs(sin(v * 1.1f))).pow(CAUSTIC_SHARPNESS)
-                    drawRect(foam.copy(alpha = light * strength), Offset(i.toFloat(), j.toFloat()), Size(1f, 1f), blendMode = BlendMode.Src)
-                }
-            }
-        }
-        drawImage(
-            causticsImage,
-            dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
-            filterQuality = FilterQuality.Low,
-        )
-    }
-
     private fun DrawScope.bubbles(
         timeMillis: Long,
         strength: Float,
     ) {
-        if (strength <= MIN_STRENGTH) return
+        if (strength <= Goutte.MIN_STRENGTH) return
         val t = timeMillis.toFloat()
         bubbles.forEach { b ->
             val travel = t * b.speed * b.depth * density
             val y = ((b.y - travel) % size.height + size.height) % size.height
-            val x = b.x + sin(t / BUBBLE_SWAY_MS + b.phase) * unit * BUBBLE_SWAY * b.depth
+            val x = b.x + sin(t / Goutte.BUBBLE_SWAY_MS.toFloat() + b.phase) * unit * Goutte.BUBBLE_SWAY * b.depth
             val r = b.radius * b.depth
-            val alpha = strength * BUBBLE_ALPHA * b.depth
-            drawCircle(BrandColorTokens.foam.copy(alpha = alpha), r, Offset(x, y), style = Stroke(unit * BUBBLE_STROKE))
+            val alpha = strength * Goutte.BUBBLE_ALPHA * b.depth
+            drawCircle(BrandColorTokens.foam.copy(alpha = alpha), r, Offset(x, y), style = bubbleStroke)
             drawCircle(
-                BrandColorTokens.foam.copy(alpha = alpha * BUBBLE_SHINE),
-                r * BUBBLE_SHINE_SIZE,
-                Offset(x - r * BUBBLE_SHINE_SHIFT, y - r * BUBBLE_SHINE_SHIFT),
+                BrandColorTokens.foam.copy(alpha = alpha * Goutte.BUBBLE_SHINE),
+                r * Goutte.BUBBLE_SHINE_SIZE,
+                Offset(x - r * Goutte.BUBBLE_SHINE_SHIFT, y - r * Goutte.BUBBLE_SHINE_SHIFT),
             )
         }
     }
@@ -227,14 +211,14 @@ internal class GoutteDrawing(
             BrandColorTokens.foam.copy(alpha = a),
             Offset(at.x - radius, at.y - radius * flatten),
             Size(radius * 2, radius * 2 * flatten),
-            style = Stroke(unit * RING_STROKE),
+            style = ringStroke,
         )
-        val inner = radius * RING_INNER
+        val inner = radius * Goutte.RING_INNER
         drawOval(
-            BrandColorTokens.foam.copy(alpha = a * RING_INNER_ALPHA),
+            BrandColorTokens.foam.copy(alpha = a * Goutte.RING_INNER_ALPHA),
             Offset(at.x - inner, at.y - inner * flatten),
             Size(inner * 2, inner * 2 * flatten),
-            style = Stroke(unit * RING_INNER_STROKE),
+            style = ringInnerStroke,
         )
     }
 
@@ -244,16 +228,11 @@ internal class GoutteDrawing(
         alpha: Float,
     ) {
         if (alpha <= 0f || radius <= 0f) return
-        drawCircle(
-            Brush.radialGradient(
-                listOf(BrandColorTokens.gold.copy(alpha = alpha.coerceIn(0f, 1f)), BrandColorTokens.gold.copy(alpha = 0f)),
-                center = at,
-                radius = radius,
-            ),
-            radius,
-            at,
-            blendMode = BlendMode.Plus,
-        )
+        translate(at.x, at.y) {
+            scale(radius, radius, pivot = Offset.Zero) {
+                drawCircle(glintBrush, 1f, Offset.Zero, alpha = alpha.coerceIn(0f, 1f), blendMode = BlendMode.Plus)
+            }
+        }
     }
 
     /** Le monogramme (identite/icones/b-monogramme.svg) : disque de marque, P creux, queue d'or. */
@@ -263,7 +242,7 @@ internal class GoutteDrawing(
     ) {
         if (diameter <= 0f) return
         drawCircle(BrandColorTokens.mark, diameter / 2, at)
-        val s = diameter / ICON_CIRCLE * MONOGRAM_SCALE
+        val s = diameter / ICON_CIRCLE * Goutte.MONOGRAM_SCALE
         translate(at.x - ICON_BOX / 2 * s, at.y - ICON_BOX / 2 * s) {
             scale(s, s, pivot = Offset.Zero) {
                 drawPath(Monogram.letter, BrandColorTokens.onMark)
@@ -281,26 +260,10 @@ internal class GoutteDrawing(
         scaleY: Float = 1f,
     ) {
         if (alpha <= 0f || side <= 0f) return
-        val half = side / 2
-        val path =
-            Path().apply {
-                addRoundRect(
-                    RoundRect(
-                        left = -half,
-                        top = -half,
-                        right = half,
-                        bottom = half,
-                        topLeftCornerRadius = CornerRadius(half),
-                        topRightCornerRadius = CornerRadius(half),
-                        bottomRightCornerRadius = CornerRadius(half),
-                        bottomLeftCornerRadius = CornerRadius.Zero,
-                    ),
-                )
-            }
         translate(at.x, at.y) {
-            scale(scaleX, scaleY, pivot = Offset.Zero) {
-                rotate(DROP_ROTATION, pivot = Offset.Zero) {
-                    drawPath(path, BrandColorTokens.gold, alpha = alpha.coerceIn(0f, 1f))
+            scale(scaleX * side, scaleY * side, pivot = Offset.Zero) {
+                rotate(Goutte.DROP_ROTATION, pivot = Offset.Zero) {
+                    drawPath(dropPath, BrandColorTokens.gold, alpha = alpha.coerceIn(0f, 1f))
                 }
             }
         }
@@ -329,54 +292,9 @@ internal class GoutteDrawing(
         /** Le pas de l'icône adaptative : la boîte de 108, le cercle visible de 72, le monogramme à 84 %. */
         const val ICON_BOX = 108f
         const val ICON_CIRCLE = 72f
-        const val MONOGRAM_SCALE = 0.84f
 
-        /** L'unité du décor : l'icône du splash en compte 80. */
-        const val ICON_UNITS = 80f
         const val MILLIS = 1000f
-        const val MIN_STRENGTH = 0.01f
-        const val DROP_ROTATION = -45f
-
-        const val GLOW_HEIGHT = 0.85f
-        const val GLOW_ALPHA = 0.45f
-        const val GLOW_REACH = 0.55f
-
-        const val CAUSTIC_CELL_UNITS = 2.5f
-        const val CAUSTIC_STEP = 0.2f
-        const val CAUSTIC_SHARPNESS = 3.5f
-
-        const val BUBBLE_DENSITY = 0.32f
-        const val BUBBLE_SPEED_MIN = 0.02f
-        const val BUBBLE_SPEED_RANGE = 0.05f
-        const val BUBBLE_DEPTH_MIN = 0.4f
-        const val BUBBLE_SWAY_MS = 600f
-        const val BUBBLE_SWAY = 3f
-        const val BUBBLE_ALPHA = 0.55f
-        const val BUBBLE_STROKE = 0.35f
-        const val BUBBLE_SHINE = 0.6f
-        const val BUBBLE_SHINE_SIZE = 0.25f
-        const val BUBBLE_SHINE_SHIFT = 0.3f
-
-        const val RING_REACH = 0.6f
-        const val RING_ALPHA = 0.55f
-        const val RING_STROKE = 0.5f
-        const val RING_INNER = 0.9f
-        const val RING_INNER_ALPHA = 0.45f
-        const val RING_INNER_STROKE = 0.2f
-
-        const val FALL_NARROW = 0.15f
-        const val FALL_STRETCH = 0.45f
-        const val SQUASH = 0.35f
-        const val SPLASH_DROP = 0.4f
-        const val SPLASH_FROM = 0.6f
-        const val SPLASH_TO = 5f
-        const val SPLASH_ALPHA = 0.8f
-        const val SPLASH_FLATTEN = 0.32f
-        const val GLINT_REACH = 4f
-        const val GLINT_ALPHA = 0.6f
-
-        const val SONAR_REACH = 2.2f
-        const val SONAR_ALPHA = 0.5f
+        const val HALF = 0.5f
 
         /** Les bulles, semées une fois par taille d'écran : leur nombre suit la surface. */
         private fun seedBubbles(
@@ -384,15 +302,15 @@ internal class GoutteDrawing(
             iconPx: Float,
             unit: Float,
         ): List<Bubble> {
-            val count = (size.width * size.height / (iconPx * iconPx * BUBBLE_DENSITY)).roundToInt()
+            val count = (size.width * size.height / (iconPx * iconPx * Goutte.BUBBLE_DENSITY)).roundToInt()
             return List(count) { i ->
                 Bubble(
                     x = random(i) * size.width,
                     y = random(i + 99) * size.height,
-                    radius = unit * (1 + random(i + 7) * 3),
-                    speed = BUBBLE_SPEED_MIN + random(i + 3) * BUBBLE_SPEED_RANGE,
+                    radius = unit * (1 + random(i + 7) * Goutte.BUBBLE_RADIUS_RANGE),
+                    speed = Goutte.BUBBLE_SPEED_MIN + random(i + 3) * Goutte.BUBBLE_SPEED_RANGE,
                     phase = random(i + 5) * GoutteChoreography.TAU,
-                    depth = BUBBLE_DEPTH_MIN + random(i + 11) * (1 - BUBBLE_DEPTH_MIN),
+                    depth = Goutte.BUBBLE_DEPTH_MIN + random(i + 11) * (1 - Goutte.BUBBLE_DEPTH_MIN),
                 )
             }
         }
