@@ -43,6 +43,7 @@ include(
     ":core:domain",
     ":core:data",
     ":core:packs",
+    ":core:platform",
     ":core:designsystem",
     ":core:testing",
     ":core:ui",

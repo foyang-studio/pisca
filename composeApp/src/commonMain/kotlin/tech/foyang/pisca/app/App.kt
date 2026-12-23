@@ -16,12 +16,12 @@ import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.opening.OpeningVersion
 import tech.foyang.pisca.core.domain.FarmClock
 import tech.foyang.pisca.core.model.Route
+import tech.foyang.pisca.core.platform.SystemClocks
 import tech.foyang.pisca.core.ui.opening.Opening
 import tech.foyang.pisca.feature.today.TodayScreen
-import kotlin.time.Clock
 
-/** L'horloge du système : seul endroit où elle est lue (R7). */
-public val systemClock: FarmClock = FarmClock { Clock.System.now() }
+/** L'horloge du système, lue par `core:platform` (R7) : le reste de l'app la reçoit par Koin. */
+public val systemClock: FarmClock = FarmClock { SystemClocks.now() }
 
 /** Le journal de plantage de l'app, daté par l'horloge du système. */
 public fun crashRecorder(
@@ -69,6 +69,7 @@ public fun App(
                     dataReady = true,
                     farmName = "",
                     versionName = BuildInfo.VERSION_NAME,
+                    clock = SystemClocks::processUptimeMillis,
                 )
             }
         }
