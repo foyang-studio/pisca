@@ -93,7 +93,7 @@ private fun TaskRowBody(
                 .padding(
                     start = PiscaSpacing.space3,
                     end = PiscaSpacing.space2,
-                    top = PiscaSpacing.space3,
+                    top = PiscaSpacing.space5,
                     bottom = PiscaSpacing.space3,
                 ).clearAndSetSemantics { contentDescription = spokenText },
         verticalAlignment = Alignment.CenterVertically,
