@@ -10,5 +10,8 @@ kotlin {
             api(libs.kotlinx.datetime)
             api(libs.kotlinx.coroutines.core)
         }
+        jvmTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
     }
 }
