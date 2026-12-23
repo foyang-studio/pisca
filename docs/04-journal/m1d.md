@@ -192,18 +192,57 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - Aide dont un article manque dans l'index (`HelpSearchContributor` saute le premier) : « les articles entrent dans la recherche » échoue sur « expected 6 but was 5 ».
 - Le code a été restauré après chaque violation.
 
+## 10. Garde R7 : les horloges du système, seulement dans `core:platform`
+- `core:platform` est créé. `SystemClocks` y lit l'instant et l'horloge du processus, en `expect`/`actual` pour Android, la JVM et Wasm. Tout le reste reçoit le temps par injection (tests.md §2.4).
+- La garde Konsist « R7 - les horloges du système ne sont lues que dans core platform » cherche toutes les sources de temps du système (Kotlin, Java, Android, horloges monotone et du processus) hors de `core:platform`. Les commentaires sont retirés avant la recherche, parce qu'un KDoc peut les nommer.
+- Violation volontaire : `Clock.System.now()` dans `CompleteWelcome` (un cas d'usage) et `System.nanoTime()` dans `TodayScreen`. Seul ce test échoue, et il nomme les deux fichiers :
+  ```
+  R7 : une horloge du système lue hors de core:platform
+  /core/domain/src/commonMain/kotlin/tech/foyang/pisca/core/domain/welcome/CompleteWelcome.kt : Clock.System
+  /feature/today/src/commonMain/kotlin/tech/foyang/pisca/feature/today/TodayScreen.kt : System.nanoTime
+  ```
+- Le code a été restauré, et la garde repasse.
+
+## 11. Écrans de M1d (partie 7)
+**Ce qui est livré.**
+- Accueil E1 (`WelcomeScreen`), Apparence (`AppearanceScreen`), recherche unique (`SearchScreen`), aide (`HelpScreen`, `HelpArticleScreen`). Aujourd'hui reçoit l'en-tête commun.
+- `core:ui` porte `ScreenHeader` : retour, loupe de la recherche et « ? » de l'aide sur une rangée d'icônes, le titre dessous sur toute la largeur.
+- `Route` a ses six écrans. `composeApp` construit le graphe Koin (base sur fichier, DataStore d'apparence, cas d'usage, contributeurs de recherche) et la pile de navigation part de `ResolveStart`.
+- Le thème suit `AppearanceStore` : palette, police, taille du texte et mode sombre changent l'app entière.
+- La recherche ouvre un réglage dans Apparence et le met en évidence (CA-04.2) ; « ? » ouvre l'article de l'écran (CA-05.1).
+- Un enregistrement raté est remis au journal de plantage (`onSaveFailure` → `CrashRecorder`).
+
+**Previews et images (R9).** Chaque écran a ses previews, chacune en clair, sombre et texte le plus grand (200 %), et un test d'image par preview (`ScreenScreenshotTest` dans chaque feature).
+
+**Corrections tirées des images.** Les rendus ont été regardés un par un avant de livrer :
+- à 200 %, des segments coupaient leurs mots (« Rectangula-ire », « Comme le télép-hone », « Somb-re »). Les formes, types et repas du bac passent en puces qui vont à la ligne ; le thème et « Ton cycle a-t-il commencé ? » en liste de choix ;
+- le titre « Apparence » se coupait en « Apparen-ce » à côté des icônes : d'où l'en-tête sur deux rangées ;
+- les cartes de police passent à une par ligne au-delà de 150 % de taille cumulée (`PiscaTextSizes.singleColumnPercent`, lu dans les tokens) ;
+- la mise en évidence d'un réglage était en `tertiaryContainer`, rouille en sombre : elle se lisait comme une alerte. Elle passe en `primaryContainer` (composants.md §9 mis à jour) ;
+- les numéros d'étape de l'aide sont en chiffres tabulaires, et l'en-tête de l'article s'appelle « Aide ».
+
+**Règle « chaque article cite au moins un écran » (tests.md §2.2) : appliquée.** Les articles des bacs et de la boîte citent l'accueil, où on les règle en M1. Violation : en retirant l'écran de l'article de la boîte, le test échoue sur « Articles sans écran : [box] ».
+
+**Tests.** Tests JVM, tous verts en local :
+- `feature:settings` 15 (dont `SettingsSearchContributorTest` : « grand texte », « font size », « police », « sombre », « couleurs » mènent à leur réglage) ;
+- `feature:help` 14 (dont `SearchViewModelTest` : « bac » ouvre l'article des bacs, « zzzz » dit qu'il n'y a rien) ;
+- `composeApp` 3 : `KoinGraphTest` résout tout le graphe sur un dossier temporaire, et la porte ouvre l'accueil ;
+- `konsist` 24.
+
 ## Non vérifié à ce stade
-- La règle « chaque article cite au moins un écran » (tests.md §2.2) n'est **pas encore appliquée**. Les routes de l'accueil, des paramètres, de la recherche et de l'aide n'existent pas encore : elles arrivent avec leurs écrans, après M1c. Seul l'article Aujourd'hui cite un écran. La règle sera activée avec les routes.
-- `feature:help` n'est encore importé par aucun module : `composeApp` le branchera avec les écrans.
+- **Images de référence :** les tests d'image comparent à des images Linux, enregistrées par le workflow manuel `roborazzi-record`. Tant qu'elles ne sont pas dans la branche, `verifyRoborazziJvm` échoue en CI. Les rendus regardés ici sont ceux de Windows, qui ne sont pas commités.
+- **Aucune exécution réelle** : ni appareil Android, ni desktop, ni web. Seules la compilation et les tests JVM ont tourné.
+- **Splash :** il joue toujours sa version longue. La dernière version vue n'est pas encore enregistrée.
+- **Portée des ViewModels :** le catalogue n'a pas le décorateur d'entrée de Navigation 3 pour les ViewModels. `viewModel {}` est donc rattaché à l'hôte : la saisie de la recherche, par exemple, survit entre deux ouvertures. L'ajouter demande un téléchargement.
+- **Reportés :** glossaire, retour d'avis, illustrations de l'aide, et le poids de police propre à chaque paire.
+- detekt signale « 6 compiler errors found during analysis » sur `core:platform` (sans échec) : l'analyse typée ne relie pas les `expect` à leurs `actual`. Non creusé.
 - Langue anglaise : aucune ressource. M1 ne livre que le français.
-- La garde de la recherche (les actions et les réglages du registre ont leur article) n'est pas encore écrite : aucun contributeur d'actions ou de réglages n'existe encore.
+- La garde de la recherche (les actions et les réglages du registre ont leur article) n'existe que pour les réglages : aucun contributeur d'actions n'existe encore.
 - La performance de la recherche (≤ 50 ms par frappe) n'est pas mesurée.
 - Le fichier d'apparence n'est pas encore dans la sauvegarde : la sauvegarde arrive plus tard (ADR-015 §3).
-- Le test de chaîne s'arrête à ce que lit la porte et aux dépôts. Les ViewModels d'E1 et l'écran Aujourd'hui ne sont pas encore dans la chaîne ; ils y entreront avec les écrans.
+- Le test de chaîne s'arrête à la porte et aux dépôts : les ViewModels et les écrans n'y sont pas.
 - L'espèce « données provisoires » (CA-01.4) n'est pas exercée : un seul pack espèce est embarqué (Clarias), avec le statut `complete`.
 - Le mode d'alimentation par bac (CA-20b.1) est enregistré et relu, mais le défaut « À satiété » est écrit dans `TankDraft` au lieu d'être lu dans `meals.defaultMode` du pack. Les horaires préréglés (CA-20b.2) arrivent en M2.
-- Le nom de la ferme n'a ni écran ni paramètre de ferme pour l'ajouter plus tard : les deux arrivent avec les écrans.
-- Les ViewModels ne sont pas encore dans le graphe Koin : ils y entreront avec les écrans.
+- Le nom de la ferme se saisit à l'accueil, mais aucun paramètre de ferme ne permet de l'ajouter plus tard.
 - L'arrêt est simulé par une transaction qui échoue, sur une base en mémoire : la mort réelle du processus, sur un fichier de base et sur appareil, n'est pas jouée.
-- `onSaveFailure` n'est relié à rien tant que les ViewModels ne sont pas dans Koin.
 - Le délai réel de Room pour remettre une invalidation sur appareil : mesuré seulement sur la JVM, avec une base en mémoire (§9).

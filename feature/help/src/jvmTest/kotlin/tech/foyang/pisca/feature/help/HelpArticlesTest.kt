@@ -31,6 +31,20 @@ class HelpArticlesTest {
     }
 
     @Test
+    fun `chaque article cite au moins un ecran (tests_md 2_2)`() {
+        val orphans = articles.filter { it.screens.isEmpty() }.map { it.id }
+        assertTrue(orphans.isEmpty(), "Articles sans écran : $orphans")
+    }
+
+    @Test
+    fun `l'ecran de l'accueil ouvre son article, pas celui des bacs`() {
+        assertEquals("welcome", HelpArticles.articleFor(Route.Welcome)?.id)
+        assertEquals("appearance", HelpArticles.articleFor(Route.Appearance())?.id)
+        assertEquals("search", HelpArticles.articleFor(Route.Search)?.id)
+        assertEquals("help", HelpArticles.articleFor(Route.HelpArticle("tank"))?.id)
+    }
+
+    @Test
     fun `deux a quatre etapes par article`() {
         articles.forEach { assertTrue(it.steps.size in MIN_STEPS..MAX_STEPS, "${it.id} : ${it.steps.size} étapes") }
     }

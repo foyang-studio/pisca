@@ -97,6 +97,8 @@ public object HelpArticles {
                 brief = Res.string.help_tank_brief,
                 steps = listOf(Res.string.help_tank_step1, Res.string.help_tank_step2, Res.string.help_tank_step3),
                 tip = Res.string.help_tank_tip,
+                // En M1, les bacs et la boîte se décrivent à l'accueil ; leurs écrans propres viennent en M2.
+                screens = setOf(Route.Welcome::class),
                 seeAlso = listOf("box"),
             ),
             HelpArticle(
@@ -107,6 +109,8 @@ public object HelpArticles {
                 brief = Res.string.help_box_brief,
                 steps = listOf(Res.string.help_box_step1, Res.string.help_box_step2),
                 tip = Res.string.help_box_tip,
+                // En M1, les bacs et la boîte se décrivent à l'accueil ; leurs écrans propres viennent en M2.
+                screens = setOf(Route.Welcome::class),
                 seeAlso = listOf("tank"),
             ),
             HelpArticle(

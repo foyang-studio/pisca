@@ -30,12 +30,12 @@ import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.feature.help.HelpArticle
 import tech.foyang.pisca.feature.help.HelpArticles
 import tech.foyang.pisca.feature.help.resources.Res
-import tech.foyang.pisca.feature.help.resources.help_article_all
 import tech.foyang.pisca.feature.help.resources.help_article_see_also
 import tech.foyang.pisca.feature.help.resources.help_article_settings
 import tech.foyang.pisca.feature.help.resources.help_article_step_spoken
 import tech.foyang.pisca.feature.help.resources.help_article_steps
 import tech.foyang.pisca.feature.help.resources.help_article_tip
+import tech.foyang.pisca.feature.help.resources.help_screen_title
 import tech.foyang.pisca.feature.help.resources.help_setting_palette
 import tech.foyang.pisca.feature.help.resources.help_setting_text_size
 import tech.foyang.pisca.feature.help.resources.help_setting_theme
@@ -55,7 +55,7 @@ public fun HelpArticleScreen(
 ) {
     Column(modifier.fillMaxSize()) {
         ScreenHeader(
-            stringResource(Res.string.help_article_all),
+            stringResource(Res.string.help_screen_title),
             onBack = onBack,
             onSearch = { onOpen(Route.Search) },
             onHelp = { onOpen(Route.Help) },
@@ -112,7 +112,12 @@ private fun Steps(article: HelpArticle) {
                 modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken },
                 horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3),
             ) {
-                Text((index + 1).toString(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                // Chiffres tabulaires : le texte de chaque étape commence au même endroit.
+                Text(
+                    (index + 1).toString(),
+                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = TABULAR),
+                    color = MaterialTheme.colorScheme.primary,
+                )
                 Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             }
         }
@@ -157,3 +162,6 @@ private fun SettingKey.label(): String =
             SettingKey.TextSize -> Res.string.help_setting_text_size
         },
     )
+
+/** Les chiffres de même largeur de la police (OpenType `tnum`). */
+private const val TABULAR = "tnum"

@@ -1,8 +1,19 @@
 plugins {
     id("pisca.kmp.feature")
     id("pisca.kmp.web")
+    id("io.github.takahirom.roborazzi")
 }
 
 compose.resources {
     packageOfResClass = "tech.foyang.pisca.feature.today.resources"
+}
+
+kotlin {
+    sourceSets {
+        jvmTest.dependencies {
+            implementation(libs.roborazzi.compose.desktop)
+            implementation(libs.compose.ui.test)
+            implementation(libs.junit4)
+        }
+    }
 }

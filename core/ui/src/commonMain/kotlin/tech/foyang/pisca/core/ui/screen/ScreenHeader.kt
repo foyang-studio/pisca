@@ -1,7 +1,8 @@
 package tech.foyang.pisca.core.ui.screen
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -24,8 +25,10 @@ import tech.foyang.pisca.core.ui.resources.screen_help
 import tech.foyang.pisca.core.ui.resources.screen_search
 
 /**
- * L'en-tête de chaque écran : le retour s'il y a où revenir, le titre, puis la loupe de la recherche
- * unique et le « ? » de l'aide contextuelle (CA-04.1, CA-05.1). Un rappel nul cache son bouton.
+ * L'en-tête de chaque écran : une rangée d'icônes (le retour s'il y a où revenir, puis la loupe de la
+ * recherche unique et le « ? » de l'aide contextuelle, CA-04.1, CA-05.1), et le titre dessous, sur
+ * toute la largeur. Un titre long ou un texte à 200 % passe ainsi à la ligne entre deux mots, jamais au
+ * milieu d'un mot. Un rappel nul cache son bouton.
  */
 @Composable
 public fun ScreenHeader(
@@ -35,32 +38,34 @@ public fun ScreenHeader(
     onSearch: (() -> Unit)? = null,
     onHelp: (() -> Unit)? = null,
 ) {
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = PiscaLayout.touchTargetMin)
-                .padding(horizontal = PiscaSpacing.space1),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
-    ) {
-        if (onBack != null) {
-            IconButton(onClick = onBack) { Icon(PiscaIcons.Back, contentDescription = stringResource(Res.string.screen_back)) }
+    Column(modifier.fillMaxWidth()) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = PiscaLayout.touchTargetMin)
+                    .padding(horizontal = PiscaSpacing.space1),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBack != null) {
+                IconButton(onClick = onBack) { Icon(PiscaIcons.Back, contentDescription = stringResource(Res.string.screen_back)) }
+            }
+            Spacer(Modifier.weight(1f))
+            if (onSearch != null) {
+                IconButton(onClick = onSearch) { Icon(PiscaIcons.Search, contentDescription = stringResource(Res.string.screen_search)) }
+            }
+            if (onHelp != null) {
+                IconButton(onClick = onHelp) { Icon(PiscaIcons.Help, contentDescription = stringResource(Res.string.screen_help)) }
+            }
         }
         Text(
             title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineMedium,
             modifier =
                 Modifier
-                    .weight(1f)
-                    .padding(start = if (onBack == null) PiscaSpacing.space3 else PiscaSpacing.space0)
+                    .padding(horizontal = PiscaLayout.marginCompact)
+                    .padding(bottom = PiscaSpacing.space2)
                     .semantics { heading() },
         )
-        if (onSearch != null) {
-            IconButton(onClick = onSearch) { Icon(PiscaIcons.Search, contentDescription = stringResource(Res.string.screen_search)) }
-        }
-        if (onHelp != null) {
-            IconButton(onClick = onHelp) { Icon(PiscaIcons.Help, contentDescription = stringResource(Res.string.screen_help)) }
-        }
     }
 }

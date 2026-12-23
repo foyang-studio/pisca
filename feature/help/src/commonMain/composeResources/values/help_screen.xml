@@ -3,7 +3,6 @@
     <!-- Rubrique Aide et article (composants.md §11). -->
     <string name="help_screen_title">Aide</string>
     <string name="help_screen_search">Chercher dans l’aide</string>
-    <string name="help_article_all">Toute l’aide</string>
     <string name="help_article_steps">Pas à pas</string>
     <string name="help_article_step_spoken">Étape %1$d : %2$s</string>
     <string name="help_article_tip">Bon à savoir</string>

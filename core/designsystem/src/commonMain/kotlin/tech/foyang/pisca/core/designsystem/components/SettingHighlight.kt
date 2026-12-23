@@ -10,12 +10,13 @@ import tech.foyang.pisca.core.designsystem.PiscaTheme
 
 /**
  * Le fond d'un réglage ouvert par la recherche (composants.md §9, CA-04.2) : deux pulsations de
- * `tertiaryContainer`, puis la couleur reste. En mouvement réduit, la couleur s'allume sans pulser.
+ * `primaryContainer`, puis la couleur reste. Pas le tertiaire : rouille en sombre, il se lirait comme
+ * une alerte. En mouvement réduit, la couleur s'allume sans pulser.
  * Inactif, le fond est transparent.
  */
 @Composable
 public fun settingHighlightColor(active: Boolean): Color {
-    val lit = MaterialTheme.colorScheme.tertiaryContainer
+    val lit = MaterialTheme.colorScheme.primaryContainer
     val motion = PiscaTheme.motion
     val color = remember { Animatable(Color.Transparent) }
     LaunchedEffect(active, lit, motion.reduced) {

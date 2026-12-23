@@ -11,5 +11,8 @@ public object PiscaTextSizes {
     /** Le plafond de la taille cumulée (application × téléphone), en pour cent : 200. */
     public val maxCombinedPercent: Int = (TextScaleTokens.MAX_COMBINED * PERCENT).roundToInt()
 
+    /** La taille cumulée, en pour cent, à partir de laquelle les cartes passent à une par ligne : 150. */
+    public val singleColumnPercent: Int = (TextScaleTokens.SINGLE_COLUMN * PERCENT).roundToInt()
+
     private const val PERCENT = 100f
 }

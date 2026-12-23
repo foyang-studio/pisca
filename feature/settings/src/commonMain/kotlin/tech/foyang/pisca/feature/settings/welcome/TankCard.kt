@@ -12,9 +12,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -74,15 +71,7 @@ internal fun TankCard(
                 }
             }
             Label(Res.string.welcome_tank_type)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space2)) {
-                TankType.entries.forEach { type ->
-                    FilterChip(
-                        selected = tank.type == type,
-                        onClick = { onChange(tank.copy(type = type)) },
-                        label = { Text(stringResource(type.label())) },
-                    )
-                }
-            }
+            Chips(TankType.entries, tank.type, { onChange(tank.copy(type = it)) }) { stringResource(it.label()) }
             Label(Res.string.welcome_tank_shape)
             ShapeChoice(tank.shape) { onChange(tank.copy(shape = it)) }
             Dimensions(tank.shape, problems) { onChange(tank.copy(shape = it)) }
@@ -90,7 +79,7 @@ internal fun TankCard(
                 Text(volume(tank.shape), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             }
             Label(Res.string.welcome_tank_feeding)
-            Segments(FeedingMode.entries, tank.feedingMode, { onChange(tank.copy(feedingMode = it)) }) { stringResource(it.label()) }
+            Chips(FeedingMode.entries, tank.feedingMode, { onChange(tank.copy(feedingMode = it)) }) { stringResource(it.label()) }
             problems.forEach { problem ->
                 Text(stringResource(problem.message()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
@@ -110,7 +99,7 @@ private fun ShapeChoice(
             is TankShape.Round -> 1
             is TankShape.Known -> 2
         }
-    Segments(kinds.indices.toList(), current, { kind -> onChange(shape.convertedTo(kind)) }) { stringResource(kinds[it]) }
+    Chips(kinds.indices.toList(), current, { kind -> onChange(shape.convertedTo(kind)) }) { stringResource(kinds[it]) }
 }
 
 /** Changer de forme garde la hauteur d'eau déjà saisie. */
@@ -185,20 +174,20 @@ private fun Label(text: StringResource) {
     Text(stringResource(text), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+/**
+ * Un choix parmi quelques options, en puces qui passent à la ligne : à 200 %, des segments couperaient
+ * leurs mots (« Rectangula-ire »).
+ */
 @Composable
-internal fun <T> Segments(
+internal fun <T> Chips(
     options: List<T>,
     selected: T,
     onSelect: (T) -> Unit,
     label: @Composable (T) -> String,
 ) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = option == selected,
-                onClick = { onSelect(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-            ) { Text(label(option)) }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space2)) {
+        options.forEach { option ->
+            FilterChip(selected = option == selected, onClick = { onSelect(option) }, label = { Text(label(option)) })
         }
     }
 }

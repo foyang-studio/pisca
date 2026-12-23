@@ -1,6 +1,7 @@
 plugins {
     id("pisca.kmp.feature")
     id("pisca.kmp.web")
+    id("io.github.takahirom.roborazzi")
 }
 
 compose.resources {
@@ -13,6 +14,9 @@ kotlin {
             implementation(project(":core:domain"))
         }
         jvmTest.dependencies {
+            implementation(libs.roborazzi.compose.desktop)
+            implementation(libs.compose.ui.test)
+            implementation(libs.junit4)
             implementation(libs.kotlinx.coroutines.test)
         }
     }

@@ -14,6 +14,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -21,6 +22,7 @@ import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
+import tech.foyang.pisca.core.designsystem.type.PiscaTextSizes
 import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.Money
 import tech.foyang.pisca.core.ui.money.formattedMoney
@@ -48,7 +50,10 @@ internal fun TypePairingSection(
 ) {
     AppearanceSection(stringResource(Res.string.appearance_font), highlighted) {
         Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space3)) {
-            PiscaTypePairing.entries.chunked(PER_ROW).forEach { row ->
+            // Deux cartes par ligne ; une seule quand le texte, grossi, couperait leurs mots.
+            val combined = LocalDensity.current.fontScale * state.textScalePercent
+            val perRow = if (combined >= PiscaTextSizes.singleColumnPercent) 1 else PER_ROW
+            PiscaTypePairing.entries.chunked(perRow).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3)) {
                     row.forEach { pairing ->
                         PairingCard(pairing, state, selected = pairing == state.typePairing, onSelect, Modifier.weight(1f))

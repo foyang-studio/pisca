@@ -58,5 +58,8 @@ internal object NumericTokens {
 internal object TextScaleTokens {
     const val DEFAULT: Float = 1.0f
     const val MAX_COMBINED: Float = 2.0f
+
+    /** Au-delà de cette taille cumulée, deux cartes côte à côte coupent leurs mots : une par ligne. */
+    const val SINGLE_COLUMN: Float = 1.5f
     val steps: List<Float> = listOf(0.85f, 0.92f, 1.0f, 1.08f, 1.15f, 1.3f)
 }

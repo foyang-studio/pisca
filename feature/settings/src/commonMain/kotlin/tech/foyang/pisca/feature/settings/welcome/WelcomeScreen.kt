@@ -123,8 +123,13 @@ internal fun WelcomeContent(
                 }
             }
             Question(Res.string.welcome_cycle) {
-                Segments(listOf(false, true), state.cycleStarted, actions::cycleStarted) { started ->
-                    stringResource(if (started) Res.string.welcome_cycle_yes else Res.string.welcome_cycle_no)
+                listOf(false, true).forEach { started ->
+                    ChoiceRow(
+                        title = stringResource(if (started) Res.string.welcome_cycle_yes else Res.string.welcome_cycle_no),
+                        detail = null,
+                        selected = state.cycleStarted == started,
+                        onSelect = { actions.cycleStarted(started) },
+                    )
                 }
             }
             Tanks(state, actions)
