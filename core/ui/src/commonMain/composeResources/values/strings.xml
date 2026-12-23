@@ -8,11 +8,15 @@
     <string name="money_spoken_negative">moins %1$s %2$s</string>
     <!-- Fourchette : « Environ 235, entre 230 et 241, d'après la pesée du 2 décembre ». -->
     <string name="range_spoken">Environ %1$s, entre %2$s et %3$s, %4$s</string>
+    <string name="range_spoken_exact">%1$s, %2$s</string>
     <!-- Jauge de coût. -->
     <string name="cost_per_kg">Coût %1$s/kg</string>
     <string name="margin_per_kg">Marge %1$s/kg</string>
     <string name="loss_per_kg">%1$s/kg</string>
     <string name="loss">Perte</string>
+    <string name="margin_thin">Marge serrée</string>
+    <string name="cost_no_price">Prix de vente non renseigné</string>
+    <string name="cost_spoken_no_price">Coût %1$s le kilo, prix de vente non renseigné</string>
     <string name="cost_spoken">Coût %1$s le kilo, prix %2$s, marge %3$s</string>
     <string name="cost_spoken_loss">Coût %1$s le kilo, prix %2$s, perte de %3$s</string>
     <string name="cost_parts_expand">voir les postes</string>

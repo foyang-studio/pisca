@@ -49,7 +49,9 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
  *
  * Le montant ne rapetisse jamais. Trop large (texte à 200 %, écran étroit), il passe à la ligne au seul
  * endroit que le formateur laisse sécable, entre le nombre et la devise ; si le nombre seul ne tient pas à
- * côté de la flèche, la flèche passe au-dessus et le nombre prend toute la largeur.
+ * côté de la flèche, la flèche passe au-dessus et le nombre prend toute la largeur. En dernier recours, si le
+ * nombre seul dépasse encore la largeur, il passe à la ligne entre deux groupes de chiffres, jamais dans un
+ * groupe ; le signe reste collé au premier groupe. La lecture TalkBack ne change pas.
  *
  * Quand [text] change, l'ancienne valeur glisse vers le haut et s'efface, la nouvelle monte. [change], s'il
  * est donné, s'affiche dessous dans une puce éphémère (« −1 450 F »), qui s'efface d'elle-même ; TalkBack
@@ -84,6 +86,7 @@ public fun MoneyFigure(
             content = {
                 arrow?.let { ToneArrow(it, tone) }
                 Figure(text, textStyle.copy(color = color), motion)
+                Figure(remember(text) { groupBreakable(text) }, textStyle.copy(color = color), motion)
             },
             modifier = Modifier.clearAndSetSemantics { contentDescription = spokenText },
             measurePolicy = figurePolicy(widest, gap, hasArrow = arrow != null),
@@ -93,8 +96,19 @@ public fun MoneyFigure(
 }
 
 /**
+ * Le même montant, avec une coupure possible après chaque espace qui sépare deux groupes de chiffres (une
+ * espace sans chasse, U+200B). Le signe et la devise ne changent pas : « −12 345 » ne se coupe jamais avant
+ * le premier groupe.
+ */
+internal fun groupBreakable(text: String): String = text.replace(GROUP_SEPARATOR) { it.value + ZERO_WIDTH_BREAK }
+
+private val GROUP_SEPARATOR = Regex("""(?<=\d)[\u202F\u00A0](?=\d)""")
+private const val ZERO_WIDTH_BREAK = '\u200B'
+
+/**
  * La flèche à côté du montant ; au-dessus si le nombre seul ([widest], en pixels) ne tient pas à côté d'elle.
- * Le montant prend alors toute la largeur et ne passe à la ligne qu'à l'espace sécable du formateur.
+ * Le montant prend alors toute la largeur et ne passe à la ligne qu'à l'espace sécable du formateur ; si le
+ * nombre dépasse encore, la variante coupable entre groupes (le dernier enfant) le remplace.
  */
 private fun figurePolicy(
     widest: Int,
@@ -104,9 +118,10 @@ private fun figurePolicy(
     val arrowPlaceable = if (!hasArrow) null else measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
     val arrowRoom = arrowPlaceable?.let { it.width + gap } ?: 0
     val stacked = arrowPlaceable != null && constraints.hasBoundedWidth && widest > constraints.maxWidth - arrowRoom
-    val beside = (constraints.maxWidth - arrowRoom).coerceAtLeast(0)
-    val figureMax = if (stacked || !constraints.hasBoundedWidth) constraints.maxWidth else beside
-    val figure = measurables.last().measure(Constraints(maxWidth = figureMax, maxHeight = constraints.maxHeight))
+    val figureMax = figureMaxWidth(constraints, stacked, arrowRoom)
+    val tooWide = constraints.hasBoundedWidth && widest > figureMax
+    val figures = measurables.takeLast(2)
+    val figure = figures[if (tooWide) 1 else 0].measure(Constraints(maxWidth = figureMax, maxHeight = constraints.maxHeight))
     val arrowW = arrowPlaceable?.width ?: 0
     val arrowH = arrowPlaceable?.height ?: 0
     val width = if (stacked) maxOf(arrowW, figure.width) else arrowRoom + figure.width
@@ -124,6 +139,13 @@ private fun figurePolicy(
         }
     }
 }
+
+/** La largeur laissée au nombre : toute la ligne s'il est seul ou empilé, sinon ce qu'il reste à côté de la flèche. */
+private fun figureMaxWidth(
+    constraints: Constraints,
+    stacked: Boolean,
+    arrowRoom: Int,
+): Int = if (stacked || !constraints.hasBoundedWidth) constraints.maxWidth else (constraints.maxWidth - arrowRoom).coerceAtLeast(0)
 
 @Composable
 private fun ToneArrow(

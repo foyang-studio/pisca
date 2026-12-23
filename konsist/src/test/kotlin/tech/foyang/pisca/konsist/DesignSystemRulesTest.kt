@@ -61,6 +61,24 @@ class DesignSystemRulesTest {
     }
 
     @Test
+    fun `R4 - aucune opacité littérale hors des tokens`() {
+        val violations =
+            production.files
+                .filterNot { it.unixPath.contains(GENERATED_TOKENS) || it.unixPath.contains(COLOR_GENERATOR) }
+                .flatMap { file -> OPACITY_LITERAL.findAll(code(file)).map { "${file.relativePath} : ${it.value}" }.toList() }
+        assertNone("R4 : une opacité vient des tokens (PiscaComponentTokens, MotionTokens)", violations)
+    }
+
+    @Test
+    fun `R4 - aucune constante locale de design`() {
+        val violations =
+            production.files
+                .filterNot { it.unixPath.contains(GENERATED_TOKENS) }
+                .flatMap { file -> LOCAL_DESIGN_CONSTANT.findAll(code(file)).map { "${file.relativePath} : ${it.value.trim()}" }.toList() }
+        assertNone("R4 : une opacité, une proportion, une durée ou une taille est un token, pas une constante locale", violations)
+    }
+
+    @Test
     fun `R9 - chaque preview a son test d'image`() {
         val imageTests = Konsist.scopeFromTest().files.filter { it.text.contains("captureRoboImage") }.map { code(it) }
         assertTrue(imageTests.isNotEmpty(), "aucun test d'image trouvé : la garde ne verrait rien")
@@ -123,6 +141,9 @@ class DesignSystemRulesTest {
         /** Le générateur OKLCH : il calcule les couleurs (tons 0 et 100 = noir et blanc), il n'en choisit aucune. */
         const val COLOR_GENERATOR = "/core/designsystem/src/commonMain/kotlin/tech/foyang/pisca/core/designsystem/color/"
         const val BACKSLASH = "\\"
+
+        /** Une constante locale, non qualifiée (RV_SIZE, et non MotionTokens.Splash.RISE_DP) : son nom en capitales. */
+        const val LOCAL_CONSTANT = """(?<![.\w])[A-Z][A-Z0-9]*_?[A-Z0-9_]*\b(?!\()"""
         val BLOCK_COMMENT = Regex("""/\*[\s\S]*?\*/""")
         val LINE_COMMENT = Regex("""//[^\n]*""")
 
@@ -133,7 +154,13 @@ class DesignSystemRulesTest {
          */
         val LITERAL_TEXT =
             Regex(
-                """\b(Text|Snackbar)\(\s*(if\s*\([^)]*\)\s*)?"|\b\w*([Tt]ext|[Tt]itle|[Ll]abel|[Dd]escription|[Pp]laceholder|[Mm]essage|[Hh]int)\s*=\s*"""" +
+                """\b(Text|BasicText|Snackbar)\(\s*(text\s*=\s*)?(if\s*\([^)]*\)\s*)?"""" +
+                    """|\b\w*([Tt]ext|[Tt]itle|[Ll]abel|[Dd]escription|[Pp]laceholder|[Mm]essage|[Hh]int)\s*=\s*"""" +
+                    """|\b(Text|BasicText)\(\s*(text\s*=\s*)?if\b[^\n]*\belse\s*"[^"]*\p{L}""" +
+                    """|\b(Text|BasicText)\([^()\n]*\?:\s*"[^"]*\p{L}""" +
+                    """|\b(Text|BasicText)\(\s*(text\s*=\s*)?when\b[\s\S]{0,400}?->\s*"[^"]*\p{L}""" +
+                    """|\bAnnotatedString\(\s*(text\s*=\s*)?"[^"]*\p{L}""" +
+                    """|\bIcon\([^\n]*?,\s*"[^"]*\p{L}""" +
                     """|\bappend\(\s*"[^"]*\p{L}""",
             )
 
@@ -143,7 +170,7 @@ class DesignSystemRulesTest {
          */
         val COLOR_LITERAL =
             Regex(
-                """\bColor\(\s*(0x[0-9A-Fa-f]+|\d|(red|green|blue|alpha)\s*=\s*\d)|\bColor\.(hsv|hsl)\(""" +
+                """\bColor\(\s*((color|red|green|blue|alpha)\s*=\s*)?(-?\s*\d|$LOCAL_CONSTANT)|\bColor\.(hsv|hsl)\(""" +
                     """|\bColor\.(Red|Green|Blue|Black|White|Gray|DarkGray|LightGray|Yellow|Cyan|Magenta)\b""",
             )
 
@@ -156,7 +183,9 @@ class DesignSystemRulesTest {
             Regex(
                 """\b\d+(\.\d+)?f?\.(dp|sp|em)\b|\([^()]*\d[^()]*\)\.(dp|sp|em)\b""" +
                     """|\b(Dp|TextUnit|DpSize|DpOffset)\(\s*((value|width|height|x|y)\s*=\s*)?\d|\b\d+(\.\d+)?f?\.to(Dp|Sp)\(""" +
-                    """|\b(?!unit\b)[a-z]\w*\.(dp|sp|em)\b""",
+                    """|\b(?!unit\b)[a-z]\w*\.(dp|sp|em)\b""" +
+                    """|(?<![.\w])$LOCAL_CONSTANT\.(dp|sp|em)\b""" +
+                    """|\b(Dp|TextUnit|DpSize|DpOffset)\(\s*((value|width|height|x|y)\s*=\s*)?$LOCAL_CONSTANT""",
             )
 
         /**
@@ -166,8 +195,15 @@ class DesignSystemRulesTest {
         val DURATION_LITERAL =
             Regex(
                 """\b(tween|snap)(<[^>]*>)?\(\s*(durationMillis\s*=\s*|delayMillis\s*=\s*)?\d|\b(durationMillis|delayMillis)\s*=\s*\d""" +
-                    """|\bdelay\(\s*\d|\b\d+(\.\d+)?\.(milliseconds|seconds)\b""",
+                    """|\bdelay\(\s*(timeMillis\s*=\s*)?(\d|$LOCAL_CONSTANT)|\b\d+(\.\d+)?\.(milliseconds|seconds)\b""",
             )
+
+        /** alpha(0.37f), alpha = 0.6f, copy(alpha = 0.12f), et la même chose par une constante locale. 0f et 1f restent permis. */
+        val OPACITY_LITERAL = Regex("""\balpha\s*(=|\()\s*(\d*\.\d|$LOCAL_CONSTANT)""")
+
+        /** Une constante locale qui porte une valeur de design : opacité, proportion, rapport, durée, taille. */
+        val LOCAL_DESIGN_CONSTANT =
+            Regex("""\bconst\s+val\s+\w*(ALPHA|OPACITY|SHARE|RATIO|_MS|_DP|_SP)\b(\s*:\s*\w+)?\s*=\s*-?\d""")
 
         /** spring(…), tween(…), snap(…), keyframes { … }, y compris avec une constante locale, et SpringSpec(…), TweenSpec(…). */
         val ANIMATION_SPEC =

@@ -89,7 +89,7 @@ private fun TaskRowBody(
     Row(
         modifier =
             modifier
-                .alpha(if (state == TaskState.PastDone) PAST_ALPHA else 1f)
+                .alpha(if (state == TaskState.PastDone) PiscaComponentTokens.TaskRow.PAST_OPACITY else 1f)
                 .padding(
                     start = PiscaSpacing.space3,
                     end = PiscaSpacing.space2,
@@ -114,6 +114,10 @@ private fun TaskRowBody(
             )
             Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (state == TaskState.Late) {
+            // En retard : l'horloge en latérite, pas la seule couleur de l'heure (ENF-5.6).
+            Icon(PiscaIcons.Clock, contentDescription = null, tint = accent, modifier = Modifier.size(PiscaSpacing.space6))
+        }
         if (state == TaskState.PastDone) {
             Icon(
                 PiscaIcons.Check,
@@ -124,6 +128,3 @@ private fun TaskRowBody(
         }
     }
 }
-
-/** Opacité d'une tâche passée : lisible, mais en retrait. */
-private const val PAST_ALPHA = 0.6f

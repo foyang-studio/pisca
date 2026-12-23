@@ -12,6 +12,8 @@ public object PiscaComponentTokens {
         public val shape: PiscaShapeToken = PiscaShapeToken.Full
         public val shapePressed: PiscaShapeToken = PiscaShapeToken.Medium
         public val doneShape: PiscaShapeToken = PiscaShapeToken.ExtraLarge
+        public const val DISABLED_CONTAINER_OPACITY: Float = 0.12f
+        public const val DISABLED_CONTENT_OPACITY: Float = 0.38f
     }
 
     public object QuickEntry {
@@ -30,6 +32,12 @@ public object PiscaComponentTokens {
     public object TaskRow {
         public val minHeight: Dp = 72.dp
         public val timeWidth: Dp = 56.dp
+        public const val PAST_OPACITY: Float = 0.6f
+    }
+
+    public object RangeFigure {
+        public const val TIGHT_BAND_SHARE: Float = 0.4f
+        public const val WIDE_BAND_SHARE: Float = 0.85f
     }
 
     public object CostGauge {
@@ -71,5 +79,6 @@ public object PiscaComponentTokens {
         public val check: Dp = 28.dp
         public val minHeight: Dp = 96.dp
         public const val DISABLED_OPACITY: Float = 0.38f
+        public const val WALLPAPER_SHARE: Float = 0.28f
     }
 }

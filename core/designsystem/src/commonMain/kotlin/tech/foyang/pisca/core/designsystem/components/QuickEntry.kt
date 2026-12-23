@@ -1,6 +1,8 @@
 package tech.foyang.pisca.core.designsystem.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -18,7 +20,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -33,6 +39,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
+import kotlinx.coroutines.delay
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.shape.toShape
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
@@ -71,12 +78,23 @@ public fun QuickEntry(
         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
     ) {
         items.forEachIndexed { index, item ->
-            // Les entrées montent du bouton : la plus proche d'abord, puis les autres, en décalé.
+            // Les entrées montent du bouton en cascade (M4) : la plus proche d'abord, puis les autres, chacune
+            // `staggerMs` après la précédente. En mouvement réduit, le menu paraît en fondu, sans glissement.
             val order = items.lastIndex - index
+            var shown by remember { mutableStateOf(expanded) }
+            LaunchedEffect(expanded) {
+                if (expanded) delay(motion.staggerDelayMillis(order))
+                shown = expanded
+            }
+            val slide = !motion.reduced
             AnimatedVisibility(
-                visible = expanded,
-                enter = fadeIn(motion.fastEffects()) + slideInVertically(motion.fastSpatial()) { it * (order + 1) / 2 },
-                exit = fadeOut(motion.fastEffects()) + slideOutVertically(motion.fastSpatial()) { it * (order + 1) / 2 },
+                visible = shown && expanded,
+                enter =
+                    fadeIn(motion.fastEffects()) +
+                        if (slide) slideInVertically(motion.fastSpatial()) { it * (order + 1) / 2 } else EnterTransition.None,
+                exit =
+                    fadeOut(motion.fastEffects()) +
+                        if (slide) slideOutVertically(motion.fastSpatial()) { it * (order + 1) / 2 } else ExitTransition.None,
             ) {
                 QuickEntryPill(item) {
                     onExpandedChange(false)
@@ -97,14 +115,14 @@ private fun QuickEntryButton(
     state: String,
 ) {
     val motion = PiscaTheme.motion
-    val turn by animateFloatAsState(if (expanded) EIGHTH_TURN else 0f, motion.fastSpatial())
+    val turn by animateFloatAsState(if (expanded) EIGHTH_TURN else 0f, motion.morph())
     val corner by animateDpAsState(
         if (expanded) {
             PiscaComponentTokens.QuickEntry.menuItemShape.cornerOr(PiscaComponentTokens.QuickEntry.fabSize)
         } else {
             PiscaComponentTokens.QuickEntry.shape.cornerOr(PiscaComponentTokens.QuickEntry.fabSize)
         },
-        motion.fastSpatial(),
+        motion.morph(),
     )
     Surface(
         onClick = { onExpandedChange(!expanded) },

@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -143,9 +142,10 @@ private fun PaletteSwatch(
         if (available) {
             Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
         } else {
+            // Indisponible : un bouton radio quand même, désactivé, qui dit pourquoi.
             Modifier
                 .focusProperties { canFocus = false }
-                .clickable(onClick = onClick)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
                 .semantics {
                     disabled()
                     stateDescription = unavailableState
@@ -200,7 +200,7 @@ private fun SwatchTile(
             drawRect(scheme.primaryContainer, topLeft = Offset(0f, half), size = Size(half, half))
             drawRect(scheme.secondary, topLeft = Offset(half, half), size = Size(half, half))
             if (palette == PiscaPalette.Dynamic) {
-                val side = size.width * WALLPAPER_SHARE
+                val side = size.width * PiscaComponentTokens.PaletteSwatch.WALLPAPER_SHARE
                 drawRect(wallpaper, topLeft = Offset(size.width - side - side / 2, side / 2), size = Size(side, side))
             }
         }
@@ -215,6 +215,3 @@ private fun SwatchTile(
 }
 
 private const val HALF = 0.5f
-
-/** Le petit carré « fond d'écran » de la pastille Dynamique, en part du diamètre. */
-private const val WALLPAPER_SHARE = 0.28f

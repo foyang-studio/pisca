@@ -99,7 +99,10 @@ private fun RangeRuler(
     wide: Boolean,
 ) {
     val motion = PiscaTheme.motion
-    val share by animateFloatAsState(if (wide) WIDE_SHARE else TIGHT_SHARE, motion.slowSpatial())
+    val share by animateFloatAsState(
+        if (wide) PiscaComponentTokens.RangeFigure.WIDE_BAND_SHARE else PiscaComponentTokens.RangeFigure.TIGHT_BAND_SHARE,
+        motion.slowSpatial(),
+    )
     val position = (estimate - low).toFloat() / (high - low).toFloat()
     val mark by animateFloatAsState(position, motion.slowSpatial())
     val band = PiscaTheme.domain.water.band
@@ -122,7 +125,3 @@ private fun RangeRuler(
         drawLine(deep, Offset(x, 0f), Offset(x, size.height), strokeWidth = stroke, cap = StrokeCap.Round)
     }
 }
-
-/** Part de la règle couverte par la bande : la largeur dit la précision, pas l'échelle. */
-private const val TIGHT_SHARE = 0.4f
-private const val WIDE_SHARE = 0.85f

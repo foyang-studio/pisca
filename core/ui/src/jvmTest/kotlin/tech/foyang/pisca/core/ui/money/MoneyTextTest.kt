@@ -43,10 +43,32 @@ class MoneyTextTest {
     @Test
     fun `une jauge en perte dit la perte`() =
         runDesktopComposeUiTest {
-            setContent { PiscaTheme { CostOfKg(cost = Money(2_300, CurrencyCode.XAF), price = Money(2_000, CurrencyCode.XAF)) } }
+            setContent {
+                PiscaTheme {
+                    CostOfKg(
+                        cost = Money(2_300, CurrencyCode.XAF),
+                        price = Money(2_000, CurrencyCode.XAF),
+                        margin = Money(-300, CurrencyCode.XAF),
+                    )
+                }
+            }
             onNodeWithContentDescription(
                 "Coût 2300 francs CFA le kilo, prix 2000 francs CFA, perte de 300 francs CFA",
                 substring = true,
             ).assertExists()
+        }
+
+    @Test
+    fun `sans prix de vente, la jauge montre le coût seul au lieu de tomber`() =
+        runDesktopComposeUiTest {
+            setContent { PiscaTheme { CostOfKg(cost = Money(1_080, CurrencyCode.XAF), price = Money(0, CurrencyCode.XAF), margin = null) } }
+            onNodeWithContentDescription("Coût 1080 francs CFA le kilo, prix de vente non renseigné").assertExists()
+        }
+
+    @Test
+    fun `une fourchette de largeur nulle se lit comme un chiffre simple`() =
+        runDesktopComposeUiTest {
+            setContent { PiscaTheme { EstimateText(Estimate(value = 235, low = 235, high = 235), basis = "d'après le comptage") } }
+            onNodeWithContentDescription("235, d'après le comptage").assertExists()
         }
 }

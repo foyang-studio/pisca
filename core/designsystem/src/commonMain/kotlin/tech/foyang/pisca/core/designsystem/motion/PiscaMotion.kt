@@ -1,6 +1,7 @@
 package tech.foyang.pisca.core.designsystem.motion
 
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -27,6 +28,15 @@ public class PiscaMotion internal constructor(
         spatial(MotionTokens.Expressive.defaultSpatial, MotionTokens.Standard.defaultSpatial)
 
     public fun <T> slowSpatial(): FiniteAnimationSpec<T> = spatial(MotionTokens.Expressive.slowSpatial, MotionTokens.Standard.slowSpatial)
+
+    /**
+     * Un changement de forme (pilule → carré, + → ×) : le ressort `fastSpatial`, ou rien en mouvement réduit,
+     * où la forme prend sa valeur finale d'un coup (mouvement.md §4, M1 et M4).
+     */
+    public fun <T> morph(): FiniteAnimationSpec<T> = if (reduced) snap() else fastSpatial()
+
+    /** Le retard de l'élément [index] d'une cascade : nul en mouvement réduit et au-delà de [staggerMaxItems]. */
+    public fun staggerDelayMillis(index: Int): Long = if (reduced) 0L else (index.coerceIn(0, staggerMaxItems - 1) * staggerMillis).toLong()
 
     public fun <T> fastEffects(): FiniteAnimationSpec<T> = MotionTokens.Expressive.fastEffects.spec()
 

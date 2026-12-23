@@ -9,6 +9,7 @@ import tech.foyang.pisca.core.model.Estimate
 import tech.foyang.pisca.core.ui.format.PiscaNumbers
 import tech.foyang.pisca.core.ui.resources.Res
 import tech.foyang.pisca.core.ui.resources.range_spoken
+import tech.foyang.pisca.core.ui.resources.range_spoken_exact
 
 /**
  * Une estimation avec sa fourchette (composants.md §2) : « 235 », « entre 230 et 241 ». [write] écrit une
@@ -32,7 +33,13 @@ public fun EstimateText(
         lowText = low,
         highText = high,
         basisText = basis,
-        spokenText = stringResource(Res.string.range_spoken, value, low, high, basis),
+        // Une fourchette de largeur nulle se lit comme un chiffre simple (composants.md §2).
+        spokenText =
+            if (estimate.low == estimate.high) {
+                stringResource(Res.string.range_spoken_exact, value, basis)
+            } else {
+                stringResource(Res.string.range_spoken, value, low, high, basis)
+            },
         low = estimate.low,
         estimate = estimate.value,
         high = estimate.high,

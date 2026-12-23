@@ -80,7 +80,7 @@ public fun FeedButton(
                 pressed -> PiscaComponentTokens.FeedButton.shapePressed.cornerOr(PiscaComponentTokens.FeedButton.height)
                 else -> PiscaComponentTokens.FeedButton.shape.cornerOr(PiscaComponentTokens.FeedButton.height)
             },
-        animationSpec = motion.fastSpatial(),
+        animationSpec = motion.morph(),
     )
     val colors = state.colors()
     val container by animateColorAsState(colors.container, motion.defaultEffects())
@@ -261,15 +261,11 @@ private fun FeedState.colors(): FeedColors =
 
         FeedState.Disabled -> {
             FeedColors(
-                MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_CONTAINER_ALPHA),
-                MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_CONTENT_ALPHA),
+                MaterialTheme.colorScheme.onSurface.copy(alpha = PiscaComponentTokens.FeedButton.DISABLED_CONTAINER_OPACITY),
+                MaterialTheme.colorScheme.onSurface.copy(alpha = PiscaComponentTokens.FeedButton.DISABLED_CONTENT_OPACITY),
             )
         }
     }
 
 /** Le rayon d'un token de forme ; la pilule prend la moitié de la hauteur. */
 internal fun PiscaShapeToken.cornerOr(height: Dp): Dp = radius ?: (height / 2)
-
-/** Opacités Material des éléments désactivés. */
-private const val DISABLED_CONTAINER_ALPHA = 0.12f
-private const val DISABLED_CONTENT_ALPHA = 0.38f

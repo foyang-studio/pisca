@@ -516,6 +516,8 @@
   --comp-feed-button-shape: var(--shape-full);
   --comp-feed-button-shape-pressed: var(--shape-medium);
   --comp-feed-button-done-shape: var(--shape-extra-large);
+  --comp-feed-button-disabled-container-opacity: 0.12;
+  --comp-feed-button-disabled-content-opacity: 0.38;
   --comp-quick-entry-fab-size: 80px;
   --comp-quick-entry-item-height: 56px;
   --comp-quick-entry-shape: var(--shape-extra-large);
@@ -525,6 +527,9 @@
   --comp-advisor-card-accent-bar: 4px;
   --comp-task-row-min-height: 72px;
   --comp-task-row-time-width: 56px;
+  --comp-task-row-past-opacity: 0.6;
+  --comp-range-figure-tight-band-share: 0.4;
+  --comp-range-figure-wide-band-share: 0.85;
   --comp-cost-gauge-height: 12px;
   --comp-cost-gauge-shape: var(--shape-full);
   --comp-cost-gauge-marker: 3px;
@@ -548,6 +553,7 @@
   --comp-palette-swatch-check: 28px;
   --comp-palette-swatch-min-height: 96px;
   --comp-palette-swatch-disabled-opacity: 0.38;
+  --comp-palette-swatch-wallpaper-share: 0.28;
 }
 :root, [data-police] {
   --ts-display-large: 600 calc(57px * var(--text-scale, 1))/calc(64px * var(--text-scale, 1)) var(--font-display);

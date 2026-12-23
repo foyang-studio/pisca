@@ -38,9 +38,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.shape.toShape
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
@@ -62,52 +64,81 @@ public data class CostPart(
  * Une barre de 0 au plafond (le plus grand du prix et du coût, arrondi à 1, 2 ou 5 × 10ⁿ : une base tronquée
  * exagère) ; le segment rempli est le coût, un repère vertical marque le prix. Le remplissage est `primary`
  * sous 85 % du prix, latérite de 85 à 100 %, `error` au-delà, avec une icône et [lossText]. Un appui déplie
- * la barre en postes ([parts]) : une seule forme arrondie, remplie de segments à angles droits.
+ * la barre en postes ([parts]) : une seule forme arrondie, remplie de segments à angles droits. La zone
+ * d'attention et la perte se disent aussi par une icône et un mot ([attentionText], [lossText]), pas par
+ * la seule couleur (ENF-5.6).
+ *
+ * Sans prix de vente (prix du marché non renseigné, nul), la jauge montre le coût seul, sans repère ni
+ * zone, et [marginText] dit pourquoi ; jamais d'exception à l'écran.
  *
  * @param cost et [price] en unités mineures du même kg : ils ne servent qu'à la géométrie et au seuil.
- * @param costText « 1 080 F/kg » ; [marginText] « marge 920 F/kg ».
+ * @param costText « 1 080 F/kg » ; [marginText] « marge 920 F/kg », ou « prix de vente non renseigné ».
+ * @param expandedLabel et [collapsedLabel] : l'action d'un appui (« masquer les postes », « voir les postes »).
  * @param spokenText « Coût de revient 1 080 francs le kilo, prix de vente 2 000, marge 920 francs le kilo, 54 % du prix ».
  */
 @Composable
 public fun CostGauge(
     cost: Long,
-    price: Long,
+    price: Long?,
     costText: String,
     marginText: String,
     lossText: String,
     spokenText: String,
     modifier: Modifier = Modifier,
+    attentionText: String? = null,
     parts: List<CostPart> = emptyList(),
     expandedLabel: String? = null,
     collapsedLabel: String? = null,
 ) {
-    require(cost >= 0 && price > 0) { "coût positif et prix strictement positif attendus" }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val motion = PiscaTheme.motion
-    val zone = CostZone.of(cost, price)
+    val shownCost = cost.coerceAtLeast(0)
+    val shownPrice = price?.takeIf { it > 0 }
+    val zone = shownPrice?.let { CostZone.of(shownCost, it) } ?: CostZone.Margin
     val fill = zone.color()
-    val ceiling = niceCeiling(maxOf(cost, price))
-    val costShare by animateFloatAsState(cost.toFloat() / ceiling, motion.defaultSpatial())
-    val priceShare = price.toFloat() / ceiling
+    val ceiling = niceCeiling(maxOf(shownCost, shownPrice ?: 0))
+    val costShare by animateFloatAsState(shownCost.toFloat() / ceiling, motion.defaultSpatial())
+    val priceShare = shownPrice?.let { it.toFloat() / ceiling }
     val partColors = partColors()
     val expandable = parts.isNotEmpty()
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .then(if (expandable) Modifier.clickable { expanded = !expanded } else Modifier)
-                .clearAndSetSemantics {
-                    contentDescription = spokenText
+                .then(
                     if (expandable) {
-                        role = Role.Button
-                        (if (expanded) expandedLabel else collapsedLabel)?.let { stateDescription = it }
-                    }
-                },
+                        // Le bouton dit son action (« voir les postes ») et son état, déplié ou replié, par les
+                        // actions d'accessibilité Expand / Collapse ; les postes dépliés sont lus avec lui.
+                        Modifier
+                            .clickable(onClickLabel = if (expanded) expandedLabel else collapsedLabel, role = Role.Button) {
+                                expanded = !expanded
+                            }.semantics {
+                                if (expanded) {
+                                    collapse(expandedLabel) {
+                                        expanded = false
+                                        true
+                                    }
+                                } else {
+                                    expand(collapsedLabel) {
+                                        expanded = true
+                                        true
+                                    }
+                                }
+                            }
+                    } else {
+                        Modifier
+                    },
+                ),
         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
     ) {
-        Text(costText, style = PiscaTheme.numeric.moneyMedium, color = MaterialTheme.colorScheme.onSurface)
-        GaugeBar(costShare, priceShare, fill, parts.takeIf { expanded && expandable }.orEmpty(), partColors)
-        MarginLine(zone == CostZone.Loss, fill, lossText, marginText)
+        Column(
+            Modifier.clearAndSetSemantics { contentDescription = spokenText },
+            verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
+        ) {
+            Text(costText, style = PiscaTheme.numeric.moneyMedium, color = MaterialTheme.colorScheme.onSurface)
+            GaugeBar(costShare, priceShare, fill, parts.takeIf { expanded && expandable }.orEmpty(), partColors)
+            MarginLine(zone, fill, if (zone == CostZone.Loss) lossText else attentionText, marginText)
+        }
         AnimatedVisibility(
             visible = expanded && expandable,
             enter = expandVertically(motion.defaultSpatial()) + fadeIn(motion.defaultEffects()),
@@ -118,11 +149,11 @@ public fun CostGauge(
     }
 }
 
-/** La barre : [fillShare] (le coût) rempli (ou découpé en postes, [parts] non vide), le trait du prix à [markerShare]. */
+/** La barre : [fillShare] (le coût) rempli (ou découpé en postes, [parts] non vide), le trait du prix à [markerShare], s'il est connu. */
 @Composable
 private fun GaugeBar(
     fillShare: Float,
-    markerShare: Float,
+    markerShare: Float?,
     fill: Color,
     parts: List<CostPart>,
     partColors: List<Color>,
@@ -149,30 +180,37 @@ private fun GaugeBar(
         } else {
             drawRoundRect(fill, size = Size(filled, size.height), cornerRadius = corner)
         }
-        val px = size.width * markerShare
-        val m = PiscaComponentTokens.CostGauge.marker.toPx()
-        drawRect(marker, topLeft = Offset(px - m / 2, -m), size = Size(m, size.height + 2 * m))
+        if (markerShare != null) {
+            val px = size.width * markerShare
+            val m = PiscaComponentTokens.CostGauge.marker.toPx()
+            drawRect(marker, topLeft = Offset(px - m / 2, -m), size = Size(m, size.height + 2 * m))
+        }
     }
 }
 
-/** La marge au kg ; en perte, l'icône, le mot et la perte au kg, dans la couleur d'erreur. */
+/**
+ * La marge au kg. En zone d'attention ou en perte, une icône et un mot ([word]) la précèdent, dans la couleur
+ * de la zone : la couleur n'est jamais seule à porter le sens (ENF-5.6).
+ */
 @Composable
 private fun MarginLine(
-    loss: Boolean,
+    zone: CostZone,
     fill: Color,
-    lossText: String,
+    word: String?,
     marginText: String,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
-        if (loss) {
-            Icon(PiscaIcons.Warning, contentDescription = null, tint = fill, modifier = Modifier.size(PiscaSpacing.space5))
-            Text(lossText, style = MaterialTheme.typography.labelLarge, color = fill)
+        if (zone != CostZone.Margin) {
+            Icon(zone.icon(), contentDescription = null, tint = fill, modifier = Modifier.size(PiscaSpacing.space5))
+            word?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = fill) }
             Text(marginText, style = MaterialTheme.typography.bodyMedium, color = fill)
         } else {
             Text(marginText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
+
+private fun CostZone.icon() = if (this == CostZone.Loss) PiscaIcons.Warning else PiscaIcons.Clock
 
 /** La légende des postes, dépliée sous la barre. */
 @Composable

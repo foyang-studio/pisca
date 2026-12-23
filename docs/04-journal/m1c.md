@@ -1,7 +1,7 @@
 # Journal du lot M1c : composants et écran d'ouverture
 
 - Brief : `.team/briefs/m1.md` (lot M1c). Porte : `docs/03-architecture/jalons.md` §2, M1.
-- Branche `m1c/composants-ouverture`, empilée sur `m1a/socle-design-system` (PR #12).
+- Branche `m1c/composants-ouverture`, rebasée sur `main` (`ba990a0`) après la fusion de M1a (PR #12).
 - Début du lot : **2026-12-15**.
 
 ## 1. Ce qui est fait
@@ -30,7 +30,7 @@ Rebase sur `main` (`ba990a0`, detekt bloquant et R12), le 2026-12-23. La même p
 - R12 : huit types publics sortis dans leur propre fichier (MoneyStyle, MoneyTone, OpeningVersion, OpeningScene, OpeningReveal, OpeningFrame, MoneyNotation, CurrencyCode).
 - detekt avec résolution de types : onze remarques que l'analyse sans types ne voyait pas (imports et variables inutilisés, lambdas finales, `play()` à six paramètres ramené à cinq par `OpeningAnchors.lifted`).
 - Les deux `UnusedImport` de la baseline sont supprimés, la baseline `designsystem-main.xml` est retirée et l'ADR-001 §8 le dit.
-- MoneyFigure à 200 % : « 194 000 F » se coupait au milieu du nombre (image de la CI). Le montant tient désormais sur une ligne et rapetisse jusqu'à la moitié de son corps (`TextAutoSize.StepBased`).
+- MoneyFigure à 200 % : « 194 000 F » se coupait au milieu du nombre (image de la CI). Premier correctif (rapetissement automatique) retiré après la revue (B2) : la spécification l'emporte, voir §2.
 
 PR : https://github.com/foyang-studio/pisca/pull/21. Les 32 images de référence viennent du run roborazzi-record 51318579881 et ont été relues une à une. La CI de la PR passe, `verifyRoborazziJvm` compris (run 51321117097).
 
@@ -50,6 +50,25 @@ PR : https://github.com/foyang-studio/pisca/pull/21. Les 32 images de référenc
 - **`Color.Transparent` reste permis** : c'est l'absence de couleur (fond d'une ligne au repos, découpe du dévoilement en `BlendMode.Clear`), pas un choix de teinte.
 - **Ajustements vus sur les images** : le raisonnement d'une carte du conseiller ne propose « plus de détails » que s'il dépasse ses deux lignes ; à 200 %, la colonne de l'heure d'une tâche s'élargit au lieu de couper « 6 h 30 » ; les pastilles de palette passent à la ligne au lieu de couper « Dynamique » ; la jauge en perte écrit la perte au kg à côté du mot « Perte ».
 
+## 2 bis. Revue de la PR #21 (`revue:bloque` sur `42a2673`)
+
+- **B1, sémantique des boutons.** `FeedButton` et ses « − » / « + » posent leur description sans effacer le rôle ni l'action (`semantics`, plus `clearAndSetSemantics`). `FeedButtonSemanticsTest` lit l'arbre : rôle Button, OnClick, OnLongClick, et Disabled pour « − » quand la ration ne peut plus baisser. Rouge avant le correctif (2 échecs), vert après.
+- **B2, montants à 200 %.** Le montant ne rapetisse jamais. Le nombre ne se coupe pas : espaces insécables entre les groupes de chiffres. La seule coupure permise est entre le nombre et la devise (`MoneyFormatter.CURRENCY_BREAK`, une espace sécable posée par le formateur de `core:ui`). Si le nombre seul dépasse la ligne, `MoneyFigure` lui donne toute la largeur et empile la flèche au-dessus. En dernier recours (décision de la Coordination, option a), si le nombre seul dépasse encore, il se coupe entre deux groupes de chiffres, jamais dans un groupe : `groupBreakable` ajoute une espace sans chasse après chaque séparateur de groupes, et `MoneyFigure` ne prend cette variante que dans ce cas. Le signe reste collé au premier groupe ; la lecture TalkBack ne change pas. `MoneyFigureBreakTest` reprend le cas « 19400 / 0 F » (moneyHero, 200 % linéaire, 400 dp) : il échoue si une ligne coupe un groupe, et un second test montre que sans la variante la coupure tomberait bien dans un groupe. composants.md §1 en fait la règle 4 ; la preview « montant long » a son image à 200 %.
+- **B3, app desktop empaquetée.** `java.management` ajouté aux modules de l'image d'exécution (`pisca.desktop.application`). Preuve ci-dessous (§3 bis).
+- **Gardes élargies** (§3). R4 voit une constante locale, une opacité écrite et `Color(-65536)` ; R2 voit `BasicText`, `Text(text = if …)`, `?: "…"`, `when`, `AnnotatedString("…")` et `Icon(…, "…")`. Les six constantes de design locales sont passées en tokens de composant (`FeedButton.DISABLED_*_OPACITY`, `TaskRow.PAST_OPACITY`, `PaletteSwatch.WALLPAPER_SHARE`, `RangeFigure.*_BAND_SHARE`), les paramètres de l'ouverture en `MotionTokens.Goutte`.
+
+## 3 bis. L'app desktop empaquetée se lance (B3)
+
+Sous Windows 11, le 2026-12-23, après l'ajout de `modules("java.management")` :
+
+```
+./gradlew :desktopApp:createDistributable        # BUILD SUCCESSFUL (dans la porte complète)
+grep -c java.management desktopApp/build/compose/binaries/main/app/Pisca/runtime/release   # 1
+desktopApp/build/compose/binaries/main/app/Pisca/Pisca.exe
+```
+
+Résultat : le processus tourne 30 s, sa fenêtre « Pisca » ouverte ; la sortie ne porte que `[INFO] [Koin] Started 1 definitions`, aucune `NoClassDefFoundError`. Processus arrêté ensuite. Pas en CI : le workflow ne construit pas l'image d'exécution (`createDistributable` demande le JDK de l'hôte et dure plusieurs minutes) ; c'est une vérification locale.
+
 ## 3. Les gardes mordent (violation volontaire, puis retrait)
 
 Trente lignes ajoutées en fin de fichier, 26 dans `feature/today/TodayScreen.kt` et 4 dans `core/designsystem/components/TaskRow.kt`, puis `./gradlew :konsist:test`. Les cinq tests R2 et R4 échouent ; chaque ligne est citée par sa garde. Les fichiers sont ensuite restaurés et `:konsist:test` repasse au vert.
@@ -60,6 +79,17 @@ Trente lignes ajoutées en fin de fichier, 26 dans `feature/today/TodayScreen.kt
 | R4 couleur | `Color.Red`, aussi dans `TaskRow.kt` ; `Color(255, 0, 0)` ; `Color(red = 1f, green = 0f, blue = 0f)` ; `Color.hsl(…)` ; `Color(0xFF113834)` |
 | R4 dimension | `(8 * 2).dp` ; `Dp(value = 16f)` ; `TextUnit(16f, TextUnitType.Sp)` ; `0.5.em` ; `DpSize(width = 4f.toDp(), …)` ; `16.toDp()` ; `n.dp` ; `16.dp` dans `TaskRow.kt` |
 | R4 durée et animation | `spring<Float>(dampingRatio = 0.5f, stiffness = 300f)` ; `tween<Float>(durationMillis = DURATION)` ; `snap<Float>(150)` ; `SpringSpec<Float>(0.5f, 300f)` ; `TweenSpec<Float>(300)` ; `delay(300)` ; `2.seconds` ; `spring<Float>()` dans `TaskRow.kt` |
+
+Seconde salve, après la revue : un fichier jetable `feature/today/…/ViolationsVolontaires.kt`, puis `./gradlew :konsist:test`. Six tests échouent, et ne citent que ce fichier ; le fichier est supprimé ensuite.
+
+| Garde | Lignes refusées |
+|---|---|
+| R2 | `BasicText("Bonjour")` ; `Text(text = if (ok) "Oui" else "Non")` ; `Text(s ?: "Rien")` ; `Text(AnnotatedString("Poisson rouge"))` ; `Text(when (x) { 1 -> "Un" … })` ; `Icon(PiscaIcons.Feed, "Poisson")` |
+| R4 dimension | `RV_SIZE.dp` ; `Dp(RV_SIZE.toFloat())` |
+| R4 couleur | `Color(RV_RED)` ; `Color(-65536)` ; `Color(color = 0xFFFF0000)` |
+| R4 durée | `delay(RV_MS)` ; `delay(timeMillis = 300)` |
+| R4 opacité | `Modifier.alpha(0.37f)` |
+| R4 constante locale | `const val RV_MS = 300L` ; `const val RV_OPACITY = 0.37f` |
 
 Restent hors de portée d'une lecture de texte : une chaîne passée par une variable (`val t = "Bonjour"; Text(t)`), une couleur rendue par une fonction maison, une durée dans une constante d'un autre fichier passée à `tween`. La revue des écrans reste le filet.
 

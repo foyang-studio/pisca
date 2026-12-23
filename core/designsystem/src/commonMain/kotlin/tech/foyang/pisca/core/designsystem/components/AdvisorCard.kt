@@ -32,10 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import tech.foyang.pisca.core.designsystem.PiscaTheme
+import tech.foyang.pisca.core.designsystem.motion.PiscaMotion
 import tech.foyang.pisca.core.designsystem.shape.toShape
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
@@ -97,13 +100,7 @@ public fun AdvisorCard(
                         overflow = TextOverflow.Ellipsis,
                         onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
                     )
-                    val turn by animateFloatAsState(if (expanded) HALF_TURN else 0f, motion.fastSpatial())
-                    if (overflows || expanded) {
-                        TextButton(onClick = { expanded = !expanded }) {
-                            Text(moreLabel)
-                            Icon(PiscaIcons.ExpandMore, contentDescription = null, modifier = Modifier.rotate(turn))
-                        }
-                    }
+                    if (overflows || expanded) MoreButton(expanded, { expanded = it }, moreLabel, motion)
                 }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
@@ -139,3 +136,34 @@ private fun AdvisorLevel.icon(): ImageVector =
 
 private const val REASONING_LINES = 2
 private const val HALF_TURN = 180f
+
+/** Le bouton qui déplie le raisonnement ; il dit son état (actions Expand / Collapse). */
+@Composable
+private fun MoreButton(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    label: String,
+    motion: PiscaMotion,
+) {
+    val turn by animateFloatAsState(if (expanded) HALF_TURN else 0f, motion.fastSpatial())
+    TextButton(
+        onClick = { onExpandedChange(!expanded) },
+        modifier =
+            Modifier.semantics {
+                if (expanded) {
+                    collapse {
+                        onExpandedChange(false)
+                        true
+                    }
+                } else {
+                    expand {
+                        onExpandedChange(true)
+                        true
+                    }
+                }
+            },
+    ) {
+        Text(label)
+        Icon(PiscaIcons.ExpandMore, contentDescription = null, modifier = Modifier.rotate(turn))
+    }
+}
