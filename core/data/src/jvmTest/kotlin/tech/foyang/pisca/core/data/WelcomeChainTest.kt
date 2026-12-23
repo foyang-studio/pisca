@@ -212,4 +212,26 @@ class WelcomeChainTest {
             assertEquals(1L, base.count("farm"))
             third.cancelAndJoin()
         }
+
+    /**
+     * CA-01.5, l'autre moitié : une ferme active ne suffit pas, il lui faut un bac. Aucun chemin de M1
+     * ne crée une ferme sans bac ; la création de ferme (US-100) en ouvrira un (voir jalons.md).
+     */
+    @Test
+    fun `une ferme active sans bac rouvre l'accueil, et son premier bac ouvre Aujourd'hui`() =
+        runTest {
+            val job = Job()
+            val scope = CoroutineScope(coroutineContext + job)
+            val active = active(scope)
+            val farm = base.farms.create("Ferme sans bac", "CM", "Africa/Douala")
+            active.select(farm.id)
+            assertEquals(farm.id, active.current())
+
+            val start = ResolveStart(active, base.tanks)
+            assertEquals(StartDestination.Welcome, start.destination.first { it != StartDestination.Loading })
+
+            base.tanks.add(farm.id, TankDraft("Bac A", TankType.Tarp, TankShape.Known(4_000)))
+            assertEquals(StartDestination.Today(farm.id), start.destination.first { it != StartDestination.Loading })
+            job.cancelAndJoin()
+        }
 }

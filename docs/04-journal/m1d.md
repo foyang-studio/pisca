@@ -165,6 +165,26 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - US-03 parle d'une seule boîte par ferme.
 - Si une boîte par granulé devenait nécessaire (180 g de 6 mm ne pèsent pas autant que 180 g de 2 mm), il faudrait une table. Aucun document ne le demande aujourd'hui.
 
+## 9. Correction de la Revue avant la fusion (revue:ok sur 8a4ca67)
+**CA-01.5, l'autre moitié.**
+- Le défaut : aucun test ne couvrait une ferme active sans bac. Une porte qui ne regarde plus les bacs passait donc tous les tests.
+- Le nouveau test de chaîne (`WelcomeChainTest`) prend une ferme active sans bac, vérifie que la porte ouvre l'accueil, puis ajoute le premier bac et vérifie qu'elle ouvre Aujourd'hui.
+- Violation de la Revue (`ResolveStart` rend Aujourd'hui pour toute ferme active) : seul ce test échoue, sur « expected Welcome but was Today(…) ».
+- La remarque est écrite dans `jalons.md`, à la porte de M3, où arrive la création de ferme (US-100) : une ferme créée sans bac rouvrirait l'accueil, qui en créerait une seconde. Ce chemin devra mener à la création du premier bac.
+
+**Ferme purgée : l'état publié.**
+- `ActiveFarmTest` vérifie désormais que l'état publié passe à « aucune » après la purge, et plus seulement `current()`.
+- Violation : avec un état publié qui ne vérifie plus l'existence de la ferme, le test attend « aucune » sans jamais le recevoir.
+- **Un fait que je n'explique pas :** le flux de la ferme active ne surveille que la table `installation` (code généré par Room, `arrayOf("installation")`), et la purge n'y touchait pas. Pourtant, l'état repassait déjà à « aucune ».
+  - Je n'ai pas voulu m'appuyer sur un comportement que le code ne garantit pas. La purge efface donc aussi le choix enregistré, dans la même transaction (`PurgeDao.deactivate`).
+  - Le test le vérifie sur la valeur enregistrée. Sans `deactivate`, il échoue : « expected null, but was <l'identifiant de la ferme> ».
+
+**Index de recherche et aide, éprouvés par violation.**
+- Recherche qui ne retire plus les accents : 4 tests échouent, dont « les accents et la casse sont ignorés » (« thème » ne trouve plus `theme` en tête) et les noms camerounais (« ŋgɔ »).
+  - La recherche « boite » de l'aide trouve encore « boîte » : la tolérance d'une faute la rattrape. Ce n'est pas une preuve du repli des accents.
+- Aide dont un article manque dans l'index (`HelpSearchContributor` saute le premier) : « les articles entrent dans la recherche » échoue sur « expected 6 but was 5 ».
+- Le code a été restauré après chaque violation.
+
 ## Non vérifié à ce stade
 - La règle « chaque article cite au moins un écran » (tests.md §2.2) n'est **pas encore appliquée**. Les routes de l'accueil, des paramètres, de la recherche et de l'aide n'existent pas encore : elles arrivent avec leurs écrans, après M1c. Seul l'article Aujourd'hui cite un écran. La règle sera activée avec les routes.
 - `feature:help` n'est encore importé par aucun module : `composeApp` le branchera avec les écrans.
@@ -179,3 +199,4 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - Les ViewModels ne sont pas encore dans le graphe Koin : ils y entreront avec les écrans.
 - L'arrêt est simulé par une transaction qui échoue, sur une base en mémoire : la mort réelle du processus, sur un fichier de base et sur appareil, n'est pas jouée.
 - `onSaveFailure` n'est relié à rien tant que les ViewModels ne sont pas dans Koin.
+- Pourquoi l'état publié suivait la purge avant `PurgeDao.deactivate` : non expliqué (voir §9).

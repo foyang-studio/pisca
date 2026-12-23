@@ -23,6 +23,7 @@ public class RoomFarmPurge(
             purge.orphanPartyOutbox()
             purge.outbox(OutboxScope.Farm(farmId).code)
             purge.farm(farmId.value)
+            purge.deactivate(farmId.value)
         }
     }
 }

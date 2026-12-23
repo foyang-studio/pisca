@@ -24,6 +24,13 @@ public interface PurgeDao {
     @Query("DELETE FROM party WHERE NOT EXISTS (SELECT 1 FROM party_farm WHERE party_farm.partyId = party.id)")
     public suspend fun orphanParties()
 
+    /**
+     * Une ferme purgée n'est plus active. L'écriture touche `installation`, la table que lit la ferme
+     * active publiée : son état passe à « aucune » sans attendre une relance.
+     */
+    @Query("UPDATE installation SET activeFarmId = NULL WHERE activeFarmId = :farmId")
+    public suspend fun deactivate(farmId: String)
+
     /** Les opérations d'une ferme supprimée ne partent jamais. */
     @Query("DELETE FROM outbox WHERE scope = :scope")
     public suspend fun outbox(scope: String)

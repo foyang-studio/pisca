@@ -65,8 +65,18 @@ class ActiveFarmTest {
             val farm = base.farms.create("Ferme A", "CM", "Africa/Douala")
             val (active, job) = open()
             active.select(farm.id)
+            assertEquals(ActiveFarmState.Selected(farm.id), active.state.first { it is ActiveFarmState.Selected })
             base.purge.purge(farm.id)
             assertNull(active.current())
+            // L'état publié, celui que lisent la porte et les écrans, suit la purge sans relance.
+            assertEquals(ActiveFarmState.None, active.state.first { it != ActiveFarmState.Selected(farm.id) })
+            // La purge efface aussi le choix enregistré : rien ne désigne plus une ferme disparue.
+            assertNull(
+                base.db
+                    .activeFarmDao()
+                    .activeFarmId()
+                    .first(),
+            )
             job.cancelAndJoin()
         }
 }

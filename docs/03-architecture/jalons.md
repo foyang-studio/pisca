@@ -172,6 +172,7 @@ Ce qui la fait varier :
   - partage WhatsApp de bout en bout sur deux appareils de test ;
   - **fournisseurs P1** : un achat à crédit puis un paiement partiel donnent le bon « ce que je dois », par fournisseur et par ferme, prouvé par le test de chaîne ; l'échéance dépassée crée une alerte ;
   - **bascule de ferme** en un geste, retour à Aujourd'hui de la ferme choisie ; un brouillon commencé reste attaché à sa ferme d'origine (PRD §4) ;
+  - **ferme créée sans bac** (US-100) : la porte de l'app rouvre l'accueil pour une ferme active sans bac (CA-01.5), et l'accueil créerait une seconde ferme. La création de ferme doit donc mener à la création du premier bac, jamais à l'accueil, test de chaîne à l'appui. Aucun chemin de M1 n'y mène : l'accueil écrit la ferme et ses bacs dans une seule transaction (journal de M1d §8). Si US-100 revient en M2 (§4.1), cette ligne part avec elle ;
   - **verrouillage P10** : l'app ne s'ouvre qu'avec le code ou l'empreinte, et l'écran est masqué dans les apps récentes, vérifié sur un appareil réel ;
   - **première mise à jour (ENF-0.3)** : la version de M2 d'Audrey, avec une copie de ses vraies données, passe en version de M3 sans perte ; la copie d'avant migration existe dans `filesDir/pre-migration/` ; la procédure de retour arrière vers M2 de l'ADR-015 §5 est jouée une fois sur un appareil de test, export chiffré compris.
 - **Clôture de M3** (usage réel) :
