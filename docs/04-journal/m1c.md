@@ -32,7 +32,9 @@ Rebase sur `main` (`ba990a0`, detekt bloquant et R12), le 2026-12-23. La même p
 - Les deux `UnusedImport` de la baseline sont supprimés, la baseline `designsystem-main.xml` est retirée et l'ADR-001 §8 le dit.
 - MoneyFigure à 200 % : « 194 000 F » se coupait au milieu du nombre (image de la CI). Le montant tient désormais sur une ligne et rapetisse jusqu'à la moitié de son corps (`TextAutoSize.StepBased`).
 
-PR : https://github.com/foyang-studio/pisca/pull/21 (brouillon jusqu'aux images de référence).
+PR : https://github.com/foyang-studio/pisca/pull/21. Les 32 images de référence viennent du run roborazzi-record 51318579881 et ont été relues une à une. La CI de la PR passe, `verifyRoborazziJvm` compris (run 51321117097).
+
+**La vérification des images mord (R9).** Une PR jetable (#22, fermée sans fusion) passait le padding haut de TaskRow de `space3` à `space5`. Le run 51322462657 échoue : `ComponentScreenshotTest > taskRow`, image `task-row-light.png`, avec le texte décalé sur toute la hauteur dans `task-row-light_compare.png`. La vérification ne fait foi qu'en CI : sur Windows, le rendu du texte diffère des références Ubuntu (`ci.md`).
 
 ## 2. Écarts et décisions
 
