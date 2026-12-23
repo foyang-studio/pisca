@@ -74,6 +74,17 @@ internal fun RangeFigurePreview(
             confidence = RangeConfidence.Wide,
             refineLabel = "Pèse pour préciser",
         )
+        // Une fourchette de largeur nulle : le comptage est exact.
+        RangeFigure(
+            valueText = "235",
+            lowText = "235",
+            highText = "235",
+            basisText = "d'après le comptage",
+            spokenText = "235, d'après le comptage",
+            low = 235,
+            estimate = 235,
+            high = 235,
+        )
     }
 }
 
@@ -159,6 +170,42 @@ internal fun AdvisorCardPreview(
     }
 }
 
+/** Les deux autres niveaux du conseiller : une information, un risque. */
+@Preview
+@Composable
+internal fun AdvisorCardLevelsPreview(
+    @PreviewParameter(PreviewModeProvider::class) mode: PreviewMode,
+) {
+    PreviewFrame(mode) {
+        AdvisorCard(
+            level = AdvisorLevel.Info,
+            levelLabel = "Information",
+            title = "La pesée du bac A est due jeudi",
+            figure = {},
+            reasoning = "Dernière pesée il y a 12 jours.",
+            source = "Calendrier du cycle",
+            moreLabel = "plus de détails",
+            actionLabel = "Planifier",
+            onAction = {},
+            dismissLabel = "Pas pertinent",
+            onDismiss = {},
+        )
+        AdvisorCard(
+            level = AdvisorLevel.Risk,
+            levelLabel = "Risque",
+            title = "Oxygène bas dans le bac C",
+            figure = { MoneyFigure("−45 000 F", "moins quarante-cinq mille francs CFA", tone = MoneyTone.Loss) },
+            reasoning = "3,1 mg/L ce matin, sous le seuil de 4 mg/L. Une nuit chaude peut tuer une partie du bac.",
+            source = "Règle R4 · relevé de 6 h",
+            moreLabel = "plus de détails",
+            actionLabel = "Aérer",
+            onAction = {},
+            dismissLabel = "Pas pertinent",
+            onDismiss = {},
+        )
+    }
+}
+
 @Preview
 @Composable
 internal fun CostGaugePreview(
@@ -175,6 +222,7 @@ internal fun CostGaugePreview(
             parts = listOf(CostPart("Aliment", "1 010 F", 1_010), CostPart("Alevins", "340 F", 340)),
             expandedLabel = "replier",
             collapsedLabel = "déplier",
+            initiallyExpanded = true,
         )
         CostGauge(
             cost = 1_800,

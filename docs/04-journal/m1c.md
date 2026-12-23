@@ -69,6 +69,8 @@ desktopApp/build/compose/binaries/main/app/Pisca/Pisca.exe
 
 Résultat : le processus tourne 30 s, sa fenêtre « Pisca » ouverte ; la sortie ne porte que `[INFO] [Koin] Started 1 definitions`, aucune `NoClassDefFoundError`. Processus arrêté ensuite. Pas en CI : le workflow ne construit pas l'image d'exécution (`createDistributable` demande le JDK de l'hôte et dure plusieurs minutes) ; c'est une vérification locale.
 
+- **Remarques de la revue traitées** : previews ajoutées (`AdvisorCard` aux niveaux Info et Risque, `CostGauge` déplié, `RangeFigure` de largeur nulle), avec leurs images ; `Money` lève une `ArithmeticException` sur un débordement de `Long` (test) ; `captureAll` capture tous les modes et rapporte chaque échec ; le toucher de l'ouverture a son équivalent au clavier (Entrée, Espace) et une action de clic pour TalkBack. Restent ouvertes, hors de ce lot : la garde R7 sur les horloges de `core:ui` (lues derrière une injection, à déplacer dans `core:platform` avec M1d), l'image de l'ouverture à 200 %, et les jetons `CostGauge.marker` et `AdvisorCard.accentBar` partagés par d'autres composants.
+
 ## 3. Les gardes mordent (violation volontaire, puis retrait)
 
 Trente lignes ajoutées en fin de fichier, 26 dans `feature/today/TodayScreen.kt` et 4 dans `core/designsystem/components/TaskRow.kt`, puis `./gradlew :konsist:test`. Les cinq tests R2 et R4 échouent ; chaque ligne est citée par sa garde. Les fichiers sont ensuite restaurés et `:konsist:test` repasse au vert.

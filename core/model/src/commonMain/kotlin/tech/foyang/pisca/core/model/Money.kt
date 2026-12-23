@@ -10,11 +10,25 @@ public data class Money(
 ) {
     public val isNegative: Boolean get() = minor < 0
 
-    public operator fun unaryMinus(): Money = copy(minor = -minor)
+    /** Un débordement de `Long` lève une [ArithmeticException] : un montant faux ne passe jamais en silence. */
+    public operator fun unaryMinus(): Money {
+        if (minor == Long.MIN_VALUE) throw ArithmeticException("débordement : -$minor")
+        return copy(minor = -minor)
+    }
 
-    public operator fun plus(other: Money): Money = copy(minor = minor + sameCurrency(other).minor)
+    public operator fun plus(other: Money): Money = copy(minor = exactSum(minor, sameCurrency(other).minor))
 
-    public operator fun minus(other: Money): Money = copy(minor = minor - sameCurrency(other).minor)
+    public operator fun minus(other: Money): Money = this + -sameCurrency(other)
+
+    private fun exactSum(
+        a: Long,
+        b: Long,
+    ): Long {
+        val sum = a + b
+        // Deux termes de même signe et une somme de signe contraire : le Long a débordé.
+        if ((a xor sum) and (b xor sum) < 0) throw ArithmeticException("débordement : $a + $b")
+        return sum
+    }
 
     private fun sameCurrency(other: Money): Money {
         require(currency == other.currency) { "devises différentes : ${currency.code} et ${other.currency.code}" }

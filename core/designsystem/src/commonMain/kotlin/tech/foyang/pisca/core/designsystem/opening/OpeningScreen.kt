@@ -1,5 +1,6 @@
 package tech.foyang.pisca.core.designsystem.opening
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,11 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
@@ -33,6 +39,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -96,9 +103,19 @@ public fun OpeningScreen(
                 .fillMaxSize()
                 .reveal(frame, places)
                 .pointerInput(Unit) { detectTapGestures { if (!frame().isRevealing) currentTap() } }
+                // Le même geste au clavier (Entrée, Espace) et pour TalkBack (action de clic).
+                .onKeyEvent { event ->
+                    val tap = event.type == KeyEventType.KeyUp && (event.key == Key.Enter || event.key == Key.Spacebar)
+                    if (tap && !frame().isRevealing) currentTap()
+                    tap
+                }.focusable()
                 .clearAndSetSemantics {
                     this.contentDescription = contentDescription
                     role = Role.Image
+                    onClick {
+                        if (!frame().isRevealing) currentTap()
+                        true
+                    }
                 },
     ) {
         val wordmarkSize = if (maxWidth >= PiscaLayout.breakpointMedium) WORDMARK_LARGE else MotionTokens.Splash.wordmark

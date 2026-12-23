@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import io.github.takahirom.roborazzi.captureRoboImage
+import tech.foyang.pisca.core.designsystem.components.previews.AdvisorCardLevelsPreview
 import tech.foyang.pisca.core.designsystem.components.previews.AdvisorCardPreview
 import tech.foyang.pisca.core.designsystem.components.previews.CostGaugePreview
 import tech.foyang.pisca.core.designsystem.components.previews.FeedButtonPreview
@@ -38,7 +39,10 @@ class ComponentScreenshotTest {
     fun advisorCard() = captureAll("advisor-card", height = TALL) { AdvisorCardPreview(it) }
 
     @Test
-    fun costGauge() = captureAll("cost-gauge") { CostGaugePreview(it) }
+    fun advisorCardLevels() = captureAll("advisor-card-levels", height = TALL) { AdvisorCardLevelsPreview(it) }
+
+    @Test
+    fun costGauge() = captureAll("cost-gauge", height = TALL) { CostGaugePreview(it) }
 
     @Test
     fun quickEntry() = captureAll("quick-entry", height = TALL) { QuickEntryPreview(it) }
@@ -50,10 +54,19 @@ class ComponentScreenshotTest {
         name: String,
         height: Int = HEIGHT,
         content: @Composable (PreviewMode) -> Unit,
-    ) = PreviewMode.entries.forEach { mode ->
-        runDesktopComposeUiTest(width = WIDTH, height = if (mode == PreviewMode.Largest) height * 2 else height) {
-            setContent { content(mode) }
-            onRoot().captureRoboImage("src/jvmTest/snapshots/components/$name-${mode.name.lowercase()}.png")
+    ) {
+        // Chaque mode est capturé, même si un autre échoue : un écart en clair ne masque pas le sombre ni le 200 %.
+        val failures =
+            PreviewMode.entries.mapNotNull { mode ->
+                runCatching {
+                    runDesktopComposeUiTest(width = WIDTH, height = if (mode == PreviewMode.Largest) height * 2 else height) {
+                        setContent { content(mode) }
+                        onRoot().captureRoboImage("src/jvmTest/snapshots/components/$name-${mode.name.lowercase()}.png")
+                    }
+                }.exceptionOrNull()?.let { mode to it }
+            }
+        if (failures.isNotEmpty()) {
+            throw AssertionError(failures.joinToString("\n") { (mode, e) -> "$name, ${mode.name} : ${e.message}" }, failures.first().second)
         }
     }
 

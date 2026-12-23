@@ -89,8 +89,9 @@ public fun CostGauge(
     parts: List<CostPart> = emptyList(),
     expandedLabel: String? = null,
     collapsedLabel: String? = null,
+    initiallyExpanded: Boolean = false,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(initiallyExpanded && parts.isNotEmpty()) }
     val motion = PiscaTheme.motion
     val shownCost = cost.coerceAtLeast(0)
     val shownPrice = price?.takeIf { it > 0 }

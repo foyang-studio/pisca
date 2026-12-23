@@ -34,4 +34,15 @@ class MoneyTest {
         assertFalse(Estimate(235, 230, 241).isExact)
         assertFailsWith<IllegalArgumentException> { Estimate(250, 230, 241) }
     }
+
+    @Test
+    fun `un débordement lève une exception au lieu de rendre un montant faux`() {
+        val max = Money(Long.MAX_VALUE, CurrencyCode.XAF)
+        val min = Money(Long.MIN_VALUE, CurrencyCode.XAF)
+        val one = Money(1, CurrencyCode.XAF)
+        assertFailsWith<ArithmeticException> { max + one }
+        assertFailsWith<ArithmeticException> { min - one }
+        assertFailsWith<ArithmeticException> { -min }
+        assertEquals(Money(Long.MAX_VALUE - 1, CurrencyCode.XAF), max - one)
+    }
 }
