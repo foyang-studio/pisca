@@ -229,6 +229,8 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - `composeApp` 3 : `KoinGraphTest` résout tout le graphe sur un dossier temporaire, et la porte ouvre l'accueil ;
 - `konsist` 24.
 
+**Course dans le test CA-01.5, vue en CI Linux.** « une ferme active sans bac rouvre l'accueil » a échoué sur Ubuntu (run 51384259446), et passait sous Windows. La porte suit l'état publié de la ferme active, que Room met à jour plus tard, sur sa propre coroutine (même mécanisme qu'au §9). Si l'invalidation n'était pas encore passée, l'état valait encore « aucune ». La première assertion donnait alors l'accueil pour une autre raison, et la seconde aussi, bac ajouté. Le test attend désormais l'état publié « choisie » avant de juger la porte. Pour l'app, rien ne change : l'accueil écrit la ferme active et ses bacs dans la même transaction, et le flux relit les deux ensemble. La course n'a pas été reproduite sous Windows : seule la CI dira si elle est close.
+
 ## Non vérifié à ce stade
 - **Images de référence :** les tests d'image comparent à des images Linux, enregistrées par le workflow manuel `roborazzi-record`. Tant qu'elles ne sont pas dans la branche, `verifyRoborazziJvm` échoue en CI. Les rendus regardés ici sont ceux de Windows, qui ne sont pas commités.
 - **Aucune exécution réelle** : ni appareil Android, ni desktop, ni web. Seules la compilation et les tests JVM ont tourné.

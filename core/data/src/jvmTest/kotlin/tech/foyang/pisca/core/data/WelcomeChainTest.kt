@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import tech.foyang.pisca.core.data.farm.RoomActiveFarm
+import tech.foyang.pisca.core.domain.farm.ActiveFarmState
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
@@ -226,6 +227,9 @@ class WelcomeChainTest {
             val farm = base.farms.create("Ferme sans bac", "CM", "Africa/Douala")
             active.select(farm.id)
             assertEquals(farm.id, active.current())
+            // La porte suit l'état publié, que Room met à jour sur sa propre coroutine : on l'attend, sinon
+            // « aucune ferme » donnerait aussi l'accueil, pour une autre raison (course vue en CI Linux).
+            active.state.first { it == ActiveFarmState.Selected(farm.id) }
 
             val start = ResolveStart(active, base.tanks)
             assertEquals(StartDestination.Welcome, start.destination.first { it != StartDestination.Loading })
