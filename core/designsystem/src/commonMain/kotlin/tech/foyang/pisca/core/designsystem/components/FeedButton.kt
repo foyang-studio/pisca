@@ -8,15 +8,16 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,10 +35,10 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import tech.foyang.pisca.core.designsystem.PiscaTheme
-import tech.foyang.pisca.core.designsystem.motion.PiscaMotion
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaShapeToken
@@ -70,10 +70,6 @@ public fun FeedButton(
 ) {
     val motion = PiscaTheme.motion
     val haptics = LocalHapticFeedback.current
-    if (state == FeedState.Upcoming) {
-        UpcomingFeedButton(spokenText, onFeed, modifier, motion, haptics)
-        return
-    }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val enabled = state != FeedState.Disabled && state != FeedState.Done
@@ -100,6 +96,10 @@ public fun FeedButton(
                 action()
             }
         }
+    if (state == FeedState.Upcoming) {
+        UpcomingFeedButton(modifier.feedInteraction(spokenText, enabled = true, interaction, feed, feedOtherwise))
+        return
+    }
     val lateBorder = BorderStroke(PiscaComponentTokens.CostGauge.marker, PiscaTheme.domain.attention.color)
     Surface(
         color = container,
@@ -174,28 +174,19 @@ private fun Modifier.feedInteraction(
         onLongClick = feedOtherwise,
     )
 
-/** Plus tard : un bouton icône tonal de 56 dp, sans texte ; l'heure est dans la colonne de gauche. */
+/**
+ * Plus tard : une pastille tonale de 56 dp, sans texte ; l'heure est dans la colonne de gauche. Elle garde les
+ * deux gestes du bouton principal, et [modifier] porte déjà leur sémantique.
+ */
 @Composable
-private fun UpcomingFeedButton(
-    spokenText: String,
-    onFeed: () -> Unit,
-    modifier: Modifier,
-    motion: PiscaMotion,
-    haptics: HapticFeedback,
-) {
-    FilledTonalIconButton(
-        onClick = {
-            haptics.performHapticFeedback(motion.hapticConfirm)
-            onFeed()
-        },
-        modifier = modifier.size(PiscaLayout.touchTargetCritical).clearAndSetSemantics { contentDescription = spokenText },
-        colors =
-            IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            ),
+private fun UpcomingFeedButton(modifier: Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = CircleShape,
+        modifier = modifier.size(PiscaLayout.touchTargetCritical),
     ) {
-        Icon(PiscaIcons.Feed, contentDescription = null)
+        Box(contentAlignment = Alignment.Center) { Icon(PiscaIcons.Feed, contentDescription = null) }
     }
 }
 
@@ -245,7 +236,8 @@ private fun AdjustButton(
     FilledTonalIconButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.size(PiscaLayout.touchTargetMin).clearAndSetSemantics { contentDescription = spoken },
+        // Le bouton déclare son rôle, son action et son état ; l'icône muette lui laisse la parole.
+        modifier = Modifier.size(PiscaLayout.touchTargetMin).semantics { contentDescription = spoken },
     ) {
         Icon(icon, contentDescription = null)
     }
