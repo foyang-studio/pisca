@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -77,8 +79,20 @@ public fun MoneyFigure(
             AnimatedContent(
                 targetState = text,
                 transitionSpec = { valueChange(motion) },
+                modifier = Modifier.weight(1f, fill = false),
             ) { value ->
-                Text(value, style = textStyle, color = color)
+                // Un montant ne se coupe jamais : trop large (texte à 200 %, écran étroit), il rapetisse.
+                BasicText(
+                    value,
+                    style = textStyle.copy(color = color),
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = textStyle.fontSize * SMALLEST_SCALE,
+                            maxFontSize = textStyle.fontSize,
+                        ),
+                )
             }
         }
         ChangeChip(change, motion)
@@ -148,3 +162,6 @@ private fun MoneyTone.arrow() =
         MoneyTone.Gain -> PiscaIcons.ArrowUp
         MoneyTone.Loss -> PiscaIcons.ArrowDown
     }
+
+/** Le plus petit qu'un montant puisse devenir pour tenir sur une ligne : la moitié de son corps. */
+private const val SMALLEST_SCALE = 0.5f
