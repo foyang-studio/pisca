@@ -32,9 +32,19 @@ class PiscaNumbersTest {
     }
 
     @Test
-    fun `un montant en francs CFA s'écrit avec une espace insécable avant le symbole`() {
-        assertEquals("194 000 F", MoneyFormatter.format(Money(194_000, CurrencyCode.XAF), xaf))
-        assertEquals("−12 300 F", MoneyFormatter.format(Money(-12_300, CurrencyCode.XAF), xaf))
+    fun `un montant en francs CFA ne se coupe qu'entre le nombre et le symbole`() {
+        assertEquals("194 000 F", MoneyFormatter.format(Money(194_000, CurrencyCode.XAF), xaf))
+        assertEquals("−12 300 F", MoneyFormatter.format(Money(-12_300, CurrencyCode.XAF), xaf))
+        val long = MoneyFormatter.format(Money(1_234_567_890, CurrencyCode.XAF), xaf)
+        assertEquals(1, long.count { it == ' ' })
+        assertEquals("1 234 567 890", long.substringBefore(' '))
+    }
+
+    @Test
+    fun `une variation peut porter son signe plus`() {
+        assertEquals("+48 500 F", MoneyFormatter.format(Money(48_500, CurrencyCode.XAF), xaf, showSign = true))
+        assertEquals("−1 450 F", MoneyFormatter.format(Money(-1_450, CurrencyCode.XAF), xaf, showSign = true))
+        assertEquals("0 F", MoneyFormatter.format(Money(0, CurrencyCode.XAF), xaf, showSign = true))
     }
 
     @Test

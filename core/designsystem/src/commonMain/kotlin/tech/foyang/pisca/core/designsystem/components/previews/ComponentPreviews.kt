@@ -29,7 +29,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 
 // Les montants d'exemple suivent le formateur de core:ui : espace fine insécable (U+202F) entre les milliers,
-// vrai signe moins (U+2212), espace insécable (U+00A0) avant le symbole.
+// vrai signe moins (U+2212), espace sécable avant le symbole : la seule coupure permise.
 
 @Preview
 @Composable
@@ -37,10 +37,12 @@ internal fun MoneyFigurePreview(
     @PreviewParameter(PreviewModeProvider::class) mode: PreviewMode,
 ) {
     PreviewFrame(mode) {
-        MoneyFigure("194 000 F", "cent quatre-vingt-quatorze mille francs CFA", style = MoneyStyle.Hero)
-        MoneyFigure("48 500 F", "quarante-huit mille cinq cents francs CFA", style = MoneyStyle.Large, tone = MoneyTone.Gain)
-        MoneyFigure("−12 300 F", "moins douze mille trois cents francs CFA", tone = MoneyTone.Loss)
-        MoneyFigure("1 450 F", "mille quatre cent cinquante francs CFA", style = MoneyStyle.Small)
+        MoneyFigure("194 000 F", "cent quatre-vingt-quatorze mille francs CFA", style = MoneyStyle.Hero)
+        MoneyFigure("48 500 F", "quarante-huit mille cinq cents francs CFA", style = MoneyStyle.Large, tone = MoneyTone.Gain)
+        MoneyFigure("−12 300 F", "moins douze mille trois cents francs CFA", tone = MoneyTone.Loss)
+        MoneyFigure("1 450 F", "mille quatre cent cinquante francs CFA", style = MoneyStyle.Small)
+        // Un montant long : à 200 %, « F » passe à la ligne, la flèche au-dessus ; le nombre reste entier.
+        MoneyFigure("−12 345 678 900 F", "moins 12345678900 francs CFA", style = MoneyStyle.Hero, tone = MoneyTone.Loss)
     }
 }
 
@@ -130,7 +132,7 @@ internal fun AdvisorCardPreview(
             level = AdvisorLevel.Attention,
             levelLabel = "Attention",
             title = "Commande l'aliment avant samedi",
-            figure = { MoneyFigure("−18 000 F", "moins dix-huit mille francs CFA", tone = MoneyTone.Loss) },
+            figure = { MoneyFigure("−18 000 F", "moins dix-huit mille francs CFA", tone = MoneyTone.Loss) },
             reasoning =
                 "Au rythme actuel, le stock de granulé 4 mm tient 4 jours ; le fournisseur livre en 5. " +
                     "Un jour sans aliment coûte la croissance d'une semaine.",
@@ -145,7 +147,7 @@ internal fun AdvisorCardPreview(
             level = AdvisorLevel.Opportunity,
             levelLabel = "Opportunité",
             title = "Vends le bac B cette semaine",
-            figure = { MoneyFigure("62 000 F", "soixante-deux mille francs CFA", tone = MoneyTone.Gain) },
+            figure = { MoneyFigure("62 000 F", "soixante-deux mille francs CFA", tone = MoneyTone.Gain) },
             reasoning = "Le prix du kg est au plus haut du mois.",
             source = "Prix relevés le 8 déc.",
             moreLabel = "plus de détails",
@@ -170,7 +172,7 @@ internal fun CostGaugePreview(
             marginText = "Marge 650 F/kg",
             lossText = "Perte",
             spokenText = "Coût 1350 francs le kilo, prix 2000, marge 650",
-            parts = listOf(CostPart("Aliment", "1 010 F", 1_010), CostPart("Alevins", "340 F", 340)),
+            parts = listOf(CostPart("Aliment", "1 010 F", 1_010), CostPart("Alevins", "340 F", 340)),
             expandedLabel = "replier",
             collapsedLabel = "déplier",
         )

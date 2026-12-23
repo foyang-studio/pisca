@@ -9,8 +9,11 @@ public object PiscaNumbers {
     /** L'espace fine insécable des milliers. */
     public const val THIN_SPACE: Char = ' '
 
-    /** L'espace insécable avant un symbole ou une unité. */
+    /** L'espace insécable avant une unité (« 2,1 kg »). Devant une devise, voir MoneyFormatter.CURRENCY_BREAK. */
     public const val NO_BREAK_SPACE: Char = ' '
+
+    /** Le signe plus, pour une variation. */
+    public const val PLUS: Char = '+'
 
     /** Le signe moins typographique. */
     public const val MINUS: Char = '−'
