@@ -26,7 +26,6 @@ import tech.foyang.pisca.core.designsystem.type.appTextScale
 import tech.foyang.pisca.core.designsystem.type.piscaNumericStyles
 import tech.foyang.pisca.core.designsystem.type.piscaTypography
 import tech.foyang.pisca.core.designsystem.type.rememberFontFamilies
-import kotlin.math.min
 
 /**
  * Le thème de Pisca : palette (dont la Dynamique), accord typographique, mode, taille du texte et mouvement.

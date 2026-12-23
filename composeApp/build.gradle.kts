@@ -9,6 +9,7 @@ kotlin {
             implementation(project(":core:domain"))
             implementation(project(":core:data"))
             implementation(project(":core:designsystem"))
+            implementation(project(":core:ui"))
             implementation(project(":feature:today"))
             implementation(libs.navigation3.ui)
             implementation(libs.sqlite.bundled)
@@ -20,4 +21,14 @@ kotlin {
             implementation(libs.koin.test)
         }
     }
+}
+
+// La version de l'application, écrite une fois (gradle.properties) et lue ici par l'écran d'ouverture.
+val generateBuildInfo =
+    tasks.register<BuildInfoTask>("generateBuildInfo") {
+        versionName = providers.gradleProperty("pisca.versionName")
+        outputDirectory = layout.buildDirectory.dir("generated/buildInfo/commonMain/kotlin")
+    }
+kotlin.sourceSets.commonMain {
+    kotlin.srcDir(generateBuildInfo)
 }

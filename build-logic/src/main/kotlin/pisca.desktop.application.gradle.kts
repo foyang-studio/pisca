@@ -18,8 +18,11 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi)
             packageName = "Pisca"
-            packageVersion = "0.1.0"
+            packageVersion = providers.gradleProperty("pisca.versionName").get()
             vendor = "Foyang Studio"
+            // L'horloge de l'ouverture lit l'âge du processus (ManagementFactory, core:ui) : sans ce module,
+            // l'image d'exécution réduite lève NoClassDefFoundError au premier écran.
+            modules("java.management")
         }
     }
 }

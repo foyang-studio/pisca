@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Le thème de l'application, posé par MainActivity dès sa création. -->
+    <style name="Theme.Pisca" parent="@android:style/Theme.Material.Light.NoActionBar" />
+
+    <!-- Premier étage de l'ouverture (ADR-004) : le fond de fenêtre reproduit le splash système. -->
+    <style name="Theme.Pisca.Starting">
+        <item name="android:windowBackground">@drawable/splash_window</item>
+    </style>
+</resources>

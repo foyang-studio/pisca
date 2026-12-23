@@ -1,11 +1,13 @@
 package tech.foyang.pisca.core.designsystem.motion
 
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.snap
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.unit.Dp
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens
+import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 
 /**
  * Le mouvement de Pisca, et le seul endroit qui décide de sa version réduite (mouvement.md §2) :
@@ -27,6 +29,15 @@ public class PiscaMotion internal constructor(
 
     public fun <T> slowSpatial(): FiniteAnimationSpec<T> = spatial(MotionTokens.Expressive.slowSpatial, MotionTokens.Standard.slowSpatial)
 
+    /**
+     * Un changement de forme (pilule → carré, + → ×) : le ressort `fastSpatial`, ou rien en mouvement réduit,
+     * où la forme prend sa valeur finale d'un coup (mouvement.md §4, M1 et M4).
+     */
+    public fun <T> morph(): FiniteAnimationSpec<T> = if (reduced) snap() else fastSpatial()
+
+    /** Le retard de l'élément [index] d'une cascade : nul en mouvement réduit et au-delà de [staggerMaxItems]. */
+    public fun staggerDelayMillis(index: Int): Long = if (reduced) 0L else (index.coerceIn(0, staggerMaxItems - 1) * staggerMillis).toLong()
+
     public fun <T> fastEffects(): FiniteAnimationSpec<T> = MotionTokens.Expressive.fastEffects.spec()
 
     public fun <T> defaultEffects(): FiniteAnimationSpec<T> = MotionTokens.Expressive.defaultEffects.spec()
@@ -37,7 +48,7 @@ public class PiscaMotion internal constructor(
     public val decorative: Boolean get() = !reduced
 
     /** Montée d'un élément qui entre ; nulle en mouvement réduit. */
-    public val rise: Dp get() = if (reduced) Dp(0f) else MotionTokens.Choreography.rise
+    public val rise: Dp get() = if (reduced) PiscaSpacing.space0 else MotionTokens.Choreography.rise
 
     public val staggerMillis: Int get() = MotionTokens.Choreography.STAGGER_MS
     public val staggerMaxItems: Int get() = MotionTokens.Choreography.STAGGER_MAX_ITEMS
@@ -45,6 +56,9 @@ public class PiscaMotion internal constructor(
     public val celebrationMaxMillis: Int get() = MotionTokens.Choreography.CELEBRATION_MAX_MS
     public val skeletonDelayMillis: Int get() = MotionTokens.Choreography.SKELETON_DELAY_MS
     public val pressScale: Float get() = MotionTokens.Choreography.PRESS_SCALE
+
+    /** Durée de la puce de variation sous un montant (« −1 450 F »), puis elle s'efface. */
+    public val changeChipHoldMillis: Int get() = MotionTokens.Choreography.CHANGE_CHIP_HOLD_MS
     public val backScaleMin: Float get() = MotionTokens.Choreography.BACK_SCALE_MIN
 
     public val hapticConfirm: HapticFeedbackType get() = MotionTokens.Haptics.confirm.type

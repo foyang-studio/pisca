@@ -8,6 +8,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:model"))
             implementation(project(":core:designsystem"))
+            implementation(project(":core:ui"))
             implementation(libs.lifecycle.viewmodel.compose)
         }
     }

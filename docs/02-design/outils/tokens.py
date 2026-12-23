@@ -633,7 +633,8 @@ def export_css(tokens, preview):
             if isinstance(v, str):
                 out.append(f'  --comp-{kebab(name)}-{kebab(k)}: var(--shape-{kebab(v)});')
             else:
-                unitless = any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes'))
+                # Un rapport ou une opacité n'a pas d'unité ; seules les tailles entières sont des px.
+                unitless = isinstance(v, float) or any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes', 'ratio'))
                 out.append(f'  --comp-{kebab(name)}-{kebab(k)}: {v}{"" if unitless else "px"};')
     faces = tokens['sys']['typeface']
     # Les rôles typographiques sont redéclarés sur chaque conteneur [data-police] : une variable
@@ -671,7 +672,7 @@ def export_css(tokens, preview):
     (target.parent / 'palettes.js').write_text(js, encoding='utf-8')
     # Le mouvement pour les animations dessinées (canvas) des maquettes : mêmes ressorts que Compose.
     mo = tokens['sys']['motion']
-    motion = {'spring': mo['spring'], 'standardSpring': mo['standardSpring'], 'splash': mo['splash'], 'choreography': mo['choreography'],
+    motion = {'spring': mo['spring'], 'standardSpring': mo['standardSpring'], 'splash': mo['splash'], 'goutte': mo['goutte'], 'choreography': mo['choreography'],
               'haptics': mo['haptics'], 'brand': tokens['sys']['brand']}
     js = ('/* GÉNÉRÉ par docs/02-design/outils/tokens.py : ne pas modifier à la main. */\n'
           f'window.PISCA_MOTION = {json.dumps(motion, ensure_ascii=False)};\n')
