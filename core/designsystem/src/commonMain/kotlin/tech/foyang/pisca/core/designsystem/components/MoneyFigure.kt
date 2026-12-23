@@ -40,12 +40,6 @@ import tech.foyang.pisca.core.designsystem.shape.toShape
 import tech.foyang.pisca.core.designsystem.tokens.PiscaShapeToken
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 
-/** L'importance d'un montant : le style de chiffres qu'il prend (tokens.md, `sys.numeric`). */
-public enum class MoneyStyle { Hero, Large, Medium, Small }
-
-/** Le sens d'un montant. Le gain et la perte portent aussi une flèche : la couleur ne parle jamais seule. */
-public enum class MoneyTone { Neutral, Gain, Loss }
-
 /**
  * Un montant déjà formaté (composants.md §1). Le formateur de `core:ui` pose les espaces fines, le signe et
  * le symbole du pack pays ; ce composant n'arrondit et ne calcule rien.

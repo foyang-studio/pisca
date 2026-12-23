@@ -29,7 +29,6 @@ public fun CostOfKg(
 ) {
     val margin = price - cost
     val costText = formattedMoney(cost)
-    val priceText = formattedMoney(price)
     val marginText = formattedMoney(margin)
     val loss = margin.isNegative
     CostGauge(

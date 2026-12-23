@@ -3,58 +3,6 @@ package tech.foyang.pisca.core.designsystem.opening
 import androidx.compose.runtime.Immutable
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens
 
-/** La version de l'écran d'ouverture que joue une situation (identite.md §5.2). */
-public enum class OpeningVersion {
-    /** Première ouverture, et la première après une mise à jour : 1 400 ms au plus, dévoilement compris. */
-    Long,
-
-    /** Ouverture courante : 700 ms au plus. */
-    Short,
-
-    /** Mouvement réduit : la composition finale d'un coup, fond uni, puis un fondu. */
-    Static,
-
-    /** Notification, raccourci, lien profond : pas d'écran d'ouverture, l'écran visé paraît dès ses données. */
-    None,
-}
-
-/** Ce que l'écran d'ouverture montre à un instant. */
-public enum class OpeningScene {
-    /** La reprise exacte du splash système : fond uni, icône de 160 dp au centre, signature en bas. */
-    System,
-
-    /** Le concept A « Goutte », joué sur la part [OpeningFrame.progress] du temps qui reste. */
-    Animated,
-
-    /** La composition finale, d'un coup, sans mouvement. */
-    Static,
-}
-
-/** Le dévoilement d'Aujourd'hui : un cercle qui part du point du i, ou un fondu. */
-public enum class OpeningReveal { Circle, Fade }
-
-/**
- * Une image de l'écran d'ouverture, calculée par [OpeningTimeline] à partir de l'horloge du processus.
- *
- * @property progress part du concept jouée, de 0 à 1 (scène animée).
- * @property holdMillis temps passé à attendre les données sur la composition finale ; le sonar en dépend.
- * @property revealProgress part du dévoilement, de 0 à 1 ; nulle avant le dévoilement.
- */
-@Immutable
-public data class OpeningFrame(
-    val scene: OpeningScene,
-    val progress: Float,
-    val holdMillis: Long?,
-    val revealProgress: Float?,
-    val reveal: OpeningReveal,
-) {
-    /** Aujourd'hui est interactif dès le début du dévoilement : les 220 ms de découpe ne retardent aucun geste. */
-    val isRevealing: Boolean get() = revealProgress != null
-
-    /** Le dévoilement est fini : l'écran d'ouverture n'existe plus. */
-    val isDone: Boolean get() = revealProgress != null && revealProgress >= 1f
-}
-
 /**
  * Le déroulé de l'écran d'ouverture (ADR-004, identite.md §5.2), sur une seule horloge : celle du processus,
  * `t = 0` au lancement. Un appareil lent, qui rend la main tard, voit une animation comprimée, jamais décalée.

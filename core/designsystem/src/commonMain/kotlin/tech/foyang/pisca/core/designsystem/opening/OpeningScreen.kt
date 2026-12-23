@@ -102,13 +102,13 @@ public fun OpeningScreen(
         Box(
             Modifier.fillMaxSize().drawBehind {
                 val anchors = places.anchors(MotionTokens.Splash.mark.toPx())
-                with(places.drawing(size, iconPx, density.density)) {
+                with(places.drawing(size, iconPx)) {
                     if (beat.scene == OpeningScene.System || anchors == null) {
                         system()
                     } else if (beat.scene == OpeningScene.Static) {
                         still(anchors)
                     } else {
-                        play(choreography, anchors, beat.u, timeMillis, beat.letterLift(dotIndex), frame.holdMillis)
+                        play(choreography, anchors.lifted(beat.letterLift(dotIndex)), beat.u, timeMillis, frame.holdMillis)
                     }
                 }
             },
@@ -279,11 +279,10 @@ private class Places {
     fun drawing(
         size: Size,
         iconPx: Float,
-        density: Float,
     ): GoutteDrawing {
         val current = drawing
         if (current != null && current.size == size && current.iconPx == iconPx) return current
-        return GoutteDrawing(size, iconPx, density).also { drawing = it }
+        return GoutteDrawing(size, iconPx).also { drawing = it }
     }
 
     fun anchors(slotDiameter: Float): OpeningAnchors? {

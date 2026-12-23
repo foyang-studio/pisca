@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.IntSize
 import tech.foyang.pisca.core.designsystem.opening.GoutteChoreography.Companion.lerp
-import tech.foyang.pisca.core.designsystem.opening.GoutteChoreography.Companion.seg
 import tech.foyang.pisca.core.designsystem.tokens.BrandColorTokens
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens
 import kotlin.math.PI
@@ -40,7 +39,10 @@ internal data class OpeningAnchors(
     val slotDiameter: Float,
     val dot: Offset,
     val dotSize: Float,
-)
+) {
+    /** Les mêmes places, le point du i décalé de [lift] px vers le bas : la goutte suit la lettre qui bouge. */
+    fun lifted(lift: Float): OpeningAnchors = copy(dot = dot.copy(y = dot.y + lift))
+}
 
 /**
  * Le décor de l'écran d'ouverture : fond, halo, caustiques, bulles, ondes, icône et goutte. Il garde les
@@ -51,7 +53,6 @@ internal class GoutteDrawing(
     /** La taille d'écran du décor : une autre taille, ou une autre icône, demande un autre décor. */
     val size: Size,
     val iconPx: Float,
-    private val density: Float,
 ) {
     private val unit = iconPx / ICON_UNITS
     private val center = Offset(size.width / 2, size.height / 2)
@@ -79,15 +80,15 @@ internal class GoutteDrawing(
     }
 
     /**
-     * Le concept joué à la part [u] ; [timeMillis] anime ce qui vit (caustiques, bulles) ; [letterLift] est le
-     * décalage du i en px, pour que la goutte suive la lettre ; [holdMillis] allume le sonar d'attente.
+     * Le concept joué à la part [u] ; [timeMillis] anime ce qui vit (caustiques, bulles) ; [anchors] porte
+     * déjà le décalage du i (voir [OpeningAnchors.lifted]), pour que la goutte suive la lettre ; [holdMillis]
+     * allume le sonar d'attente.
      */
     fun DrawScope.play(
         choreography: GoutteChoreography,
         anchors: OpeningAnchors,
         u: Float,
         timeMillis: Long,
-        letterLift: Float,
         holdMillis: Long?,
     ) {
         background(choreography.glow(u))
@@ -103,7 +104,7 @@ internal class GoutteDrawing(
             Offset(lerp(center.x, anchors.slot.x, m), lerp(center.y, anchors.slot.y, m)),
             lerp(iconPx, anchors.slotDiameter, m),
         )
-        val dot = anchors.dot.copy(y = anchors.dot.y + letterLift)
+        val dot = anchors.dot
         val fall = choreography.fall(u)
         val impact = choreography.impact(u)
         when {

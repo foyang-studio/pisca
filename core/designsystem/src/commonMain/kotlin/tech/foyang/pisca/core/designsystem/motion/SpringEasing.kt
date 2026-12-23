@@ -12,7 +12,7 @@ import kotlin.math.sqrt
  * d'ouverture (ADR-004), où chaque image est une fonction du temps et non une animation lancée.
  */
 internal class SpringEasing(
-    private val token: SpringToken,
+    token: SpringToken,
 ) {
     private val omega = sqrt(token.stiffness.toDouble())
     private val zeta = token.dampingRatio.toDouble()

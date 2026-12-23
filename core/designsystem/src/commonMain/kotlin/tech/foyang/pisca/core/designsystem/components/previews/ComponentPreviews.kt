@@ -201,12 +201,12 @@ internal fun QuickEntryPreview(
     PreviewFrame(mode) {
         val items =
             listOf(
-                QuickEntryItem(PiscaIcons.Feed, "Nourri", {}),
-                QuickEntryItem(PiscaIcons.Mortality, "Morts", {}),
-                QuickEntryItem(PiscaIcons.Sale, "Vente", {}),
-                QuickEntryItem(PiscaIcons.Expense, "Dépense", {}),
-                QuickEntryItem(PiscaIcons.Weigh, "Pesée", {}),
-                QuickEntryItem(PiscaIcons.Water, "Eau", {}),
+                QuickEntryItem(PiscaIcons.Feed, "Nourri") {},
+                QuickEntryItem(PiscaIcons.Mortality, "Morts") {},
+                QuickEntryItem(PiscaIcons.Sale, "Vente") {},
+                QuickEntryItem(PiscaIcons.Expense, "Dépense") {},
+                QuickEntryItem(PiscaIcons.Weigh, "Pesée") {},
+                QuickEntryItem(PiscaIcons.Water, "Eau") {},
             )
         Row(horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space6), verticalAlignment = Alignment.Bottom) {
             QuickEntry(false, {}, items, "Saisie rapide", "réduit", "développé, 6 options")
