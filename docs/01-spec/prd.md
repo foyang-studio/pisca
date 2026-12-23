@@ -242,6 +242,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 **US-51** — En tant qu'Audrey, j'envoie un reçu numéroté par WhatsApp.
 - CA-51.1 : numérotation continue **sans trou**, par ferme et par série [pack: `receipt.numbering`] ; un numéro n'est jamais réutilisé.
 - CA-51.2 : mentions du `CountryPack` CM : nom de la ferme, téléphone, NIU **obligatoire si la ferme en a un** (`receipt.fields.niu` = `required_if_vendor_has_one`, sans validation stricte du format), RCCM s'il existe, numéro, date, client, désignation, quantité, prix, total, mode de paiement et référence, reste dû, mention « TVA non applicable – IGS » (texte du pack : formule de clarté choisie par l'app, **pas une mention légale** ; `conformite-cameroun.md` §3). Le reçu ne dit jamais « conforme DGI », « certifié » ni « homologué » (liste `receipt.forbiddenClaims.terms` du pack, INVARIANT).
+- CA-51.7 : si la ferme n'a pas de nom et que le pack l'exige sur le reçu (`receipt.fields.required` contient `farm_name`), le parcours le demande avant d'émettre ; le nom saisi va dans les paramètres de la ferme. Le nom est facultatif à l'accueil (CA-01.1).
 - CA-51.3 : le reçu se partage en PDF et en image. Le message WhatsApp est prérempli ; **l'envoi est fait par l'utilisatrice**.
 - CA-51.4 : un reçu ne se supprime jamais. Une annulation produit un **avoir** numéroté qui cite le reçu ; les deux restent visibles.
 - CA-51.5 : l'app ne mentionne nulle part une homologation DGI.

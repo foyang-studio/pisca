@@ -130,7 +130,7 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
   - Sans nom : la ferme est créée et Aujourd'hui s'ouvre ; le nom est `null` en base et dans l'outbox ; au lancement suivant, le splash ne lit rien.
 - **Écarts choisis :**
   - **La limite de 60 caractères vient de moi.** Le modèle de données ne fixe aucune longueur. Elle laisse un nom de raison sociale entier, et tient en deux lignes sur le splash avant l'ellipse (identite.md).
-  - **Le nom manquera au reçu.** Le pack CM rend `farm_name` obligatoire sur un reçu (`receipt.fields.required`). Le parcours du reçu (M3) devra donc demander le nom s'il manque, avant le premier reçu.
+  - **Le nom manquera au reçu.** Le pack CM rend `farm_name` obligatoire sur un reçu (`receipt.fields.required`). CA-51.7, ajouté au PRD, oblige le parcours du reçu (M3) à le demander avant d'émettre.
 
 ## Non vérifié à ce stade
 - La règle « chaque article cite au moins un écran » (tests.md §2.2) n'est **pas encore appliquée**. Les routes de l'accueil, des paramètres, de la recherche et de l'aide n'existent pas encore : elles arrivent avec leurs écrans, après M1c. Seul l'article Aujourd'hui cite un écran. La règle sera activée avec les routes.
