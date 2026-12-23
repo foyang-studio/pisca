@@ -2,7 +2,9 @@ package tech.foyang.pisca.android
 
 import android.app.Application
 import android.util.Log
+import tech.foyang.pisca.app.AppStorage
 import tech.foyang.pisca.app.CrashRecorder
+import tech.foyang.pisca.app.appStorage
 import tech.foyang.pisca.app.crashRecorder
 
 /**
@@ -12,6 +14,9 @@ import tech.foyang.pisca.app.crashRecorder
 class PiscaApplication : Application() {
     var crashRecorder: CrashRecorder? = null
         private set
+
+    /** Les données de l'app ; la base ne s'ouvre qu'à la première demande. */
+    val storage: AppStorage by lazy { appStorage(this) }
 
     override fun onCreate() {
         super.onCreate()

@@ -1,0 +1,66 @@
+package tech.foyang.pisca.core.ui.screen
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import org.jetbrains.compose.resources.stringResource
+import tech.foyang.pisca.core.designsystem.components.PiscaIcons
+import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
+import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.ui.resources.Res
+import tech.foyang.pisca.core.ui.resources.screen_back
+import tech.foyang.pisca.core.ui.resources.screen_help
+import tech.foyang.pisca.core.ui.resources.screen_search
+
+/**
+ * L'en-tête de chaque écran : le retour s'il y a où revenir, le titre, puis la loupe de la recherche
+ * unique et le « ? » de l'aide contextuelle (CA-04.1, CA-05.1). Un rappel nul cache son bouton.
+ */
+@Composable
+public fun ScreenHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    onSearch: (() -> Unit)? = null,
+    onHelp: (() -> Unit)? = null,
+) {
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = PiscaLayout.touchTargetMin)
+                .padding(horizontal = PiscaSpacing.space1),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
+    ) {
+        if (onBack != null) {
+            IconButton(onClick = onBack) { Icon(PiscaIcons.Back, contentDescription = stringResource(Res.string.screen_back)) }
+        }
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(start = if (onBack == null) PiscaSpacing.space3 else PiscaSpacing.space0)
+                    .semantics { heading() },
+        )
+        if (onSearch != null) {
+            IconButton(onClick = onSearch) { Icon(PiscaIcons.Search, contentDescription = stringResource(Res.string.screen_search)) }
+        }
+        if (onHelp != null) {
+            IconButton(onClick = onHelp) { Icon(PiscaIcons.Help, contentDescription = stringResource(Res.string.screen_help)) }
+        }
+    }
+}

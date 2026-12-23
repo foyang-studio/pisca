@@ -76,6 +76,7 @@ internal fun ConfiguredPiscaTheme(
         LocalPiscaDomainColors provides domainColors(darkTheme),
         LocalPiscaNumericStyles provides remember(families, scale) { piscaNumericStyles(families, scale) },
         LocalPiscaMotion provides motion,
+        LocalPiscaDark provides darkTheme,
         LocalReducedMotion provides reducedMotion,
     ) {
         MaterialTheme(
@@ -101,9 +102,15 @@ public object PiscaTheme {
     public val motion: PiscaMotion
         @Composable @ReadOnlyComposable
         get() = LocalPiscaMotion.current
+
+    /** Le thème sombre est actif : un thème imbriqué (aperçu d'un réglage) le reprend. */
+    public val dark: Boolean
+        @Composable @ReadOnlyComposable
+        get() = LocalPiscaDark.current
 }
 
 private val LocalPiscaDomainColors = staticCompositionLocalOf { domainLight }
 private val LocalPiscaNumericStyles =
     staticCompositionLocalOf<PiscaNumericStyles> { error("PiscaTheme absent : les styles des chiffres n'existent qu'à l'intérieur") }
 private val LocalPiscaMotion = staticCompositionLocalOf { PiscaMotion(reduced = false) }
+private val LocalPiscaDark = staticCompositionLocalOf { false }

@@ -8,11 +8,10 @@ import tech.foyang.pisca.core.model.Route
 
 /**
  * Les articles d'aide dans la recherche unique (groupe Aide). Les textes sont lus dans la langue
- * courante des ressources. [open] dit quelle route ouvre un article : la route de l'Aide arrive avec
- * son écran ; d'ici là, l'appelant la fournit.
+ * courante des ressources. Un résultat ouvre son article (composants.md §9).
  */
 public class HelpSearchContributor(
-    private val open: (HelpArticle) -> Route,
+    private val open: (HelpArticle) -> Route = { Route.HelpArticle(it.id) },
     private val articles: List<HelpArticle> = HelpArticles.all,
 ) : SearchContributor {
     override suspend fun entries(): List<SearchEntry> =

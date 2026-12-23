@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rubrique Aide et article (composants.md §11). -->
+    <string name="help_screen_title">Aide</string>
+    <string name="help_screen_search">Chercher dans l’aide</string>
+    <string name="help_article_all">Toute l’aide</string>
+    <string name="help_article_steps">Pas à pas</string>
+    <string name="help_article_step_spoken">Étape %1$d : %2$s</string>
+    <string name="help_article_tip">Bon à savoir</string>
+    <string name="help_article_settings">Réglages liés</string>
+    <string name="help_article_see_also">Voir aussi</string>
+    <string name="help_setting_theme">Thème clair ou sombre</string>
+    <string name="help_setting_palette">Couleurs</string>
+    <string name="help_setting_type_pairing">Police</string>
+    <string name="help_setting_text_size">Taille du texte</string>
+</resources>

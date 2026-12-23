@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rubrique Apparence (composants.md §12). -->
+    <string name="appearance_title">Apparence</string>
+    <string name="appearance_preview">Aperçu</string>
+    <string name="appearance_preview_time">07:30</string>
+    <string name="appearance_preview_task">Repas du matin</string>
+    <string name="appearance_preview_detail">Bac A · 2,4 kg</string>
+    <string name="appearance_preview_task_spoken">Maintenant, 7 heures 30 : repas du matin, bac A, 2,4 kilos</string>
+    <string name="appearance_preview_sentence">Les poissons ont bien mangé hier. La pesée de vendredi dira si la ration suit.</string>
+    <string name="appearance_preview_spoken">Aperçu : %1$s, %2$s, %3$s</string>
+    <string name="appearance_theme">Thème</string>
+    <string name="appearance_theme_system">Comme le téléphone</string>
+    <string name="appearance_theme_light">Clair</string>
+    <string name="appearance_theme_dark">Sombre</string>
+    <string name="appearance_colors">Couleurs</string>
+    <string name="appearance_palette_eau_profonde">Eau profonde</string>
+    <string name="appearance_palette_lagune">Lagune</string>
+    <string name="appearance_palette_basalte">Basalte</string>
+    <string name="appearance_palette_argile">Argile</string>
+    <string name="appearance_palette_dynamic">Dynamique</string>
+    <string name="appearance_dynamic_unavailable">La palette Dynamique demande Android 12 ou plus. Pisca affiche Eau profonde.</string>
+    <string name="appearance_dynamic_state">disponible sur Android 12 et plus</string>
+    <string name="appearance_invariants">L’argent, la réussite, les alertes et l’eau gardent toujours leurs couleurs.</string>
+    <string name="appearance_font">Police</string>
+    <string name="appearance_font_sample">Aa</string>
+    <string name="appearance_pairing_pisca">Pisca</string>
+    <string name="appearance_pairing_pisca_faces">Sora et Figtree</string>
+    <string name="appearance_pairing_lisible">Lisible</string>
+    <string name="appearance_pairing_lisible_faces">Atkinson Hyperlegible Next</string>
+    <string name="appearance_pairing_net">Net</string>
+    <string name="appearance_pairing_net_faces">Manrope et Inter</string>
+    <string name="appearance_pairing_chaleureux">Chaleureux</string>
+    <string name="appearance_pairing_chaleureux_faces">Fraunces et Figtree</string>
+    <string name="appearance_text_size">Taille du texte</string>
+    <string name="appearance_text_size_value">%1$d %</string>
+    <string name="appearance_text_size_real">Taille réelle : %1$d % dans Pisca × %2$d % du téléphone = %3$d %</string>
+    <string name="appearance_text_size_capped">(plafonnée à %1$d %)</string>
+    <string name="appearance_text_small">A</string>
+    <string name="appearance_text_large">A</string>
+</resources>

@@ -47,12 +47,16 @@ public class AppearanceViewModel(
     private fun save(change: (Appearance) -> Appearance) {
         viewModelScope.launch { store.update(change) }
     }
-
-    private fun Appearance.toUiState(): AppearanceUiState =
-        AppearanceUiState(
-            theme = theme,
-            palette = PiscaPalette.entries.firstOrNull { it.name == palette } ?: PiscaPalette.Default,
-            typePairing = PiscaTypePairing.entries.firstOrNull { it.name == typePairing } ?: PiscaTypePairing.Default,
-            textScalePercent = textScalePercent,
-        )
 }
+
+/**
+ * L'apparence enregistrée, lue comme l'écran la montre. Une palette ou un accord inconnus (retirés
+ * depuis) se lisent comme ceux par défaut. L'app y lit aussi le thème qu'elle applique.
+ */
+public fun Appearance.toUiState(): AppearanceUiState =
+    AppearanceUiState(
+        theme = theme,
+        palette = PiscaPalette.entries.firstOrNull { it.name == palette } ?: PiscaPalette.Default,
+        typePairing = PiscaTypePairing.entries.firstOrNull { it.name == typePairing } ?: PiscaTypePairing.Default,
+        textScalePercent = textScalePercent,
+    )

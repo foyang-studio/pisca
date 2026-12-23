@@ -17,6 +17,13 @@ import tech.foyang.pisca.feature.help.resources.help_box_step1
 import tech.foyang.pisca.feature.help.resources.help_box_step2
 import tech.foyang.pisca.feature.help.resources.help_box_tip
 import tech.foyang.pisca.feature.help.resources.help_box_title
+import tech.foyang.pisca.feature.help.resources.help_help_brief
+import tech.foyang.pisca.feature.help.resources.help_help_keywords
+import tech.foyang.pisca.feature.help.resources.help_help_step1
+import tech.foyang.pisca.feature.help.resources.help_help_step2
+import tech.foyang.pisca.feature.help.resources.help_help_step3
+import tech.foyang.pisca.feature.help.resources.help_help_tip
+import tech.foyang.pisca.feature.help.resources.help_help_title
 import tech.foyang.pisca.feature.help.resources.help_search_brief
 import tech.foyang.pisca.feature.help.resources.help_search_keywords
 import tech.foyang.pisca.feature.help.resources.help_search_step1
@@ -79,6 +86,7 @@ public object HelpArticles {
                         Res.string.help_welcome_step4,
                     ),
                 tip = Res.string.help_welcome_tip,
+                screens = setOf(Route.Welcome::class),
                 seeAlso = listOf("tank", "box"),
             ),
             HelpArticle(
@@ -115,6 +123,7 @@ public object HelpArticles {
                         Res.string.help_appearance_step4,
                     ),
                 tip = Res.string.help_appearance_tip,
+                screens = setOf(Route.Appearance::class),
                 settings = setOf(SettingKey.Theme, SettingKey.Palette, SettingKey.TypePairing, SettingKey.TextSize),
                 seeAlso = listOf("search"),
             ),
@@ -126,7 +135,19 @@ public object HelpArticles {
                 brief = Res.string.help_search_brief,
                 steps = listOf(Res.string.help_search_step1, Res.string.help_search_step2, Res.string.help_search_step3),
                 tip = Res.string.help_search_tip,
-                seeAlso = listOf("today"),
+                screens = setOf(Route.Search::class),
+                seeAlso = listOf("help", "today"),
+            ),
+            HelpArticle(
+                id = "help",
+                topic = HelpTopic.Settings,
+                title = Res.string.help_help_title,
+                keywords = Res.string.help_help_keywords,
+                brief = Res.string.help_help_brief,
+                steps = listOf(Res.string.help_help_step1, Res.string.help_help_step2, Res.string.help_help_step3),
+                tip = Res.string.help_help_tip,
+                screens = setOf(Route.Help::class, Route.HelpArticle::class),
+                seeAlso = listOf("search"),
             ),
         )
 
