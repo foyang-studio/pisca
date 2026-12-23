@@ -26,6 +26,14 @@ BUILD SUCCESSFUL
 
 detekt : 0 remarque (17 relevées au premier passage, corrigées sans toucher la configuration : types publics dans leur propre fichier, composants découpés en sous-composables privés, chorégraphie du logotype séparée de celle du décor). APK `release` universel, mesuré en local : 6 481 131 octets. La CI de M1a mesurait 6 408 436 octets ; la comparaison exacte se lira sur la CI de cette PR.
 
+Rebase sur `main` (`ba990a0`, detekt bloquant et R12), le 2026-12-23. La même porte, avec `-x verifyRoborazziJvm` en attendant les images de la CI : BUILD SUCCESSFUL. Pour y arriver :
+- R12 : huit types publics sortis dans leur propre fichier (MoneyStyle, MoneyTone, OpeningVersion, OpeningScene, OpeningReveal, OpeningFrame, MoneyNotation, CurrencyCode).
+- detekt avec résolution de types : onze remarques que l'analyse sans types ne voyait pas (imports et variables inutilisés, lambdas finales, `play()` à six paramètres ramené à cinq par `OpeningAnchors.lifted`).
+- Les deux `UnusedImport` de la baseline sont supprimés, la baseline `designsystem-main.xml` est retirée et l'ADR-001 §8 le dit.
+- MoneyFigure à 200 % : « 194 000 F » se coupait au milieu du nombre (image de la CI). Le montant tient désormais sur une ligne et rapetisse jusqu'à la moitié de son corps (`TextAutoSize.StepBased`).
+
+PR : https://github.com/foyang-studio/pisca/pull/21 (brouillon jusqu'aux images de référence).
+
 ## 2. Écarts et décisions
 
 - **Composants visuels dans `core:designsystem`, textes dans `core:ui`.** modules.md interdit au design system tout texte visible. Les composants prennent donc des chaînes formatées et, pour leur géométrie, des `Long` (bornes d'une fourchette, coût et prix). `core:ui` porte les formateurs, les gabarits de lecture et les enveloppes qui prennent un `Money` ou un `Estimate`. Le design system ne dépend pas de `core:model`.
