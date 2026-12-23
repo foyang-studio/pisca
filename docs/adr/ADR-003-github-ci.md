@@ -8,7 +8,7 @@
 
 ### Dépôt
 - Organisation GitHub **`Foyang-Studio`**, créée par le fondateur le 2026-12-09 (GitHub ne permet pas de la créer par l’API, hors Enterprise).
-- Dépôt **`Foyang-Studio/pisca`**, **privé**, branche par défaut `main`, créé avec la CLI `gh` (compte `90fermat`, droits `repo` et `workflow`).
+- Dépôt **`Foyang-Studio/pisca`**, **privé** à sa création (renommé **`foyang-studio/pisca`**, public, constaté le 2026-12-15 ; GitHub redirige l'ancien nom), branche par défaut `main`, créé avec la CLI `gh` (compte `90fermat`, droits `repo` et `workflow`).
 - La copie GitLab (`foyangtech/android-projects/pisca`, créée le même jour) garde l'ancien historique ; elle n'est plus la référence. L'archiver ou la supprimer revient au fondateur ou au Cockpit.
 
 ### Auteur

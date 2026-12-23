@@ -49,7 +49,7 @@ Qualité (dernier jalon) : — — écarts restants : aucun jalon clos
 - **Action, plus tard** : archiver ou supprimer la copie GitLab `foyangtech/android-projects/pisca` (elle n'est plus la référence).
 
 ## Décisions tranchées
-- 2026-12-09 — Hébergement du code et CI : **GitHub privé `Foyang-Studio/pisca`** (le fondateur est revenu sur GitLab le jour même) ; GitHub Actions sur runners hébergés, plus le PC du fondateur pour les tests sur émulateur → ADR-003.
+- 2026-12-09 — Hébergement du code et CI : **GitHub privé `Foyang-Studio/pisca`** (renommé **`foyang-studio/pisca`**, public, constaté le 2026-12-15 ; GitHub redirige l'ancien nom) (le fondateur est revenu sur GitLab le jour même) ; GitHub Actions sur runners hébergés, plus le PC du fondateur pour les tests sur émulateur → ADR-003.
 - 2026-12-09 — Auteur des commits : **Foyang Studio** (noreply GitHub) ; seul co-auteur autorisé : Cyrille Foyang ; historique réécrit en ce sens.
 - 2026-12-09 — Plantages et analytics : **option (a)**. Aucun service tiers avant M7 ; journal de plantage local joint à la sauvegarde ; Sentry UE avec consentement au lancement public.
 - 2026-12-09 — Essai gratuit : **30 jours du palier Ferme, activés par un code gratuit** (à intégrer au PRD).

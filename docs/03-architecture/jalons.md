@@ -198,7 +198,7 @@ Ce qui la fait varier :
 - **Complétude :** paie en dépense récurrente avec avances déduites (P2) ; échéancier de prêt ou de tontine dans la trésorerie et les alertes (P5) ; budget prévisionnel par lot, prérempli par le simulateur (P6).
 - **Should :** photo d'étiquette (I7).
 - **Porte de remise de M4 :**
-  - `CashflowChart` et `FeedStockChart` conformes à ENF-5.7, joués avec TalkBack ;
+  - `CashflowChart` et `FeedStockChart` conformes à ENF-5.7, joués avec TalkBack sur l'appareil de référence ;
   - prévision d'aliment calculée sur un jeu de test de deux semaines, et comparée à la main au résultat attendu ;
   - **paie P2** : un salaire mensuel avec une avance déduite apparaît une seule fois dans la trésorerie sur 12 mois et dans le compte du lot ;
   - **prêts et tontines P5** : un échéancier de test se retrouve, échéance par échéance, dans la trésorerie sur 12 mois, et une échéance proche crée une alerte ;
@@ -275,7 +275,7 @@ Ce qui la fait varier :
 - **Dépendance de Risques à P4.** La carte des risques chiffre la « panne de matériel » (CA-120.1). Il lui faut donc l'inventaire du matériel critique et son coût de remplacement. Cette partie de P4 passe en **Must** avec le module Risques, et elle est livrée comme une fonction finie : créer, corriger, retirer un équipement, avec son aide et sa recherche. Le reste de P4 (rappels d'entretien, coût des pannes) reste Should : s'il glisse, il glisse entier, le risque « panne » se chiffre sur le coût de remplacement seul, et la carte le dit.
 - **Should :** score de la ferme ; reste de P4, P7, P9, P11, P13 et P14. Un Should qui manque de temps glisse en M7 par décision écrite au journal (§3), sans retarder la clôture de M5.
 - **Porte de remise de M5 :**
-  - `StressTestChart` et `FarmsChart` conformes à ENF-5.7, joués avec TalkBack ;
+  - `StressTestChart` et `FarmsChart` conformes à ENF-5.7, joués avec TalkBack sur l'appareil de référence ;
   - les 41 règles rejouées sur une copie des données d'Audrey, chaque carte relue à la main ;
   - liste noire de molécules testée contre tous les textes ;
   - un test de résistance (« aliment +20 % ») vérifié à la main sur la trésorerie d'Audrey ;
