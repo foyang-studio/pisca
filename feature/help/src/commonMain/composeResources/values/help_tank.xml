@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_tank_title">Décrire un bac</string>
+    <string name="help_tank_keywords">bac volume dimensions forme ronde rectangulaire bâche béton étang cage tank pond size</string>
+    <string name="help_tank_brief">Avec la forme et les dimensions de ton bac, Pisca connaît le volume d’eau. C’est lui qui fixe combien de poissons le bac peut porter.</string>
+    <string name="help_tank_step1">Choisis la forme : rectangulaire ou ronde.</string>
+    <string name="help_tank_step2">Entre les dimensions et la hauteur d’eau, pas la hauteur du bac. Le volume s’affiche en m³ et en litres.</string>
+    <string name="help_tank_step3">Tu connais déjà le volume ? Entre-le directement.</string>
+    <string name="help_tank_tip">Une dimension à zéro, ou un volume de plus de 1 000 m³, n’est pas enregistré : Pisca te dit quoi corriger.</string>
+</resources>

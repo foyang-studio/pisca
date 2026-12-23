@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_search_title">Trouver n’importe quoi</string>
+    <string name="help_search_keywords">recherche chercher trouver loupe search find</string>
+    <string name="help_search_brief">Une seule recherche trouve une fonction, un réglage, un bac ou un article d’aide. Elle marche sans réseau.</string>
+    <string name="help_search_step1">Touche la loupe, en haut de l’écran.</string>
+    <string name="help_search_step2">Tape quelques lettres. Les accents ne comptent pas, et une petite faute est pardonnée.</string>
+    <string name="help_search_step3">Touche un résultat : un réglage s’ouvre et s’allume, un article s’affiche.</string>
+    <string name="help_search_tip">Les mots anglais marchent aussi : « font » trouve la police.</string>
+</resources>

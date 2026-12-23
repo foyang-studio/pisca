@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_topic_daily">Au quotidien</string>
+    <string name="help_topic_tanks">Bacs et lots</string>
+    <string name="help_topic_settings">Réglages</string>
+</resources>
