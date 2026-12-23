@@ -47,6 +47,7 @@ include(
     ":core:testing",
     ":feature:today",
     ":feature:help",
+    ":feature:settings",
     ":composeApp",
     ":androidApp",
     ":desktopApp",

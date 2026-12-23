@@ -67,6 +67,21 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 5. Le scope de la ferme dans l'outbox porte `farm`, puis `tank`.
 6. Relance sur le même fichier : Aujourd'hui s'ouvre sans repasser par l'accueil.
 
+## 6. ViewModels d'E1 et d'Apparence (`feature:settings`)
+- **`WelcomeCatalog`** (`core:domain`) et **`PackWelcomeCatalog`** (`core:packs`) : pays et espèces lus dans les packs embarqués (CA-01.2, CA-01.3). Ils sont testés sur les vrais packs : le Cameroun donne XAF, `fr` et Africa/Douala. `core:packs` dépend désormais de `core:domain`.
+- **`WelcomeViewModel`** :
+  - chaque question a sa réponse par défaut : premier pays, première espèce, cycle pas commencé, aucune boîte (CA-01.1) ;
+  - une espèce provisoire est signalée (CA-01.4) ;
+  - les problèmes ne s'affichent qu'après une tentative, puis suivent chaque correction ;
+  - l'accueil complet est enregistré par `CompleteWelcome`, puis la ferme est rendue active.
+- **`AppearanceViewModel`** :
+  - chaque choix est enregistré aussitôt (CA-01b.4) ;
+  - la taille est ramenée entre 85 et 130 % ;
+  - un nom de palette ou d'accord qui ne désigne plus rien revient au défaut.
+- **Tests :** 7 tests JVM.
+  - Ils tournent sur une doublure du `FarmSetup` et de la ferme active, et sur un magasin d'apparence en mémoire.
+  - L'enregistrement réel est éprouvé sans doublure par `WelcomeChainTest` et `AppearanceTest`.
+
 ## Non vérifié à ce stade
 - La règle « chaque article cite au moins un écran » (tests.md §2.2) n'est **pas encore appliquée**. Les routes de l'accueil, des paramètres, de la recherche et de l'aide n'existent pas encore : elles arrivent avec leurs écrans, après M1c. Seul l'article Aujourd'hui cite un écran. La règle sera activée avec les routes.
 - `feature:help` n'est encore importé par aucun module : `composeApp` le branchera avec les écrans.
@@ -77,3 +92,5 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - Le test de chaîne s'arrête à ce que lit la porte et aux dépôts. Les ViewModels d'E1 et l'écran Aujourd'hui ne sont pas encore dans la chaîne ; ils y entreront avec les écrans.
 - L'espèce « données provisoires » (CA-01.4) n'est pas exercée : un seul pack espèce est embarqué (Clarias), avec le statut `complete`.
 - Le mode d'alimentation par bac (CA-20b.1), choisi à l'accueil, n'est pas encore modélisé : il arrive en M2.
+- Le nom de la ferme est demandé à l'accueil, en plus des trois questions de CA-01.1, parce que le splash l'affiche (CA-00.1). C'est à confirmer avec le fondateur.
+- Les ViewModels ne sont pas encore dans le graphe Koin : ils y entreront avec les écrans.
