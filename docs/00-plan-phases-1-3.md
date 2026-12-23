@@ -55,6 +55,6 @@
 
 Le détail des `[DEC]` est dans `STATUS.md`. En résumé :
 1. **Les chiffres d'Audrey** (action, pas décision) : transmettre `docs/01-spec/recueil-audrey.md` à Audrey et rapporter ses réponses **avant le 2026-12-16**. Sans eux, les valeurs par défaut restent celles de la recherche.
-2. ~~Dépôt distant et CI~~ : **tranché le 2026-12-09 : GitHub privé `Foyang-Studio/pisca`** (ADR-003, qui remplace le passage par GitLab de l'ADR-002).
+2. ~~Dépôt distant et CI~~ : **tranché le 2026-12-09 : GitHub privé `Foyang-Studio/pisca`** (renommé **`foyang-studio/pisca`**, public, constaté le 2026-12-15 ; GitHub redirige l'ancien nom) (ADR-003, qui remplace le passage par GitLab de l'ADR-002).
 3. ~~Plantages et analytics~~ : **tranché, option (a)**. Rien de tiers avant M7 ; Sentry UE avec consentement au lancement public.
 4. ~~Essai gratuit et statut d'Audrey~~ : **tranché**. Essai de 30 jours du palier Ferme par code gratuit ; licence Ferme offerte à Audrey sans limite de durée, contre un cas chiffré publié.

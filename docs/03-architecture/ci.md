@@ -26,7 +26,7 @@ Décision : ADR-003 (GitHub Actions ; runners hébergés Ubuntu et Windows ; tes
 
 Le dépôt est **public** depuis le 2026-12-10 (révision de l'ADR-003). La protection de branche, refusée par l'API pour un dépôt privé en offre gratuite (HTTP 403), est donc devenue possible. Elle est active.
 
-**État relu par l'API**, le 2026-12-10 (`GET /repos/Foyang-Studio/pisca/branches/main/protection`) :
+**État relu par l'API**, le 2026-12-10 (`GET /repos/Foyang-Studio/pisca/branches/main/protection` ; le dépôt s'appelle depuis `foyang-studio/pisca`, et c'est ce nom que prennent les commandes `gh --repo`) :
 - historique linéaire exigé ;
 - ni force-push, ni suppression ;
 - check **« Packs et tokens »** requis sur les PR.
