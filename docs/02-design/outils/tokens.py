@@ -637,7 +637,7 @@ def export_css(tokens, preview):
                 out.append(f'  --comp-{kebab(name)}-{kebab(k)}: var(--shape-{kebab(v)});')
             else:
                 # Un rapport ou une opacité n'a pas d'unité ; seules les tailles entières sont des px.
-                unitless = isinstance(v, float) or any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes', 'ratio'))
+                unitless = isinstance(v, float) or any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes', 'ratio', 'labels'))
                 out.append(f'  --comp-{kebab(name)}-{kebab(k)}: {v}{"" if unitless else "px"};')
     faces = tokens['sys']['typeface']
     # Les rôles typographiques sont redéclarés sur chaque conteneur [data-police] : une variable

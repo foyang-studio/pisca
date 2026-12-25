@@ -554,6 +554,15 @@
   --comp-palette-swatch-min-height: 96px;
   --comp-palette-swatch-disabled-opacity: 0.38;
   --comp-palette-swatch-wallpaper-share: 0.28;
+  --comp-growth-chart-height: 240px;
+  --comp-growth-chart-point: 8px;
+  --comp-growth-chart-flagged-point: 12px;
+  --comp-growth-chart-flagged-ring: 3px;
+  --comp-growth-chart-guide: 1px;
+  --comp-growth-chart-band-opacity: 0.45;
+  --comp-growth-chart-axis-labels: 5;
+  --comp-growth-chart-axis-labels-large: 3;
+  --comp-growth-chart-sparse-labels-from-scale: 1.5;
 }
 :root, [data-police] {
   --ts-display-large: 600 calc(57px * var(--text-scale, 1))/calc(64px * var(--text-scale, 1)) var(--font-display);
