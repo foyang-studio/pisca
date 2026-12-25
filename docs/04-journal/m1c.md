@@ -69,12 +69,20 @@ desktopApp/build/compose/binaries/main/app/Pisca/Pisca.exe
 
 Résultat : le processus tourne 30 s, sa fenêtre « Pisca » ouverte ; la sortie ne porte que `[INFO] [Koin] Started 1 definitions`, aucune `NoClassDefFoundError`. Processus arrêté ensuite. Pas en CI : le workflow ne construit pas l'image d'exécution (`createDistributable` demande le JDK de l'hôte et dure plusieurs minutes) ; c'est une vérification locale.
 
-- **Remarques de la revue traitées** : previews ajoutées (`AdvisorCard` aux niveaux Info et Risque, `CostGauge` déplié, `RangeFigure` de largeur nulle), avec leurs images ; `Money` lève une `ArithmeticException` sur un débordement de `Long` (test) ; `captureAll` capture tous les modes et rapporte chaque échec ; le toucher de l'ouverture a son équivalent au clavier (Entrée, Espace) et une action de clic pour TalkBack. Restent ouvertes, hors de ce lot : la garde R7 sur les horloges de `core:ui` (lues derrière une injection, à déplacer dans `core:platform` avec M1d), l'image de l'ouverture à 200 %, et les jetons `CostGauge.marker` et `AdvisorCard.accentBar` partagés par d'autres composants.
+- **Remarques de la revue traitées** : previews ajoutées (`AdvisorCard` aux niveaux Info et Risque, `CostGauge` déplié, `RangeFigure` de largeur nulle), avec leurs images ; `Money` lève une `ArithmeticException` sur un débordement de `Long` (test) ; `captureAll` capture tous les modes et rapporte chaque échec ; le toucher de l'ouverture a son équivalent au clavier (Entrée, Espace) et une action de clic pour TalkBack. Restaient ouvertes, hors de ce lot : la garde R7 sur les horloges de `core:ui` (lues derrière une injection, à déplacer dans `core:platform` avec M1d), l'image de l'ouverture à 200 % et les jetons `CostGauge.marker` et `AdvisorCard.accentBar` partagés par d'autres composants ; les deux derniers sont fermés au §2 quater.
 
 ## 2 ter. Suite de la revue (PR de suite, après la fusion de la #21)
 
 - **R2 sur plusieurs lignes.** Le formateur coupe les appels longs : `Icon(` avec ses arguments à la ligne et `text = if (…) { … } else { "…" }` échappaient à la garde. R2 regarde désormais les deux branches d'un `if` qui choisit un texte, en premier argument ou nommé `text =` à n'importe quelle place, avec ou sans accolades, et la description positionnelle d'`Icon` sur plusieurs lignes. Preuve au §3.
 - **Documents accordés** : composants.md §1 annonce quatre règles ; ce journal (§2, §4) tient compte de l'extinction des caustiques et du lancement de l'app desktop.
+
+## 2 quater. Restes de M1c (PR depuis `276768d`)
+
+- **R2, l'elvis à la ligne.** `Text(` puis `s` puis `?: "Inconnu"` passait : la garde ne lisait le `?:` que sur la ligne de l'appel. Elle le cherche désormais dans tout l'appel, parenthèses imbriquées comprises, en premier argument ou nommé `text =`. Preuve au §3.
+- **Traits partagés au niveau système.** `AdvisorCard.accentBar` servait aussi à `TaskRow`, et `CostGauge.marker` à `FeedButton`, `RangeFigure` et aux coches de `mouvement.html`. Ils deviennent `sys.stroke.accent` (4 dp) et `sys.stroke.emphasis` (3 dp) dans `base.json`. `tokens_kotlin.py` les écrit en `PiscaStroke` et `tokens.py` en `--stroke-*` ; les fichiers générés sont relancés, jamais modifiés à la main. Les valeurs ne changent pas, donc les images non plus. tokens.md §6 en fait la règle : un jeton `comp` ne sert qu'au composant qui le nomme.
+- **L'ouverture à 200 %.** Une preview de l'attente, texte à 200 %, et sa capture `opening/HoldingLargest.png`, tirée de la CI (Ubuntu). Le premier rendu a montré deux défauts. Le logotype grossissait avec le texte et la goutte ne tombait plus sur son i. La signature, passée sur deux lignes, touchait le bord gauche. Le logotype est un dessin, comme l'icône et l'image du splash système : il garde sa taille, et TalkBack le lit « Pisca ». La signature garde ses marges. Le nom de l'élevage, la signature et la version grandissent, sans coupure.
+- **Un rendu qui dépendait du contexte.** La signature centrée a fait échouer `SystemFrame` en CI : sa largeur mesurée change d'un pixel selon les tests déjà passés dans la même JVM (reproduit en local, la classe seule contre la suite entière), et, centrée, la ligne se décalait d'un demi-pixel. Ni course au chargement des polices (CMP les charge de façon bloquante sur la JVM), ni tolérance élargie : la signature reste alignée au début dans un bloc centré, comme avant, et son bord gauche tombe sur un pixel entier. À 200 %, ses deux lignes sont alignées à gauche dans ce bloc. En local, les neuf images de l'ouverture sont identiques entre la classe seule et la suite entière ; l'image à 200 % vient du run CI 51859445055 (tête 49b7c82), égale au pixel près à celle de la vérification.
+- **Une comparaison fausse, corrigée.** Le message du commit 61eb232 dit les 53 autres images de l'artefact « identiques au pixel près » : la comparaison passait par `ImageChops.difference(…).getbbox()` sur des images RGBA, qui ne regarde que le canal alpha. Refaite en RGB puis sur l'alpha, sur l'artefact du run 51859445055 contre le dépôt : les 53 sont bien identiques, seule `opening/HoldingLargest.png` différait (zone 26,628 → 305,687), et elle est remplacée.
 
 ## 3. Les gardes mordent (violation volontaire, puis retrait)
 
@@ -103,6 +111,12 @@ Troisième salve, sur les formes écrites par le formateur, dans le même fichie
 | Garde | Lignes refusées |
 |---|---|
 | R2 | `Icon(` puis `PiscaIcons.Feed,` puis `"Poisson",` sur trois lignes ; `Icon(imageVector = …, contentDescription = "Alerte")` sur plusieurs lignes ; `text =` puis `if (ok) { stringResource(…) } else { "Non" }` sur sept lignes ; `Text(modifier = Modifier, text = if (ok) stringResource(…) else "Jamais")` ; `BasicText(` puis `if (ok) "Oui" else "Non",` |
+
+Quatrième salve, l'elvis rejeté à la ligne, dans le même fichier jetable. R2 échoue et ne cite que lui ; le fichier est supprimé ensuite.
+
+| Garde | Lignes refusées |
+|---|---|
+| R2 | `Text(` puis `s` puis `?: "Inconnu",` ; `Text(` puis `text = nom(1)` puis `?: "Personne",` avant un `modifier =` ; `BasicText(` puis `s ?: "Vide",` |
 
 Restent hors de portée d'une lecture de texte : une chaîne passée par une variable (`val t = "Bonjour"; Text(t)`), une couleur rendue par une fonction maison, une durée dans une constante d'un autre fichier passée à `tween`. La revue des écrans reste le filet.
 

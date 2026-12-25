@@ -47,6 +47,7 @@ import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.shape.toShape
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.tokens.PiscaStroke
 import kotlin.math.log10
 import kotlin.math.pow
 
@@ -183,7 +184,7 @@ private fun GaugeBar(
         }
         if (markerShare != null) {
             val px = size.width * markerShare
-            val m = PiscaComponentTokens.CostGauge.marker.toPx()
+            val m = PiscaStroke.emphasis.toPx()
             drawRect(marker, topLeft = Offset(px - m / 2, -m), size = Size(m, size.height + 2 * m))
         }
     }

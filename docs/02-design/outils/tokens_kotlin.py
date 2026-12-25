@@ -178,6 +178,8 @@ def dimensions(tokens):
     corps += ''.join(f'    public val space{k}: Dp = {v}.dp\n' for k, v in s['spacing'].items())
     corps += '}\n\n/** Élévations. La profondeur se dit par la teinte de surface. */\npublic object PiscaElevation {\n'
     corps += ''.join(f'    public val {k}: Dp = {v}.dp\n' for k, v in s['elevation'].items() if not k.startswith('$'))
+    corps += '}\n\n/** Épaisseurs de trait partagées par plusieurs composants. */\npublic object PiscaStroke {\n'
+    corps += ''.join(f'    public val {k}: Dp = {v}.dp\n' for k, v in s['stroke'].items() if not k.startswith('$'))
     lay = s['layout']
     corps += '}\n\n/** Mise en page adaptative. */\npublic object PiscaLayout {\n'
     corps += ''.join(f'    public val margin{pascal(k)}: Dp = {v}.dp\n' for k, v in lay['margin'].items())

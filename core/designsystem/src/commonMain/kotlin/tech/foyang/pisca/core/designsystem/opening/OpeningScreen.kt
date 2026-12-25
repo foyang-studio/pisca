@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -119,7 +120,8 @@ public fun OpeningScreen(
                 },
     ) {
         val wordmarkSize = if (maxWidth >= PiscaLayout.breakpointMedium) WORDMARK_LARGE else MotionTokens.Splash.wordmark
-        places.fontPx = wordmarkSize.toPx(density)
+        // Le logotype est un dessin, comme l'icône : il ne suit pas la taille du texte, et la goutte se pose sur son i.
+        places.fontPx = wordmarkSize.toPx(Density(density.density, 1f))
         val iconPx = MotionTokens.Splash.icon.toPx(density)
         Box(
             Modifier.fillMaxSize().drawBehind {
@@ -169,16 +171,19 @@ private fun OpeningWordmark(
                     letterSpacing = MotionTokens.Splash.WORDMARK_TRACKING.em,
                     color = BrandColorTokens.foam,
                 )
-            Row {
-                letters.forEachIndexed { j, letter ->
-                    Text(
-                        letter,
-                        style = style,
-                        modifier =
-                            Modifier
-                                .then(if (j == dotIndex) Modifier.onPlaced { places.dotLetter = it } else Modifier)
-                                .graphicsLayer { beat.letter(this, j) },
-                    )
+            val unscaled = Density(LocalDensity.current.density, 1f)
+            CompositionLocalProvider(LocalDensity provides unscaled) {
+                Row {
+                    letters.forEachIndexed { j, letter ->
+                        Text(
+                            letter,
+                            style = style,
+                            modifier =
+                                Modifier
+                                    .then(if (j == dotIndex) Modifier.onPlaced { places.dotLetter = it } else Modifier)
+                                    .graphicsLayer { beat.letter(this, j) },
+                        )
+                    }
                 }
             }
             Text(
@@ -218,6 +223,10 @@ private fun OpeningFoot(
             tagline,
             style = MaterialTheme.typography.labelLarge.copy(letterSpacing = MotionTokens.Splash.signatureTracking),
             color = BrandColorTokens.foam,
+            // Alignée au début, dans un bloc centré : son bord gauche tombe sur un pixel entier. Centrée dans sa
+            // ligne, elle se décalait d'un demi-pixel selon une largeur mesurée à un pixel près, qui change d'une
+            // exécution à l'autre. À 200 %, ses deux lignes gardent les marges.
+            modifier = Modifier.padding(horizontal = PiscaSpacing.space6),
         )
         Text(
             versionText,

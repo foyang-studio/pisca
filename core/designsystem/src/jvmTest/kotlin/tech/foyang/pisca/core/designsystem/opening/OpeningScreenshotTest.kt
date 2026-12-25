@@ -8,8 +8,8 @@ import kotlin.test.Test
 
 /**
  * R9 : l'écran d'ouverture, concept A « Goutte » (ADR-004), à chacun de ses instants : l'image du splash
- * système au relais, la montée, la chute, l'impact, l'attente, le dévoilement, la version courte et la
- * composition fixe du mouvement réduit. Chaque image est une fonction du temps du processus.
+ * système au relais, la montée, la chute, l'impact, l'attente, le dévoilement, la version courte, la
+ * composition fixe du mouvement réduit, et l'attente avec un texte à 200 %. Chaque image est une fonction du temps du processus.
  */
 @OptIn(ExperimentalTestApi::class)
 class OpeningScreenshotTest {
@@ -20,6 +20,14 @@ class OpeningScreenshotTest {
                 setContent { OpeningPreview(moment) }
                 onRoot().captureRoboImage("src/jvmTest/snapshots/opening/${moment.name}.png")
             }
+        }
+
+    /** ENF-5 : l'attente, texte à 200 %. */
+    @Test
+    fun openingLargestText() =
+        runDesktopComposeUiTest(width = WIDTH, height = HEIGHT) {
+            setContent { OpeningLargestTextPreview() }
+            onRoot().captureRoboImage("src/jvmTest/snapshots/opening/HoldingLargest.png")
         }
 
     private companion object {

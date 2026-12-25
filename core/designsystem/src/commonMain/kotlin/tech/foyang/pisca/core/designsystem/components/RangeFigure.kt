@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.tokens.PiscaStroke
 
 /**
  * Un chiffre avec sa fourchette (composants.md §2) : « entre 230 et 241 ». La valeur centrale en grand ;
@@ -109,7 +110,7 @@ private fun RangeRuler(
     val deep = PiscaTheme.domain.water.deep
     val track = MaterialTheme.colorScheme.outlineVariant
     Canvas(Modifier.fillMaxWidth().height(PiscaSpacing.space4)) {
-        val stroke = PiscaComponentTokens.CostGauge.marker.toPx()
+        val stroke = PiscaStroke.emphasis.toPx()
         val mid = size.height / 2
         drawLine(track, Offset(0f, mid), Offset(size.width, mid), strokeWidth = stroke / 2, cap = StrokeCap.Round)
         val bandWidth = size.width * share
