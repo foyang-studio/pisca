@@ -223,10 +223,10 @@ private fun OpeningFoot(
             tagline,
             style = MaterialTheme.typography.labelLarge.copy(letterSpacing = MotionTokens.Splash.signatureTracking),
             color = BrandColorTokens.foam,
-            textAlign = TextAlign.Center,
-            // Toute la largeur, comme le nom de l'élevage : centrée dans un nœud à sa propre largeur arrondie,
-            // la ligne se décalait d'un demi-pixel selon l'arrondi, et l'image changeait d'une machine à l'autre.
-            modifier = Modifier.fillMaxWidth().padding(horizontal = PiscaSpacing.space6),
+            // Alignée au début, dans un bloc centré : son bord gauche tombe sur un pixel entier. Centrée dans sa
+            // ligne, elle se décalait d'un demi-pixel selon une largeur mesurée à un pixel près, qui change d'une
+            // exécution à l'autre. À 200 %, ses deux lignes gardent les marges.
+            modifier = Modifier.padding(horizontal = PiscaSpacing.space6),
         )
         Text(
             versionText,
