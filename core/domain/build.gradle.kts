@@ -10,5 +10,9 @@ kotlin {
             api(libs.kotlinx.datetime)
             api(libs.kotlinx.coroutines.core)
         }
+        // Les golden tests des moteurs tournent sur le vrai SpeciesPack, lu par core:packs.
+        jvmTest.dependencies {
+            implementation(project(":core:packs"))
+        }
     }
 }

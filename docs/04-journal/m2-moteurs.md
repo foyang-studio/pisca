@@ -1,0 +1,62 @@
+# M2 — Moteurs d'élevage, en calcul pur
+
+Lot du 2026-12-26, branche `m2/moteurs-elevage`. Ration (G1, avec l'ADR-012), indice de consommation (G2), croissance (G3), effectif (G4) et densité (G5). Rien n'est branché sur un écran ni sur la base.
+
+## 1. Ce qui est livré
+
+| Partie | Où | Contenu |
+|---|---|---|
+| Classes typées du pack | `core:model`, `model.pack` et `model.species` | `PackValue<T>` (ADR-007 §1), `PackStatus`, `PackConfidence` ; `SpeciesParameters` et ses parties : table FAO, raccord, table de terrain, températures, repas, courbes, seuils d'IC, densité, mortalité. `EstimateBasis` (ADR-006 §5) |
+| Lecture | `core:packs`, `packs.species` | `SpeciesPackReader` lit un SpeciesPack validé dans ces classes. Un champ absent ou d'un autre type lève `InvalidPackException` au chargement, avec **tous** les chemins fautifs. Jamais de valeur par défaut inventée |
+| Moteurs | `core:domain`, `domain.engine.*` | `RationEngine`, `FcrCalculator`, `GrowthModel`, `StockEstimator`, `DensityCalculator`. Aucun accès à Android, à la base ni à l'horloge : la date du jour est un paramètre |
+| Arrondi d'affichage | `core:domain`, `domain.rounding` | `RationRounding.halfBoxes` : demi-boîte la plus proche, le demi vers le haut (ADR-006 §4). Rend un nombre de demi-boîtes entier |
+| Garde R10 | `konsist` | Aucun littéral numérique dans `core.domain.engine` hors 0, 1 et 100. Liste blanche commentée : `GRAMS_PER_KG` (conversion d'unité) et `midpoint` (milieu de deux valeurs). La garde a ses propres tests |
+| Pack | SpeciesPack **2.2.0** | `mortality.undeclaredDailyRate`, HYPOTHÈSE de confiance basse, éditable, 0,0005 (ADR-006 §5). README des packs mis à jour ; vérificateur : 0 erreur |
+
+Types des grandeurs : les poids, pourcentages et biomasses sont des `Double` (des masses, pas des montants : `golden-tests.md`, conventions). Les effectifs sont des `Long`. Aucun montant dans ce lot.
+
+## 2. Golden tests
+
+Les cas G1 à G5 de `golden-tests.md` sont repris **sans en changer un seul**, et tournent sur le SpeciesPack embarqué, lu comme l'application le lit (`RealSpeciesPack`). Ils passent tous, sauf G4.4, qui n'est pas écrit (§3).
+
+- **G1.12** est calculé et non supposé : écart maximal de 2,63 % sur 7 g, de 300 à 1 500 g, à 26 et 28 °C, au pas de 0,25 g.
+- **G3.1** demande les 13 points « exacts ». L'exponentielle rendait 424,99999999999994 g au jour 98. Sur un point de la courbe, le modèle rend donc sa valeur telle quelle.
+- **G4.2 et G4.3** ne testent que l'ordre des fourchettes. 05 §8 ne date pas le cas : il est placé au jour 142 du cycle, celui de G10.3. Les valeurs de l'ADR-006 §5 sont vérifiées en plus : 221–238 sans comptage (⌈238 × 0,0005 × 142⌉ = 17), 235–236 deux jours après un comptage de 236.
+
+## 3. Ce qui attend une décision
+
+- **G4.4 contredit le PRD.** G4.4 dit « Morts + vendus > N0 → refus ». Le PRD (cas limites, « Vente supérieure à l'effectif estimé ») dit « Autorisée ; l'estimation est recalée et la fourchette élargie ». Sans comptage, c'est le même cas : N0 = 300, morts 22, vendus 40, central 238 ; une vente de 239 fait 22 + 279 = 301 > 300. La question est posée à la coordination. En attendant, le moteur refuse un effectif négatif (`IllegalStateException`), et le recalage n'est pas écrit.
+- **Fourchette du poids moyen.** L'ADR-006 §5 l'annonce avec deux clés (`weighing.defaultSpreadPct`, `growth.driftPctPerDay`). Elle n'entre dans aucun cas de G1 à G5. Elle part au lot du jumeau, avec ses clés.
+- **G6 (prévision d'aliment)** n'est pas dans ce lot : sa tolérance est encore « à fixer en phase 3 ». Lot séparé.
+
+## 4. Les tests mordent
+
+Une mutation par moteur, testée puis annulée :
+
+| Mutation | Résultat |
+|---|---|
+| Ration : table de terrain sans ajustement à la température | G1.6b échoue |
+| IC : ventes hors du dénominateur | G2.3 échoue |
+| Croissance : interpolation linéaire au lieu du taux spécifique | G3.2 et G3.5 échouent |
+| Effectif : arrondi inférieur des morts non vues | G4.2/G4.3 échoue |
+| Densité : survie ignorée | G5.1 échoue |
+| R10 : `kEconomy` écrit `0.75` dans le moteur | La garde Konsist échoue, alors que les tests de calcul passent |
+
+La garde R10 a aussi mordu sur du vrai code, à sa première exécution : les deux `/ 2` des milieux de classe. Ils passent par `midpoint`, en liste blanche.
+
+## 5. Couverture et cas limites
+
+- Moteurs et arrondi : **100 % des lignes et des branches** (Kover, `core:domain`). Les seules instructions non couvertes sont les `throw` que le compilateur ajoute aux `when` exhaustifs : du code inatteignable.
+- Lecteur du pack (`core:packs`) : chaque erreur a son test, mais pas chaque branche des chaînes `?.` et `?:`. tests.md ne demande 100 % qu'aux moteurs.
+- Cas limites couverts :
+  - bac vide : ration nulle, effectif 0, volume nul ;
+  - poids hors table : au-delà de 2 kg, plafond et « hors table » ; sous 1 g, bord et « hors table » ; hors de la courbe de croissance, `null`, sans extrapolation ;
+  - température hors bornes : 34, 40 et 45 °C donnent la ligne de 32 °C et une alerte ; à 16 °C ou moins, « alimentation très réduite ».
+- Propriétés :
+  - la ration est positive et décroît avec le poids, de 1 g à 2 kg, à cinq températures ;
+  - poids et jour sont réciproques sur la courbe ;
+  - la fourchette d'effectif ne s'élargit que vers le bas.
+
+## 6. Pour la fusion
+
+`core/domain/build.gradle.kts` gagne un bloc `jvmTest.dependencies { implementation(project(":core:packs")) }`, pour que les golden tests lisent le vrai pack. La PR #20 ajoute un bloc `jvmTest.dependencies` au même endroit : les deux lignes vont dans le même bloc. Après #20, `core:packs` dépend de `core:domain`. Une dépendance de test seulement, dans l'autre sens, ne fait pas de cycle de tâches : `core:domain` est compilé avant ses tests.

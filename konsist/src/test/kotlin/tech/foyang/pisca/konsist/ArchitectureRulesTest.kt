@@ -82,6 +82,15 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `R10 - aucun littéral numérique dans les moteurs hors 0, 1 et 100, le reste vient d'un pack`() {
+        val offenders =
+            production.files
+                .filter { it.packagee?.name?.startsWith("tech.foyang.pisca.core.domain.engine") == true }
+                .mapNotNull { file -> EngineLiterals.of(file.text).takeIf { it.isNotEmpty() }?.let { "${file.path} : ${it.joinToString()}" } }
+        kotlin.test.assertTrue(offenders.isEmpty(), "Valeur en dur dans un moteur (R10) :\n" + offenders.joinToString("\n"))
+    }
+
+    @Test
     fun `chaque Route est associée à un écran dans l'assemblage`() {
         val routes = production.objects().filter { it.parentInterfaces().any { p -> p.name == "Route" } }.map { it.name }
         val app = production.files.single { it.name == "App" && it.path.replace(BACKSLASH, "/").contains("/composeApp/") }
