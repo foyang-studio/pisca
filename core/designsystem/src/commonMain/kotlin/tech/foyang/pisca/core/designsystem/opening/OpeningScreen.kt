@@ -219,13 +219,14 @@ private fun OpeningFoot(
         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
     ) {
         Text(studio, style = MaterialTheme.typography.labelSmall, color = BrandColorTokens.foam)
-        Text(
+        // Centrée ligne à ligne, au pixel entier (voir PixelCenteredText). À 200 %, ses deux lignes gardent les marges.
+        PixelCenteredText(
             tagline,
-            style = MaterialTheme.typography.labelLarge.copy(letterSpacing = MotionTokens.Splash.signatureTracking),
-            color = BrandColorTokens.foam,
-            // Alignée au début, dans un bloc centré : son bord gauche tombe sur un pixel entier. Centrée dans sa
-            // ligne, elle se décalait d'un demi-pixel selon une largeur mesurée à un pixel près, qui change d'une
-            // exécution à l'autre. À 200 %, ses deux lignes gardent les marges.
+            style =
+                MaterialTheme.typography.labelLarge.copy(
+                    letterSpacing = MotionTokens.Splash.signatureTracking,
+                    color = BrandColorTokens.foam,
+                ),
             modifier = Modifier.padding(horizontal = PiscaSpacing.space6),
         )
         Text(
