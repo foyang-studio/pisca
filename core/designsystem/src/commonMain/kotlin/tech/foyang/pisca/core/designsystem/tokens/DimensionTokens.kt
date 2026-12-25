@@ -29,6 +29,12 @@ public object PiscaElevation {
     public val level5: Dp = 12.dp
 }
 
+/** Épaisseurs de trait partagées par plusieurs composants. */
+public object PiscaStroke {
+    public val accent: Dp = 4.dp
+    public val emphasis: Dp = 3.dp
+}
+
 /** Mise en page adaptative. */
 public object PiscaLayout {
     public val marginCompact: Dp = 16.dp

@@ -294,6 +294,8 @@ Le changement de forme **porte un sens** : un bouton pilule qui devient carré a
 
 Niveaux Material : 0, 1, 3, 6, 8, 12 dp. La profondeur se dit par la **teinte de surface** (`surfaceContainer*`). Ombre douce **en clair uniquement** (en sombre, une ombre grise salit la laque). La barre d'outils flottante et le bouton de saisie sont au niveau 3 ; rien ne dépasse le niveau 3 hors des dialogues.
 
+**Traits partagés** (`sys.stroke`, `PiscaStroke`, `--stroke-*` en CSS). Une épaisseur que plusieurs composants partagent est un jeton système, pas le jeton d'un composant : `accent` (4 dp) est la barre de niveau d'une carte du conseiller et d'une tâche ; `emphasis` (3 dp) est le repère de la jauge de coût, le contour d'un bouton Nourrir en retard, le trait d'une fourchette et celui d'une coche. Un jeton `comp` ne sert qu'au composant qui le nomme.
+
 ## 7. Mouvement
 
 Schéma **expressif** de Material 3. Paramètres de ressort lus dans androidx (`ExpressiveMotionTokens.kt`, `StandardMotionTokens.kt`, branche principale, 2026-12-09). On stocke les paramètres, pas un `SpringSpec` figé :

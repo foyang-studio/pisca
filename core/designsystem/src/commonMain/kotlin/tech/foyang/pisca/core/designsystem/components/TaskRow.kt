@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.tokens.PiscaStroke
 
 /**
  * Une tâche à l'heure (composants.md §4) : colonne de l'heure, titre, détail, et l'action à droite
@@ -64,7 +65,7 @@ public fun TaskRow(
     ) {
         Box(
             Modifier
-                .width(PiscaComponentTokens.AdvisorCard.accentBar)
+                .width(PiscaStroke.accent)
                 .fillMaxHeight()
                 .background(if (now) accent else Color.Transparent),
         )

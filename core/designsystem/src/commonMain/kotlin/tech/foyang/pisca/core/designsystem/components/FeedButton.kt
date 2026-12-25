@@ -43,6 +43,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaShapeToken
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.tokens.PiscaStroke
 
 /**
  * Le bouton « Nourri » (composants.md §3), le geste le plus fréquent de l'app. Un appui enregistre tout de
@@ -100,7 +101,7 @@ public fun FeedButton(
         UpcomingFeedButton(modifier.feedInteraction(spokenText, enabled = true, interaction, feed, feedOtherwise))
         return
     }
-    val lateBorder = BorderStroke(PiscaComponentTokens.CostGauge.marker, PiscaTheme.domain.attention.color)
+    val lateBorder = BorderStroke(PiscaStroke.emphasis, PiscaTheme.domain.attention.color)
     Surface(
         color = container,
         contentColor = content,

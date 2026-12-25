@@ -148,7 +148,7 @@ class DesignSystemRulesTest {
         val LINE_COMMENT = Regex("""//[^\n]*""")
 
         /**
-         * Text("…"), Text(if (…) "…" else …), Snackbar("…"), append("…") dans un texte construit, Icon(…, "…") sur une ou
+         * Text("…"), Text(if (…) "…" else …), Text(s ?: "…") même rejeté à la ligne, Snackbar("…"), append("…") dans un texte construit, Icon(…, "…") sur une ou
          * plusieurs lignes, et tout argument
          * nommé qui porte du texte lu ou entendu : text = "…" à n'importe quelle place, title, label,
          * contentDescription, placeholder, message, hint, et leurs dérivés.
@@ -164,7 +164,7 @@ class DesignSystemRulesTest {
                 """\b(Text|BasicText|Snackbar)\(\s*(text\s*=\s*)?(if\s*\([^)]*\)\s*)?"""" +
                     """|\b\w*([Tt]ext|[Tt]itle|[Ll]abel|[Dd]escription|[Pp]laceholder|[Mm]essage|[Hh]int)\s*=\s*"""" +
                     """|$IF_TEXT\s*\{?\s*"[^"]*\p{L}|$IF_TEXT[^"]*?\belse\s*\{?\s*"[^"]*\p{L}""" +
-                    """|\b(Text|BasicText)\([^()\n]*\?:\s*"[^"]*\p{L}""" +
+                    """|\b(Text|BasicText)\((?:[^()"]|\([^()]*\))*?\?:\s*"[^"]*\p{L}""" +
                     """|\b(Text|BasicText)\(\s*(text\s*=\s*)?when\b[\s\S]{0,400}?->\s*"[^"]*\p{L}""" +
                     """|\bAnnotatedString\(\s*(text\s*=\s*)?"[^"]*\p{L}""" +
                     """|\bIcon\(\s*(?:[^()",]|\([^()]*\))*,\s*"[^"]*\p{L}""" +

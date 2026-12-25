@@ -53,6 +53,7 @@
       "none": 0, "extraSmall": 4, "small": 8, "medium": 12, "large": 16, "largeIncreased": 20,
       "extraLarge": 28, "extraLargeIncreased": 32, "extraExtraLarge": 48, "full": "50%"
     },
+    "stroke": {"$comment": "Épaisseurs de trait partagées par plusieurs composants : accent, la barre de niveau d'un conseil ou d'une tâche ; emphasis, un repère, un contour d'alerte ou un trait de coche.", "accent": 4, "emphasis": 3},
     "elevation": {
       "$comment": "La profondeur se dit par la teinte de surface ; l'ombre douce n'existe qu'en clair.",
       "level0": 0, "level1": 1, "level2": 3, "level3": 6, "level4": 8, "level5": 12
@@ -103,9 +104,9 @@
   "comp": {
     "feedButton": {"height": 56, "minWidth": 120, "shape": "full", "shapePressed": "medium", "doneShape": "extraLarge", "disabledContainerOpacity": 0.12, "disabledContentOpacity": 0.38},
     "quickEntry": {"fabSize": 80, "itemHeight": 56, "shape": "extraLarge", "menuItemShape": "full"},
-    "advisorCard": {"shape": "extraLarge", "padding": 20, "accentBar": 4},
+    "advisorCard": {"shape": "extraLarge", "padding": 20},
     "taskRow": {"minHeight": 72, "timeWidth": 56, "pastOpacity": 0.6}, "rangeFigure": {"tightBandShare": 0.4, "wideBandShare": 0.85},
-    "costGauge": {"height": 12, "shape": "full", "marker": 3, "attentionRatio": 0.85},
+    "costGauge": {"height": 12, "shape": "full", "attentionRatio": 0.85},
     "figureRange": {"bandOpacity": 0.28},
     "floatingToolbar": {"height": 64, "shape": "full", "offsetBottom": 16, "itemSize": 48},
     "dayRibbon": {"height": 108, "event": 32, "lanes": 2, "laneGapMinutes": 70, "nowMarker": 2},

@@ -26,7 +26,6 @@ public object PiscaComponentTokens {
     public object AdvisorCard {
         public val shape: PiscaShapeToken = PiscaShapeToken.ExtraLarge
         public val padding: Dp = 20.dp
-        public val accentBar: Dp = 4.dp
     }
 
     public object TaskRow {
@@ -43,7 +42,6 @@ public object PiscaComponentTokens {
     public object CostGauge {
         public val height: Dp = 12.dp
         public val shape: PiscaShapeToken = PiscaShapeToken.Full
-        public val marker: Dp = 3.dp
         public const val ATTENTION_RATIO: Float = 0.85f
     }
 

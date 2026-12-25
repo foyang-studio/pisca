@@ -42,6 +42,7 @@ import tech.foyang.pisca.core.designsystem.motion.PiscaMotion
 import tech.foyang.pisca.core.designsystem.shape.toShape
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.tokens.PiscaStroke
 
 /**
  * La carte du conseiller (composants.md §5) : chaque conseil chiffre sa décision en FCFA et cite sa source.
@@ -80,7 +81,7 @@ public fun AdvisorCard(
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(Modifier.width(PiscaComponentTokens.AdvisorCard.accentBar).fillMaxHeight().background(accent))
+            Box(Modifier.width(PiscaStroke.accent).fillMaxHeight().background(accent))
             Column(
                 Modifier.weight(1f).padding(PiscaComponentTokens.AdvisorCard.padding),
                 verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),

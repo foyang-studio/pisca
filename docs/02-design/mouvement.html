@@ -59,7 +59,7 @@
   /* M3 : pesée, fourchette */
   .band { position: relative; width: 100%; height: var(--sp-10); border-radius: var(--shape-medium); background: var(--c-surface-container-highest); }
   .band i { position: absolute; top: 0; bottom: 0; left: 10%; right: 10%; background: var(--d-water-band); border-radius: inherit; }
-  .band b { position: absolute; top: 0; bottom: 0; width: var(--comp-cost-gauge-marker); left: 50%; translate: -50% 0; background: var(--d-water-color); }
+  .band b { position: absolute; top: 0; bottom: 0; width: var(--stroke-emphasis); left: 50%; translate: -50% 0; background: var(--d-water-color); }
   .scale { width: 100%; display: flex; justify-content: space-between; font: var(--ts-label-small); color: var(--c-on-surface-variant); font-variant-numeric: tabular-nums; }
 
   /* M15 : eau */
@@ -89,7 +89,7 @@
   .debt .gauge i { background: var(--d-attention-color); width: 70%; }
   .debt.ok .gauge i { background: var(--d-success-color); }
   .check { width: var(--comp-palette-swatch-check); height: var(--comp-palette-swatch-check); flex: none; }
-  .check path { fill: none; stroke: var(--d-success-color); stroke-width: var(--comp-cost-gauge-marker); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; }
+  .check path { fill: none; stroke: var(--d-success-color); stroke-width: var(--stroke-emphasis); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; }
 
   /* M21 : palette */
   .sws { display: flex; gap: var(--sp-3); flex-wrap: wrap; justify-content: center; }
