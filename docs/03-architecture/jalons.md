@@ -314,6 +314,7 @@ Ce qui la fait varier :
   - isolation entre fermes prouvée côté serveur ;
   - la version de M5 d'Audrey, avec ses données, passe à la version synchronisée sans perte, et sa première synchronisation n'envoie chaque ligne qu'une fois ;
   - temps de premier affichage web mesuré.
+  - le paquet web de production se construit : `./gradlew :webApp:wasmJsBrowserDistribution` échoue à la configuration depuis M2 (relevé au lot `core:charts`, le 2026-12-25), sur `Could not determine the dependencies of task ':webApp:kotlinWasmBinaryenSetup'. > Build was configured to prefer settings repositories over project repositories but repository 'Distributions at https://github.com/WebAssembly/binaryen/releases/download' was added by unknown code`. La CI ne compile que `compileKotlinWasmJs` et ne le voit pas.
 
 ### M7 — Pré-lancement (Should)
 
