@@ -1,8 +1,12 @@
 package tech.foyang.pisca.core.designsystem.components
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -39,6 +43,29 @@ class MoneyFigureBreakTest {
     fun `sans la variante coupable, le nombre se couperait dans un groupe`() {
         val lines = linesAt200(long)
         assertTrue(lines.any { !it.isWholeGroups() }, "la garde ne mordrait sur rien : $lines")
+    }
+
+    @Test
+    fun `le composant passe à la ligne au double de la police, sans rapetisser ni déborder`() {
+        val spoken = "cent quatre-vingt-quatorze mille francs CFA"
+        var line = 0
+        runDesktopComposeUiTest(width = FRAME.value.toInt(), height = FRAME.value.toInt() * 2) {
+            setContent {
+                PiscaTheme {
+                    CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                        val style = PiscaTheme.numeric.moneyHero
+                        line = rememberTextMeasurer().measure("194", style).size.height
+                        Box(Modifier.width(FRAME - PiscaSpacing.space4 * 2)) {
+                            MoneyFigure(amount, spoken, style = MoneyStyle.Hero)
+                        }
+                    }
+                }
+            }
+            val size = onNodeWithContentDescription(spoken).fetchSemanticsNode().size
+            assertTrue(size.width <= (FRAME - PiscaSpacing.space4 * 2).value.toInt(), "le montant déborde : $size")
+            // Plus d'une ligne et demie au corps entier : deux lignes, ni rapetissées ni rognées à une seule.
+            assertTrue(size.height * 2 > 3 * line, "le montant tient sur une ligne, donc rapetissé ou rogné : $size, ligne $line")
+        }
     }
 
     @Test

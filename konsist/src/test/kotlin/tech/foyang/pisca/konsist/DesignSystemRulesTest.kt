@@ -148,19 +148,26 @@ class DesignSystemRulesTest {
         val LINE_COMMENT = Regex("""//[^\n]*""")
 
         /**
-         * Text("…"), Text(if (…) "…" else …), Snackbar("…"), append("…") dans un texte construit, et tout argument
+         * Text("…"), Text(if (…) "…" else …), Snackbar("…"), append("…") dans un texte construit, Icon(…, "…") sur une ou
+         * plusieurs lignes, et tout argument
          * nommé qui porte du texte lu ou entendu : text = "…" à n'importe quelle place, title, label,
          * contentDescription, placeholder, message, hint, et leurs dérivés.
          */
+        /**
+         * Un texte choisi par un `if`, sur une ou plusieurs lignes, en premier argument ou nommé `text =` à
+         * n'importe quelle place : la garde regarde les deux branches, avec ou sans accolades.
+         */
+        const val IF_TEXT = """(?:\b(?:Text|BasicText)\(\s*|\b\w*[Tt]ext\s*=\s*)if\s*\((?:[^()]|\([^()]*\))*\)"""
+
         val LITERAL_TEXT =
             Regex(
                 """\b(Text|BasicText|Snackbar)\(\s*(text\s*=\s*)?(if\s*\([^)]*\)\s*)?"""" +
                     """|\b\w*([Tt]ext|[Tt]itle|[Ll]abel|[Dd]escription|[Pp]laceholder|[Mm]essage|[Hh]int)\s*=\s*"""" +
-                    """|\b(Text|BasicText)\(\s*(text\s*=\s*)?if\b[^\n]*\belse\s*"[^"]*\p{L}""" +
+                    """|$IF_TEXT\s*\{?\s*"[^"]*\p{L}|$IF_TEXT[^"]*?\belse\s*\{?\s*"[^"]*\p{L}""" +
                     """|\b(Text|BasicText)\([^()\n]*\?:\s*"[^"]*\p{L}""" +
                     """|\b(Text|BasicText)\(\s*(text\s*=\s*)?when\b[\s\S]{0,400}?->\s*"[^"]*\p{L}""" +
                     """|\bAnnotatedString\(\s*(text\s*=\s*)?"[^"]*\p{L}""" +
-                    """|\bIcon\([^\n]*?,\s*"[^"]*\p{L}""" +
+                    """|\bIcon\(\s*(?:[^()",]|\([^()]*\))*,\s*"[^"]*\p{L}""" +
                     """|\bappend\(\s*"[^"]*\p{L}""",
             )
 

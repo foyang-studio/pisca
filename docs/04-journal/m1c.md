@@ -43,7 +43,7 @@ PR : https://github.com/foyang-studio/pisca/pull/21. Les 32 images de référenc
 - **Nommage de l'ADR-004.** L'ADR parle d'un état `OpeningState(relaisMs, donneesPretes, situation, reduit)`. Le code le coupe en deux : `OpeningTimeline(version, relais)`, immuable, et `frameAt(maintenant, donnéesPrêtes, toucher)`, pure. Le composant garde le nom `OpeningScreen`, dans `core:designsystem`.
 - **Hôte de l'ouverture dans `core:ui`.** modules.md place l'étage 2 dans `composeApp`. L'assemblage le pose bien (au-dessus de la navigation) ; la lecture de l'horloge et les textes sont dans `core:ui`, pour que le design system ne lise ni horloge ni ressource.
 - **Version longue à chaque lancement à froid, nom de ferme vide.** L'ADR veut la version longue une fois par `versionCode`, retenue dans DataStore, et le nom de la ferme vient de la base : les deux relèvent de M1b. En attendant, `App` joue la version longue, avec un nom vide et des données prêtes d'emblée. À brancher quand la ferme sera lue.
-- **Caustiques sans AGSL.** L'ADR prévoit un `RuntimeShader` sur Android 13+ et un repli dessiné. Seul le repli est fait : une grille basse résolution (une cellule pour 2,5 unités de 2 dp) recalculée à chaque image puis agrandie avec lissage, comme la référence jouable. Le halo est construit une fois par taille d'écran ; seule son opacité varie.
+- **Caustiques sans AGSL.** L'ADR prévoit un `RuntimeShader` sur Android 13+ et un repli dessiné. Seul le repli est fait : une grille basse résolution (une cellule pour 2,5 unités de 2 dp) recalculée à chaque image puis agrandie avec lissage, comme la référence jouable. Le halo est construit une fois par taille d'écran ; seule son opacité varie. Après la revue : la grille est figée pendant l'attente, et les caustiques s'éteignent pour de bon si trois images dépassent 34 ms (`Caustics.watch`, `CausticsTest`).
 - **Splash système sans `core-splashscreen`.** La bibliothèque n'est pas dans l'ADR-001. Android 12+ passe par les attributs `windowSplashScreen*` et `splashScreen.setOnExitAnimationListener` ; avant, le fond de fenêtre porte la même image. Pas d'image de marque système : la signature n'apparaît qu'à la première image Compose (voir §4).
 - **Couleurs du splash système** : `androidApp/src/main/res/values/splash_colors.xml` recopie `sys.brand`. Le générateur de tokens ne les écrit pas encore ; une couleur de marque changée se reporte à la main.
 - **Étiquettes d'animation retirées.** `animateFloatAsState(…, label = "chevron")` tombait sous R2 : ce sont des noms pour l'inspecteur, pas du texte lu. Retirées plutôt que d'assouplir la garde.
@@ -71,6 +71,11 @@ Résultat : le processus tourne 30 s, sa fenêtre « Pisca » ouverte ; la sorti
 
 - **Remarques de la revue traitées** : previews ajoutées (`AdvisorCard` aux niveaux Info et Risque, `CostGauge` déplié, `RangeFigure` de largeur nulle), avec leurs images ; `Money` lève une `ArithmeticException` sur un débordement de `Long` (test) ; `captureAll` capture tous les modes et rapporte chaque échec ; le toucher de l'ouverture a son équivalent au clavier (Entrée, Espace) et une action de clic pour TalkBack. Restent ouvertes, hors de ce lot : la garde R7 sur les horloges de `core:ui` (lues derrière une injection, à déplacer dans `core:platform` avec M1d), l'image de l'ouverture à 200 %, et les jetons `CostGauge.marker` et `AdvisorCard.accentBar` partagés par d'autres composants.
 
+## 2 ter. Suite de la revue (PR de suite, après la fusion de la #21)
+
+- **R2 sur plusieurs lignes.** Le formateur coupe les appels longs : `Icon(` avec ses arguments à la ligne et `text = if (…) { … } else { "…" }` échappaient à la garde. R2 regarde désormais les deux branches d'un `if` qui choisit un texte, en premier argument ou nommé `text =` à n'importe quelle place, avec ou sans accolades, et la description positionnelle d'`Icon` sur plusieurs lignes. Preuve au §3.
+- **Documents accordés** : composants.md §1 annonce quatre règles ; ce journal (§2, §4) tient compte de l'extinction des caustiques et du lancement de l'app desktop.
+
 ## 3. Les gardes mordent (violation volontaire, puis retrait)
 
 Trente lignes ajoutées en fin de fichier, 26 dans `feature/today/TodayScreen.kt` et 4 dans `core/designsystem/components/TaskRow.kt`, puis `./gradlew :konsist:test`. Les cinq tests R2 et R4 échouent ; chaque ligne est citée par sa garde. Les fichiers sont ensuite restaurés et `:konsist:test` repasse au vert.
@@ -93,15 +98,21 @@ Seconde salve, après la revue : un fichier jetable `feature/today/…/Violation
 | R4 opacité | `Modifier.alpha(0.37f)` |
 | R4 constante locale | `const val RV_MS = 300L` ; `const val RV_OPACITY = 0.37f` |
 
+Troisième salve, sur les formes écrites par le formateur, dans le même fichier jetable. R2 échoue et ne cite que lui ; le fichier est supprimé ensuite.
+
+| Garde | Lignes refusées |
+|---|---|
+| R2 | `Icon(` puis `PiscaIcons.Feed,` puis `"Poisson",` sur trois lignes ; `Icon(imageVector = …, contentDescription = "Alerte")` sur plusieurs lignes ; `text =` puis `if (ok) { stringResource(…) } else { "Non" }` sur sept lignes ; `Text(modifier = Modifier, text = if (ok) stringResource(…) else "Jamais")` ; `BasicText(` puis `if (ok) "Oui" else "Non",` |
+
 Restent hors de portée d'une lecture de texte : une chaîne passée par une variable (`val t = "Bonjour"; Text(t)`), une couleur rendue par une fonction maison, une durée dans une constante d'un autre fichier passée à `tween`. La revue des écrans reste le filet.
 
 ## 4. Non vérifié à ce stade
 
 - **Images de référence sous Ubuntu.** Les 32 nouvelles images (24 de composants, 8 d'ouverture) sont produites par le workflow `roborazzi-record` et relues une à une avant d'être versionnées. Sous Windows, elles ne servent qu'à la relecture : le rendu des polices y diffère.
-- **Rendu sur un appareil.** Aucun émulateur lancé dans ce lot : ni l'ouverture (fluidité, 60 images par seconde avec la grille des caustiques recalculée à chaque image), ni les haptiques, ni TalkBack sur un vrai lecteur d'écran (seules les descriptions sont vérifiées, par test).
+- **Rendu sur un appareil.** Aucun émulateur lancé dans ce lot : ni l'ouverture (fluidité, 60 images par seconde ; l'extinction des caustiques sur un appareil qui perd des images n'est éprouvée que par test), ni les haptiques, ni TalkBack sur un vrai lecteur d'écran (seules les descriptions sont vérifiées, par test).
 - **Identité au pixel entre la dernière image système et la première image Compose** (ADR-004). Même fond, même monogramme de 160 dp au même centre, par construction ; pas mesurée. La signature, absente du splash système faute d'image de marque, apparaît à la première image Compose.
 - **Splash avant Android 12** : le fond de fenêtre n'est vu sur aucun appareil.
-- **Horloge du processus sur desktop et sur le web.** Le JVM compte depuis le démarrage de la machine virtuelle, le navigateur depuis l'ouverture de la page. Sur desktop, un démarrage lent mange tout le budget et l'ouverture passe directement au dévoilement. L'app desktop n'a pas été lancée ; le web n'utilise pas encore `App`.
+- **Horloge du processus sur desktop et sur le web.** Le JVM compte depuis le démarrage de la machine virtuelle, le navigateur depuis l'ouverture de la page. Sur desktop, un démarrage lent mange tout le budget et l'ouverture passe directement au dévoilement. L'app desktop empaquetée a été lancée une fois sous Windows (§3 bis) : elle démarre, mais la durée de l'ouverture sur un démarrage lent n'a pas été observée. Le web n'utilise pas encore `App`.
 - **Mesures ENF-3.6** (`StartupTimingMetric`, `FrameTimingMetric`) : pas de module de mesure dans ce lot.
 - **Position de la goutte sur le i** : calculée depuis la boîte de la lettre (12 % du corps sous son haut, côté de 20 % du corps), comme `splash.js`. Juste sur les images JVM ; à revoir sur Android, où l'interlignage de Sora peut décaler la boîte.
 - **Lecture des montants par TalkBack en français** : « 194000 francs CFA » doit se dire « cent quatre-vingt-quatorze mille francs CFA ». C'est le comportement attendu des voix françaises ; pas entendu.
