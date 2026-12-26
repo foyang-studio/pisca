@@ -118,8 +118,8 @@ public class MealPlanner(
             }
 
             FeedingMode.Satiety -> {
-                habit.of(request, LocalDateTime(request.date, time), slot)?.let {
-                    Reading.Known(it.quantity.times(factor)) to MealBasis.SameMeal(it.date)
+                habit.of(request, LocalDateTime(request.date, time), slot)?.let { (quantity, basis) ->
+                    Reading.Known(quantity.times(factor)) to basis
                 } ?: (ofDaily { it.dailyG } to MealBasis.ReferenceToAdjust)
             }
         }

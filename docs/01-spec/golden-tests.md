@@ -227,7 +227,10 @@ Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du
 | G12.24 | Poids d'unité (CA-29.3) : 3 demi-unités de 175 g ; sans poids ; poids daté d'après le repas, puis appliqué au passé | **263 g** (262,5) ; « inconnu : poids de l'unité » ; inconnu, puis 263 g |
 | G12.25 | A11 (CA-29.6) en « Mes quantités », 5 232 g trois jours ; seuil réglé à 30 % (5 440,5 g) ; carte coupée ; un des trois jours sans poids d'unité | Carte ; rien à 5 440 g, carte à 5 441 g ; « coupée » ; « inconnue : poids de l'unité » |
 | G12.26 | « Je ne sais pas » (CA-29.4) : oui ; non, oui ; non, non, oui ; trois non | « À satiété » ; « Ration calculée » ; « Mes quantités » ; « À satiété » avec l'invitation à compter |
-| G12.27 | « À satiété », le nombre de repas change (CA-20b.3) : hier 2 repas de 4 000 g, aujourd'hui 4 | La référence partout, 1 046 g « à ajuster », jamais 4 000 g aux heures communes |
+| G12.27 | « À satiété », le nombre de repas change : hier 2 repas de 4 000 g, aujourd'hui 4 | 4 × **2 000 g**, « à ajuster » ; le même partage sans effectif |
+| G12.28 | Hier 4 repas, 8 100 g en tout, aujourd'hui 2 | 2 × **4 050 g**, « à ajuster » |
+| G12.29 | Hier 2 repas de 2 093 g (4 186 g), aujourd'hui 4 ; 5 demi-unités pour 4 repas | **1 047, 1 047, 1 046, 1 046 g** ; 2, 1, 1, 1 demi-unités : la somme est exacte |
+| G12.30 | Hier, un seul des 2 repas saisi, aucun autre jour ; aujourd'hui 4 | Pas de jour complet : la référence, 1 046 g « à ajuster » ; sans effectif, un champ vide |
 
 ## G11 — Ferme d'Audrey (après le recueil)
 Ses chiffres réels (questionnaire `recueil-audrey.md`) deviennent un scénario complet de bout en bout : reprise → jumeau → ration → coût. Ce test part d'une **base vide sans doublure**, avec les vrais dépôts et les vrais cas d'usage (méthode FOYANG). Ajouté dès réception, au plus tard en M2.

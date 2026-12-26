@@ -16,19 +16,23 @@ US-29, CA-10.6 et ENF-8.4 : l'app propose, l'éleveur décide. Aucun écran, auc
 | Règle A11 (CA-29.6) | Toutes les méthodes sauf « Ration calculée » ; réglable, coupable par bac, « inconnue » s'il manque un nombre |
 | Packs | SpeciesPack 2.5.0 et RulePack 2.2.0. Aucune valeur nouvelle |
 
-Goldens écrits avant le code : **G12.17 à G12.27**, et **G4.11 à G4.20**, le tableau de l'ADR-006 §5. G4.1 à G4.10 et leurs tests n'ont pas changé.
+Goldens écrits avant le code : **G12.17 à G12.30**, et **G4.11 à G4.20**, le tableau de l'ADR-006 §5. G4.1 à G4.10 et leurs tests n'ont pas changé.
 
-## 2. Lectures à confirmer
+## 2. Lectures
+
+Trois sont des décisions de la Coordination (2026-12-26) ; les autres restent à confirmer.
 
 | Point | Lecture retenue | Pourquoi |
 |---|---|---|
-| « Mes quantités » après un refus | La moitié est proposée le lendemain, comme pour les trois autres méthodes | CA-22.3 ne distingue pas les méthodes ; CA-29.1 ne le dit que pour « Mon pourcentage » |
-| Heures choisies en « Ration calculée » | Elles tiennent quand le poids change le nombre de repas proposé | CA-29.2 : le nombre de repas est celui de l'éleveur. Avant, un choix ne valait que pour un nombre de repas |
+| « Mes quantités » après un refus | La moitié est proposée le lendemain ; la quantité choisie n'est pas modifiée et revient le surlendemain. **Décision de la Coordination** | CA-22.3 ne distingue pas les méthodes |
+| Heures choisies en « Ration calculée » | Elles restent quand le poids change ; l'app pourra suggérer un autre nombre de repas, jamais l'appliquer seule. **Décision de la Coordination** | CA-29.2 : le nombre de repas est celui de l'éleveur |
 | Table de terrain seule | Elle sert aussi de référence aux autres méthodes, si l'éleveur la choisit | Une seule référence par bac |
 | A11 et jours inconnus | Inconnue si aujourd'hui ou l'un des derniers jours comptés l'est, sauf si les autres suffisent à déclencher la carte | « Jamais tout va bien », sans taire une carte certaine |
 | Écart d'A11 sur 7 jours | Un jour inconnu en sort, comme un jour sans saisie | Compter zéro fausserait l'écart et l'enjeu |
-| Le nombre de repas change « À satiété » | Plus d'habitude : la référence partout, « à ajuster » (G12.27) | CA-20b.3 ne garde l'habitude que si ce nombre n'a pas changé. Relevé par la Revue sur la #34 ; l'autre voie serait de partager le total de la veille |
-| Changer de méthode sans changer le nombre de repas | Les quantités données la veille servent d'habitude, quelle que soit la méthode d'alors | C'est ce qui a été réellement donné |
+| Le nombre de repas change « À satiété » | Le total du dernier jour complet se partage à parts égales, « à ajuster » ; le reste va aux premiers repas. Sans jour complet, la référence, ou un champ vide sans effectif. **Décision de la Coordination** (G12.27 à G12.30) | L'habitude compte plus qu'une référence dont G6.1 doute, et cela marche sans effectif |
+| Reprise du rythme après un changement | Le plus récent l'emporte, du repas de même rang ou du jour complet | Un jour à deux repas hier compte plus qu'un jour à quatre la semaine passée |
+| Jour complet en unités | Il se partage en demi-unités ; un jour qui mêle deux unités, ou unités et grammes, n'a pas de total | Aucun poids inventé |
+| De « Ration calculée » à « À satiété » | Les quantités données servent d'habitude : de 2 à 4 repas, elles se partagent | C'est ce qui a été réellement donné |
 | Poids d'unité | Le dernier par date d'effet, puis par ordre d'enregistrement ; celui de l'aliment avant le poids général | L'ADR-006 dit « avec sa date d'effet », sans départager |
 | Sans poids moyen et sans heures choisies | Les heures du préréglage du pack | `nb_repas(W)` ne se calcule pas |
 
@@ -41,4 +45,4 @@ Goldens écrits avant le code : **G12.17 à G12.27**, et **G4.11 à G4.20**, le 
 
 ## 4. Les tests mordent
 
-Vingt-neuf mutations, chacune refusée par un test nommé : table, heures, appétit et refus du plan de repas ; date, aliment et arrondi du poids d'unité ; seuil, fenêtre et « inconnu » d'A11 ; bornes, preuves, signaux et base de l'effectif ; repas du jour et nombre de repas de l'habitude.
+Trente-six mutations, chacune refusée par un test nommé : table, heures, appétit et refus du plan de repas ; date, aliment et arrondi du poids d'unité ; seuil, fenêtre et « inconnu » d'A11 ; bornes, preuves, signaux et base de l'effectif ; repas du jour, jour complet, partage et reste de l'habitude.

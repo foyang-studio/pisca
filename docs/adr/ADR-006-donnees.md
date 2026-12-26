@@ -68,6 +68,7 @@ Un **journal d'audit** (`audit_log`) trace les actions sensibles : réouverture 
   - le poids d'une unité est un événement en ajout seul, « poids de l'unité », avec sa date d'effet. L'éleveur choisit s'il vaut aussi pour les repas passés ;
   - les grammes de ces repas se **calculent à la lecture** avec ce poids. Le repas d'origine n'est jamais modifié, et les projections (stock, IC) se reconstruisent ;
   - un repas enregistré avec ses grammes les garde, même si le poids de l'unité change ensuite.
+- **Place du repas au plan** (décision de la coordination du 2026-12-26, à revoir par le fondateur) : chaque repas enregistre son rang et le nombre de repas prévus ce jour-là. Un jour où un repas n'a pas été saisi, ils ne se retrouvent plus d'après les heures, et la quantité habituelle (CA-20b.3) en dépend.
 
 ### 5. Fourchettes d'estimation (CA-12.1, CA-12.2)
 

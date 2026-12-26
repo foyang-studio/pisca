@@ -50,7 +50,7 @@ Trouvé par la Revue sur la PR #32. La première version ne regardait que la vei
 `MealHabit` applique CA-20b.3 : le dernier jour où ce repas a été donné, 7 jours en arrière au plus (`meals.habitLookbackDays`, SpeciesPack 2.4.0). Un jour de refus, son lendemain réduit et tout ce qui précède une pêche prévue ne comptent pas. Goldens **G12.12 à G12.16**.
 
 - **À enregistrer avec chaque repas** : son rang et le nombre de repas prévus ce jour-là (`MealSlot`). Sans eux, le « même rang » ne se retrouve pas un jour où un repas manque.
-- **Le nombre de repas a changé** : la référence partout, « à ajuster » (G12.27, voir m2-libre-choix.md §2). La première lecture gardait la quantité des heures communes : deux repas de 4 000 g passés à quatre auraient proposé 10 092 g.
+- **Le nombre de repas a changé** : le total du dernier jour complet, partagé (G12.27 à G12.30, voir m2-libre-choix.md §2). La première lecture gardait la quantité des heures communes : deux repas de 4 000 g passés à quatre auraient proposé 10 092 g.
 - **G12.7** garde ses valeurs. Son test part désormais d'une habitude de l'avant-veille, puisque le jour du refus ne compte plus.
 - **Trous de test de la #32 comblés** : la référence par repas ne bouge pas au lendemain d'un refus ; l'économie se compte aussi avec un appétit différent de 1.
 - **Neuf mutations**, chacune refusée par un test nommé : veille seule, huitième jour accepté, rang ignoré, jour de refus repris, lendemain réduit repris, pêche à venir comptée, pêche passée ignorée, référence réduite par le refus, économie à k = 1.

@@ -32,7 +32,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 
-/** G12.17 à G12.27 : le libre choix de l'éleveur (US-29, CA-10.6), sur les packs réels. */
+/** G12.17 à G12.30 : le libre choix de l'éleveur (US-29, CA-10.6), sur les packs réels. */
 class FreeChoiceGoldenTest {
     private val percent = audrey.copy(mode = FeedingMode.OwnPercent, ownPct = 3.0)
     private val twoBowls = FeedQuantity.Units(4, "bol")
@@ -167,15 +167,47 @@ class FreeChoiceGoldenTest {
         assertTrue(nothing.invitesToCount)
     }
 
+    private fun day(
+        vararg quantities: FeedQuantity,
+        of: Int = quantities.size,
+        on: Int = -1,
+    ) = quantities.mapIndexed { index, quantity ->
+        FedMeal(day(on), LocalTime(7 + index, 0), MealSlot(index + 1, of), quantity, FeedingMode.Satiety)
+    }
+
+    private fun bases(plan: MealPlan) = plan.meals.map { it.basis }.toSet()
+
     @Test
-    fun `G12_27 - le nombre de repas change, la référence partout`() {
-        val twice =
-            listOf(7, 19).mapIndexed { index, hour ->
-                FedMeal(day(-1), LocalTime(hour, 0), MealSlot(index + 1, 2), FeedQuantity.Grams(4_000), FeedingMode.Satiety)
-            }
+    fun `G12_27 - de deux à quatre repas, le total d'hier partagé, même sans effectif`() {
+        val twice = day(FeedQuantity.Grams(4_000), FeedQuantity.Grams(4_000))
         val plan = planner.plan(request(audrey, twice))
-        assertEquals(List(4) { 1_046L }, plan.grams())
-        assertEquals(setOf<MealBasis>(MealBasis.ReferenceToAdjust), plan.meals.map { it.basis }.toSet())
+        assertEquals(List(4) { 2_000L }, plan.grams())
+        assertEquals(setOf<MealBasis>(MealBasis.SharedDay(day(-1))), bases(plan))
+        assertEquals(List(4) { 2_000L }, planner.plan(request(audrey, twice).copy(fishCount = null)).grams())
+    }
+
+    @Test
+    fun `G12_28 - de quatre à deux repas, 8 100 g deviennent deux fois 4 050 g`() {
+        val plan = planner.plan(request(audrey.copy(times = hours(7, 19)), satietyDay(day(-1))))
+        assertEquals(listOf(4_050L, 4_050L), plan.grams())
+        assertEquals(setOf<MealBasis>(MealBasis.SharedDay(day(-1))), bases(plan))
+    }
+
+    @Test
+    fun `G12_29 - le reste va aux premiers repas, la somme est exacte`() {
+        val grams = planner.plan(request(audrey, day(FeedQuantity.Grams(2_093), FeedQuantity.Grams(2_093)))).grams()
+        assertEquals(listOf(1_047L, 1_047L, 1_046L, 1_046L), grams)
+        val halves = planner.plan(request(audrey, day(FeedQuantity.Units(2, "bol"), FeedQuantity.Units(3, "bol")))).meals
+        assertEquals(listOf(2L, 1L, 1L, 1L).map { Reading.Known(FeedQuantity.Units(it, "bol")) }, halves.map { it.quantity })
+    }
+
+    @Test
+    fun `G12_30 - sans jour complet, la référence, ou un champ vide sans effectif`() {
+        val partial = request(audrey, day(FeedQuantity.Grams(4_000), of = 2))
+        assertEquals(List(4) { 1_046L }, planner.plan(partial).grams())
+        assertEquals(setOf<MealBasis>(MealBasis.ReferenceToAdjust), bases(planner.plan(partial)))
+        val unknown = planner.plan(partial.copy(fishCount = null)).meals.map { it.quantity }
+        assertEquals(List(4) { Reading.unknown(Missing.FishCount) }, unknown)
     }
 
     private companion object {

@@ -57,6 +57,86 @@ class FreeChoiceTest {
         assertEquals(MealBasis.SameMeal(day(-1)), first.basis)
     }
 
+    private fun fed(
+        on: Int,
+        rank: Int,
+        of: Int,
+        quantity: FeedQuantity,
+    ) = FedMeal(day(on), LocalTime(6 + rank, 0), MealSlot(rank, of), quantity, FeedingMode.Satiety)
+
+    private fun grams(value: Long) = FeedQuantity.Grams(value)
+
+    @Test
+    fun `le nouveau rythme prend le relais repas par repas, le dernier jour l'emporte`() {
+        val twice = listOf(fed(-2, 1, 2, grams(4_000)), fed(-2, 2, 2, grams(4_000)))
+        val started = planner.plan(request(audrey, twice + fed(-1, 1, 4, grams(2_200))))
+        assertEquals(listOf(2_200L, 2_000L, 2_000L, 2_000L), started.grams())
+        assertEquals(listOf(MealBasis.SameMeal(day(-1)), MealBasis.SharedDay(day(-2))), started.meals.take(2).map { it.basis })
+        // Revenu à quatre repas après un jour à deux : le jour récent, pas l'ancien rythme.
+        val older = (1..4).map { fed(-5, it, 4, grams(900)) }
+        assertEquals(List(4) { 2_000L }, planner.plan(request(audrey, older + twice)).grams())
+    }
+
+    @Test
+    fun `le partage ignore un jour de refus, son lendemain, un jour trop vieux et l'avant-pêche`() {
+        fun twice(
+            on: Int,
+            each: Long,
+        ) = listOf(fed(on, 1, 2, grams(each)), fed(on, 2, 2, grams(each)))
+        val refused = twice(-3, 100).map { it.copy(appetite = Appetite.Refused) }
+        assertEquals(List(4) { 2_000L }, planner.plan(request(audrey, twice(-4, 4_000) + refused + twice(-2, 50))).grams())
+        assertEquals(List(4) { 1_046L }, planner.plan(request(audrey, twice(-8, 4_000))).grams())
+        val fished = request(audrey, twice(-2, 4_000), listOf(PlannedHarvest(day(-1))))
+        assertEquals(List(4) { 1_046L }, planner.plan(fished).grams())
+    }
+
+    @Test
+    fun `au lendemain d'un refus, la part aussi est réduite de moitié`() {
+        val twice = listOf(fed(-2, 1, 2, grams(4_000)), fed(-2, 2, 2, grams(4_000)))
+        val refused = fed(-1, 1, 4, grams(300)).copy(appetite = Appetite.Refused)
+        assertEquals(List(4) { 1_000L }, planner.plan(request(audrey, twice + refused)).grams())
+    }
+
+    @Test
+    fun `un jour sans total ou incomplet ne se partage pas`() {
+        val first = fed(-1, 1, 2, grams(900))
+        val days =
+            listOf(
+                listOf(fed(-1, 1, 2, bowls(4)), fed(-1, 2, 2, grams(900))),
+                listOf(fed(-1, 1, 2, bowls(4)), fed(-1, 2, 2, FeedQuantity.Units(4, "seau"))),
+                // Le plan a changé dans la journée : deux repas donnés, mais pas les deux d'un même plan.
+                listOf(first, fed(-1, 2, 3, grams(900))),
+                // Une heure déplacée dans la journée : le premier repas noté deux fois, le second jamais.
+                listOf(first, first.copy(time = LocalTime(9, 0))),
+            )
+        for (history in days) {
+            val meals = planner.plan(request(audrey, history)).meals
+            assertEquals(MealBasis.ReferenceToAdjust, meals.first().basis)
+        }
+    }
+
+    @Test
+    fun `mes quantités reviennent entières le surlendemain d'un refus`() {
+        val own = audrey.copy(mode = FeedingMode.OwnQuantities, ownQuantities = List(4) { bowls(4) })
+        val refused = fed(-1, 1, 4, bowls(4)).copy(appetite = Appetite.Refused)
+        assertEquals(
+            Reading.Known(bowls(2)),
+            planner
+                .plan(request(own, listOf(refused)))
+                .meals
+                .first()
+                .quantity,
+        )
+        assertEquals(
+            Reading.Known(bowls(4)),
+            planner
+                .plan(request(own, listOf(refused), date = day(1)))
+                .meals
+                .first()
+                .quantity,
+        )
+    }
+
     @Test
     fun `chaque heure garde sa propre quantité, et une demi-unité ne tombe jamais sous zéro`() {
         val mixed = listOf(bowls(4), bowls(3), FeedQuantity.Grams(900), bowls(2))
