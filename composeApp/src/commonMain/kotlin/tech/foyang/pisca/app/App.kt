@@ -187,7 +187,12 @@ private fun Screen(
 
         Route.Search -> {
             val contributors = koinInject<List<SearchContributor>>()
-            SearchScreen(viewModel { SearchViewModel(contributors) }, onOpen = stack::open, onBack = stack::back, onHelp = help)
+            SearchScreen(
+                viewModel { SearchViewModel(contributors, AppDispatchers.default) },
+                onOpen = stack::open,
+                onBack = stack::back,
+                onHelp = help,
+            )
         }
 
         Route.Help -> {

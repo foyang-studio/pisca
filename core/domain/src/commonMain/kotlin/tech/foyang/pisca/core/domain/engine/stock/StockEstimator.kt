@@ -57,16 +57,10 @@ public class StockEstimator(
         require(events.all { it.count() >= 0 }) { "nombre négatif dans un événement" }
         // Tri stable : deux événements du même jour gardent leur ordre.
         val sorted = events.sortedBy { it.date }
-        val at = sorted.indexOfLast { it.base() != null }
-        val start =
-            if (stockedCount ==
-                null
-            ) {
-                StockEvent.DeclaredUnknown(stockedOn)
-            } else {
-                StockEvent.Declared(stockedOn, stockedCount, stockedCount)
-            }
-        val base = if (at < 0) checkNotNull(start.base()).copy(basis = EstimateBasis.Default) else checkNotNull(sorted[at].base())
+        val bases = sorted.map { it.base() }
+        val at = bases.indexOfLast { it != null }
+        // Sans déclaration ni comptage total, la base est la mise en charge ; `getOrNull(-1)` rend `null`.
+        val base = bases.getOrNull(at) ?: Base(stockedOn, stockedCount?.let { it..it }, EstimateBasis.Default)
         val evidence = evidence(sorted.drop(at + 1), today)
         if (base.range == null) return StockReading.Unknown(evidence.floor)
         val estimate = estimate(base, base.range, evidence, today)

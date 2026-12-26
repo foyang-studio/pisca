@@ -126,6 +126,22 @@ class DeclaredStockTest {
     }
 
     @Test
+    fun `un second comptage partiel plus fort remplace le premier - calculé avec la formule de l'ADR-006 §5`() {
+        // S = 0, P = max(100, 160) = 160. bas = max(150, 0, 160) = 160, haut = max(200, 160) = 200.
+        // central = ⌊360 / 2⌋ − 0 = 180, max = 200. min = la plus haute preuve, 160, le jour même.
+        check(160, 180, 200, emptySet(), known(range, seen(100), seen(160)))
+    }
+
+    @Test
+    fun `plus de sorties qu'un comptage partiel n'en prouvait - calculé avec la formule de l'ADR-006 §5`() {
+        // S = 190, P = 160. bas = max(150, 190, 160) = 190, haut = max(200, 160) = 200.
+        // central = ⌊390 / 2⌋ − 190 = 5, max = 10. Preuves restantes : 150 − 190 et 160 − 190, donc 0. S > max(150, 160).
+        check(0, 5, 10, advised, known(range, seen(160), sold(190)))
+        // Effectif inconnu : le partiel ne prouve plus rien, « au moins 0 ».
+        assertEquals(StockReading.Unknown(0), read(seen(160), sold(190)))
+    }
+
+    @Test
     fun `chaque preuve perd ses propres morts non vues`() {
         // La base : 150 − ⌈7,5⌉ = 142. Le partiel de 160 au jour 60, 40 jours avant : 160 − ⌈3,2⌉ = 156.
         assertEquals(156, known(range, seen(160, on = 60), on = 100).fish.low)
