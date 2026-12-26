@@ -17,15 +17,23 @@ Types des grandeurs : les poids, pourcentages et biomasses sont des `Double` (de
 
 ## 2. Golden tests
 
-Les cas G1 à G5 de `golden-tests.md` sont repris **sans en changer un seul**, et tournent sur le SpeciesPack embarqué, lu comme l'application le lit (`RealSpeciesPack`). Ils passent tous, sauf G4.4, qui n'est pas écrit (§3).
+Les cas G1 à G5 de `golden-tests.md` sont repris **sans en changer un seul**, et tournent sur le SpeciesPack embarqué, lu comme l'application le lit (`RealSpeciesPack`). Ils passent tous, G4.4 et les nouveaux G4.6 à G4.8 compris (§3).
 
 - **G1.12** est calculé et non supposé : écart maximal de 2,63 % sur 7 g, de 300 à 1 500 g, à 26 et 28 °C, au pas de 0,25 g.
 - **G3.1** demande les 13 points « exacts ». L'exponentielle rendait 424,99999999999994 g au jour 98. Sur un point de la courbe, le modèle rend donc sa valeur telle quelle.
 - **G4.2 et G4.3** ne testent que l'ordre des fourchettes. 05 §8 ne date pas le cas : il est placé au jour 142 du cycle, celui de G10.3. Les valeurs de l'ADR-006 §5 sont vérifiées en plus : 221–238 sans comptage (⌈238 × 0,0005 × 142⌉ = 17), 235–236 deux jours après un comptage de 236.
 
-## 3. Ce qui attend une décision
+## 3. Décision sur G4.4 et la vente excédentaire
 
-- **G4.4 contredit le PRD.** G4.4 dit « Morts + vendus > N0 → refus ». Le PRD (cas limites, « Vente supérieure à l'effectif estimé ») dit « Autorisée ; l'estimation est recalée et la fourchette élargie ». Sans comptage, c'est le même cas : N0 = 300, morts 22, vendus 40, central 238 ; une vente de 239 fait 22 + 279 = 301 > 300. La question est posée à la coordination. En attendant, le moteur refuse un effectif négatif (`IllegalStateException`), et le recalage n'est pas écrit.
+G4.4 (« Morts + vendus > N0 → refus ») semblait contredire le PRD (« Vente supérieure à l'effectif estimé : autorisée ; l'estimation est recalée »). Sans comptage, c'est le même calcul : N0 = 300, morts 22, central 238 ; une vente de 239 fait 22 + 279 = 301 > 300. Le lot s'est arrêté sur ce cas, et la coordination a tranché le 2026-12-26, **en l'absence du fondateur, qui pourra la revoir** :
+
+- **reprise en cours de cycle** (totaux saisis d'un coup) : le refus reste (`StockEstimator.checkTakeover`, `TakeoverRefusal` porte les nombres du calcul) ; égal à N0 est accepté ;
+- **saisie au jour le jour** : jamais de refus. `central = max(0, brut)`, `max = central + excédent`, signal `StockSignal.CountAdvised` tant que l'excédent est positif ; un comptage le remet à zéro. La même règle vaut pour des morts déclarés au-dessus de l'effectif, ce qui étend le PRD.
+
+La règle est écrite dans l'ADR-006 §5 ; l'entrée de G4.4 est précisée et G4.6 à G4.8 sont ajoutés dans `golden-tests.md`. Deux mutations le prouvent : `max = central` fait échouer G4.6, un refus dès l'égalité fait échouer G4.4.
+
+## 3 bis. Hors du lot
+
 - **Fourchette du poids moyen.** L'ADR-006 §5 l'annonce avec deux clés (`weighing.defaultSpreadPct`, `growth.driftPctPerDay`). Elle n'entre dans aucun cas de G1 à G5. Elle part au lot du jumeau, avec ses clés.
 - **G6 (prévision d'aliment)** n'est pas dans ce lot : sa tolérance est encore « à fixer en phase 3 ». Lot séparé.
 

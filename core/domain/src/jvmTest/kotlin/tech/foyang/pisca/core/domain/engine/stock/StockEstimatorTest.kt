@@ -66,8 +66,23 @@ class StockEstimatorTest {
     }
 
     @Test
-    fun `plus de poissons sortis que de poissons dans le bac est refusé (G4_4, en attente de décision)`() {
-        assertFailsWith<IllegalStateException> { estimator.estimate(start, 10, listOf(StockEvent.Sale(day(1), 11)), day(2)) }
+    fun `au jour le jour, des morts au-dessus de l'effectif ne sont pas refusés et élargissent le haut`() {
+        val estimate = estimator.estimate(start, 10, listOf(StockEvent.Sale(day(1), 8), StockEvent.Deaths(day(2), 5)), day(2))
+        assertEquals(Estimate(value = 0, low = 0, high = 3), estimate.fish)
+        assertEquals(setOf(StockSignal.CountAdvised), estimate.signals)
+    }
+
+    @Test
+    fun `après un comptage, l'excédent repart de zéro et les sorties suivantes recomptent`() {
+        val events = listOf(StockEvent.Sale(day(1), 12), StockEvent.Count(day(2), 4), StockEvent.Sale(day(3), 6))
+        assertEquals(Estimate(value = 0, low = 0, high = 2), estimator.estimate(start, 10, events, day(3)).fish)
+    }
+
+    @Test
+    fun `une reprise aux nombres négatifs est refusée`() {
+        assertFailsWith<IllegalArgumentException> { estimator.checkTakeover(-1, 0, 0) }
+        assertFailsWith<IllegalArgumentException> { estimator.checkTakeover(10, -1, 0) }
+        assertFailsWith<IllegalArgumentException> { estimator.checkTakeover(10, 0, -1) }
     }
 
     @Test

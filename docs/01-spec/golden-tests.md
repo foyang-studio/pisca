@@ -51,8 +51,13 @@ Le 2026-12-09, chaque cas ci-dessous a été **recalculé** à partir des formul
 | G4.1 | **Reprise de 05 §8** : N0 = 300, morts 22, vendus 40 | N = **238** ; la fourchette contient 238 |
 | G4.2 | Même cas, sans comptage depuis le départ | Fourchette plus large que G4.3 |
 | G4.3 | Même cas, avec un comptage total de 236 il y a 2 jours | N = 236 ; fourchette resserrée |
-| G4.4 | Morts + vendus > N0 | Refus (erreur de validation) |
+| G4.4 | Reprise : morts + vendus > N0 (égal à N0 : accepté) | Refus (erreur de validation) |
 | G4.5 | Mortalité par défaut sur 200 jours | Survie = (1 − 0,0005)^200 = 0,9048. Le taux exact pour 90 % serait 0,000527 ; le pack l'arrondit à 0,0005 (voir sa note) |
+| G4.6 | Saisie au jour le jour : N0 = 300, morts 22, vendus 279 | Central 0, min 0, max 1, signal « comptage conseillé » |
+| G4.7 | Même cas, puis comptage total de 3 | N = 3, fourchette nulle, plus de signal |
+| G4.8 | N0 = 300, morts 22, vendus 278 | N = 0, fourchette nulle, pas de signal |
+
+G4.4 porte sur la reprise saisie en totaux ; G4.6 à G4.8 sur la saisie au jour le jour, où une vente ou des morts au-delà de l'estimation ne sont jamais refusés (ADR-006 §5). Ces quatre lignes viennent de la décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui.
 
 Le modèle d'incertitude (largeur de la fourchette selon les jours écoulés depuis le dernier comptage ou la dernière pesée) est fixé par ADR en phase 3. G4.2 et G4.3 testent l'ordre (plus large, plus étroite) ; les valeurs exactes seront ajoutées avec l'ADR.
 

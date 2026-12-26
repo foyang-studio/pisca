@@ -4,14 +4,16 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import tech.foyang.pisca.core.domain.engine.RealSpeciesPack
+import tech.foyang.pisca.core.model.Estimate
 import tech.foyang.pisca.core.model.EstimateBasis
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * G4 de `golden-tests.md`, repris tel quel, sur le SpeciesPack réel. G4.4 (morts et vendus au-delà de N0)
- * attend une décision : le golden demande un refus, le PRD (cas limites) autorise la vente et recale.
+ * G4 de `golden-tests.md`, repris tel quel, sur le SpeciesPack réel. G4.4 porte sur la reprise saisie en
+ * totaux ; G4.6 à G4.8 sur la saisie au jour le jour (décision de la coordination du 2026-12-26).
  */
 class StockGoldenTest {
     private val estimator = StockEstimator(RealSpeciesPack.parameters.mortality)
@@ -48,4 +50,35 @@ class StockGoldenTest {
         assertEquals(Math.pow(1 - 0.0005, 200.0), survival, 1e-12)
         assertEquals(0.9048, Math.round(survival * 10_000) / 10_000.0)
     }
+
+    @Test
+    fun `G4_4 - reprise, morts et vendus au-delà de N0, refus avec les nombres du calcul, égal à N0 accepté`() {
+        assertEquals(TakeoverRefusal(300, 22, 279), estimator.checkTakeover(300, 22, 279))
+        assertEquals(1, estimator.checkTakeover(300, 22, 279)!!.excess)
+        assertNull(estimator.checkTakeover(300, 22, 278))
+    }
+
+    @Test
+    fun `G4_6 - N0 300, morts 22, vendus 279, central 0, min 0, max 1, comptage conseillé`() {
+        val estimate = estimator.estimate(stockedOn, 300, dayByDay(sold = 279), today)
+        assertEquals(Estimate(value = 0, low = 0, high = 1), estimate.fish)
+        assertEquals(setOf(StockSignal.CountAdvised), estimate.signals)
+    }
+
+    @Test
+    fun `G4_7 - même cas, puis comptage total de 3, effectif 3, fourchette nulle, plus de signal`() {
+        val estimate = estimator.estimate(stockedOn, 300, dayByDay(sold = 279) + StockEvent.Count(today, 3), today)
+        assertEquals(Estimate.exact(3), estimate.fish)
+        assertEquals(emptySet(), estimate.signals)
+    }
+
+    @Test
+    fun `G4_8 - N0 300, morts 22, vendus 278, effectif 0, fourchette nulle, pas de signal`() {
+        val estimate = estimator.estimate(stockedOn, 300, dayByDay(sold = 278), today)
+        assertEquals(Estimate.exact(0), estimate.fish)
+        assertEquals(emptySet(), estimate.signals)
+    }
+
+    private fun dayByDay(sold: Long) =
+        listOf(StockEvent.Deaths(stockedOn.plus(DatePeriod(days = 30)), 22), StockEvent.Sale(stockedOn.plus(DatePeriod(days = 120)), sold))
 }

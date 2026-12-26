@@ -69,10 +69,20 @@ Un **journal d'audit** (`audit_log`) trace les actions sensibles : réouverture 
 Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit d'où elle vient : `count`, `weighing`, `curve` ou `default`. L'interface affiche la fourchette, et TalkBack lit « entre 230 et 241 ».
 
 **Effectif N du jumeau :**
-- `central = N0 − morts déclarés − vendus − écarts de comptage` ;
+- `brut = N0 − morts déclarés − vendus − écarts de comptage`, `central = max(0, brut)` ;
 - **après un comptage total**, la fourchette est nulle (`min = max = central`) ;
-- **ensuite**, elle s'élargit du côté bas seulement, avec les morts non vues : `min = central − ⌈central × u × j⌉`, où `j` est le nombre de jours depuis le dernier comptage, et `u` le taux journalier de mortalité non déclarée [pack : `mortality.undeclaredDailyRate`, HYPOTHÈSE à créer, éditable ; valeur initiale reprise de `mortality.defaultDailyRate`, 0,0005]. `max = central`, puisqu'on ne gagne pas de poissons ;
-- **une vente supérieure à l'effectif estimé** (PRD §4) recale `central` et ajoute la vente excédentaire à l'incertitude.
+- **ensuite**, elle s'élargit du côté bas seulement, avec les morts non vues : `min = central − ⌈central × u × j⌉`, où `j` est le nombre de jours depuis le dernier comptage, et `u` le taux journalier de mortalité non déclarée [pack : `mortality.undeclaredDailyRate`, HYPOTHÈSE à créer, éditable ; valeur initiale reprise de `mortality.defaultDailyRate`, 0,0005]. `max = central`, puisqu'on ne gagne pas de poissons, **sauf excédent** (ligne suivante) ;
+- **une vente supérieure à l'effectif estimé** (PRD §4, « Vente supérieure à l'effectif estimé ») n'est jamais refusée : les poissons vendus existaient, c'est l'estimation qui était trop basse. Avec `excédent = max(0, −brut)` :
+  - `central = max(0, brut)`, et `min` suit la règle ci-dessus sur ce central (0 quand il vaut 0) ;
+  - `max = central + excédent` : c'est la seule exception à `max = central` ;
+  - le résultat porte un signal typé « comptage conseillé » tant que l'excédent est positif. La carte « compte ton bac » s'en sert ; le moteur n'a aucun texte ;
+  - un comptage total remet l'excédent à zéro, par l'écart de comptage.
+
+  **Des morts déclarés au-dessus de l'effectif** suivent la même règle : c'est un fait constaté, on ne le refuse pas. Ce point **étend le PRD**, qui ne parle que de la vente.
+
+  La **reprise en cours de cycle**, dont les totaux sont saisis d'un coup, garde son refus (PRD §4, « Reprise avec plus de morts et de ventes que le nombre de départ ») : morts + vendus > N0 est refusé, avec les nombres du calcul ; égal à N0 est accepté (G4.4).
+
+  *Décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui* (goldens G4.6 à G4.8).
 
 **Poids moyen W :**
 - dernière pesée prolongée par le taux de croissance spécifique de la courbe, recalée sur cette pesée ;
