@@ -73,7 +73,7 @@ Un **journal d'audit** (`audit_log`) trace les actions sensibles : réouverture 
 
 Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit d'où elle vient : `count`, `weighing`, `curve`, `default` ou `declared` (fourchette donnée par l'éleveur). L'interface affiche la fourchette, et TalkBack lit « entre 230 et 241 ».
 
-**Effectif N du jumeau :**
+**Effectif N du jumeau, quand le nombre de départ est connu** (cas `a = b` de la formule fermée plus bas, qui fait foi ; le code ne suit qu'elle) :
 - `brut = N0 − morts déclarés − vendus − écarts de comptage`, `central = max(0, brut)` ;
 - **après un comptage total**, la fourchette est nulle (`min = max = central`) ;
 - **ensuite**, elle s'élargit du côté bas seulement, avec les morts non vues : `min = central − ⌈central × u × j⌉`, où `j` est le nombre de jours depuis le dernier comptage, et `u` le taux journalier de mortalité non déclarée [pack : `mortality.undeclaredDailyRate`, HYPOTHÈSE à créer, éditable ; valeur initiale reprise de `mortality.defaultDailyRate`, 0,0005]. `max = central`, puisqu'on ne gagne pas de poissons, **sauf excédent** (ligne suivante). Le plafond est **exact** : `u` se lit comme le décimal écrit dans le pack et `⌈N × u × j⌉` se calcule en entiers, sans virgule flottante ni epsilon (140 poissons, 100 jours : ⌈7⌉ = 7, min 133 ; G4.9 et G4.10). Même règle partout où un moteur arrondit vers un entier ou compare un résultat calculé à un seuil du pack : l'indice de consommation se classe sur la fraction aliment / gain en grammes entiers ;
@@ -91,7 +91,7 @@ Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit
 
   *Décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui* (goldens G4.6 à G4.8).
 
-**Effectif approximatif, inconnu, et comptages** (CA-10.6, CA-82.1, décision de la coordination du 2026-12-26, à revoir par le fondateur). Une seule formule fermée, recalculée à chaque lecture. La règle ci-dessus en est le cas `a = b`.
+**Effectif approximatif, inconnu, et comptages** (CA-10.6, CA-82.1, décision de la coordination du 2026-12-26, à revoir par le fondateur). Une seule formule fermée, recalculée à chaque lecture. **Elle fait foi** : la règle ci-dessus (`brut = N0 − …`) en est le cas `a = b`, et le code ne suit que celle-ci.
 
 - **La base** est le dernier, par `occurredAt` puis `seq`, de ces événements : départ du lot (`a = b = N0`), comptage total de `c` poissons (`a = b = c`), déclaration « entre `a` et `b` » (`basis = declared`), déclaration « je ne sais pas ». L'éleveur peut en déclarer une nouvelle à tout moment. Ce qui précède la base ne compte plus. Si une déclaration contredit la fourchette d'avant (aucune valeur commune), l'écart est signalé, jamais refusé.
 - **Les sorties** `S` : morts et ventes placées après la base dans ce même ordre, donc aussi celles du même jour.
@@ -102,6 +102,7 @@ Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit
 - **`min`** est la plus haute des preuves, chacune diminuée de ses propres morts non vues, avec `perte(m, j) = m − ⌈m × u × j⌉`, au moins 0 :
   - la base : `perte(max(0, a − S), jours depuis la base)` ;
   - chaque comptage partiel : `perte(max(0, p − S), jours depuis ce comptage)`.
+- **« Jours depuis »** compte des jours de calendrier dans le fuseau de la ferme, pas des tranches de 24 heures.
 - **Signal « comptage conseillé »** : dès que `S > max(a, P)` ou que `P > b`.
 - **Effectif inconnu** : la projection « Effectif » a un état « sans valeur », distinct de zéro, et tout moteur qui en dépend rend un résultat typé « inconnu ». Morts et ventes s'additionnent quand même. Après un comptage partiel, l'écran dit « au moins `min` », calculé comme ci-dessus.
 - **L'écart d'un comptage total** (CA-82.1) se mesure contre le central d'avant ; il n'y en a pas si l'effectif était inconnu.
@@ -114,10 +115,12 @@ Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit
 | « 150 à 200 », 210 vendus | 0 | 0 | 10 | oui |
 | « 150 à 200 », 160 comptés en partie, puis 30 vendus | 130 | 150 | 170 | non |
 | « 150 à 200 », 160 comptés en partie au jour 100, le jour même | 160 | 180 | 200 | non |
+| Même cas, lu au jour 200 | 152 | 180 | 200 | non |
+| Même cas, lu au jour 200, avec 30 vendus au jour 150 | 123 | 150 | 170 | non |
 | Comptage total 100, partiel 120, puis 5 vendus | 115 | 115 | 115 | oui |
 | Inconnu, 160 comptés en partie, puis 30 vendus | 130 | — | — | — |
 
-Sauf mention contraire, tout se passe le même jour. Chaque ligne devient un golden.
+Sauf mention contraire, tout se passe le même jour. Chaque ligne est un golden (G4.11 à G4.20).
 
 **Poids moyen W :**
 - dernière pesée prolongée par le taux de croissance spécifique de la courbe, recalée sur cette pesée ;

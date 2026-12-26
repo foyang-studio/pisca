@@ -16,7 +16,7 @@ US-29, CA-10.6 et ENF-8.4 : l'app propose, l'éleveur décide. Aucun écran, auc
 | Règle A11 (CA-29.6) | Toutes les méthodes sauf « Ration calculée » ; réglable, coupable par bac, « inconnue » s'il manque un nombre |
 | Packs | SpeciesPack 2.5.0 et RulePack 2.2.0. Aucune valeur nouvelle |
 
-Goldens écrits avant le code : **G12.17 à G12.27**, et **G4.11 à G4.18**, le tableau de l'ADR-006 §5. G4.1 à G4.10 et leurs tests n'ont pas changé.
+Goldens écrits avant le code : **G12.17 à G12.27**, et **G4.11 à G4.20**, le tableau de l'ADR-006 §5. G4.1 à G4.10 et leurs tests n'ont pas changé.
 
 ## 2. Lectures à confirmer
 

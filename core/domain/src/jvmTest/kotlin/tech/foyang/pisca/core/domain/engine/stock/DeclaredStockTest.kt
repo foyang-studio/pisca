@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
-/** G4.11 à G4.18, le tableau de l'ADR-006 §5, puis les règles qui l'entourent (CA-10.6, CA-82.1). */
+/** G4.11 à G4.20, le tableau de l'ADR-006 §5, puis les règles qui l'entourent (CA-10.6, CA-82.1). */
 class DeclaredStockTest {
     private val estimator = StockEstimator(RealSpeciesPack.parameters.mortality)
     private val start = LocalDate(2026, 6, 1)
@@ -88,6 +88,14 @@ class DeclaredStockTest {
     @Test
     fun `G4_18 - inconnu, 160 comptés en partie puis 30 vendus, au moins 130`() =
         assertEquals(StockReading.Unknown(130), read(seen(160), sold(30)))
+
+    @Test
+    fun `G4_19 - 160 comptés en partie au jour 100, lus au jour 200, min 152`() =
+        check(152, 180, 200, emptySet(), known(range, seen(160, on = 100), on = 200))
+
+    @Test
+    fun `G4_20 - même cas, 30 vendus au jour 150, min 123`() =
+        check(123, 150, 170, emptySet(), known(range, seen(160, on = 100), sold(30, on = 150), on = 200))
 
     @Test
     fun `inconnu - sans comptage partiel, aucun minimum, et tout ce qui en dépend est inconnu`() {

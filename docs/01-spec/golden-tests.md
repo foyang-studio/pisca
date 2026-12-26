@@ -66,10 +66,12 @@ Le 2026-12-09, chaque cas ci-dessous a été **recalculé** à partir des formul
 | G4.16 | « 150 à 200 », 160 comptés en partie au jour 100, le jour même | 160, 180, 200, pas de signal |
 | G4.17 | Comptage total de 100, comptage partiel de 120, puis 5 vendus | 115, 115, 115, signal |
 | G4.18 | Effectif inconnu, 160 comptés en partie, puis 30 vendus | Inconnu, « au moins 130 » |
+| G4.19 | « 150 à 200 », 160 comptés en partie au jour 100, lecture au jour 200 | 160 − ⌈8⌉ = **152**, 180, 200, pas de signal |
+| G4.20 | Même cas, avec 30 vendus au jour 150 | 130 − ⌈6,5⌉ = **123**, 150, 170, pas de signal |
 
 G4.4 porte sur la reprise saisie en totaux ; G4.6 à G4.8 sur la saisie au jour le jour, où une vente ou des morts au-delà de l'estimation ne sont jamais refusés (ADR-006 §5). Ces quatre lignes viennent de la décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui.
 
-G4.11 à G4.18 sont le tableau de l'ADR-006 §5 (effectif approximatif, inconnu, et comptages). Sauf mention contraire, tout se passe le même jour.
+G4.11 à G4.20 sont le tableau de l'ADR-006 §5 (effectif approximatif, inconnu, et comptages). Sauf mention contraire, tout se passe le même jour.
 
 G4.9 et G4.10 gardent le plafond de l'ADR-006 §5 exact : le taux se lit comme le décimal écrit dans le pack et le produit se calcule en entiers. En virgule flottante, 140 × 0,0005 × 100 vaut 7,000000000000001 et le plafond rendrait 8 (revue de la #27).
 
