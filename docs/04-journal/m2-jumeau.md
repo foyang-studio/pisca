@@ -69,6 +69,10 @@ Après les décisions : signal d'indice implicite neutralisé, méthode 2 sur `f
 
 Remarque de la Revue après la fusion de la #28 : `CycleCalendar.dateAtWeight` lit `HeldCurve`, comme le poids et le plan. Des alevins de 4 g arrivent à 800 g le 31 décembre 2026 (G4bis.8) ; G4bis garde le 12 janvier 2027. Violation : sans le prolongement sous la courbe, la date des alevins tombe à `null` et G4bis.8 échoue.
 
+## 4ter. Suite : « déjà atteint » plutôt qu'une date passée
+
+Remarque de la Revue sur la #29, traitée dans le moteur plutôt qu'à l'écran. `CycleCalendar.targetDate` rend un `TargetDate` typé : `Expected` (aujourd'hui ou après), `AlreadyReached` si le poids estimé du jour atteint déjà le poids visé, `BeyondCurve` si la courbe n'y va pas. Des alevins de 4 g visant 3 g sont « déjà atteint », là où la courbe seule donnait le 17 juillet, avant la mise en charge. Un lot pesé 900 g pour 800 g est « déjà atteint » le jour de la pesée et après (G4bis.9). Violation : sans la branche « déjà atteint », trois des quatre tests échouent sur des dates passées (17 juillet, 17 décembre).
+
 ## 5. Couverture
 
 Moteurs : 100 % des lignes et des branches (Kover, `core:domain`). Gardes R10 et R12 vertes.
