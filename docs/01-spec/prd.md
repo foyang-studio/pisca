@@ -120,6 +120,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-10.3 : sans poids estimé, l'app prend la courbe terrain du pack au jour du cycle et affiche une **fourchette plus large**, avec la mention « estimé, pèse 10 poissons pour préciser ».
 - CA-10.4 : les totaux repris sont enregistrés comme **événements d'ouverture** (`source = reprise`), distincts des saisies au jour le jour. Ils sont visibles et corrigeables dans l'historique du lot.
 - CA-10.5 : la reprise prend ≤ 5 minutes, chronométrée avec Audrey à la porte de M2.
+- CA-10.6 : l'effectif d'aujourd'hui peut être **approximatif** (« entre 150 et 200 ») ou **inconnu** (décision du fondateur du 2026-12-26 : avec les ventes, Audrey ne connaît pas son nombre exact). Approximatif : la fourchette de départ est celle qu'il donne. Inconnu : pas d'effectif, de biomasse ni de valeur affichés, et l'app propose de compter le bac ; les repas, les ventes et les dépenses s'enregistrent quand même.
 
 **US-11** — En tant qu'éleveuse, je crée un nouveau lot (empoissonnement) pour suivre un cycle depuis le début.
 - CA-11.1 : champs : bac, date, nombre, poids moyen, prix d'un alevin, poids de vente visé [pack: `species.harvest.defaultTargetWeightG`].
@@ -187,6 +188,18 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 
 **US-28** (innovation I2) — En tant qu'éleveuse, j'atteins « Nourri », « Mort » et « Vente » par un appui long sur l'icône de l'app.
 - CA-28.1 : trois raccourcis d'app Android qui ouvrent directement la saisie correspondante, sur le bac du prochain repas.
+
+**US-29** — En tant qu'éleveur, je nourris selon ma méthode, et l'app m'en propose une si je n'en ai pas (décision du fondateur du 2026-12-26, ENF-8.4).
+- CA-29.1 : quatre méthodes par bac, à changer à tout moment sans perdre l'historique :
+  - **« À satiété »** (US-20b) ;
+  - **« Ration calculée »** (US-20), avec la table au choix : FAO raccordée au terrain (ADR-012), ou table de terrain seule ;
+  - **« Mon pourcentage »** : un % du poids total du bac par jour ;
+  - **« Mes quantités »** : une quantité fixe par repas.
+- CA-29.2 : heures et nombre de repas libres, avec des préréglages (« toutes les 4 h de 7 h à 19 h »). Un intervalle et une première heure suffisent à remplir la journée ; chaque heure se corrige ensuite.
+- CA-29.3 : l'unité de mesure porte le nom que l'éleveur lui donne (bol, boîte, gobelet, seau) et son poids plein en grammes, par aliment si besoin. Sans poids connu, les repas s'enregistrent en nombre d'unités ; les kg, le stock et l'IC attendent ce poids et le disent, sans chiffre inventé. Une fois le poids saisi, l'app propose de l'appliquer aux repas passés.
+- CA-29.4 : « Je ne sais pas » est une réponse. L'app pose alors au plus trois questions, propose une méthode et dit pourquoi.
+- CA-29.5 : les méthodes « À satiété » et « Mes quantités » marchent **sans connaître le nombre de poissons**. Les autres demandent un effectif, même approximatif.
+- CA-29.6 : la carte « au-dessus de la référence » (CA-20b.4) se règle et se coupe, par bac.
 
 ### E4 — Morts, pesées, comptages (M2)
 
