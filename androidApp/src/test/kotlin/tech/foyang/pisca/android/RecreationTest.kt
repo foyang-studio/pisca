@@ -28,7 +28,10 @@ import org.robolectric.Shadows.shadowOf
  */
 @RunWith(RobolectricTestRunner::class)
 class RecreationTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val reset = MainThreadWatchReset()
+
+    @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
 
     /** L'ouverture redessine à chaque image : l'app n'est jamais « au repos », le test avance alors l'horloge lui-même. */

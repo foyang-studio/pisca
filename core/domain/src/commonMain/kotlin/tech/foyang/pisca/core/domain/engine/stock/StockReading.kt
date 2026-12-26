@@ -21,11 +21,11 @@ public sealed interface StockReading {
     ) : StockReading {
         override val fish: Reading<Estimate> get() = Reading.unknown(Missing.FishCount)
     }
-
-    /** L'écart d'un comptage total de [counted] poissons contre l'estimation d'avant (CA-82.1) ; `null` si elle était inconnue. */
-    public fun gapTo(counted: Long): Long? =
-        when (this) {
-            is Known -> counted - estimate.fish.value
-            is Unknown -> null
-        }
 }
+
+/** L'écart d'un comptage total de [counted] poissons contre l'estimation d'avant (CA-82.1) ; `null` si elle était inconnue. */
+public fun StockReading.gapTo(counted: Long): Long? =
+    when (this) {
+        is StockReading.Known -> counted - estimate.fish.value
+        is StockReading.Unknown -> null
+    }

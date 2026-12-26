@@ -17,7 +17,7 @@ Relevé du 2026-12-26, sur la tête `c1278a8` (M1e, PR #37). Il dit ce qui est m
 | Cible | État | Relevé |
 |---|---|---|
 | Q5, rien sur le fil principal | **Manque** | Pas de StrictMode en debug, et aucune garde Konsist n'exige des DAO `suspend` ou `Flow`. À la lecture, les DAO le sont tous. La recherche, elle, calcule sur le fil principal (déclaré dans M1d) |
-| Q6, polices ≤ 700 Ko, alerte à 1 Mo | **Tenu, à confirmer** | 511 Ko dans l'APK, 1 039 Ko décompressées. Voir §3 |
+| Q6, polices ≤ 1,1 Mo | **Tenu** | 1 064 232 octets embarqués, gardés par `EmbeddedFontsTest`. Voir §3 |
 | Q9, couverture | **Garde absente** | Mesurée à la main : moteurs 99,8 % des lignes et 99,2 % des branches, donc **sous les 100 % exigés**. Détail au-dessous |
 | Q10, accessibilité | **En partie** | Contrastes et images à 200 % : faits. Aucun test ne vérifie la hauteur des cibles tactiles. TalkBack n'a été écouté sur aucun appareil |
 | Q11, zéro avertissement, zéro `TODO` | **Tenu, en partie gardé** | `allWarningsAsErrors`, detekt et lint cassent le build. Aucun `TODO` dans le code, mais aucune garde ne les cherche |
@@ -37,17 +37,15 @@ Relevé du 2026-12-26, sur la tête `c1278a8` (M1e, PR #37). Il dit ce qui est m
 - **Moteurs :** il manque 3 branches dans `HeldCurve` (#29), 1 branche dans `MealPlanner` et 1 ligne dans `HarvestFast` (#34). Reste à voir s'il s'agit de code inatteignable.
 - **Reste du domaine :** la plupart des manques sont des cas d'usage éprouvés depuis `core:data` (`CompleteWelcome`, `CorrectFarm`, `ReadFarmDraft`…). Le rapport du module ne les compte pas. Le seuil devra réunir les deux modules, sinon il refuserait du code testé.
 
-## 3. Polices : quelle taille compte ?
-`jalons.md` retire l'accord Net au-delà de 1 Mo, sans dire lequel. Q6 mesure la taille téléchargée : 511 Ko, sous la cible. Décompressées, les polices font 1 039 Ko, juste au-dessus de l'alerte. Net (Inter et Manrope) en pèse 271 dans l'APK.
-
-**Proposition :** compter la taille téléchargée, comme Q6, et garder Net.
+## 3. Polices
+**Tenu, rien ne change** (rappel de la Coordination, 2026-12-26). Le premier relevé citait un seuil périmé : 700 Ko, avec une alerte à 1 Mo. Le fondateur l'a remplacé le 2026-12-15 par **1,1 Mo de fichiers embarqués** (`m1a.md` §2 et §6). Les polices font 1 064 232 octets : l'accord Net reste. `jalons.md` et `qualite.md` sont mis à jour.
 
 ## 4. Vitesse
 - Premier commit de M1a : 2026-12-15. Au 2026-12-26, cela fait 11 jours, soit 1,6 semaine, contre 3,25 prévues. M1 n'est pas clos.
 - Pris au pied de la lettre, le §6 de `jalons.md` (écart de plus de 20 %) demande de multiplier toutes les durées restantes par ce rapport.
 - **Ce rapport n'est pas fiable tel quel.** L'estimation suppose une personne seule. Plusieurs sessions ont travaillé en parallèle, et des moteurs de M2 sont déjà sur `main`. Il ne dit rien non plus du temps à passer sur un appareil.
 
-**Proposition :** recalculer à la clôture de M1, pas avant, et soumettre le résultat au fondateur comme le §6 le prévoit.
+**Décision de la Coordination (2026-12-26) :** le calendrier est recalculé à la clôture de M1, puis soumis au fondateur comme le §6 le prévoit.
 
 ## 5. Ce qu'il faut pour franchir la porte
 

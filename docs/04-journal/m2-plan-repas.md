@@ -41,7 +41,7 @@ A11 compare à la ration calculée, celle dont G6.1 doute au granulé de 6 mm. �
 
 Treize mutations, chacune refusée par un test nommé : pas compté à chaque repas vite mangé, économie qui monte, hausse non bornée, jeûne à 48 h, 24 h pile à zéro, surlendemain reparti du jour réduit, appétit du soir appliqué au matin, heures choisies ignorées, quantité négative, économie d'un seul jour, 25 % pile déclenché, matin qui éteint la carte, jour en ration calculée compté.
 
-Couverture de `core:domain` : seuil de 100 % des moteurs vert (Kover).
+Couverture des moteurs : aucun seuil Kover n'existait à cette date, `koverVerify` ne vérifiait rien (correction du 2026-12-26, `porte-m1.md`). Une branche de `MealPlanner` et une ligne de `HarvestFast` manquaient. Le seuil de 100 % existe depuis le lot des gardes de M1.
 
 ## 5. Correction : la quantité habituelle
 

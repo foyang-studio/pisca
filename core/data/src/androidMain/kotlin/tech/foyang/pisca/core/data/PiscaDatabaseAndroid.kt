@@ -4,11 +4,15 @@ import android.content.Context
 import androidx.room3.Room
 import kotlin.coroutines.CoroutineContext
 
-/** La base de la ferme dans le dossier des bases de l'app (inclus dans la sauvegarde Android). */
+/**
+ * La base de la ferme dans le dossier des bases de l'app (inclus dans la sauvegarde Android). Son chemin est trouvé
+ * tout de suite, car cela touche le disque ; la base, elle, ne s'ouvre qu'à l'appel de la fabrique.
+ */
 public fun piscaDatabase(
     context: Context,
     queryContext: CoroutineContext,
-): PiscaDatabase {
+): () -> PiscaDatabase {
     val app = context.applicationContext
-    return Room.databaseBuilder<PiscaDatabase>(app, app.getDatabasePath(PISCA_DATABASE_FILE).absolutePath).onDisk(queryContext)
+    val path = app.getDatabasePath(PISCA_DATABASE_FILE).absolutePath
+    return { Room.databaseBuilder<PiscaDatabase>(app, path).onDisk(queryContext) }
 }

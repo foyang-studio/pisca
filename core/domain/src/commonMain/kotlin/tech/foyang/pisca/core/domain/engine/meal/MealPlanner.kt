@@ -51,7 +51,7 @@ public class MealPlanner(
             pelletMm = byWeight?.let { Reading.Known(it.pelletMm) } ?: Reading.unknown(Missing.MeanWeight),
             referenceG = reference.map { it.dailyG.roundToLong() },
             signals = signals(request),
-            warnings = byWeight?.warnings ?: ration.waterWarnings(waterC),
+            warnings = if (byWeight == null) ration.waterWarnings(waterC) else byWeight.warnings,
             packVersion = species.packVersion,
         )
     }
@@ -73,7 +73,9 @@ public class MealPlanner(
         feeding: TankFeeding,
         byWeight: Ration?,
     ): List<LocalTime> =
-        feeding.times.ifEmpty { byWeight?.let { species.meals.defaultTimes.getValue(it.meals) } ?: species.meals.defaultPreset.times }
+        feeding.times.ifEmpty {
+            if (byWeight == null) species.meals.defaultPreset.times else species.meals.defaultTimes.getValue(byWeight.meals)
+        }
 
     private fun meals(
         request: MealPlanRequest,
@@ -110,7 +112,7 @@ public class MealPlanner(
             }
 
             FeedingMode.OwnPercent -> {
-                ofDaily { it.biomassG * checkNotNull(feeding.ownPct) / PERCENT } to MealBasis.OwnPercentage
+                ofDaily { it.biomassG * feeding.chosenPct() / PERCENT } to MealBasis.OwnPercentage
             }
 
             FeedingMode.OwnQuantities -> {
@@ -118,12 +120,19 @@ public class MealPlanner(
             }
 
             FeedingMode.Satiety -> {
-                habit.of(request, LocalDateTime(request.date, time), slot)?.let { (quantity, basis) ->
-                    Reading.Known(quantity.times(factor)) to basis
-                } ?: (ofDaily { it.dailyG } to MealBasis.ReferenceToAdjust)
+                val habitual = habit.of(request, LocalDateTime(request.date, time), slot)
+                if (habitual == null) {
+                    ofDaily { it.dailyG } to MealBasis.ReferenceToAdjust
+                } else {
+                    Reading.Known(habitual.first.times(factor)) to habitual.second
+                }
             }
         }
     }
+
+    /** Présent : [TankFeeding] refuse « Mon pourcentage » sans son pourcentage. */
+    @Suppress("UnsafeCallOnNullableType")
+    private fun TankFeeding.chosenPct(): Double = ownPct!!
 
     private fun Ration.dailyG(k: Double): Double = biomassG * pctOfBiomass / PERCENT * k
 
