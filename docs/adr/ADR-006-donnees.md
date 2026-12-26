@@ -93,11 +93,16 @@ Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit
 
 **Effectif approximatif ou inconnu** (CA-10.6, décision de la coordination du 2026-12-26, à revoir par le fondateur) :
 - **approximatif**, « entre a et b » : `min = a`, `max = b`, `central = ⌊(a + b) / 2⌋`, `basis = declared`. Entre 150 et 200, le central est 175 ;
-- ensuite, morts et ventes se retranchent des trois valeurs, sans descendre sous zéro ; `min` baisse en plus de `⌈min × u × j⌉`, où `j` compte les jours depuis la déclaration ;
-- l'excédent se mesure sur la borne haute : au-delà de `b`, la règle de la vente supérieure à l'effectif s'applique, avec son signal « comptage conseillé » ;
+- ensuite, avec `S` les morts et ventes **datées après la déclaration** :
+  - tant que `S ≤ b` : `bas = max(a, S)`, puis `min = bas − S`, `central = ⌊(bas + b) / 2⌋ − S`, `max = b − S`. Ce qui est sorti existait : 180 vendus sur « 150 à 200 » laissent 0 à 20, central 10 ;
+  - dès que `S > a`, la borne basse déclarée est démentie : signal « comptage conseillé » ;
+  - si `S > b` : `min = central = 0`, `max = S − b`, même signal (règle de l'excédent) ;
+  - les morts non vues s'appliquent en dernier, recalculées chaque jour et jamais cumulées : `min − ⌈min × u × j⌉`, où `j` compte les jours depuis la déclaration. 150 à 200, 100 jours, rien de sorti : min 142 ;
+- l'éleveur peut déclarer une nouvelle fourchette à tout moment, même après un comptage. C'est un événement en ajout seul ; le plus récent par sa date fait foi ;
 - la fourchette donnée l'emporte sur `N0` s'il est connu ; l'écart est signalé, jamais refusé ;
 - **inconnu** : la projection « Effectif » a un état « sans valeur », distinct de zéro. Tout moteur qui en dépend rend un résultat typé « inconnu ». Morts et ventes s'enregistrent et s'additionnent ;
-- un comptage total remplace les deux cas par un effectif compté.
+- **un comptage total devient la base**, dans tous les cas : `brut = compté − morts et ventes datées après lui`, sans besoin de `N0`. L'écart (CA-82.1) se mesure contre le central d'avant ; il n'y en a pas si l'effectif était inconnu ;
+- **un comptage partiel** de `n` poissons ne prouve qu'un minimum : `min` et `central` remontent à `n` s'ils étaient plus bas. `max` ne bouge que s'il était sous `n` : il passe à `n`, avec le signal « comptage conseillé ». Effectif inconnu : il le reste, et l'écran dit « au moins `n` ». Un comptage partiel n'enregistre pas d'écart.
 
 **Poids moyen W :**
 - dernière pesée prolongée par le taux de croissance spécifique de la courbe, recalée sur cette pesée ;

@@ -153,8 +153,11 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 
 **US-20b** — En tant qu'éleveuse qui nourrit « jusqu'à ce qu'ils soient rassasiés », je garde mon rythme et l'app apprend de ce que je donne réellement (décision du fondateur du 2026-12-10 : c'est la pratique d'Audrey, qui nourrit toutes les 4 h, de 7 h à 19 h, à satiété).
 - CA-20b.1 : **« À satiété »** est l'une des quatre méthodes d'alimentation d'un bac (CA-29.1), et le défaut pour la ferme d'Audrey. La méthode se choisit à la création du bac ou à la reprise du lot, et se change dans les paramètres du bac.
-- CA-20b.2 : en mode « À satiété », le plan de repas suit **les horaires de l'éleveuse**. Pour Audrey : 07:00, 11:00, 15:00, 19:00, préréglés à l'accueil quand elle choisit « toutes les 4 h de 7 h à 19 h », sans saisie heure par heure. Le nombre de repas ne vient pas de `nb_repas(W)`.
-- CA-20b.3 : « Nourri » enregistre **la quantité réellement donnée**. Le champ est prérempli avec la quantité donnée au même repas la veille, en boîtes et en kg. Un tap valide ; un réglage en ± demi-boîte corrige.
+- CA-20b.2 : en mode « À satiété », le plan de repas suit **les horaires de l'éleveuse**. Pour Audrey : 07:00, 11:00, 15:00, 19:00, préréglés à la création du bac ou à la reprise du lot, quand elle choisit « toutes les 4 h de 7 h à 19 h », sans saisie heure par heure. Le nombre de repas ne vient pas de `nb_repas(W)`.
+- CA-20b.3 : « Nourri » enregistre **la quantité réellement donnée**. Le champ est prérempli avec la quantité habituelle de ce repas, en boîtes et en kg. Un tap valide ; un réglage en ± demi-boîte corrige. La quantité habituelle est celle du **dernier jour où ce repas a été donné**, la veille en général :
+  - on remonte de 7 jours au plus [pack: `meals.habitLookbackDays`, HYPOTHÈSE à créer], sans compter un jour de refus ni son lendemain réduit ;
+  - un horaire déplacé garde l'habitude du repas de même rang, si le nombre de repas n'a pas changé ;
+  - une vente courante ne l'efface pas. Après une pêche prévue (US-24), ou sans historique, l'app propose la référence, marquée « à ajuster » ; sans effectif connu, le champ reste vide.
 - CA-20b.4 : la ration calculée (US-20, ADR-012) devient **une référence**, pas une consigne. L'app montre l'écart entre la quantité donnée sur 7 jours et la référence. Si elle dépasse la référence de plus de 25 % trois jours de suite, une carte du conseiller parle de l'IC et de l'eau, sans jamais bloquer [pack : seuils en HYPOTHÈSE].
 - CA-20b.5 : la quantité réelle alimente l'IC (US-26), le stock, le coût du lot, et l'innovation I10 (ration qui apprend).
 - CA-20b.6 : la notification « Nourri » (US-27) enregistre, en mode « À satiété », la quantité habituelle de ce repas ; elle se corrige ensuite dans l'app.
@@ -195,14 +198,18 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 **US-29** — En tant qu'éleveur, je nourris selon ma méthode, et l'app m'en propose une si je n'en ai pas (décision du fondateur du 2026-12-26, ENF-8.4).
 - CA-29.1 : quatre méthodes par bac, à changer à tout moment sans perdre l'historique :
   - **« À satiété »** (US-20b) ;
-  - **« Ration calculée »** (US-20), avec la table au choix : FAO raccordée au terrain (ADR-012), ou table de terrain seule. Cette table ne dépend pas de la température : l'app le dit, et garde les alertes de CA-20.4 (au-dessus de 32 °C, à 16 °C ou moins) ;
-  - **« Mon pourcentage »** : un % du poids total du bac par jour ;
+  - **« Ration calculée »** (US-20), avec la table au choix : FAO raccordée au terrain (ADR-012), ou table de terrain seule. Elle s'ajuste à la température comme dans l'ADR-012, à tous les poids, et garde les alertes de CA-20.4 ;
+  - **« Mon pourcentage »** : un % du poids total du bac par jour. Ni l'appétit ni le mode économie ne le modifient ; après un refus, l'app propose la moitié le lendemain (CA-22.3) ;
   - **« Mes quantités »** : une quantité fixe par repas.
-- CA-29.2 : heures et nombre de repas libres, avec des préréglages (« toutes les 4 h de 7 h à 19 h »). Un intervalle et une première heure suffisent à remplir la journée ; chaque heure se corrige ensuite. En « Ration calculée » et en « Mon pourcentage », la ration du jour se divise par le nombre de repas de l'éleveur ; `nb_repas(W)` (CA-20.1) n'est que la valeur proposée.
+- CA-29.2 : heures et nombre de repas libres, avec des préréglages (« toutes les 4 h de 7 h à 19 h »). Une première heure, un intervalle et une dernière heure suffisent à remplir la journée ; chaque heure se corrige ensuite. En « Ration calculée » et en « Mon pourcentage », la ration du jour se divise par le nombre de repas de l'éleveur ; `nb_repas(W)` (CA-20.1) n'est que la valeur proposée.
 - CA-29.3 : l'unité de mesure porte le nom que l'éleveur lui donne (bol, boîte, gobelet, seau) et son poids plein en grammes, par aliment si besoin. Sans poids connu, les repas s'enregistrent en nombre d'unités ; les kg, le stock et l'IC attendent ce poids et le disent, sans chiffre inventé. Une fois le poids saisi, l'app propose de l'appliquer aux repas passés, sans modifier leurs enregistrements (ADR-006 §4). Cette unité est la « boîte » de CA-03.1, CA-03.2 et CA-20b.3.
-- CA-29.4 : « Je ne sais pas » est une réponse. L'app pose alors au plus trois questions, propose une méthode et dit pourquoi. Ces questions se posent à la création du bac ou à la reprise du lot, jamais dans les trois questions de l'accueil (CA-01.1) : ses 2 minutes ne changent pas.
+- CA-29.4 : « Je ne sais pas » est une réponse. L'app pose alors au plus trois questions, propose une méthode et dit pourquoi. Ces questions se posent à la création du bac ou à la reprise du lot, jamais dans les trois questions de l'accueil (CA-01.1) : ses 2 minutes ne changent pas. Dans l'ordre, le premier « oui » décide :
+  1. « Restes-tu voir les poissons manger ? » → « À satiété » ;
+  2. « Connais-tu leur nombre, même à peu près ? » → « Ration calculée » ;
+  3. « Donnes-tu toujours la même quantité ? » → « Mes quantités » ;
+  - trois « non » → « À satiété », avec l'invitation à compter le bac.
 - CA-29.5 : les méthodes « À satiété » et « Mes quantités » marchent **sans connaître le nombre de poissons**. Les autres demandent un effectif, même approximatif, et un poids moyen, pesé ou lu sur la courbe.
-- CA-29.6 : la carte « au-dessus de la référence » (CA-20b.4) se règle et se coupe, par bac.
+- CA-29.6 : la carte « au-dessus de la référence » (CA-20b.4) vaut pour « À satiété », « Mes quantités » et « Mon pourcentage ». Elle se règle et se coupe, par bac. Sans effectif, sans poids moyen ou sans poids d'unité, elle est « inconnue », jamais « tout va bien ».
 
 ### E4 — Morts, pesées, comptages (M2)
 
