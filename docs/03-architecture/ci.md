@@ -11,8 +11,8 @@ Décision : ADR-003 (GitHub Actions ; runners hébergés Ubuntu et Windows ; tes
 | Fichier | Job | Runner | Déclenchement | Ce qu'il fait | Bloque une PR |
 |---|---|---|---|---|---|
 | `ci.yml` | `packs` | `ubuntu-latest` | Push sur `main` et chaque PR (une seule exécution par push de PR) | Schémas et cohérence des packs (`verifier.py --strict`, ADR-007) ; régénération des tokens et des contrastes de la phase 2, puis contrôle que les fichiers générés sont à jour | Oui, **dès maintenant** |
-| `ci.yml` | `build-test` | `ubuntu-latest` | Push sur `main` et chaque PR (une seule exécution par push de PR) | Si le projet Gradle existe :<br>• catalogue contre l'ADR-001 ;<br>• `check` : tests JVM, Konsist, detekt, Spotless ;<br>• `verifyRoborazziJvm` ;<br>• `koverVerify` ;<br>• Android Lint ;<br>• compilation web ;<br>• restauration aller-retour (M2) ;<br>• tests de migration depuis chaque schéma publié (`tests.md` §2.5, à partir de M3) ;<br>• APK `release` minifié, signé avec une clé de test (§4), et sa taille | Oui, à partir du spike de M1 |
-| `release.yml` | `apk` | `ubuntu-latest` | Étiquette `v*` | APK `release` signé avec la clé définitive (environnement `release`), contrôle de l'empreinte de la clé (§4) ; **à créer avant M2** | Non ; exigé avant toute remise |
+| `ci.yml` | `build-test` | `ubuntu-latest` | Push sur `main` et chaque PR (une seule exécution par push de PR) | Si le projet Gradle existe :<br>• catalogue contre l'ADR-001 ;<br>• `check` : tests JVM, Konsist, detekt, Spotless ;<br>• `verifyRoborazziJvm` ;<br>• `koverVerify` ;<br>• Android Lint ;<br>• compilation web ;<br>• restauration aller-retour (M2) ;<br>• tests de migration depuis chaque schéma publié (`tests.md` §2.5, à partir de M3) ;<br>• APK `release` minifié, signé avec une clé jetable et contrôlé (§4.1), et sa taille | Oui, à partir du spike de M1 |
+| `release.yml` | `apk` | `ubuntu-latest` | Étiquette `v*` | APK `release` signé avec la clé définitive (environnement `release`), contrôle de l'empreinte de la clé (§4.1). Le workflow existe ; il échoue avec un message tant que la clé, l'environnement et l'empreinte manquent (`signature-android.md`) | Non ; exigé avant toute remise |
 | `package-msi.yml` | `msi` | `windows-latest` | Étiquette `v*`, ou manuel | MSI du desktop, avec JDK 25 | Non |
 | — | Tests sur émulateur | **Poste du fondateur, hors GitHub** | À la main, avant chaque porte de jalon | `./gradlew :androidApp:connectedDebugAndroidTest`, puis Macrobenchmark P1-P9 | Non ; exigé à la porte de jalon |
 
@@ -61,7 +61,15 @@ La clé définitive ne sert qu'aux étiquettes `v*`. Une PR ne peut donc pas sig
 
 Le parcours de remise se joue sur une variante minifiée (`tests.md` §2.6), sur l'appareil de référence et pas en CI.
 
-**Aujourd'hui** (spike de M1), le build `release` est minifié mais signé avec la clé de débogage (`pisca.android.application.gradle.kts`). La configuration de signature `release`, la clé jetable, `release.yml` et le fichier d'empreinte sont **à faire avant M2**, avec la création de l'environnement `release`. Le même schéma vaudra pour l'installeur desktop signé, quand il sera remis.
+**En place** (M2, branche `m2/build-release`) :
+- la signature `release` se lit par quatre variables (`PISCA_RELEASE_KEYSTORE`, `PISCA_RELEASE_STORE_PASSWORD`, `PISCA_RELEASE_KEY_ALIAS`, `PISCA_RELEASE_KEY_PASSWORD`, dans `pisca.android.application.gradle.kts`) ; sans elles, tout empaquetage `release` échoue avec la liste de ce qui manque. La clé de débogage ne signe plus jamais un build `release` ;
+- sur chaque PR, `build-test` crée la clé jetable avec `keytool` dans le dossier temporaire du runner, l'efface en fin de job, et ne la publie jamais en artefact ;
+- les trois contrôles et la comparaison d'empreinte sont dans `.github/scripts/verifier-apk-release.sh`, le même script pour la PR et l'étiquette ;
+- `release.yml` existe. **Reste au fondateur** : la clé définitive, l'environnement `release` et ses quatre secrets, puis l'empreinte versionnée dans `signing/empreinte-android.txt` (`signature-android.md`). D'ici là, une étiquette `v*` fait échouer le job avec un message clair.
+
+Preuves par violation (le 2026-12-26) : un APK signé par la clé de débogage, passée par les mêmes variables, est refusé (« CN=Android Debug ») ; une empreinte différente est refusée, et l'absence du fichier d'empreinte aussi ; une classe `tech.foyang.pisca.demo` gardée dans `main` est refusée par la garde R8. La clé jetable et une empreinte conforme passent.
+
+Le même schéma vaudra pour l'installeur desktop signé, quand il sera remis.
 
 Aucun secret n'est dans le dépôt (ENF-7.1). Les journaux de CI masquent les secrets, et les builds de PR n'y ont pas accès.
 
@@ -78,5 +86,5 @@ L'estimation de l'ancien budget (1 500 min par mois) était fausse, comme l'a re
 ## 6. Non vérifié à ce stade
 
 - **Les workflows n'ont tourné que pour le job `packs`.** Les étapes Gradle n'ont jamais été exécutées : les noms de tâches (`checkVersionsAgainstAdr`, `reportApkSize`, `:benchmark`) sont ceux que M1 doit créer.
-- **Le contrôle du build signé (§4.1) n'existe pas encore** : ni configuration de signature `release`, ni `release.yml`, ni empreinte versionnée.
+- **`release.yml` n'a jamais tourné** : il ne se déclenche que sur une étiquette `v*`, et ni la clé définitive ni l'environnement n'existent. Son premier passage se fait avec le fondateur, à la porte de M2.
 - **Le chemin du MSI** dépend de la configuration de Compose Desktop. À ajuster au spike.

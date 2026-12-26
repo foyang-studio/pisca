@@ -1,0 +1,66 @@
+# APK release signé avec la clé définitive, sur étiquette v* seulement (ci.md §4.1, ENF-0.4).
+# Les secrets vivent dans l'environnement `release`, que seule une étiquette v* atteint (règle de déploiement).
+# L'empreinte du certificat doit être celle de signing/empreinte-android.txt : sans ce fichier, rien n'est publié.
+# Mise en place par le fondateur : docs/03-architecture/signature-android.md.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: APK release (clé définitive)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: release
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Empreinte de la clé versionnée
+        run: |
+          test -f signing/empreinte-android.txt || {
+            echo "::error::signing/empreinte-android.txt absent : l'empreinte de la clé définitive n'est pas encore versionnée (docs/03-architecture/signature-android.md). Aucun APK n'est publié sans elle."
+            exit 1
+          }
+      - name: Clé définitive, depuis les secrets de l'environnement release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PISCA_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.PISCA_ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PISCA_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PISCA_ANDROID_KEY_PASSWORD }}
+        run: |
+          manque=""
+          for v in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!v}" ] || manque="$manque PISCA_ANDROID_$v"
+          done
+          [ -z "$manque" ] || { echo "::error::Secrets absents de l'environnement release :$manque (docs/03-architecture/signature-android.md)"; exit 1; }
+          base64 -d <<<"$KEYSTORE_BASE64" > "$RUNNER_TEMP/pisca-release.jks"
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6.4.1
+      - name: APK release signé
+        env:
+          PISCA_RELEASE_KEYSTORE: ${{ runner.temp }}/pisca-release.jks
+          PISCA_RELEASE_STORE_PASSWORD: ${{ secrets.PISCA_ANDROID_STORE_PASSWORD }}
+          PISCA_RELEASE_KEY_ALIAS: ${{ secrets.PISCA_ANDROID_KEY_ALIAS }}
+          PISCA_RELEASE_KEY_PASSWORD: ${{ secrets.PISCA_ANDROID_KEY_PASSWORD }}
+        run: ./gradlew :androidApp:assembleRelease
+      - name: Signature, certificat, R8 et empreinte
+        run: bash .github/scripts/verifier-apk-release.sh androidApp/build/outputs/apk/release/androidApp-release.apk signing/empreinte-android.txt
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: pisca-apk-${{ github.ref_name }}
+          path: androidApp/build/outputs/apk/release/androidApp-release.apk
+          retention-days: 14
+      - if: always()
+        name: Effacer la clé
+        run: rm -f "$RUNNER_TEMP/pisca-release.jks"
