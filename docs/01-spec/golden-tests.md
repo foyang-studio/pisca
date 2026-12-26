@@ -58,8 +58,18 @@ Le 2026-12-09, chaque cas ci-dessous a été **recalculé** à partir des formul
 | G4.8 | N0 = 300, morts 22, vendus 278 | N = 0, fourchette nulle, pas de signal |
 | G4.9 | N0 = 140, aucun événement, 100 jours | 140 × 0,0005 × 100 = 7 exactement : min = 140 − 7 = **133** (pas 132) |
 | G4.10 | N0 = 141, aucun événement, 100 jours | 7,05, juste au-dessus de 7 : le plafond monte à 8, min = **133** |
+| G4.11 | « 150 à 200 », rien d'autre (CA-10.6) | min 150, central 175, max 200 |
+| G4.12 | « 150 à 200 », 100 jours | 142, 175, 200 |
+| G4.13 | « 150 à 200 », 180 vendus | 0, 10, 20, signal « comptage conseillé » |
+| G4.14 | « 150 à 200 », 210 vendus | 0, 0, 10, signal |
+| G4.15 | « 150 à 200 », 160 comptés en partie, puis 30 vendus | 130, 150, 170, pas de signal |
+| G4.16 | « 150 à 200 », 160 comptés en partie au jour 100, le jour même | 160, 180, 200, pas de signal |
+| G4.17 | Comptage total de 100, comptage partiel de 120, puis 5 vendus | 115, 115, 115, signal |
+| G4.18 | Effectif inconnu, 160 comptés en partie, puis 30 vendus | Inconnu, « au moins 130 » |
 
 G4.4 porte sur la reprise saisie en totaux ; G4.6 à G4.8 sur la saisie au jour le jour, où une vente ou des morts au-delà de l'estimation ne sont jamais refusés (ADR-006 §5). Ces quatre lignes viennent de la décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui.
+
+G4.11 à G4.18 sont le tableau de l'ADR-006 §5 (effectif approximatif, inconnu, et comptages). Sauf mention contraire, tout se passe le même jour.
 
 G4.9 et G4.10 gardent le plafond de l'ADR-006 §5 exact : le taux se lit comme le décimal écrit dans le pack et le produit se calcule en entiers. En virgule flottante, 140 × 0,0005 × 100 vaut 7,000000000000001 et le plafond rendrait 8 (revue de la #27).
 
@@ -205,6 +215,17 @@ Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du
 | G12.14 | Refus hier à 07:00, plus aucun repas ce jour-là ; habitude l'avant-veille | 1 035, 990, 1 080, 945 g ; le lendemain, 2 070, 1 980, 2 160, 1 890 g |
 | G12.15 | Dernier repas saisi il y a 7 jours ; il y a 8 jours (`meals.habitLookbackDays` = 7) | L'habitude ; la référence, 1 046 g « à ajuster » |
 | G12.16 | Pêche prévue hier, repas saisis l'avant-veille | La référence, 1 046 g « à ajuster ». Une vente courante, elle, ne change rien |
+| G12.17 | Table de terrain seule (CA-29.1, ADR-012) : 200 g à 28 °C, puis à 26 °C ; cas de base | 121/40 = **3,025 %** ; × 2,8/3,1 = **2,732258… %** ; 23/12 % de 142,8 kg = **2 737 g/j** |
+| G12.18 | Heures libres (CA-29.2) : première 07:00, toutes les 4 h, dernière 19:00 ; puis dernière 18:00 ; puis dernière 23:00 | 07:00, 11:00, 15:00, 19:00 ; 07:00, 11:00, 15:00 ; 07:00 à 23:00, 5 repas |
+| G12.19 | Ration calculée, quatre heures choisies (CA-29.2) | 4 185,4 / 4 = **1 046 g** par repas |
+| G12.20 | « Mon pourcentage », 3 %, quatre heures (CA-29.1) | 4 284 g/j, **1 071 g** par repas, même après quatre « vite » et en économie ; le lendemain d'un refus **536 g** (535,5) |
+| G12.21 | « Mes quantités », 2 unités par repas, effectif inconnu (CA-29.5) | 2 unités à chaque heure, 1 le lendemain d'un refus ; référence « inconnue : effectif » |
+| G12.22 | « À satiété », effectif inconnu (CA-20b.3) : avec, puis sans habitude | Les quantités habituelles ; champ vide, « inconnu : effectif ». Jamais zéro |
+| G12.23 | « Ration calculée » et « Mon pourcentage » sans effectif, puis sans poids moyen (CA-29.5) | « Inconnu : effectif » ; « inconnu : poids moyen » |
+| G12.24 | Poids d'unité (CA-29.3) : 3 demi-unités de 175 g ; sans poids ; poids daté d'après le repas, puis appliqué au passé | **263 g** (262,5) ; « inconnu : poids de l'unité » ; inconnu, puis 263 g |
+| G12.25 | A11 (CA-29.6) en « Mes quantités », 5 232 g trois jours ; seuil réglé à 30 % (5 440,5 g) ; carte coupée ; un des trois jours sans poids d'unité | Carte ; rien à 5 440 g, carte à 5 441 g ; « coupée » ; « inconnue : poids de l'unité » |
+| G12.26 | « Je ne sais pas » (CA-29.4) : oui ; non, oui ; non, non, oui ; trois non | « À satiété » ; « Ration calculée » ; « Mes quantités » ; « À satiété » avec l'invitation à compter |
+| G12.27 | « À satiété », le nombre de repas change (CA-20b.3) : hier 2 repas de 4 000 g, aujourd'hui 4 | La référence partout, 1 046 g « à ajuster », jamais 4 000 g aux heures communes |
 
 ## G11 — Ferme d'Audrey (après le recueil)
 Ses chiffres réels (questionnaire `recueil-audrey.md`) deviennent un scénario complet de bout en bout : reprise → jumeau → ration → coût. Ce test part d'une **base vide sans doublure**, avec les vrais dépôts et les vrais cas d'usage (méthode FOYANG). Ajouté dès réception, au plus tard en M2.

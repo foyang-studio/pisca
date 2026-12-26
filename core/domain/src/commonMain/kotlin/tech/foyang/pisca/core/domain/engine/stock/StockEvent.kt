@@ -23,4 +23,26 @@ public sealed interface StockEvent {
         override val date: LocalDate,
         val count: Long,
     ) : StockEvent
+
+    /** Un comptage partiel : on a vu au moins [count] poissons. Il prouve un minimum, il ne remplace rien. */
+    public data class PartialCount(
+        override val date: LocalDate,
+        val count: Long,
+    ) : StockEvent
+
+    /** L'éleveur déclare « entre [low] et [high] » (CA-10.6). */
+    public data class Declared(
+        override val date: LocalDate,
+        val low: Long,
+        val high: Long,
+    ) : StockEvent {
+        init {
+            require(low in 0..high) { "fourchette déclarée incohérente : $low à $high" }
+        }
+    }
+
+    /** L'éleveur déclare « je ne sais pas » (CA-10.6). */
+    public data class DeclaredUnknown(
+        override val date: LocalDate,
+    ) : StockEvent
 }

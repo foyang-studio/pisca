@@ -1,9 +1,9 @@
 {
   "packType": "RulePack",
   "id": "advisor-core",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "schemaVersion": 2,
-  "updated": "2026-12-10",
+  "updated": "2026-12-26",
   "status": "complete",
   "sources": {
     "researchC": { "title": "Recherche C §8, règles du comptable virtuel", "url": "docs/00-origine/research/C-finances-ventes.md", "consulted": "2026-12-09", "sourceGrade": "secondary" },
@@ -61,6 +61,6 @@
     { "id": "A8", "milestone": "M5", "domain": "health", "name": "Tri conseillé", "trigger": "sampling.logged|daily", "condition": "cv > species.sorting.cvAlertPct || maxOverMean > species.sorting.maxOverMeanAlert || daysSinceSort >= reminderDays", "stake": "estimatedCannibalismLoss", "urgency": "thisWeek", "action": "open:sorting", "message": "advice.a8", "source": "researchA§4.4" },
     { "id": "A9", "milestone": "M2", "domain": "water", "name": "Température non mesurée", "trigger": "daily", "condition": "daysSinceTemperature >= 30", "stake": "0", "urgency": "later", "action": "open:waterLog", "message": "advice.a9", "source": "researchA§0.1" },
     { "id": "A10", "milestone": "M2", "domain": "feed", "name": "Stock d'aliment négatif", "trigger": "feed.logged", "condition": "stockKg < 0", "stake": "abs(stockKg) × feedPricePerKg", "urgency": "today", "action": "open:feedPurchase", "message": "advice.a10", "source": "researchA§0.6" },
-    { "id": "A11", "milestone": "M2", "domain": "feed", "name": "Quantité donnée bien au-dessus de la référence (à satiété)", "trigger": "feed.logged", "condition": "mode == satiety && consecutiveDays(dailyGivenKg > referenceKg × (1 + params.overReferencePct / 100)) >= params.consecutiveDays", "stake": "max(0, given7dKg − reference7dKg) × feedPricePerKg", "urgency": "thisWeek", "action": "open:feedTrend", "message": "advice.a11", "source": "prd§US-20b", "note": "CA-20b.4 : la carte parle de l'IC et de l'eau, sans jamais bloquer ; écart montré sur params.windowDays jours. Référence : ration calculée (ADR-012)", "params": { "overReferencePct": { "value": 25, "unit": "%", "status": "HYPOTHESIS", "confidence": "low", "editable": true, "source": "prd§US-20b", "note": "Seuil du PRD, à recaler sur les chiffres d'Audrey" }, "consecutiveDays": { "value": 3, "unit": "jours", "status": "HYPOTHESIS", "confidence": "low", "editable": true, "source": "prd§US-20b" }, "windowDays": { "value": 7, "unit": "jours", "status": "HYPOTHESIS", "confidence": "medium", "editable": true, "source": "prd§US-20b", "note": "Fenêtre de l'écart affiché" } } }
+    { "id": "A11", "milestone": "M2", "domain": "feed", "name": "Quantité donnée bien au-dessus de la référence", "trigger": "feed.logged", "condition": "mode != calculated && consecutiveDays(dailyGivenKg > referenceKg × (1 + params.overReferencePct / 100)) >= params.consecutiveDays", "stake": "max(0, given7dKg − reference7dKg) × feedPricePerKg", "urgency": "thisWeek", "action": "open:feedTrend", "message": "advice.a11", "source": "prd§US-20b", "note": "CA-20b.4 et CA-29.6 : toutes les méthodes sauf « Ration calculée » ; se règle et se coupe par bac ; « inconnue » sans effectif, sans poids moyen ou sans poids d'unité. La carte parle de l'IC et de l'eau, sans jamais bloquer ; écart montré sur params.windowDays jours. Référence : ration calculée (ADR-012)", "params": { "overReferencePct": { "value": 25, "unit": "%", "status": "HYPOTHESIS", "confidence": "low", "editable": true, "source": "prd§US-20b", "note": "Seuil du PRD, à recaler sur les chiffres d'Audrey" }, "consecutiveDays": { "value": 3, "unit": "jours", "status": "HYPOTHESIS", "confidence": "low", "editable": true, "source": "prd§US-20b" }, "windowDays": { "value": 7, "unit": "jours", "status": "HYPOTHESIS", "confidence": "medium", "editable": true, "source": "prd§US-20b", "note": "Fenêtre de l'écart affiché" } } }
   ]
 }

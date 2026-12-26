@@ -15,6 +15,12 @@ public sealed interface MealBasis {
     /** « À satiété », sans quantité habituelle ou après une pêche : la référence sert de première proposition, « à ajuster ». */
     public data object ReferenceToAdjust : MealBasis
 
+    /** « Mon pourcentage » du poids du bac (CA-29.1). */
+    public data object OwnPercentage : MealBasis
+
+    /** « Mes quantités » : celle que l'éleveur a fixée pour ce repas (CA-29.1). */
+    public data object OwnQuantity : MealBasis
+
     /** À zéro avant la pêche [harvest] (CA-24.1). */
     public data class Fasting(
         val harvest: PlannedHarvest,

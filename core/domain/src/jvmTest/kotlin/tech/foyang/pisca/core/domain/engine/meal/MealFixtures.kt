@@ -4,8 +4,10 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
+import tech.foyang.pisca.core.domain.engine.Reading
 import tech.foyang.pisca.core.domain.engine.RealSpeciesPack
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
+import tech.foyang.pisca.core.domain.engine.valueOrNull
 import tech.foyang.pisca.core.model.species.FeedingMode
 
 /** Le cas de base de G12 : 238 poissons de 600 g, eau à 28 °C, le 9 décembre 2026, sur le pack réel. */
@@ -13,7 +15,7 @@ internal object MealFixtures {
     val species = RealSpeciesPack.parameters
     val planner = MealPlanner(species)
     val today = LocalDate(2026, 12, 9)
-    val audrey = TankFeeding(FeedingMode.Satiety, satietyTimes = species.meals.defaultPreset.times)
+    val audrey = TankFeeding(FeedingMode.Satiety, species.meals.defaultPreset.times)
     val calculated = TankFeeding(FeedingMode.Calculated)
     val yesterdayAtSatiety = listOf(7 to 2_070L, 11 to 1_980L, 15 to 2_160L, 19 to 1_890L)
 
@@ -36,7 +38,7 @@ internal object MealFixtures {
             LocalTime(hour, 0),
             // Le rang au plan d'Audrey, même quand les autres repas du jour n'ont pas été saisis.
             MealSlot(yesterdayAtSatiety.indexOfFirst { it.first == hour } + 1, yesterdayAtSatiety.size),
-            grams,
+            FeedQuantity.Grams(grams),
             FeedingMode.Satiety,
             appetite = if (hour == refusedAtHour) Appetite.Refused else null,
         )
@@ -47,8 +49,26 @@ internal object MealFixtures {
         vararg appetites: Appetite?,
         pace: FeedingPace = FeedingPace.Normal,
     ) = appetites.mapIndexed { index, appetite ->
-        FedMeal(day(index - appetites.size), LocalTime(8, 0), MealSlot(1, 2), 2_093, FeedingMode.Calculated, pace, appetite)
+        FedMeal(
+            day(index - appetites.size),
+            LocalTime(8, 0),
+            MealSlot(1, 2),
+            FeedQuantity.Grams(2_093),
+            FeedingMode.Calculated,
+            pace,
+            appetite,
+        )
     }
 
-    fun MealPlan.grams() = meals.map { it.grams }
+    /** Un repas du plan dont tout est connu, en grammes. */
+    fun planned(
+        time: LocalTime,
+        grams: Long,
+        referenceG: Long,
+        basis: MealBasis,
+    ) = PlannedMeal(time, Reading.Known(FeedQuantity.Grams(grams)), Reading.Known(referenceG), basis)
+
+    fun PlannedMeal.grams() = (quantity.valueOrNull as FeedQuantity.Grams).grams
+
+    fun MealPlan.grams() = meals.map { it.grams() }
 }

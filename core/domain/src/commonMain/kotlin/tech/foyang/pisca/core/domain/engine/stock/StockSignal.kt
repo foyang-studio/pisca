@@ -7,4 +7,7 @@ public enum class StockSignal {
      * était trop basse. La carte « compte ton bac » s'en sert (PRD §4).
      */
     CountAdvised,
+
+    /** La fourchette déclarée n'a aucune valeur commune avec l'estimation d'avant : signalé, jamais refusé. */
+    DeclarationContradicts,
 }

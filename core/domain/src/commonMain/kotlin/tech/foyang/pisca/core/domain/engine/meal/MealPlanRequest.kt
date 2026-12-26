@@ -3,7 +3,8 @@ package tech.foyang.pisca.core.domain.engine.meal
 import kotlinx.datetime.LocalDate
 
 /**
- * Ce qu'il faut pour le plan de repas d'un bac le [date] : l'effectif et le poids estimés, l'eau relevée ce jour
+ * Ce qu'il faut pour le plan de repas d'un bac le [date] : l'effectif et le poids estimés (`null` s'ils
+ * sont inconnus, CA-10.6), l'eau relevée ce jour
  * (`null` sans relevé), la température par défaut de la ferme si elle en a une, les réglages du bac, les repas déjà
  * donnés au lot, et les pêches prévues.
  *
@@ -12,8 +13,8 @@ import kotlinx.datetime.LocalDate
  */
 public data class MealPlanRequest(
     val date: LocalDate,
-    val fishCount: Long,
-    val weightG: Double,
+    val fishCount: Long?,
+    val weightG: Double?,
     val feeding: TankFeeding,
     val measuredWaterTempC: Double? = null,
     val farmWaterTempC: Double? = null,
