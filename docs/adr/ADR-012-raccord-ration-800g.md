@@ -89,3 +89,7 @@ Les trois valeurs sont des HYPOTHÈSES, de confiance moyenne et modifiables. La 
 ### Non vérifié
 - La justesse biologique du raccord n'est pas prouvée. C'est une règle de continuité entre deux sources, pas une mesure.
 - L'ajustement de la table de terrain à la température est une extrapolation.
+
+## Complément du 2026-12-26 : table de terrain seule
+
+L'éleveur peut choisir la table de terrain à tous les poids (CA-29.1, ENF-8.4). Elle garde alors l'ajustement de température de cet ADR, y compris sous 550 g. Le raccord FAO et terrain reste la proposition par défaut. Décision de la coordination, à revoir par le fondateur.
