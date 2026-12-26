@@ -35,6 +35,7 @@ internal object MealParametersReader {
                 },
             defaultPresetId = fields.string("meals.satietySchedulePresets.default"),
             habitLookbackDays = fields.packValue("meals.habitLookbackDays", 1) { fields.int("meals.habitLookbackDays.value") },
+            minIntervalMinutes = fields.packValue("meals.minIntervalMinutes", 1) { fields.int("meals.minIntervalMinutes.value") },
             adjustStepBoxes = fields.decimalValue("meals.satietyAdjustStepBoxes"),
             defaultWaterTempC = fields.doubleValue("water.defaultTempC"),
         )

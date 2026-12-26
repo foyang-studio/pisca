@@ -98,6 +98,10 @@ class DeclaredStockTest {
         check(123, 150, 170, emptySet(), known(range, seen(160, on = 100), sold(30, on = 150), on = 200))
 
     @Test
+    fun `des ventes au-dessus du bas déclaré mais pas des poissons comptés ne conseillent rien`() =
+        check(30, 35, 40, emptySet(), known(range, seen(190), sold(160)))
+
+    @Test
     fun `inconnu - sans comptage partiel, aucun minimum, et tout ce qui en dépend est inconnu`() {
         val reading = read(sold(30))
         assertEquals(StockReading.Unknown(null), reading)

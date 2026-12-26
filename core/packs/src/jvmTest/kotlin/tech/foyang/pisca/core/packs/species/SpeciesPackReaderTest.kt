@@ -34,7 +34,7 @@ class SpeciesPackReaderTest {
         runTest {
             val species = SpeciesPackReader.read(EmbeddedPacks.loader.load(EmbeddedPacks.SPECIES_CLARIAS))
             assertEquals("clarias-gariepinus", species.packId)
-            assertEquals("2.5.0", species.packVersion)
+            assertEquals("2.6.0", species.packVersion)
             with(species.ration) {
                 assertEquals(listOf(5.5, 17.5, 37.5, 75.0, 200.0, 550.0), faoTable.weightAnchorsG)
                 assertEquals(9, faoTable.pct.size)

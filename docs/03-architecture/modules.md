@@ -59,7 +59,7 @@ Le socle de versions est celui de l'ADR-001 ; il n'est pas répété ici, car le
 | `core:data` | `pisca.kmp.room` | les trois | Base Room 3, DAO, dépôts, outbox, projections, sauvegarde et restauration, export CSV, index de recherche (ADR-013), journal de plantage local, DataStore | Compose |
 | `core:platform` | `pisca.kmp.library` | les trois | Interfaces et `actual` : `ReceiptRenderer`, `ShareSheet`, `Notifier`, `FileStore`, `Haptics` (ADR-008) ; `SystemClocks`, seule lecture des horloges du système (R7, depuis M1d) | Logique métier |
 | `core:testing` | `pisca.kmp.library` | les trois | `FixedClock`, fabriques d'événements, bases en mémoire, lecteurs des golden tests | Code de production |
-| `server` (M6) | `pisca.jvm.server` | JVM | Ktor, PostgreSQL, synchronisation (ADR-009), vérification des QR de reçu | — |
+| `server` (M6) | `pisca.jvm.server` | JVM | PostgreSQL chez Supabase ; code serveur (Ktor ou autre) à trancher en M6, ADR-009 §2 bis, synchronisation (ADR-009), vérification des QR de reçu | — |
 
 **Les features suivent les destinations de la navigation retenue en phase 2** (direction A, `docs/02-design/directions/critique.md` §3) :
 - quatre destinations : Aujourd'hui, Bacs, Ventes, Argent ;
