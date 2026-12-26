@@ -23,11 +23,11 @@ echec() { echo "::error::$1"; echo "ÉCHEC : $1" >&2; exit 1; }
 
 [ -f "$apk" ] || echec "APK absent : $apk"
 certificats=$("$apksigner" verify --verbose --print-certs "$apk") || echec "apksigner verify refuse $apk"
-# Selon la version d'apksigner, un signataire s'écrit « Signer #1 » ou « Signer (minSdkVersion=…) » : on compte
+# Selon la version d'apksigner, un signataire s'écrit « Signer #1 », « V2 Signer » ou « Signer (minSdkVersion=…) » : on compte
 # les certificats distincts, pas les lignes.
 certificats=$(tr -d '\r' <<<"$certificats")
-empreintes=$(grep -E '^Signer.* certificate SHA-256 digest: ' <<<"$certificats" | awk '{print $NF}' | tr 'A-F' 'a-f' | sort -u || true)
-noms=$(grep -E '^Signer.* certificate DN: ' <<<"$certificats" | sed 's/^Signer.* certificate DN: //' | sort -u || true)
+empreintes=$(grep -E 'Signer.* certificate SHA-256 digest: ' <<<"$certificats" | awk '{print $NF}' | tr 'A-F' 'a-f' | sort -u || true)
+noms=$(grep -E 'Signer.* certificate DN: ' <<<"$certificats" | sed 's/^.* certificate DN: //' | sort -u || true)
 if [ "$(grep -c . <<<"$empreintes")" != 1 ] || [ "$(grep -c . <<<"$noms")" != 1 ]; then
   echo "$certificats" >&2
   echec "un seul certificat signataire attendu, trouvés : $(grep -c . <<<"$empreintes")"
