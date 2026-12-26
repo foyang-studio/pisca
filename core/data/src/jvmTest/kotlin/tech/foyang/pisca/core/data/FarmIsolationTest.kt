@@ -13,6 +13,7 @@ import tech.foyang.pisca.core.domain.husbandry.EntryKind
 import tech.foyang.pisca.core.domain.husbandry.HusbandryEntry
 import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
 import tech.foyang.pisca.core.domain.husbandry.WeighingSample
+import tech.foyang.pisca.core.domain.tank.FeedingChoices
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.Farm
@@ -22,6 +23,7 @@ import tech.foyang.pisca.core.model.RecordSource
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
+import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -139,6 +141,7 @@ class FarmIsolationTest {
         farm: Farm,
         tank: Tank,
     ): Batch {
+        base.feeding.save(farm.id, tank.id, FeedingMode.OwnPercent, FeedingChoices(ownPct = 3.0))
         val batch = base.batches.start(farm.id, BatchDraft(tank.id, HusbandryFixture.STOCKED_ON, 300))
         val unit =
             base.units
@@ -214,6 +217,13 @@ class FarmIsolationTest {
                     .map { it.farmId },
             )
 
+            val tanks = base.db.tankDao()
+            assertEquals(a, tanks.feeding(a, f.tankA.id.value)?.farmId)
+            assertNull(tanks.feeding(a, f.tankB.id.value))
+            HusbandryFixture.assertRefused(HusbandryRefusal.UnknownTank) {
+                base.feeding.save(f.a.id, f.tankB.id, FeedingMode.Satiety, FeedingChoices())
+            }
+
             HusbandryFixture.assertRefused(HusbandryRefusal.UnknownTank) {
                 base.batches.start(f.a.id, BatchDraft(f.tankB.id, HusbandryFixture.STOCKED_ON))
             }
@@ -239,7 +249,8 @@ class FarmIsolationTest {
             val totalsB = base.batches.totals(f.b.id, batchB.id)
             base.purge.purge(f.a.id)
             // La table entière est comptée : une ligne oubliée de la ferme A se verrait.
-            val tables = EntryKind.entries.map { it.code } + listOf("unit_weight_event", "batch", "batch_totals", "feeding_unit")
+            val tables =
+                EntryKind.entries.map { it.code } + listOf("unit_weight_event", "batch", "batch_totals", "feeding_unit", "tank_feeding")
             assertEquals(tables.associateWith { 1L }, tables.associateWith { base.count(it) })
             assertEquals(List(10) { listOf(f.b.id.value) }, husbandryReads(f.b.id.value, batchB.id.value))
             assertEquals(totalsB, base.batches.totals(f.b.id, batchB.id))

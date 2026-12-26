@@ -3,6 +3,12 @@ package tech.foyang.pisca.core.data
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
+import java.io.File
+import kotlin.io.path.createTempDirectory
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -12,20 +18,20 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import tech.foyang.pisca.core.data.repository.RoomBatchRepository
 import tech.foyang.pisca.core.data.repository.RoomFarmRepository
+import tech.foyang.pisca.core.data.repository.RoomFeedingUnits
 import tech.foyang.pisca.core.data.repository.RoomTankRepository
 import tech.foyang.pisca.core.data.write.LocalWriter
 import tech.foyang.pisca.core.domain.husbandry.BatchDraft
+import tech.foyang.pisca.core.domain.husbandry.FeedingUnit
+import tech.foyang.pisca.core.model.FarmId
+import tech.foyang.pisca.core.model.PiscaId
+import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.testing.FixedClock
-import java.io.File
-import kotlin.io.path.createTempDirectory
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 /**
- * Une base de M1, créée par le schéma versionné `1.json` et remplie, s'ouvre au schéma courant : rien n'est perdu, et Room
- * valide lui-même les tables obtenues à l'ouverture (`tests.md` §2.5). L'artefact de test de migration de Room n'est pas
- * une dépendance du projet : l'ouverture réelle fait le même contrôle.
+ * Le schéma 1 est figé : des téléphones portent une vraie ferme. `core/testing/fixtures/base-schema-1.sql` est une base
+ * écrite par le code de M1, vidée en SQL ; ne la régénère pas. Elle s'ouvre ici comme sur un poste : rien n'est perdu, et
+ * Room valide lui-même les tables obtenues. `SchemaOneMigrationTest` fait de même par l'ouverture d'Android.
  */
 class MigrationTest {
     private val directory: File = createTempDirectory("pisca-migration").toFile()
@@ -57,36 +63,71 @@ class MigrationTest {
         execSQL("PRAGMA user_version = ${schema.getValue("version").jsonPrimitive.content}")
     }
 
+    private fun script(): List<String> {
+        val path = "core/testing/fixtures/base-schema-1.sql"
+        return (File("../../$path").takeIf { it.exists() } ?: File(path)).readLines().filter { it.isNotBlank() }
+    }
+
     @Test
-    fun `une base de M1 passe au schéma courant sans rien perdre, et accepte un lot`() =
+    fun `une vraie ferme de M1 migre sans rien perdre, et accepte un lot`() =
         runTest {
-            val farmId = "0194527e-6c80-7000-8000-000000000001"
-            val tankId = "0194527e-6c80-7000-8000-000000000002"
             val connection = BundledSQLiteDriver().open(File(directory, PISCA_DATABASE_FILE).path)
-            connection.createAt(schema(1))
-            connection.execSQL(
-                "INSERT INTO farm VALUES ('$farmId', 'Audrey Aqua Fish', 'CM', 'Africa/Douala', 'clarias', 1, 180, 1, 1, 'd', 'saisie', NULL, NULL)",
-            )
-            connection.execSQL(
-                "INSERT INTO tank (id, farmId, name, type, shape, volumeLiters, feedingMode, recordedAt, seq, deviceId, source) " +
-                    "VALUES ('$tankId', '$farmId', 'Bac 1', 'tarp', 'known', 4000, 'satiety', 1, 2, 'd', 'saisie')",
-            )
-            connection.execSQL("INSERT INTO local_sequence VALUES ('history', 2)")
-            connection.execSQL("INSERT INTO installation VALUES (1, 'd', '$farmId')")
+            script().forEach { connection.execSQL(it) }
             connection.close()
 
             val db = piscaDatabase(directory.path, Dispatchers.IO)
             try {
                 val writer = LocalWriter(db, FixedClock())
                 val farm = RoomFarmRepository(db, writer).farms().single()
-                assertEquals(listOf(farmId, "Audrey Aqua Fish", 180), listOf(farm.id.value, farm.name, farm.measuringBoxGrams))
-                val tank = RoomTankRepository(db, writer).tanks(farm.id).single()
-                assertEquals(tankId, tank.id.value)
+                assertEquals("Audrey Aqua Fish" to 180, farm.name to farm.measuringBoxGrams)
+                assertEquals(farm.id.value, db.deviceDao().installation()?.activeFarmId)
+                val tanks = RoomTankRepository(db, writer).tanks(farm.id)
+                assertEquals(listOf(TankShape.Known(1_000), TankShape.Round(80, 100)), tanks.map { it.shape })
+                assertEquals(listOf("Bac 1" to 1_000L, "Bac 2" to 503L), tanks.map { it.name to it.volumeLiters })
+                // Ce qui attend le serveur l'attend toujours, au caractère près.
+                val lines = db.outboxDao().forScope("farm:${farm.id.value}")
+                assertEquals(listOf("farm", "tank", "tank"), lines.map { it.entityType })
+                assertEquals(listOf(farm.id.value) + tanks.map { it.id.value }, lines.map { it.entityId })
+                assertTrue(lines.all { line -> script().any { "'${line.opId}'" in it && "'${line.payload}'" in it } })
+
                 val batches = RoomBatchRepository(db, writer)
-                val batch = batches.start(farm.id, BatchDraft(tank.id, HusbandryFixture.STOCKED_ON, 300))
+                val batch = batches.start(farm.id, BatchDraft(tanks.first().id, HusbandryFixture.STOCKED_ON, 300))
                 assertEquals(listOf(batch), batches.batches(farm.id))
-                // Le compteur de l'appareil continue après la migration.
-                assertEquals(3, db.deviceDao().sequence("history"))
+                // La boîte de l'accueil, enregistrée avant les unités, devient une unité avec son poids, une seule fois.
+                val units = RoomFeedingUnits(db, writer)
+                assertEquals(listOf(true to null), units.units(farm.id).map { it.measuringBox to it.name })
+                assertEquals(units.units(farm.id).map { it.id.value to 180L }, units.weights(farm.id).map { it.unitId to it.fullG })
+                // Le compteur de l'appareil continue après la migration : ferme, deux bacs, le lot, la boîte et son poids.
+                assertEquals(6, db.deviceDao().sequence("history"))
+            } finally {
+                db.close()
+            }
+        }
+
+    @Test
+    fun `une base de la version 2 garde ses unités, leurs poids et ses repas`() =
+        runTest {
+            val connection = BundledSQLiteDriver().open(File(directory, PISCA_DATABASE_FILE).path)
+            connection.createAt(schema(2))
+            val farmId = "0194527e-6c80-7000-8000-000000000001"
+            val unitId = "0194527e-6c80-7000-8000-000000000003"
+            connection.execSQL(
+                "INSERT INTO farm VALUES ('$farmId', NULL, 'CM', 'Africa/Douala', 'clarias', 1, NULL, 1, 1, 'd', 'saisie', NULL, NULL)",
+            )
+            connection.execSQL("INSERT INTO feeding_unit VALUES ('$unitId', '$farmId', 'bol', 1, 2, 'd', 'saisie', NULL, NULL)")
+            connection.execSQL(
+                "INSERT INTO unit_weight_event (id, farmId, unitId, fullG, effectiveFrom, appliesToPast, " +
+                    "occurredAt, zoneId, recordedAt, seq, deviceId, source) " +
+                    "VALUES ('w', '$farmId', '$unitId', 150, '2027-01-11T06:00', 0, 1, 'Africa/Douala', 1, 3, 'd', 'saisie')",
+            )
+            connection.close()
+
+            val db = piscaDatabase(directory.path, Dispatchers.IO)
+            try {
+                val units = RoomFeedingUnits(db, LocalWriter(db, FixedClock()))
+                val farm = FarmId.of(farmId)
+                assertEquals(listOf(FeedingUnit(PiscaId.of(unitId), "bol")), units.units(farm))
+                assertEquals(listOf(150L), units.weights(farm).map { it.fullG })
             } finally {
                 db.close()
             }

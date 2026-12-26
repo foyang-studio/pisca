@@ -92,7 +92,7 @@ class WelcomeChainTest {
 
             // 5. L'outbox porte la ferme puis le bac entier : c'est ce que le serveur recevra (M6).
             val outbox = base.db.outboxDao().forScope("farm:${todayFarm.value}")
-            assertEquals(listOf("farm", "tank"), outbox.map { it.entityType })
+            assertEquals(listOf("farm", "feeding_unit", "unit_weight_event", "tank"), outbox.map { it.entityType })
             val sent = Json.parseToJsonElement(outbox.last().payload).jsonObject
             assertEquals(
                 listOf("tarp", "rectangular", "200", "200", "100", "4000", "calculated"),

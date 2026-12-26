@@ -46,6 +46,9 @@ public class RoomFarmCorrection(
         if (after == before) return
         farmWrites.update(after)
         farmOutbox(after)
+        val grams = after.measuringBoxGrams
+        if (grams == before.measuringBoxGrams) return
+        if (grams == null) retireMeasuringBox(farmId) else weighMeasuringBox(farmId, grams)
     }
 
     private suspend fun WriteScope.correctTanks(
@@ -56,6 +59,11 @@ public class RoomFarmCorrection(
         val before = db.tankDao().tanks(farmId.value).associateBy { it.id }
         val kept = drafts.mapNotNull { it.id?.value }.toSet()
         require(before.keys.containsAll(kept)) { "Bac inconnu dans cette ferme : ${kept - before.keys}" }
+        // Une méthode ne s'active que réglée : sans son pourcentage ou ses quantités, le plan de repas ne se lirait plus.
+        drafts.forEach { draft ->
+            val tankId = draft.id?.value ?: return@forEach
+            if (!db.feedingChoices(farmId, tankId).fits(draft.feedingMode)) refuse(HusbandryRefusal.IncompleteFeeding)
+        }
         val changed = drafts.mapNotNull { draft -> draft.id?.let { corrected(before.getValue(it.value), draft) } }
         // ADR-006 §1 : un bac ne s'efface que si rien n'y renvoie.
         val occupied =

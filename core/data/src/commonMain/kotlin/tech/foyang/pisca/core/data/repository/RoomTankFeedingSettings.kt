@@ -1,0 +1,148 @@
+package tech.foyang.pisca.core.data.repository
+
+import kotlinx.datetime.LocalTime
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
+import kotlinx.serialization.json.put
+import tech.foyang.pisca.core.data.PiscaDatabase
+import tech.foyang.pisca.core.data.entity.TankFeedingEntity
+import tech.foyang.pisca.core.data.write.LocalWriter
+import tech.foyang.pisca.core.data.write.OutboxKind
+import tech.foyang.pisca.core.data.write.OutboxScope
+import tech.foyang.pisca.core.data.write.WriteScope
+import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
+import tech.foyang.pisca.core.domain.engine.meal.OverReferenceSettings
+import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
+import tech.foyang.pisca.core.domain.tank.FeedingChoices
+import tech.foyang.pisca.core.domain.tank.TankFeedingSettings
+import tech.foyang.pisca.core.model.ExactDecimal
+import tech.foyang.pisca.core.model.FarmId
+import tech.foyang.pisca.core.model.TankId
+import tech.foyang.pisca.core.model.species.FeedingMode
+
+public class RoomTankFeedingSettings(
+    private val db: PiscaDatabase,
+    private val writer: LocalWriter,
+) : TankFeedingSettings {
+    override suspend fun choices(
+        farmId: FarmId,
+        tankId: TankId,
+    ): FeedingChoices = db.feedingChoices(farmId, tankId.value)
+
+    override suspend fun save(
+        farmId: FarmId,
+        tankId: TankId,
+        mode: FeedingMode,
+        choices: FeedingChoices,
+    ) {
+        writer.write {
+            val tank = db.tankDao().tanks(farmId.value).find { it.id == tankId.value } ?: refuse(HusbandryRefusal.UnknownTank)
+            if (!choices.fits(mode)) refuse(HusbandryRefusal.IncompleteFeeding)
+            val units = db.batchDao().units(farmId.value).map { it.id }
+            val cited = choices.ownQuantities.filterIsInstance<FeedQuantity.Units>().map { it.unitId }
+            if (!units.containsAll(cited)) refuse(HusbandryRefusal.UnknownUnit)
+            if (choices != db.feedingChoices(farmId, tank.id)) saveChoices(farmId, tank.id, choices)
+            if (tank.feedingMode != mode.packId) {
+                val changed = tank.copy(feedingMode = mode.packId)
+                tankWrites.update(changed)
+                tankOutbox(changed)
+            }
+        }
+    }
+}
+
+private const val FEEDING_ENTITY = "tank_feeding"
+private const val FEEDING_PAYLOAD_VERSION = 1
+private const val GRAMS = "g"
+private const val HALF_UNITS = "halfUnits"
+private const val UNIT = "unitId"
+
+internal suspend fun PiscaDatabase.feedingChoices(
+    farmId: FarmId,
+    tankId: String,
+): FeedingChoices = tankDao().feeding(farmId.value, tankId)?.toChoices() ?: FeedingChoices()
+
+private suspend fun WriteScope.saveChoices(
+    farmId: FarmId,
+    tankId: String,
+    choices: FeedingChoices,
+) {
+    val stamp = stamp()
+    val times = JsonArray(choices.times.map { JsonPrimitive(it.toString()) })
+    val quantities = JsonArray(choices.ownQuantities.map { it.toJson() })
+    val entity =
+        TankFeedingEntity(
+            tankId = tankId,
+            farmId = farmId.value,
+            times = times.toString(),
+            pace = choices.pace.code,
+            rationTable = choices.table.code,
+            ownPct = choices.ownPct,
+            ownQuantities = quantities.toString(),
+            overReferenceEnabled = choices.overReference.enabled,
+            overReferencePct = choices.overReference.overReferencePct?.toString(),
+            overReferenceDays = choices.overReference.consecutiveDays,
+            recordedAt = stamp.recordedAt,
+            seq = stamp.seq,
+            deviceId = stamp.deviceId,
+            source = stamp.source.code,
+            importBatchId = null,
+            deletedAt = null,
+        )
+    tankWrites.save(entity)
+    val payload =
+        buildJsonObject {
+            put("v", FEEDING_PAYLOAD_VERSION)
+            put("farmId", entity.farmId)
+            put("times", times)
+            put("pace", entity.pace)
+            put("rationTable", entity.rationTable)
+            put("ownPct", entity.ownPct)
+            put("ownQuantities", quantities)
+            put("overReferenceEnabled", entity.overReferenceEnabled)
+            put("overReferencePct", entity.overReferencePct)
+            put("overReferenceDays", entity.overReferenceDays)
+            put("seq", entity.seq)
+        }
+    outbox(OutboxScope.Farm(farmId), FEEDING_ENTITY, tankId, OutboxKind.UpsertEntity, payload)
+}
+
+private fun TankFeedingEntity.toChoices(): FeedingChoices =
+    FeedingChoices(
+        times = Json.parseToJsonElement(times).jsonArray.map { LocalTime.parse(it.jsonPrimitive.content) },
+        pace = paceOf(pace),
+        table = rationTableOf(rationTable),
+        ownPct = ownPct,
+        ownQuantities = Json.parseToJsonElement(ownQuantities).jsonArray.map { it.jsonObject.toQuantity() },
+        overReference =
+            OverReferenceSettings(
+                enabled = overReferenceEnabled,
+                overReferencePct = overReferencePct?.let { checkNotNull(ExactDecimal.parse(it)) },
+                consecutiveDays = overReferenceDays,
+            ),
+    )
+
+private fun FeedQuantity.toJson(): JsonObject =
+    buildJsonObject {
+        when (val quantity = this@toJson) {
+            is FeedQuantity.Grams -> {
+                put(GRAMS, quantity.grams)
+            }
+
+            is FeedQuantity.Units -> {
+                put(HALF_UNITS, quantity.halfUnits)
+                put(UNIT, quantity.unitId)
+            }
+        }
+    }
+
+private fun JsonObject.toQuantity(): FeedQuantity =
+    get(GRAMS)?.let { FeedQuantity.Grams(it.jsonPrimitive.long) }
+        ?: FeedQuantity.Units(getValue(HALF_UNITS).jsonPrimitive.long, getValue(UNIT).jsonPrimitive.content)

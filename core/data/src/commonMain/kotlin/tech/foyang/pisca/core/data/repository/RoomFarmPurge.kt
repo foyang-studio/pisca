@@ -22,6 +22,7 @@ public class RoomFarmPurge(
             purge.batchTotals(farmId.value)
             purge.batches(farmId.value)
             purge.feedingUnits(farmId.value)
+            purge.tankFeedings(farmId.value)
             purge.tanks(farmId.value)
             purge.links(farmId.value)
             purge.orphanParties()
