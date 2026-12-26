@@ -79,4 +79,16 @@ public object PiscaComponentTokens {
         public const val DISABLED_OPACITY: Float = 0.38f
         public const val WALLPAPER_SHARE: Float = 0.28f
     }
+
+    public object GrowthChart {
+        public val height: Dp = 240.dp
+        public val point: Dp = 8.dp
+        public val flaggedPoint: Dp = 12.dp
+        public val flaggedRing: Dp = 3.dp
+        public val guide: Dp = 1.dp
+        public const val BAND_OPACITY: Float = 0.45f
+        public const val AXIS_LABELS: Int = 5
+        public const val AXIS_LABELS_LARGE: Int = 3
+        public const val SPARSE_LABELS_FROM_SCALE: Float = 1.5f
+    }
 }

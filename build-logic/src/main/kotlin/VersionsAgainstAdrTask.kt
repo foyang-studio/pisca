@@ -79,6 +79,7 @@ abstract class VersionsAgainstAdrTask : DefaultTask() {
             "konsist" to "Konsist",
             "activity-compose" to "Activity Compose",
             "junit4" to "JUnit 4",
+            "vico" to "Graphiques",
         )
     }
 }

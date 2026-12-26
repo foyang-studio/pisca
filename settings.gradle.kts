@@ -46,6 +46,7 @@ include(
     ":core:designsystem",
     ":core:testing",
     ":core:ui",
+    ":core:charts",
     ":feature:today",
     ":composeApp",
     ":androidApp",

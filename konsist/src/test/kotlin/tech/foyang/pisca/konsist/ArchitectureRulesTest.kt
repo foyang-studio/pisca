@@ -37,6 +37,15 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `Vico n'est importé que dans core charts`() {
+        // ADR-001 : la bibliothèque de graphiques reste derrière core:charts, qui la remplacerait seul. Un écran
+        // passe par GrowthChart et ses semblables, jamais par Vico.
+        production.files
+            .filterNot { it.packagee?.name?.startsWith("tech.foyang.pisca.core.charts") == true }
+            .assertFalse { file -> file.imports.any { it.name.startsWith("com.patrykandpatrick.vico") } }
+    }
+
+    @Test
     fun `R1 - jamais de Double ni de Float pour un montant`() {
         val money = Regex("(?i).*(money|price|amount|cost|montant|prix).*")
         production.classes().properties().withNameMatching(money)

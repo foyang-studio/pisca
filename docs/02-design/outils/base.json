@@ -111,6 +111,7 @@
     "floatingToolbar": {"height": 64, "shape": "full", "offsetBottom": 16, "itemSize": 48},
     "dayRibbon": {"height": 108, "event": 32, "lanes": 2, "laneGapMinutes": 70, "nowMarker": 2},
     "tankTwin": {"shape": "extraLarge", "aspect": 1.6},
-    "paletteSwatch": {"size": 52, "ring": 3, "shape": "full", "selectedShape": "large", "check": 28, "minHeight": 96, "disabledOpacity": 0.38, "wallpaperShare": 0.28}
+    "paletteSwatch": {"size": 52, "ring": 3, "shape": "full", "selectedShape": "large", "check": 28, "minHeight": 96, "disabledOpacity": 0.38, "wallpaperShare": 0.28},
+    "growthChart": {"height": 240, "point": 8, "flaggedPoint": 12, "flaggedRing": 3, "guide": 1, "bandOpacity": 0.45, "axisLabels": 5, "axisLabelsLarge": 3, "sparseLabelsFromScale": 1.5}
   }
 }
