@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paramètres (E1) : ses rubriques, puis la rubrique Ferme (CA-01.1, ENF-8.4). -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_farm_detail">Nom, pays, espèce, cycle, bacs et boîte de mesure.</string>
+    <string name="settings_appearance_detail">Thème, couleurs, police et taille du texte.</string>
+    <string name="farm_title">Ferme</string>
+    <string name="farm_missing">Décris d’abord ta ferme à l’accueil : tu pourras ensuite tout corriger ici.</string>
+    <string name="farm_name_help">Il s’affiche à l’ouverture de Pisca, et plus tard sur tes reçus.</string>
+    <string name="farm_save">Enregistrer</string>
+    <string name="farm_saved">C’est enregistré.</string>
+    <string name="farm_leave_title">Quitter sans enregistrer ?</string>
+    <string name="farm_leave_text">Tes corrections ne sont pas encore enregistrées.</string>
+    <string name="farm_leave_stay">Rester</string>
+    <string name="farm_leave_quit">Quitter</string>
+    <string name="farm_country_change_title">Passer de %1$s à %2$s ?</string>
+    <string name="farm_country_change_text">Voici ce que ce choix règle. Rien n’est enregistré avant que tu touches « Enregistrer ».</string>
+    <string name="farm_country_currency">Monnaie</string>
+    <string name="farm_country_language">Langue</string>
+    <string name="farm_country_tax">Fiscalité</string>
+    <string name="farm_country_time">Heure</string>
+    <string name="farm_country_becomes">%1$s devient %2$s</string>
+    <string name="farm_country_same">%1$s, sans changement</string>
+    <string name="farm_country_confirm">Changer de pays</string>
+    <string name="farm_country_cancel">Garder %1$s</string>
+    <string name="farm_language_fr">français</string>
+    <string name="farm_language_en">anglais</string>
+</resources>

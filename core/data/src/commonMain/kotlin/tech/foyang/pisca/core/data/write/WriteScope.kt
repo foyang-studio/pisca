@@ -46,6 +46,9 @@ public class WriteScope internal constructor(
         db.deviceDao().activate(farmId.value)
     }
 
+    /** L'instant de cette écriture, en millisecondes UTC : la date d'un effacement logique. */
+    public val writtenAt: Long get() = now.toEpochMilliseconds()
+
     /** Colonnes communes ; `seq` est incrémenté dans la transaction et ne recule jamais. */
     public suspend fun stamp(source: RecordSource = RecordSource.Entry): Stamp =
         Stamp(recordedAt = now.toEpochMilliseconds(), seq = next(HISTORY), deviceId = deviceId, source = source)

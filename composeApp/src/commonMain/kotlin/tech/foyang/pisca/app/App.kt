@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,7 +25,9 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
 import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
 import tech.foyang.pisca.core.domain.FarmClock
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
+import tech.foyang.pisca.core.domain.farm.CorrectFarm
 import tech.foyang.pisca.core.domain.farm.FarmRepository
+import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
@@ -43,9 +46,12 @@ import tech.foyang.pisca.feature.help.screen.HelpArticleScreen
 import tech.foyang.pisca.feature.help.screen.HelpScreen
 import tech.foyang.pisca.feature.help.search.SearchScreen
 import tech.foyang.pisca.feature.help.search.SearchViewModel
+import tech.foyang.pisca.feature.settings.SettingsScreen
 import tech.foyang.pisca.feature.settings.appearance.AppearanceScreen
 import tech.foyang.pisca.feature.settings.appearance.AppearanceViewModel
 import tech.foyang.pisca.feature.settings.appearance.toUiState
+import tech.foyang.pisca.feature.settings.farm.FarmSettingsScreen
+import tech.foyang.pisca.feature.settings.farm.FarmSettingsViewModel
 import tech.foyang.pisca.feature.settings.welcome.WelcomeScreen
 import tech.foyang.pisca.feature.settings.welcome.WelcomeViewModel
 import tech.foyang.pisca.feature.today.TodayScreen
@@ -145,7 +151,14 @@ private fun Screen(
             val activeFarm = koinInject<ActiveFarm>()
             val farms = koinInject<FarmRepository>()
             val tanks = koinInject<TankRepository>()
-            TodayScreen(viewModel { TodayViewModel(activeFarm, farms, tanks) }, onSearch = search, onHelp = help)
+            TodayScreen(
+                viewModel {
+                    TodayViewModel(activeFarm, farms, tanks)
+                },
+                onSearch = search,
+                onHelp = help,
+                onSettings = { stack.open(Route.Settings) },
+            )
         }
 
         Route.Welcome -> {
@@ -153,6 +166,18 @@ private fun Screen(
             val complete = koinInject<CompleteWelcome>()
             val viewModel = viewModel { WelcomeViewModel(catalog, complete, onSaveFailure = { crashRecorder?.record(it) }) }
             WelcomeScreen(viewModel, onSearch = search, onHelp = help)
+        }
+
+        Route.Settings -> {
+            SettingsScreen(onOpen = stack::open, onBack = stack::back, onSearch = search, onHelp = help)
+        }
+
+        is Route.FarmSettings -> {
+            val catalog = koinInject<WelcomeCatalog>()
+            val read = koinInject<ReadFarmDraft>()
+            val correct = koinInject<CorrectFarm>()
+            val viewModel = viewModel { FarmSettingsViewModel(catalog, read, correct, onSaveFailure = { crashRecorder?.record(it) }) }
+            FarmSettingsScreen(viewModel, route.highlight, remember(stack) { StackFarmNavigation(stack, search, help) })
         }
 
         is Route.Appearance -> {

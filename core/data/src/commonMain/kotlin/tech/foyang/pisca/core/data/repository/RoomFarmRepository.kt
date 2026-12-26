@@ -1,5 +1,7 @@
 package tech.foyang.pisca.core.data.repository
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import tech.foyang.pisca.core.data.PiscaDatabase
@@ -25,6 +27,8 @@ public class RoomFarmRepository(
 
     override suspend fun farm(farmId: FarmId): Farm? = db.farmDao().farm(farmId.value)?.toFarm()
 
+    override fun observe(farmId: FarmId): Flow<Farm?> = db.farmDao().observeFarm(farmId.value).map { it?.toFarm() }
+
     override suspend fun farms(): List<Farm> = db.farmDao().farms().map { it.toFarm() }
 
     private fun FarmEntity.toFarm(): Farm = Farm(FarmId.of(farmId), name, countryCode, timeZone, speciesId, cycleStarted, measuringBoxGrams)
@@ -40,7 +44,7 @@ private const val FARM_PAYLOAD_VERSION = 1
 internal suspend fun WriteScope.insertFarm(farm: Farm): Farm {
     require(farm.name == FarmRules.name(farm.name) && FarmRules.nameFits(farm.name)) { "Nom de ferme non nettoyé ou trop long" }
     val stamp = stamp()
-    farmWrites.insert(
+    val entity =
         FarmEntity(
             farmId = farm.id.value,
             name = farm.name,
@@ -55,25 +59,30 @@ internal suspend fun WriteScope.insertFarm(farm: Farm): Farm {
             source = stamp.source.code,
             importBatchId = null,
             deletedAt = null,
-        ),
-    )
+        )
+    farmWrites.insert(entity)
+    farmOutbox(entity)
+    return farm
+}
+
+/** La ferme telle qu'elle est dans la base, pour le serveur : à la création comme à la correction. */
+internal suspend fun WriteScope.farmOutbox(farm: FarmEntity) {
     outbox(
-        scope = OutboxScope.Farm(farm.id),
+        scope = OutboxScope.Farm(FarmId.of(farm.farmId)),
         entityType = FARM_ENTITY,
-        entityId = farm.id.value,
+        entityId = farm.farmId,
         kind = OutboxKind.UpsertEntity,
         payload =
             buildJsonObject {
                 put("v", FARM_PAYLOAD_VERSION)
-                put("farmId", farm.id.value)
+                put("farmId", farm.farmId)
                 put("name", farm.name)
                 put("countryCode", farm.countryCode)
                 put("timeZone", farm.timeZone)
                 put("speciesId", farm.speciesId)
                 put("cycleStarted", farm.cycleStarted)
                 put("measuringBoxGrams", farm.measuringBoxGrams)
-                put("seq", stamp.seq)
+                put("seq", farm.seq)
             },
     )
-    return farm
 }

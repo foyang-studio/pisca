@@ -55,6 +55,19 @@ class RouteStackTest {
     }
 
     @Test
+    fun `une saisie en attente retient le retour, jusqu'a ce qu'on la lache`() {
+        val stack = stack(Route.Today, Route.Settings, Route.FarmSettings())
+        var asked = 0
+        stack.holdBack = { asked++ }
+        stack.back()
+        assertRoutes(stack, Route.Today, Route.Settings, Route.FarmSettings())
+        assertEquals(1, asked)
+        stack.holdBack = null
+        stack.back()
+        assertRoutes(stack, Route.Today, Route.Settings)
+    }
+
+    @Test
     fun `la porte garde une pile restauree de meme racine, et repart sinon`() {
         val restored = stack(Route.Welcome, Route.Search)
         restored.resetTo(Route.Welcome)

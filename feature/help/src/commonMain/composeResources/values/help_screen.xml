@@ -12,4 +12,10 @@
     <string name="help_setting_palette">Couleurs</string>
     <string name="help_setting_type_pairing">Police</string>
     <string name="help_setting_text_size">Taille du texte</string>
+    <string name="help_setting_farm_name">Nom de la ferme</string>
+    <string name="help_setting_country">Pays</string>
+    <string name="help_setting_species">Espèce</string>
+    <string name="help_setting_cycle">Cycle déjà commencé</string>
+    <string name="help_setting_tanks">Bacs</string>
+    <string name="help_setting_measuring_box">Boîte de mesure</string>
 </resources>

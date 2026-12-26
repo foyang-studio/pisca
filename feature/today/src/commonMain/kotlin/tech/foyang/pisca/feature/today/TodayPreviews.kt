@@ -18,7 +18,7 @@ import tech.foyang.pisca.core.model.species.FeedingMode
 internal fun TodayPreview(
     @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
 ) {
-    ScreenPreviewFrame(mode) { TodayContent(previewState, onSearch = {}, onHelp = {}) }
+    ScreenPreviewFrame(mode) { TodayContent(previewState, onSearch = {}, onHelp = {}, onSettings = {}) }
 }
 
 private val previewFarm = FarmId.new()

@@ -10,4 +10,19 @@
     <string name="settings_search_type_pairing_keywords">police caractères écriture lettres font typeface</string>
     <string name="settings_search_text_size">Taille du texte</string>
     <string name="settings_search_text_size_keywords">taille texte grand texte petit lisible font size text size large</string>
+    <string name="settings_search_where_farm">Paramètres · Ferme</string>
+    <string name="settings_search_screen_text">Ferme et apparence</string>
+    <string name="settings_search_screen_keywords">paramètres réglages options settings</string>
+    <string name="settings_search_farm_name">Nom de la ferme</string>
+    <string name="settings_search_farm_name_keywords">nom ferme entreprise changer farm name</string>
+    <string name="settings_search_country">Pays</string>
+    <string name="settings_search_country_keywords">pays monnaie devise langue fiscalité country currency language tax</string>
+    <string name="settings_search_species">Espèce</string>
+    <string name="settings_search_species_keywords">espèce poisson silure clarias species fish catfish</string>
+    <string name="settings_search_cycle">Cycle déjà commencé</string>
+    <string name="settings_search_cycle_keywords">cycle commencé reprise cycle started</string>
+    <string name="settings_search_tanks">Bacs</string>
+    <string name="settings_search_tanks_keywords">bac bacs volume dimensions bâche étang repas satiété tank pond</string>
+    <string name="settings_search_measuring_box">Boîte de mesure</string>
+    <string name="settings_search_measuring_box_keywords">boîte mesure grammes ration box scoop</string>
 </resources>

@@ -9,6 +9,8 @@ public object RouteCodec {
         when (route) {
             Route.Today -> TODAY
             Route.Welcome -> WELCOME
+            Route.Settings -> SETTINGS
+            is Route.FarmSettings -> listOfNotNull(FARM_SETTINGS, route.highlight?.name).joinToString(SEPARATOR)
             is Route.Appearance -> listOfNotNull(APPEARANCE, route.highlight?.name).joinToString(SEPARATOR)
             Route.Search -> SEARCH
             Route.Help -> HELP
@@ -21,7 +23,9 @@ public object RouteCodec {
         return when (text.substringBefore(SEPARATOR)) {
             TODAY -> Route.Today
             WELCOME -> Route.Welcome
-            APPEARANCE -> Route.Appearance(SettingKey.entries.firstOrNull { it.name == argument })
+            SETTINGS -> Route.Settings
+            FARM_SETTINGS -> Route.FarmSettings(setting(argument))
+            APPEARANCE -> Route.Appearance(setting(argument))
             SEARCH -> Route.Search
             HELP -> Route.Help
             HELP_ARTICLE -> argument.takeIf { it.isNotEmpty() }?.let(Route::HelpArticle)
@@ -29,9 +33,13 @@ public object RouteCodec {
         }
     }
 
+    private fun setting(name: String): SettingKey? = SettingKey.entries.firstOrNull { it.name == name }
+
     private const val SEPARATOR = ":"
     private const val TODAY = "today"
     private const val WELCOME = "welcome"
+    private const val SETTINGS = "settings"
+    private const val FARM_SETTINGS = "farm-settings"
     private const val APPEARANCE = "appearance"
     private const val SEARCH = "search"
     private const val HELP = "help"
