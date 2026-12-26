@@ -1,0 +1,51 @@
+package tech.foyang.pisca.app
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import org.koin.core.module.Module
+import org.koin.dsl.bind
+import org.koin.dsl.module
+import tech.foyang.pisca.core.data.farm.RoomActiveFarm
+import tech.foyang.pisca.core.data.repository.RoomFarmRepository
+import tech.foyang.pisca.core.data.repository.RoomFarmSetup
+import tech.foyang.pisca.core.data.repository.RoomTankRepository
+import tech.foyang.pisca.core.data.settings.DataStoreAppearance
+import tech.foyang.pisca.core.data.write.LocalWriter
+import tech.foyang.pisca.core.domain.FarmClock
+import tech.foyang.pisca.core.domain.farm.ActiveFarm
+import tech.foyang.pisca.core.domain.farm.FarmRepository
+import tech.foyang.pisca.core.domain.farm.ReadFarmName
+import tech.foyang.pisca.core.domain.search.SearchContributor
+import tech.foyang.pisca.core.domain.settings.AppearanceStore
+import tech.foyang.pisca.core.domain.tank.TankRepository
+import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
+import tech.foyang.pisca.core.domain.welcome.FarmSetup
+import tech.foyang.pisca.core.domain.welcome.ResolveStart
+import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
+import tech.foyang.pisca.core.packs.PackWelcomeCatalog
+import tech.foyang.pisca.feature.help.HelpSearchContributor
+import tech.foyang.pisca.feature.settings.search.SettingsSearchContributor
+
+/**
+ * Le graphe de l'app : l'horloge (R7), la base et ses dépôts, les cas d'usage de l'accueil, l'apparence
+ * et les contributeurs de la recherche unique. Les ViewModels sont créés par les écrans, qui en
+ * tirent les dépendances d'ici.
+ */
+public fun appModule(storage: AppStorage): Module =
+    module {
+        single<FarmClock> { systemClock }
+        // Vit autant que l'app : la ferme active et l'apparence y sont lues en continu.
+        single<CoroutineScope> { CoroutineScope(SupervisorJob() + AppDispatchers.default) }
+        single { storage.database() }
+        single { LocalWriter(get(), get()) }
+        single { RoomActiveFarm(get(), get(), get()) } bind ActiveFarm::class
+        single<FarmRepository> { RoomFarmRepository(get(), get()) }
+        single<TankRepository> { RoomTankRepository(get(), get()) }
+        single<FarmSetup> { RoomFarmSetup(get()) }
+        single<WelcomeCatalog> { PackWelcomeCatalog() }
+        factory { CompleteWelcome(get()) }
+        single { ResolveStart(get(), get()) }
+        factory { ReadFarmName(get(), get()) }
+        single<AppearanceStore> { DataStoreAppearance.inDirectory(storage.directory, get(), get()) }
+        single<List<SearchContributor>> { listOf(HelpSearchContributor(), SettingsSearchContributor()) }
+    }

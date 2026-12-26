@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
             // Retirée sans animation de sortie : la première image Compose est la même.
             splashScreen.setOnExitAnimationListener { view -> view.remove() }
         }
-        setContent { App(platform = "Android", crashRecorder = (application as PiscaApplication).crashRecorder) }
+        val app = application as PiscaApplication
+        setContent { App(app.graph, app.crashRecorder) }
     }
 }

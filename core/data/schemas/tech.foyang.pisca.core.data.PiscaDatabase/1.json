@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "a2c9f5b7c6779bb79a10357c3ae4f351",
+    "identityHash": "cb864294216dd9b3953d8364c7e5a42b",
     "entities": [
       {
         "tableName": "farm",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`farmId` TEXT NOT NULL, `name` TEXT NOT NULL, `countryCode` TEXT NOT NULL, `timeZone` TEXT NOT NULL, `recordedAt` INTEGER NOT NULL, `seq` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `source` TEXT NOT NULL, `importBatchId` TEXT, `deletedAt` INTEGER, PRIMARY KEY(`farmId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`farmId` TEXT NOT NULL, `name` TEXT, `countryCode` TEXT NOT NULL, `timeZone` TEXT NOT NULL, `speciesId` TEXT, `cycleStarted` INTEGER, `measuringBoxGrams` INTEGER, `recordedAt` INTEGER NOT NULL, `seq` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `source` TEXT NOT NULL, `importBatchId` TEXT, `deletedAt` INTEGER, PRIMARY KEY(`farmId`))",
         "fields": [
           {
             "fieldPath": "farmId",
@@ -17,8 +17,7 @@
           {
             "fieldPath": "name",
             "columnName": "name",
-            "affinity": "TEXT",
-            "notNull": true
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "countryCode",
@@ -31,6 +30,21 @@
             "columnName": "timeZone",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "speciesId",
+            "columnName": "speciesId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "cycleStarted",
+            "columnName": "cycleStarted",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "measuringBoxGrams",
+            "columnName": "measuringBoxGrams",
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "recordedAt",
@@ -73,6 +87,138 @@
             "farmId"
           ]
         }
+      },
+      {
+        "tableName": "tank",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `farmId` TEXT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, `shape` TEXT NOT NULL, `lengthCm` INTEGER, `widthCm` INTEGER, `diameterCm` INTEGER, `waterDepthCm` INTEGER, `volumeLiters` INTEGER NOT NULL, `feedingMode` TEXT NOT NULL, `recordedAt` INTEGER NOT NULL, `seq` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `source` TEXT NOT NULL, `importBatchId` TEXT, `deletedAt` INTEGER, PRIMARY KEY(`id`), FOREIGN KEY(`farmId`) REFERENCES `farm`(`farmId`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "farmId",
+            "columnName": "farmId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "shape",
+            "columnName": "shape",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lengthCm",
+            "columnName": "lengthCm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "widthCm",
+            "columnName": "widthCm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "diameterCm",
+            "columnName": "diameterCm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "waterDepthCm",
+            "columnName": "waterDepthCm",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "volumeLiters",
+            "columnName": "volumeLiters",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "feedingMode",
+            "columnName": "feedingMode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recordedAt",
+            "columnName": "recordedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "seq",
+            "columnName": "seq",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceId",
+            "columnName": "deviceId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "importBatchId",
+            "columnName": "importBatchId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "deletedAt",
+            "columnName": "deletedAt",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_tank_farmId",
+            "unique": false,
+            "columnNames": [
+              "farmId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tank_farmId` ON `${TABLE_NAME}` (`farmId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "farm",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "farmId"
+            ],
+            "referencedColumns": [
+              "farmId"
+            ]
+          }
+        ]
       },
       {
         "tableName": "party",
@@ -369,7 +515,7 @@
       },
       {
         "tableName": "installation",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `activeFarmId` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -382,6 +528,11 @@
             "columnName": "deviceId",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "activeFarmId",
+            "columnName": "activeFarmId",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -394,7 +545,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a2c9f5b7c6779bb79a10357c3ae4f351')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cb864294216dd9b3953d8364c7e5a42b')"
     ]
   }
 }

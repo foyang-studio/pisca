@@ -26,7 +26,7 @@ public class LocalWriter(
 
     private suspend fun deviceId(): String =
         db.deviceDao().installation()?.deviceId
-            ?: PiscaId.new().value.also { db.deviceDao().insert(InstallationEntity(INSTALLATION, it)) }
+            ?: PiscaId.new().value.also { db.deviceDao().insert(InstallationEntity(INSTALLATION, it, activeFarmId = null)) }
 
     private companion object {
         const val INSTALLATION = 1

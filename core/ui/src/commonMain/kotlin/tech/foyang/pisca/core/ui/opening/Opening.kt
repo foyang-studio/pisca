@@ -26,13 +26,15 @@ import tech.foyang.pisca.core.ui.resources.opening_wordmark
 
 /**
  * L'écran d'ouverture, second étage (ADR-004), posé par `composeApp` par-dessus le premier écran. Il lit
- * l'horloge du processus à chaque image et se retire de lui-même à la fin du dévoilement.
+ * [clock] à chaque image et se retire de lui-même à la fin du dévoilement.
  *
  * @param version la version que la situation demande (longue, courte, aucune) ; le mouvement réduit du
  *   système la remplace par la version fixe.
  * @param dataReady les données du premier écran sont prêtes : sans elles, pas de dévoilement, mais une attente vivante.
  * @param farmName vide avant le premier accueil.
  * @param versionName la version de l'application (« 0.1.0 »).
+ * @param clock les millisecondes écoulées depuis le lancement du processus. L'app passe celle de
+ *   `core:platform` (R7), les tests celle de Compose.
  */
 @Composable
 public fun Opening(
@@ -41,18 +43,6 @@ public fun Opening(
     farmName: String,
     versionName: String,
     modifier: Modifier = Modifier,
-) {
-    Opening(version, dataReady, farmName, versionName, modifier, clock = ::processUptimeMillis)
-}
-
-/** La même, sur une horloge donnée : les tests y passent l'horloge de Compose (R7). */
-@Composable
-internal fun Opening(
-    version: OpeningVersion,
-    dataReady: Boolean,
-    farmName: String,
-    versionName: String,
-    modifier: Modifier,
     clock: () -> Long,
 ) {
     // L'état survit à la recréation de l'activité (rotation, passage clair/sombre) : l'ouverture reprend où

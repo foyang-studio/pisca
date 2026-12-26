@@ -124,6 +124,7 @@ Ce qui la fait varier :
   - **restauration automatique réussie sur le même appareil** : `bmgr backupnow`, désinstallation, réinstallation d'un APK signé avec la même clé ;
   - **restauration réussie sur un autre téléphone**, le cas réel d'US-44 : compte Google restauré pendant la mise en route du nouveau téléphone, Pisca installé avec la même clé ; marqueur d'installation absent, donc `deviceId` régénéré et nouvelle série de reçus (CA-44.3) ; message « Ferme retrouvée » affiché ;
   - isolation entre fermes prouvée sur les DAO de M2 ;
+  - **bac : colonne d'archivage ajoutée avant le gel, dès qu'un cycle cite un bac** (suppression franche impossible ; ADR-006 §1, journal de M1d §4) ;
   - **écart G6.1 tranché avec les quantités réelles d'Audrey ou l'avis d'un technicien** (825,8 kg par la ration contre 551 kg chez Oladele, `golden-tests.md` G6 ; ajouté par la coordination le 2026-12-26, en l'absence du fondateur). L'écart ne porte pas que sur le nombre de sacs : la **ration quotidienne** affichée à Audrey vient du même moteur, et au granulé de 6 mm elle suppose un indice de consommation de 2,23 sur la courbe terrain. Soit la ration est trop forte au-delà de 200 g, soit la courbe est trop lente : c'est ce qu'il faut trancher ;
   - **packs lus en classes typées** (retour à l'ADR-007 §1, écart de M1b) : chaque moteur de M2 lit sa partie du pack en `PackValue<T>` et en types dédiés, et un test charge chaque pack réel dans ces classes ;
   - **ENF-0, première remise** :
@@ -173,6 +174,7 @@ Ce qui la fait varier :
   - partage WhatsApp de bout en bout sur deux appareils de test ;
   - **fournisseurs P1** : un achat à crédit puis un paiement partiel donnent le bon « ce que je dois », par fournisseur et par ferme, prouvé par le test de chaîne ; l'échéance dépassée crée une alerte ;
   - **bascule de ferme** en un geste, retour à Aujourd'hui de la ferme choisie ; un brouillon commencé reste attaché à sa ferme d'origine (PRD §4) ;
+  - **ferme créée sans bac** (US-100) : la porte de l'app rouvre l'accueil pour une ferme active sans bac (CA-01.5), et l'accueil créerait une seconde ferme. La création de ferme doit donc mener à la création du premier bac, jamais à l'accueil, test de chaîne à l'appui. Aucun chemin de M1 n'y mène : l'accueil écrit la ferme et ses bacs dans une seule transaction (journal de M1d §8). Si US-100 revient en M2 (§4.1), cette ligne part avec elle ;
   - **verrouillage P10** : l'app ne s'ouvre qu'avec le code ou l'empreinte, et l'écran est masqué dans les apps récentes, vérifié sur un appareil réel ;
   - **première mise à jour (ENF-0.3)** : la version de M2 d'Audrey, avec une copie de ses vraies données, passe en version de M3 sans perte ; la copie d'avant migration existe dans `filesDir/pre-migration/` ; la procédure de retour arrière vers M2 de l'ADR-015 §5 est jouée une fois sur un appareil de test, export chiffré compris.
 - **Clôture de M3** (usage réel) :
