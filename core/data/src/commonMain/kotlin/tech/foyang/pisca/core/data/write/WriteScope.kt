@@ -2,9 +2,12 @@ package tech.foyang.pisca.core.data.write
 
 import kotlinx.serialization.json.JsonObject
 import tech.foyang.pisca.core.data.PiscaDatabase
+import tech.foyang.pisca.core.data.dao.BatchWriteDao
 import tech.foyang.pisca.core.data.dao.FarmWriteDao
+import tech.foyang.pisca.core.data.dao.HusbandryWriteDao
 import tech.foyang.pisca.core.data.dao.PartyWriteDao
 import tech.foyang.pisca.core.data.dao.TankWriteDao
+import tech.foyang.pisca.core.data.entity.BatchTotalsEntity
 import tech.foyang.pisca.core.data.entity.LocalSequenceEntity
 import tech.foyang.pisca.core.data.entity.OutboxEntity
 import tech.foyang.pisca.core.model.FarmId
@@ -18,9 +21,10 @@ import kotlin.time.Instant
  * une écriture sans ligne d'outbox y est refusée.
  */
 public class WriteScope internal constructor(
-    /** Pour les lectures dans la transaction ; les écritures passent par [farmWrites], [partyWrites] et [tankWrites]. */
+    /** Pour les lectures dans la transaction ; les écritures passent par `farmWrites`, `tankWrites`, etc.. */
     public val db: PiscaDatabase,
-    private val now: Instant,
+    /** L'instant de la transaction : tout ce qu'elle écrit le partage. */
+    public val now: Instant,
     private val deviceId: String,
 ) {
     internal var wrote: Boolean = false
@@ -36,6 +40,17 @@ public class WriteScope internal constructor(
 
     public val tankWrites: TankWriteDao
         get() = db.tankWriteDao().also { wrote = true }
+
+    public val batchWrites: BatchWriteDao
+        get() = db.batchWriteDao().also { wrote = true }
+
+    public val husbandryWrites: HusbandryWriteDao
+        get() = db.husbandryWriteDao().also { wrote = true }
+
+    /** Enregistre une projection. Elle se reconstruit depuis les événements : elle ne part pas au serveur, sans ligne d'outbox. */
+    public suspend fun saveTotals(totals: BatchTotalsEntity) {
+        db.batchWriteDao().save(totals)
+    }
 
     /**
      * Rend [farmId] active, dans la transaction de l'appelant. C'est un état de l'appareil, qui ne part

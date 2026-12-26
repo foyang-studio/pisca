@@ -104,7 +104,7 @@ class CorrectFarmChainTest {
 
             // 4. Le serveur apprendra tout : la ferme, le bac corrigé, le bac retiré avec sa date, le bac neuf.
             val lines = outbox(farm.id.value).drop(sent)
-            assertEquals(listOf("farm", "tank", "tank", "tank"), lines.map { it.entityType })
+            assertEquals(listOf("farm", "feeding_unit", "unit_weight_event", "tank", "tank", "tank"), lines.map { it.entityType })
             val payloads = lines.associate { it.entityId to Json.parseToJsonElement(it.payload).jsonObject }
             assertEquals("Audrey Aqua Fish", payloads.getValue(farm.id.value)["name"]!!.jsonPrimitive.content)
             assertNull(payloads.getValue(before.tanks[0].id!!.value)["deletedAt"])
@@ -130,7 +130,7 @@ class CorrectFarmChainTest {
         }
 
     @Test
-    fun `sans changement rien n'est ecrit, et une seule reponse changee n'ecrit qu'elle`() =
+    fun `sans changement rien n'est ecrit, et une seule reponse changee n'ecrit qu'elle, avec l'unite qui la porte`() =
         runTest {
             val farm = CompleteWelcome(base.setup)(answers)
             val job = Job()
@@ -142,7 +142,7 @@ class CorrectFarmChainTest {
             assertEquals(sent, outbox(farm.id.value).size)
 
             CorrectFarm(active, base.correction)(draft.copy(measuringBoxGrams = 200))
-            assertEquals(listOf("farm"), outbox(farm.id.value).drop(sent).map { it.entityType })
+            assertEquals(listOf("farm", "feeding_unit", "unit_weight_event"), outbox(farm.id.value).drop(sent).map { it.entityType })
             job.cancelAndJoin()
         }
 

@@ -2,12 +2,28 @@ package tech.foyang.pisca.core.data
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import tech.foyang.pisca.core.domain.engine.meal.Appetite
+import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
+import tech.foyang.pisca.core.domain.engine.meal.UnitWeight
+import tech.foyang.pisca.core.domain.husbandry.Batch
+import tech.foyang.pisca.core.domain.husbandry.BatchDraft
+import tech.foyang.pisca.core.domain.husbandry.EntryKind
+import tech.foyang.pisca.core.domain.husbandry.HusbandryEntry
+import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
+import tech.foyang.pisca.core.domain.husbandry.WeighingSample
+import tech.foyang.pisca.core.domain.tank.FeedingChoices
 import tech.foyang.pisca.core.domain.tank.TankDraft
+import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.Farm
+import tech.foyang.pisca.core.model.Money
 import tech.foyang.pisca.core.model.Party
+import tech.foyang.pisca.core.model.RecordSource
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
+import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -118,6 +134,126 @@ class FarmIsolationTest {
             assertEquals(f.a, base.farms.farm(f.a.id))
             assertEquals(listOf(f.tankA), base.tanks.tanks(f.a.id))
             assertEquals(listOf(f.tankB), base.tanks.tanks(f.b.id))
+        }
+
+    /** Un lot, chaque nature d'événement et un poids d'unité dans la ferme ; rend l'identifiant du lot. */
+    private suspend fun husbandry(
+        farm: Farm,
+        tank: Tank,
+    ): Batch {
+        base.feeding.save(farm.id, tank.id, FeedingMode.OwnPercent, FeedingChoices(ownPct = 3.0))
+        val batch = base.batches.start(farm.id, BatchDraft(tank.id, HusbandryFixture.STOCKED_ON, 300))
+        val unit =
+            base.units
+                .add(farm.id, "bol")
+                .id.value
+        base.units.weigh(farm.id, UnitWeight(unit, 180, LocalDateTime(HusbandryFixture.TODAY, LocalTime(6, 0))))
+        val money = Money(100, CurrencyCode.XAF)
+        val fed = base.journal.record(farm.id, batch.id, HusbandryFixture.meal(FeedQuantity.Units(2, unit)))
+        val others =
+            listOf(
+                HusbandryEntry.Appetite(fed.id, Appetite.AteFast),
+                HusbandryEntry.Deaths(1),
+                HusbandryEntry.Sale(1),
+                HusbandryEntry.Weighing(WeighingSample.Estimated(600)),
+                HusbandryEntry.Count(298),
+                HusbandryEntry.StockDeclared(null),
+                HusbandryEntry.OpeningCosts(1, money, money),
+            )
+        others.forEach { base.journal.record(farm.id, batch.id, it, source = RecordSource.Takeover) }
+        return batch
+    }
+
+    /** Toutes les lectures de l'élevage, appelées avec la ferme [farmId] et le lot [batchId] : les `farmId` rendus. */
+    private suspend fun husbandryReads(
+        farmId: String,
+        batchId: String,
+    ): List<List<String>> {
+        val lots = base.db.batchDao()
+        val events = base.db.husbandryDao()
+        return listOf(
+            listOfNotNull(lots.batch(farmId, batchId)?.farmId),
+            listOfNotNull(lots.totals(farmId, batchId)?.farmId),
+            events.meals(farmId, batchId).map { it.farmId },
+            events.appetites(farmId, batchId).map { it.farmId },
+            events.deaths(farmId, batchId).map { it.farmId },
+            events.sales(farmId, batchId).map { it.farmId },
+            events.weighings(farmId, batchId).map { it.farmId },
+            events.counts(farmId, batchId).map { it.farmId },
+            events.declarations(farmId, batchId).map { it.farmId },
+            events.openingCosts(farmId, batchId).map { it.farmId },
+        )
+    }
+
+    @Test
+    fun `l'élevage de la ferme B est invisible et intouchable depuis la ferme A`() =
+        runTest {
+            val f = twoFarms()
+            val batchA = husbandry(f.a, f.tankA)
+            val batchB = husbandry(f.b, f.tankB)
+            val a = f.a.id.value
+
+            assertEquals(List(10) { listOf(a) }, husbandryReads(a, batchA.id.value))
+            assertEquals(List(10) { emptyList() }, husbandryReads(a, batchB.id.value))
+            assertEquals(
+                listOf(a),
+                base.db
+                    .batchDao()
+                    .batches(a)
+                    .map { it.farmId },
+            )
+            assertEquals(
+                listOf(a),
+                base.db
+                    .batchDao()
+                    .units(a)
+                    .map { it.farmId },
+            )
+            assertEquals(
+                listOf(a),
+                base.db
+                    .husbandryDao()
+                    .unitWeights(a)
+                    .map { it.farmId },
+            )
+
+            val tanks = base.db.tankDao()
+            assertEquals(a, tanks.feeding(a, f.tankA.id.value)?.farmId)
+            assertNull(tanks.feeding(a, f.tankB.id.value))
+            HusbandryFixture.assertRefused(HusbandryRefusal.UnknownTank) {
+                base.feeding.save(f.a.id, f.tankB.id, FeedingMode.Satiety, FeedingChoices())
+            }
+
+            HusbandryFixture.assertRefused(HusbandryRefusal.UnknownTank) {
+                base.batches.start(f.a.id, BatchDraft(f.tankB.id, HusbandryFixture.STOCKED_ON))
+            }
+            HusbandryFixture.assertRefused(
+                HusbandryRefusal.UnknownBatch,
+            ) { base.journal.record(f.a.id, batchB.id, HusbandryEntry.Deaths(1)) }
+            val unitB =
+                base.units
+                    .units(f.b.id)
+                    .single()
+                    .id.value
+            HusbandryFixture.assertRefused(HusbandryRefusal.UnknownUnit) {
+                base.journal.record(f.a.id, batchA.id, HusbandryFixture.meal(FeedQuantity.Units(2, unitB), rank = 2))
+            }
+        }
+
+    @Test
+    fun `purger la ferme A efface tout son élevage et laisse celui de la ferme B`() =
+        runTest {
+            val f = twoFarms()
+            husbandry(f.a, f.tankA)
+            val batchB = husbandry(f.b, f.tankB)
+            val totalsB = base.batches.totals(f.b.id, batchB.id)
+            base.purge.purge(f.a.id)
+            // La table entière est comptée : une ligne oubliée de la ferme A se verrait.
+            val tables =
+                EntryKind.entries.map { it.code } + listOf("unit_weight_event", "batch", "batch_totals", "feeding_unit", "tank_feeding")
+            assertEquals(tables.associateWith { 1L }, tables.associateWith { base.count(it) })
+            assertEquals(List(10) { listOf(f.b.id.value) }, husbandryReads(f.b.id.value, batchB.id.value))
+            assertEquals(totalsB, base.batches.totals(f.b.id, batchB.id))
         }
 
     @Test

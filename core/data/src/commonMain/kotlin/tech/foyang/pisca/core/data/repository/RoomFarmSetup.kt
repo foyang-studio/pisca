@@ -29,6 +29,7 @@ public class RoomFarmSetup(
                         measuringBoxGrams = draft.measuringBoxGrams,
                     ),
                 )
+            farm.measuringBoxGrams?.let { weighMeasuringBox(farm.id, it) }
             draft.tanks.forEach { insertTank(farm.id, it) }
             activateFarm(farm.id)
             farm

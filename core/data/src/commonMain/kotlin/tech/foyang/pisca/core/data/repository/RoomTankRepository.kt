@@ -10,6 +10,8 @@ import tech.foyang.pisca.core.data.write.LocalWriter
 import tech.foyang.pisca.core.data.write.OutboxKind
 import tech.foyang.pisca.core.data.write.OutboxScope
 import tech.foyang.pisca.core.data.write.WriteScope
+import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
+import tech.foyang.pisca.core.domain.tank.FeedingChoices
 import tech.foyang.pisca.core.domain.tank.InvalidTankException
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankRepository
@@ -63,6 +65,7 @@ internal suspend fun WriteScope.insertTank(
     farmId: FarmId,
     draft: TankDraft,
 ): Tank {
+    if (!FeedingChoices().fits(draft.feedingMode)) refuse(HusbandryRefusal.IncompleteFeeding)
     val problems = TankRules.problems(draft.name, draft.shape)
     if (problems.isNotEmpty()) throw InvalidTankException(problems)
     val tank =
