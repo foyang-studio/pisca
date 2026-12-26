@@ -21,7 +21,11 @@ Trois de ces choix touchent la structure des données dès M1. Ce sont eux qu'on
 
 **Périmètre des données.**
 - Chaque table métier porte `farmId` (déjà prévu par ADR-006). Ce qui change : **la ferme n'est jamais implicite**. Aucun dépôt ne lit une « ferme courante » globale. Chaque requête reçoit `farmId` en paramètre.
-- La ferme active est un `StateFlow<FarmId>` (`ActiveFarm`, dans `core:domain`, persisté dans DataStore). Les écrans le lisent et le passent aux cas d'usage.
+- La ferme active est un `StateFlow<FarmId>` (`ActiveFarm`, dans `core:domain`). Les écrans le lisent et le passent aux cas d'usage.
+  - **Écart d'implémentation (M1d, Revue de la #20).** Elle n'est plus persistée dans DataStore, mais dans la base : colonne `installation.activeFarmId`, lue par `RoomActiveFarm`.
+    - L'accueil écrit la ferme, ses bacs et la ferme active dans **une** transaction.
+    - Avec deux stockages, un arrêt entre les deux écritures laissait une ferme créée mais pas active, et l'accueil en recréait une seconde au redémarrage.
+    - Il n'y a pas de cache DataStore à côté : chaque lecture vérifie de toute façon dans la base que la ferme existe encore. Un cache n'y gagnerait aucune lecture, et ce serait une seconde source à tenir d'accord.
 - **Garde outillée, en deux couches :**
   - un test Konsist lit le SQL de chaque `@Query` et exige `farmId = :farmId` dès qu'une table qui a `farmId` est citée. `@RawQuery` et le SQL hors littéral sont interdits. Les exemptions sont listées et justifiées : `PortfolioQueries`, purge, sauvegarde, reconstruction des projections. La Revue l'a écrite et éprouvée (PR #7). Elle est **lexicale** : `WHERE farmId = :farmId OR …` la trompe ;
   - donc un **test de comportement** : deux fermes remplies, chaque lecture de DAO appelée pour la ferme A, aucune ligne de la ferme B rendue. C'est lui qui prouve CA-100.3.

@@ -96,7 +96,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 ### E1 — Accueil et paramètres (M1)
 
 **US-01** — En tant que nouvelle éleveuse, je configure ma ferme en moins de 2 minutes pour que les calculs parlent ma langue et ma monnaie.
-- CA-01.1 : l'accueil pose 3 questions (pays, espèce, cycle déjà commencé ou non), comme le prototype. Chacune a une réponse par défaut et peut être corrigée plus tard dans les paramètres.
+- CA-01.1 : l'accueil pose 3 questions (pays, espèce, cycle déjà commencé ou non), comme le prototype, plus le nom de la ferme, facultatif, que lit le splash (CA-00.1) et plus tard le reçu (CA-51.2). Chacune des 3 questions a une réponse par défaut ; le nom n'en a pas et peut rester vide. Tout peut être corrigé plus tard dans les paramètres. Le nom de la ferme est facultatif, 60 caractères au plus ; au-delà, un message le dit et la saisie est gardée.
 - CA-01.2 : choisir « Cameroun » règle sans autre saisie la devise XAF (0 décimale), le français, le régime fiscal « IGS » et les moyens de paiement (espèces, MTN MoMo, Orange Money), tous lus depuis le `CountryPack` CM.
 - CA-01.3 : sans réseau, l'accueil se termine entièrement (les packs sont embarqués).
 - CA-01.4 : une espèce marquée « données provisoires » dans son pack (hybride, *Heterobranchus*) l'affiche à côté de son nom.
@@ -266,6 +266,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 **US-51** — En tant qu'Audrey, j'envoie un reçu numéroté par WhatsApp.
 - CA-51.1 : numérotation continue **sans trou**, par ferme et par série [pack: `receipt.numbering`] ; un numéro n'est jamais réutilisé.
 - CA-51.2 : mentions du `CountryPack` CM : nom de la ferme, téléphone, NIU **obligatoire si la ferme en a un** (`receipt.fields.niu` = `required_if_vendor_has_one`, sans validation stricte du format), RCCM s'il existe, numéro, date, client, désignation, quantité, prix, total, mode de paiement et référence, reste dû, mention « TVA non applicable – IGS » (texte du pack : formule de clarté choisie par l'app, **pas une mention légale** ; `conformite-cameroun.md` §3). Le reçu ne dit jamais « conforme DGI », « certifié » ni « homologué » (liste `receipt.forbiddenClaims.terms` du pack, INVARIANT).
+- CA-51.7 : si la ferme n'a pas de nom et que le pack l'exige sur le reçu (`receipt.fields.required` contient `farm_name`), le parcours le demande avant d'émettre ; le nom saisi va dans les paramètres de la ferme. Le nom est facultatif à l'accueil (CA-01.1).
 - CA-51.3 : le reçu se partage en PDF et en image. Le message WhatsApp est prérempli ; **l'envoi est fait par l'utilisatrice**.
 - CA-51.4 : un reçu ne se supprime jamais. Une annulation produit un **avoir** numéroté qui cite le reçu ; les deux restent visibles.
 - CA-51.5 : l'app ne mentionne nulle part une homologation DGI.

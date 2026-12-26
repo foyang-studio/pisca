@@ -2,6 +2,9 @@ package tech.foyang.pisca.core.domain.engine.meal
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import tech.foyang.pisca.core.domain.engine.Missing
+import tech.foyang.pisca.core.domain.engine.Reading
+import tech.foyang.pisca.core.domain.engine.map
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
 import tech.foyang.pisca.core.domain.engine.ration.Ration
 import tech.foyang.pisca.core.domain.engine.ration.RationEngine
@@ -10,12 +13,15 @@ import tech.foyang.pisca.core.model.species.SpeciesParameters
 import kotlin.math.roundToLong
 
 /**
- * Le plan de repas du jour (US-20, US-20b, US-22 à US-24). La date est donnée, jamais lue.
- * - « Ration calculée » : `biomasse × % × k_appétit / nb_repas(W)`, `k` lu sur les repas d'avant celui-ci.
- * - « À satiété » : les horaires de l'éleveuse, et la quantité du même repas la veille ; sinon la référence.
+ * Le plan de repas du jour (US-20, US-20b, US-22 à US-24, US-29). La date est donnée, jamais lue.
+ * - « Ration calculée » : `biomasse × % × k_appétit / nombre de repas`, `k` lu sur les repas d'avant celui-ci.
+ * - « À satiété » : la quantité habituelle de ce repas ([MealHabit]) ; sinon la référence.
+ * - « Mon pourcentage » : `biomasse × % / nombre de repas`, sans appétit ni économie.
+ * - « Mes quantités » : celles de l'éleveur.
  *
- * Le lendemain d'un « n'a pas mangé », la quantité est réduite dans les deux modes. « À satiété », le jour d'après
- * ne repart pas de cette quantité réduite, mais du dernier jour qui ne l'était pas : la baisse dure un jour.
+ * Le nombre de repas est celui de l'éleveur, ou `nb_repas(W)` s'il n'a rien choisi (CA-29.2). Le lendemain d'un
+ * « n'a pas mangé », la quantité proposée est réduite, quelle que soit la méthode. « À satiété » et « Mes quantités »
+ * marchent sans effectif ; les autres disent ce qui manque (CA-29.5).
  */
 public class MealPlanner(
     private val species: SpeciesParameters,
@@ -27,64 +33,106 @@ public class MealPlanner(
 
     public fun plan(request: MealPlanRequest): MealPlan {
         val waterC = request.measuredWaterTempC ?: request.farmWaterTempC ?: species.meals.defaultWaterTempC.value
-        val reference = ration.recommend(request.fishCount, request.weightG, waterC, FeedingPace.Normal)
+        // Sans effectif, la ration d'un bac vide donne encore le granulé, le nombre de repas et les alertes du poids.
+        val byWeight =
+            request.weightG?.let {
+                ration.recommend(
+                    request.fishCount ?: 0,
+                    it,
+                    waterC,
+                    FeedingPace.Normal,
+                    request.feeding.table,
+                )
+            }
+        val reference = reference(request, byWeight)
         return MealPlan(
             date = request.date,
-            meals = if (request.fishCount == 0L) emptyList() else times(request.feeding, reference).let { meals(request, reference, it) },
-            pelletMm = reference.pelletMm,
-            referenceG = reference.dailyG.roundToLong(),
+            meals = if (request.fishCount == 0L) emptyList() else meals(request, reference, times(request.feeding, byWeight)),
+            pelletMm = byWeight?.let { Reading.Known(it.pelletMm) } ?: Reading.unknown(Missing.MeanWeight),
+            referenceG = reference.map { it.dailyG.roundToLong() },
             signals = signals(request),
-            warnings = reference.warnings,
+            warnings = byWeight?.warnings ?: ration.waterWarnings(waterC),
             packVersion = species.packVersion,
         )
     }
 
+    private fun reference(
+        request: MealPlanRequest,
+        byWeight: Ration?,
+    ): Reading<Ration> {
+        val missing =
+            buildSet {
+                if (request.fishCount == null) add(Missing.FishCount)
+                if (byWeight == null) add(Missing.MeanWeight)
+            }
+        return if (byWeight == null || missing.isNotEmpty()) Reading.Unknown(missing) else Reading.Known(byWeight)
+    }
+
+    /** Les heures de l'éleveur, sinon celles du nombre de repas de ce poids, sinon le préréglage du pack. */
     private fun times(
         feeding: TankFeeding,
-        reference: Ration,
+        byWeight: Ration?,
     ): List<LocalTime> =
-        when (feeding.mode) {
-            FeedingMode.Satiety -> feeding.satietyTimes
-            FeedingMode.Calculated -> feeding.calculatedTimes[reference.meals] ?: species.meals.defaultTimes.getValue(reference.meals)
-        }.sorted()
+        feeding.times.ifEmpty { byWeight?.let { species.meals.defaultTimes.getValue(it.meals) } ?: species.meals.defaultPreset.times }
 
     private fun meals(
         request: MealPlanRequest,
-        reference: Ration,
+        reference: Reading<Ration>,
         times: List<LocalTime>,
     ): List<PlannedMeal> {
-        val perMealG = reference.dailyG / times.size
         val factor = if (habit.followsRefusal(request, request.date)) species.appetite.refusalNextDay.value else 1.0
         return times.mapIndexed { index, time ->
+            val slot = MealSlot(index + 1, times.size)
             val harvest = fast.holding(LocalDateTime(request.date, time), request.harvests)
-            val (grams, basis) =
-                when {
-                    harvest != null -> 0.0 to MealBasis.Fasting(harvest)
-                    request.feeding.mode == FeedingMode.Calculated -> calculated(request, reference, time) to MealBasis.CalculatedRation
-                    else -> proposed(request, perMealG, time, MealSlot(index + 1, times.size))
+            val (quantity, basis) =
+                if (harvest == null) {
+                    proposed(request, reference, time, slot, factor)
+                } else {
+                    Reading.Known(FeedQuantity.Grams(0)) to MealBasis.Fasting(harvest)
                 }
-            PlannedMeal(time, (grams * factor).roundToLong(), perMealG.roundToLong(), basis)
+            PlannedMeal(time, quantity, reference.map { (it.dailyG / slot.of).roundToLong() }, basis)
         }
-    }
-
-    private fun calculated(
-        request: MealPlanRequest,
-        reference: Ration,
-        time: LocalTime,
-    ): Double {
-        val before = request.history.filter { it.date < request.date || (it.date == request.date && it.time < time) }
-        val dailyG = reference.biomassG * reference.pctOfBiomass / 100 * appetite.coefficient(before, request.feeding.pace)
-        return dailyG / reference.meals
     }
 
     private fun proposed(
         request: MealPlanRequest,
-        referenceG: Double,
+        reference: Reading<Ration>,
         time: LocalTime,
         slot: MealSlot,
-    ): Pair<Double, MealBasis> {
-        val meal = habit.of(request, LocalDateTime(request.date, time), slot)
-        return if (meal == null) referenceG to MealBasis.ReferenceToAdjust else meal.grams.toDouble() to MealBasis.SameMeal(meal.date)
+        factor: Double,
+    ): Pair<Reading<FeedQuantity>, MealBasis> {
+        // Un seul arrondi, après la réduction.
+        fun ofDaily(dailyG: (Ration) -> Double) = reference.map { FeedQuantity.Grams((dailyG(it) / slot.of * factor).roundToLong()) }
+        val feeding = request.feeding
+        return when (feeding.mode) {
+            FeedingMode.Calculated -> {
+                ofDaily { it.dailyG(appetite(request, time)) } to MealBasis.CalculatedRation
+            }
+
+            FeedingMode.OwnPercent -> {
+                ofDaily { it.biomassG * checkNotNull(feeding.ownPct) / PERCENT } to MealBasis.OwnPercentage
+            }
+
+            FeedingMode.OwnQuantities -> {
+                Reading.Known(feeding.ownQuantities[slot.rank - 1].times(factor)) to MealBasis.OwnQuantity
+            }
+
+            FeedingMode.Satiety -> {
+                habit.of(request, LocalDateTime(request.date, time), slot)?.let { (quantity, basis) ->
+                    Reading.Known(quantity.times(factor)) to basis
+                } ?: (ofDaily { it.dailyG } to MealBasis.ReferenceToAdjust)
+            }
+        }
+    }
+
+    private fun Ration.dailyG(k: Double): Double = biomassG * pctOfBiomass / PERCENT * k
+
+    private fun appetite(
+        request: MealPlanRequest,
+        time: LocalTime,
+    ): Double {
+        val before = request.history.filter { it.date < request.date || (it.date == request.date && it.time < time) }
+        return appetite.coefficient(before, request.feeding.pace)
     }
 
     private fun signals(request: MealPlanRequest): Set<MealPlanSignal> =
@@ -93,4 +141,8 @@ public class MealPlanner(
             if (habit.refused(request, request.date)) add(MealPlanSignal.RefusedToday)
             if (habit.followsRefusal(request, request.date)) add(MealPlanSignal.ReducedAfterRefusal)
         }
+
+    private companion object {
+        const val PERCENT = 100
+    }
 }

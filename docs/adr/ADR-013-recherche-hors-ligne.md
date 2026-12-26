@@ -24,6 +24,7 @@ Elle doit tolérer une faute de frappe (« coleurs ») et ignorer les accents (�
 
 1. **Contenu fixe : index en mémoire** dans `core:domain`, construit au démarrage depuis le registre `SearchContributor` (`modules.md` §3).
    - **Normalisation :** minuscules, accents retirés (décomposition Unicode puis retrait des diacritiques), mots-clés français et anglais. C'est la même règle que la maquette (`norm` dans `directions/commun/pisca.js`).
+     *Écart d'implémentation (M1d) :* Kotlin commun n'a pas `java.text.Normalizer`. Les accents sont donc retirés par une table (français, anglais, et ɛ, ɔ, ŋ des noms camerounais), et les diacritiques déjà décomposés (U+0300 à U+036F) sont retirés aussi. Code : `core:domain`, `search/SearchText.kt`.
    - **Correspondance :**
      - préfixe d'un mot ;
      - ou distance d'édition ≤ 1 pour les termes de 4 lettres et plus ;

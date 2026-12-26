@@ -5,6 +5,7 @@ import com.lemonappdev.konsist.api.ext.list.properties
 import com.lemonappdev.konsist.api.ext.list.withNameMatching
 import com.lemonappdev.konsist.api.verify.assertFalse
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 /** Gardes outillées des règles de la méthode (docs/03-architecture/tests.md §2.4). */
 class ArchitectureRulesTest {
@@ -65,12 +66,18 @@ class ArchitectureRulesTest {
     }
 
     @Test
-    fun `R7 - l'horloge système n'est lue que dans le fichier d'assemblage`() {
-        // Au spike, seul App.kt de composeApp lie FarmClock à l'horloge système. En M1, cette liaison
-        // passe dans core:platform (tests.md §2.4), et l'exemption suit.
-        production.files
-            .filterNot { it.path.replace(BACKSLASH, "/").endsWith("/composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/App.kt") }
-            .assertFalse { file -> file.text.contains("Clock.System") || file.text.contains("System.currentTimeMillis") }
+    fun `R7 - les horloges du système ne sont lues que dans core platform`() {
+        // Toutes les sources de temps du système, sur les trois plateformes : l'instant (Kotlin, Java,
+        // Android), l'horloge monotone et celle du processus. core:platform les lit, le reste les reçoit
+        // par injection (tests.md §2.4). Les commentaires sont retirés : un KDoc peut les nommer.
+        val violations =
+            production.files
+                .filterNot { it.path.replace(BACKSLASH, "/").contains("/core/platform/src/") }
+                .flatMap { file ->
+                    val code = file.text.replace(BLOCK_COMMENT, "").replace(LINE_COMMENT, "")
+                    SYSTEM_TIME.findAll(code).map { "${file.projectPath.replace(BACKSLASH, "/")} : ${it.value}" }.toList()
+                }
+        assertTrue(violations.isEmpty(), "R7 : une horloge du système lue hors de core:platform\n" + violations.joinToString("\n"))
     }
 
     @Test
@@ -118,6 +125,21 @@ class ArchitectureRulesTest {
 }
 
 private const val BACKSLASH = "\\"
+private val BLOCK_COMMENT = Regex("""/\*[\s\S]*?\*/""")
+private val LINE_COMMENT = Regex("""//[^\n]*""")
+
+/**
+ * Les lectures d'une horloge du système : `Clock.System` (Kotlin), `System.currentTimeMillis` et
+ * `System.nanoTime`, `Instant.now()` et ses semblables de `java.time`, `Date()`, `TimeSource.Monotonic`,
+ * `SystemClock` (Android), l'âge du processus (`getRuntimeMXBean`, `getStartUptimeMillis`) et
+ * `performance.now()` (web).
+ */
+private val SYSTEM_TIME =
+    Regex(
+        """\bClock\.System\b|\bSystem\.(currentTimeMillis|nanoTime)\b""" +
+            """|\b(Instant|LocalDate|LocalDateTime|LocalTime|ZonedDateTime|OffsetDateTime)\.now\(|\bDate\(\s*\)""" +
+            """|\bTimeSource\.Monotonic\b|\bSystemClock\.|\bgetRuntimeMXBean\b|\bgetStartUptimeMillis\b|\bperformance\.now\b""",
+    )
 
 /** R10 couvre tout core:domain : moteurs, arrondis, et les calculs à venir (coûts, trésorerie). */
 private const val DOMAIN = "tech.foyang.pisca.core.domain"

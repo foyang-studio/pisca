@@ -2,20 +2,27 @@ package tech.foyang.pisca.core.domain.engine.stock
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import tech.foyang.pisca.core.domain.engine.midpoint
 import tech.foyang.pisca.core.model.Estimate
 import tech.foyang.pisca.core.model.EstimateBasis
 import tech.foyang.pisca.core.model.species.MortalityParameters
+import kotlin.math.absoluteValue
 import kotlin.math.pow
 
 /**
  * L'effectif d'un bac (G4, ADR-006 §5). La date du jour est donnée, jamais lue.
  *
- * - `brut = N0 − morts déclarés − vendus − écarts de comptage` ;
- * - `central = max(0, brut)` et `excédent = max(0, −brut)` ;
- * - après un comptage total la fourchette est nulle, puis elle s'élargit vers le bas avec les morts non vues :
- *   `min = central − ⌈central × u × j⌉`, `j` jours depuis le dernier comptage (la mise en charge en est un),
- *   `u` = `mortality.undeclaredDailyRate`, le plafond calculé exactement (140 poissons, 100 jours : 7, pas 8) ;
- * - `max = central + excédent`. Un excédent signale [StockSignal.CountAdvised] ; un comptage le remet à zéro.
+ * Une seule formule, recalculée à chaque lecture :
+ * - la base « entre `a` et `b` » est la dernière mise en charge, déclaration ou comptage total (`a = b` quand le
+ *   nombre est connu) ; ce qui la précède ne compte plus ;
+ * - `S` : les morts et ventes placés après elle ; `P` : le plus grand `n + sorties d'avant lui` des comptages partiels
+ *   de `n` poissons placés après elle, 0 sans comptage partiel ;
+ * - `bas = max(a, S, P)`, `haut = max(b, P)` ; `central = ⌊(bas + haut) / 2⌋ − S` et `max = haut − S`, ou
+ *   `central = 0` et `max = S − haut` quand il en est sorti plus que `haut` ;
+ * - `min` est la plus haute des preuves (la base, chaque comptage partiel), diminuée de ses propres morts non vues :
+ *   `m − ⌈m × u × j⌉`, `u` = `mortality.undeclaredDailyRate`, `j` jours depuis cette preuve, le plafond calculé
+ *   exactement (140 poissons, 100 jours : 7, pas 8) ;
+ * - [StockSignal.CountAdvised] dès que `S > max(a, P)` ou `P > b`.
  *
  * Au jour le jour, une vente ou des morts au-dessus de l'effectif estimé ne sont jamais refusés : les poissons
  * existaient, c'est l'estimation qui était trop basse (décision de la coordination du 2026-12-26, PRD §4).
@@ -24,47 +31,102 @@ import kotlin.math.pow
 public class StockEstimator(
     private val mortality: MortalityParameters,
 ) {
+    /** L'effectif d'un lot dont le nombre de départ est connu, sans déclaration « je ne sais pas » : il a toujours une valeur. */
     public fun estimate(
         stockedOn: LocalDate,
         stockedCount: Long,
         events: List<StockEvent>,
         today: LocalDate,
     ): StockEstimate {
-        require(stockedCount >= 0) { "mise en charge négative : $stockedCount" }
+        require(events.none { it is StockEvent.DeclaredUnknown }) { "effectif déclaré inconnu : lire read()" }
+        return (read(stockedOn, stockedCount, events, today) as StockReading.Known).estimate
+    }
+
+    /**
+     * L'effectif, ou « inconnu ». [stockedCount] est `null` si le nombre de départ n'est pas connu (CA-10.6). [events]
+     * est donné dans l'ordre du journal, `occurredAt` puis `seq` : il départage les événements d'un même jour.
+     */
+    public fun read(
+        stockedOn: LocalDate,
+        stockedCount: Long?,
+        events: List<StockEvent>,
+        today: LocalDate,
+    ): StockReading {
+        require(stockedCount == null || stockedCount >= 0) { "mise en charge négative : $stockedCount" }
         require(stockedOn <= today && events.all { it.date in stockedOn..today }) { "événement hors de la période du lot" }
         require(events.all { it.count() >= 0 }) { "nombre négatif dans un événement" }
-        var raw = stockedCount
-        var lastCount = stockedOn
-        var counted = false
-        // Tri stable : deux événements du même jour gardent l'ordre de leur saisie.
-        for (event in events.sortedBy { it.date }) {
-            when (event) {
-                is StockEvent.Deaths -> {
-                    raw -= event.count
-                }
-
-                is StockEvent.Sale -> {
-                    raw -= event.count
-                }
-
-                is StockEvent.Count -> {
-                    raw = event.count
-                    lastCount = event.date
-                    counted = true
-                }
+        // Tri stable : deux événements du même jour gardent leur ordre.
+        val sorted = events.sortedBy { it.date }
+        val at = sorted.indexOfLast { it.base() != null }
+        val start =
+            if (stockedCount ==
+                null
+            ) {
+                StockEvent.DeclaredUnknown(stockedOn)
+            } else {
+                StockEvent.Declared(stockedOn, stockedCount, stockedCount)
             }
-        }
-        val central = raw.coerceAtLeast(0)
-        val excess = (-raw).coerceAtLeast(0)
-        val days = lastCount.daysUntil(today)
-        // En entiers, depuis le décimal écrit dans le pack : en Double, 140 × 0,0005 × 100 vaut 7,000000000000001.
-        val unseen = mortality.undeclaredDailyRate.value.ceilTimes(central * days)
-        return StockEstimate(
-            fish = Estimate(value = central, low = (central - unseen).coerceAtLeast(0), high = central + excess),
-            basis = if (counted) EstimateBasis.Count else EstimateBasis.Default,
-            daysSinceCount = days,
-            signals = if (excess > 0) setOf(StockSignal.CountAdvised) else emptySet(),
+        val base = if (at < 0) checkNotNull(start.base()).copy(basis = EstimateBasis.Default) else checkNotNull(sorted[at].base())
+        val evidence = evidence(sorted.drop(at + 1), today)
+        if (base.range == null) return StockReading.Unknown(evidence.floor)
+        val estimate = estimate(base, base.range, evidence, today)
+        val declared = sorted.getOrNull(at) as? StockEvent.Declared
+        val before = declared?.let { read(stockedOn, stockedCount, sorted.take(at), it.date) } as? StockReading.Known
+        val contradicts = before != null && (declared.low > before.estimate.fish.high || declared.high < before.estimate.fish.low)
+        return StockReading.Known(
+            if (contradicts) estimate.copy(signals = estimate.signals + StockSignal.DeclarationContradicts) else estimate,
         )
+    }
+
+    private fun estimate(
+        base: Base,
+        range: LongRange,
+        evidence: Evidence,
+        today: LocalDate,
+    ): StockEstimate {
+        val out = evidence.out
+        val seen = evidence.seen
+        val high = maxOf(range.last, seen)
+        val days = base.date.daysUntil(today)
+        val proven = afterUnseen((range.first - out).coerceAtLeast(0), days)
+        // Le milieu tronqué : exact, un nombre de poissons tient sans perte dans un Double.
+        val middle = midpoint(maxOf(range.first, out, seen).toDouble(), high.toDouble()).toLong()
+        return StockEstimate(
+            fish =
+                Estimate(
+                    value = (middle - out).coerceAtLeast(0),
+                    low = maxOf(proven, evidence.floor ?: 0),
+                    high = (high - out).absoluteValue,
+                ),
+            basis = base.basis,
+            daysSinceCount = days,
+            signals = if (out > maxOf(range.first, seen) || seen > range.last) setOf(StockSignal.CountAdvised) else emptySet(),
+        )
+    }
+
+    private fun evidence(
+        after: List<StockEvent>,
+        today: LocalDate,
+    ): Evidence {
+        var out = 0L
+        val proofs = mutableListOf<Pair<LocalDate, Long>>()
+        for (event in after) {
+            if (event is StockEvent.PartialCount) proofs += event.date to event.count + out else out += event.count()
+        }
+        return Evidence(
+            out = out,
+            seen = proofs.maxOfOrNull { it.second } ?: 0,
+            floor = proofs.maxOfOrNull { (date, proof) -> afterUnseen((proof - out).coerceAtLeast(0), date.daysUntil(today)) },
+        )
+    }
+
+    /** [fish] poissons prouvés il y a [days] jours, moins les morts non vues depuis. */
+    private fun afterUnseen(
+        fish: Long,
+        days: Int,
+    ): Long {
+        // En entiers, depuis le décimal écrit dans le pack : en Double, 140 × 0,0005 × 100 vaut 7,000000000000001.
+        return (fish - mortality.undeclaredDailyRate.value.ceilTimes(fish * days)).coerceAtLeast(0)
     }
 
     /**
@@ -91,5 +153,29 @@ public class StockEstimator(
             is StockEvent.Deaths -> count
             is StockEvent.Sale -> count
             is StockEvent.Count -> count
+            is StockEvent.PartialCount -> count
+            is StockEvent.Declared, is StockEvent.DeclaredUnknown -> 0
         }
+
+    private fun StockEvent.base(): Base? =
+        when (this) {
+            is StockEvent.Count -> Base(date, count..count, EstimateBasis.Count)
+            is StockEvent.Declared -> Base(date, low..high, EstimateBasis.Declared)
+            is StockEvent.DeclaredUnknown -> Base(date, null, EstimateBasis.Declared)
+            is StockEvent.Deaths, is StockEvent.Sale, is StockEvent.PartialCount -> null
+        }
+
+    /** D'où part le calcul ; [range] est `null` quand l'effectif est inconnu. */
+    private data class Base(
+        val date: LocalDate,
+        val range: LongRange?,
+        val basis: EstimateBasis,
+    )
+
+    /** Depuis la base : `S`, `P`, et la plus haute preuve d'un comptage partiel aujourd'hui (`null` sans aucun). */
+    private class Evidence(
+        val out: Long,
+        val seen: Long,
+        val floor: Long?,
+    )
 }

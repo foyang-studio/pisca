@@ -163,6 +163,7 @@ class DataRulesTest {
             mapOf(
                 "FarmWriteDao" to "WriteScope",
                 "PartyWriteDao" to "WriteScope",
+                "TankWriteDao" to "WriteScope",
                 "OutboxWriteDao" to "WriteScope.outbox",
                 "DeviceDao" to "LocalWriter et WriteScope : deviceId et seq",
                 "PurgeDao" to "RoomFarmPurge, seul effacement physique",

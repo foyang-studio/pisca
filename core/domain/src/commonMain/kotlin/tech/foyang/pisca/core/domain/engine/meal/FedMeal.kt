@@ -14,12 +14,12 @@ public data class FedMeal(
     val date: LocalDate,
     val time: LocalTime,
     val slot: MealSlot,
-    val grams: Long,
+    val quantity: FeedQuantity,
     val mode: FeedingMode,
     val pace: FeedingPace = FeedingPace.Normal,
     val appetite: Appetite? = null,
 ) {
     init {
-        require(grams > 0) { "un repas donné a une quantité positive : $grams" }
+        require(!quantity.isZero) { "un repas donné a une quantité positive" }
     }
 }

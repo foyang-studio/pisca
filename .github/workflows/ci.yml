@@ -51,6 +51,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # Garde ~/.m2, où Robolectric range son image d'Android (220 Mo). La clé suit le catalogue, donc la
+          # version de Robolectric : la changer refait le téléchargement.
+          cache: maven
+          cache-dependency-path: gradle/libs.versions.toml
       - if: steps.gradle.outputs.present == 'true'
         uses: gradle/actions/setup-gradle@v6.4.1
       - if: steps.gradle.outputs.present == 'true'

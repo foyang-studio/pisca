@@ -1,8 +1,12 @@
 package tech.foyang.pisca.core.data
 
 import kotlinx.coroutines.test.runTest
+import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.Party
+import tech.foyang.pisca.core.model.Tank
+import tech.foyang.pisca.core.model.TankShape
+import tech.foyang.pisca.core.model.TankType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -21,6 +25,8 @@ class FarmIsolationTest {
         val shared: Party,
         val onlyA: Party,
         val onlyB: Party,
+        val tankA: Tank,
+        val tankB: Tank,
     )
 
     private suspend fun twoFarms(): TwoFarms {
@@ -34,6 +40,8 @@ class FarmIsolationTest {
             shared = shared,
             onlyA = base.parties.add(a.id, "Papa Ekane", null),
             onlyB = base.parties.add(b.id, "Tantine Biloa", null),
+            tankA = base.tanks.add(a.id, TankDraft("Bac A", TankType.Tarp, TankShape.Known(4_000))),
+            tankB = base.tanks.add(b.id, TankDraft("Bac B", TankType.Concrete, TankShape.Round(200, 100))),
         )
     }
 
@@ -69,6 +77,13 @@ class FarmIsolationTest {
             )
             assertNull(base.db.partyDao().link(f.onlyB.id.value, a))
             assertEquals(
+                listOf(f.tankA.id.value),
+                base.db
+                    .tankDao()
+                    .tanks(a)
+                    .map { it.id },
+            )
+            assertEquals(
                 b,
                 base.db
                     .partyDao()
@@ -84,6 +99,8 @@ class FarmIsolationTest {
             assertEquals(listOf(f.shared, f.onlyA).sortedBy { it.name }, base.parties.partiesOf(f.a.id))
             assertEquals(listOf(f.shared, f.onlyB).sortedBy { it.name }, base.parties.partiesOf(f.b.id))
             assertEquals(f.a, base.farms.farm(f.a.id))
+            assertEquals(listOf(f.tankA), base.tanks.tanks(f.a.id))
+            assertEquals(listOf(f.tankB), base.tanks.tanks(f.b.id))
         }
 
     @Test
@@ -97,6 +114,8 @@ class FarmIsolationTest {
             assertNull(base.farms.farm(f.a.id))
             assertEquals(listOf(f.b), base.farms.farms())
             assertEquals(emptyList(), base.parties.partiesOf(f.a.id))
+            assertEquals(emptyList(), base.tanks.tanks(f.a.id))
+            assertEquals(listOf(f.tankB), base.tanks.tanks(f.b.id))
             assertEquals(listOf(f.shared, f.onlyB).sortedBy { it.name }, base.parties.partiesOf(f.b.id))
             assertNull(base.db.partyDao().party(f.onlyA.id.value))
             assertEquals(emptyList(), base.db.outboxDao().forScope("farm:${f.a.id.value}"))

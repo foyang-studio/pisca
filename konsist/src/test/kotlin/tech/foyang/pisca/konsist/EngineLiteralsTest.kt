@@ -29,4 +29,18 @@ class EngineLiteralsTest {
             """.trimIndent()
         assertEquals(emptyList(), EngineLiterals.of(code))
     }
+
+    @Test
+    fun `une borne de la spec passe à la ligne exacte, jamais une autre valeur ni une ligne voisine`() {
+        assertEquals(emptyList(), EngineLiterals.of("    public const val MAX_PER_GROUP: Int = 5"))
+        val neighbours =
+            """
+            public const val MAX_PER_GROUP: Int = 6
+            public const val MAX_VOLUME_LITERS: Long = 1_000_001
+            public const val MAX_TANKS: Int = 5
+            private const val MAX_PER_GROUP: Int = 5
+            public const val MAX_PER_GROUP: Int = 5 * 7
+            """.trimIndent()
+        assertEquals(listOf("6", "1_000_001", "5", "5", "5", "7"), EngineLiterals.of(neighbours))
+    }
 }

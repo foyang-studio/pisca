@@ -99,6 +99,8 @@ Une clé ne devient `INVARIANT` que si la modifier casserait une garantie du pro
 
 - **SpeciesPack 2.4.0** (2026-12-26, quantité habituelle) : `meals.habitLookbackDays` (7 jours), HYPOTHÈSE de confiance basse ; `meals.satietyPrefill` devient `same_meal_last_given_day` (CA-20b.3).
 
+- **SpeciesPack 2.5.0 et RulePack 2.2.0** (2026-12-26, libre choix de l'éleveur, US-29) : `meals.feedingModes` compte quatre méthodes ; la règle A11 vaut pour toutes sauf « Ration calculée » (CA-29.6). Aucune valeur nouvelle.
+
 ## Clés annoncées par les ADR, à créer
 
 Une seule liste, pour n'en perdre aucune (Revue de la PR #4). Chaque clé entre dans le pack au jalon qui l'utilise, avec son statut.

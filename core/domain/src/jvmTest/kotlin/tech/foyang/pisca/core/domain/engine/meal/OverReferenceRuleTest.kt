@@ -1,6 +1,7 @@
 package tech.foyang.pisca.core.domain.engine.meal
 
 import kotlinx.coroutines.runBlocking
+import tech.foyang.pisca.core.domain.engine.Reading
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.day
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.today
 import tech.foyang.pisca.core.model.CurrencyCode
@@ -27,9 +28,10 @@ class OverReferenceRuleTest {
         givenG: Long,
         referenceG: Long = 4_185,
         mode: FeedingMode = FeedingMode.Satiety,
-    ) = DailyFeed(day(offset), mode, givenG, referenceG)
+    ) = DailyFeed(day(offset), mode, Reading.Known(givenG), Reading.Known(referenceG))
 
-    private fun evaluate(vararg days: DailyFeed) = rule.evaluate(today, days.toList(), Money(1_300, CurrencyCode.XAF))
+    private fun evaluate(vararg days: DailyFeed) =
+        (rule.evaluate(today, days.toList(), Money(1_300, CurrencyCode.XAF)) as OverReferenceReading.Known).value
 
     @Test
     fun `G12_10 - plus de 25 pour cent, trois jours de suite, strictement`() {

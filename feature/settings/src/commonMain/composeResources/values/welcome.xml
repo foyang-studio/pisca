@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Accueil de configuration E1 (US-01 à US-03). -->
+    <string name="welcome_title">Bienvenue</string>
+    <string name="welcome_intro">Trois questions et un bac : ta ferme est prête. Tout se corrige plus tard dans les paramètres.</string>
+    <string name="welcome_country">Ton pays</string>
+    <string name="welcome_country_cm">Cameroun</string>
+    <string name="welcome_country_cm_detail">Franc CFA, français, IGS, espèces et Mobile Money</string>
+    <string name="welcome_species">L’espèce que tu élèves</string>
+    <string name="welcome_species_provisional">données provisoires</string>
+    <string name="welcome_cycle">Ton cycle a-t-il déjà commencé ?</string>
+    <string name="welcome_cycle_no">Pas encore</string>
+    <string name="welcome_cycle_yes">Oui, il a commencé</string>
+    <string name="welcome_tanks">Tes bacs</string>
+    <string name="welcome_tanks_none">Décris au moins un bac pour commencer.</string>
+    <string name="welcome_tank_default_name">Bac %1$d</string>
+    <string name="welcome_tank_add">Ajouter un bac</string>
+    <string name="welcome_tank_remove">Retirer ce bac</string>
+    <string name="welcome_tank_name">Nom du bac</string>
+    <string name="welcome_tank_type">Type</string>
+    <string name="welcome_tank_type_tarp">Bâche</string>
+    <string name="welcome_tank_type_concrete">Béton</string>
+    <string name="welcome_tank_type_plastic">Plastique</string>
+    <string name="welcome_tank_type_pond">Étang</string>
+    <string name="welcome_tank_type_cage">Cage</string>
+    <string name="welcome_tank_shape">Forme</string>
+    <string name="welcome_tank_shape_rectangular">Rectangulaire</string>
+    <string name="welcome_tank_shape_round">Rond</string>
+    <string name="welcome_tank_shape_known">Je connais le volume</string>
+    <string name="welcome_tank_length">Longueur (cm)</string>
+    <string name="welcome_tank_width">Largeur (cm)</string>
+    <string name="welcome_tank_diameter">Diamètre (cm)</string>
+    <string name="welcome_tank_depth">Hauteur d’eau (cm)</string>
+    <string name="welcome_tank_volume_liters">Volume (litres)</string>
+    <string name="welcome_tank_feeding">Repas</string>
+    <string name="welcome_tank_feeding_satiety">À satiété</string>
+    <string name="welcome_tank_feeding_calculated">Ration calculée</string>
+    <string name="welcome_tank_feeding_own_percent">Mon pourcentage</string>
+    <string name="welcome_tank_feeding_own_quantities">Mes quantités</string>
+    <string name="welcome_problem_name_blank">Donne un nom à ce bac.</string>
+    <string name="welcome_problem_length">La longueur doit être plus grande que 0.</string>
+    <string name="welcome_problem_width">La largeur doit être plus grande que 0.</string>
+    <string name="welcome_problem_diameter">Le diamètre doit être plus grand que 0.</string>
+    <string name="welcome_problem_depth">La hauteur d’eau doit être plus grande que 0.</string>
+    <string name="welcome_problem_volume">Le volume doit être plus grand que 0.</string>
+    <string name="welcome_problem_volume_large">Plus de 1 000 m³ : vérifie les dimensions, en centimètres.</string>
+    <string name="welcome_box">Ta boîte de mesure</string>
+    <string name="welcome_box_optional">Facultatif. Avec elle, chaque ration s’affiche aussi en boîtes.</string>
+    <string name="welcome_box_use">J’ai une boîte de mesure</string>
+    <string name="welcome_box_grams">Une boîte pleine pèse (g)</string>
+    <string name="welcome_problem_box">Le poids de la boîte doit être plus grand que 0.</string>
+    <string name="welcome_submit">Commencer</string>
+    <string name="welcome_saving">Enregistrement…</string>
+    <string name="welcome_problems">Il reste à corriger ce qui est signalé en rouge.</string>
+</resources>
