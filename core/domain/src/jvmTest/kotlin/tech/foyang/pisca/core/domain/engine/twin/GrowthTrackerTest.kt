@@ -40,6 +40,16 @@ class GrowthTrackerTest {
     }
 
     @Test
+    fun `une chute d'un facteur 3 ou plus en une semaine est à vérifier, pas au-delà ni hors de la fenêtre`() {
+        val exact = tracker.track(listOf(Weighing(60, 300.0), Weighing(67, 100.0)))
+        assertEquals(listOf(false, true), exact.weighings.map { it.toCheck })
+        val less = tracker.track(listOf(Weighing(60, 300.0), Weighing(67, 101.0)))
+        assertEquals(listOf(false, false), less.weighings.map { it.toCheck })
+        val late = tracker.track(listOf(Weighing(60, 300.0), Weighing(68, 90.0)))
+        assertEquals(listOf(false, false), late.weighings.map { it.toCheck })
+    }
+
+    @Test
     fun `l'écart s'arrondit, le demi s'éloignant de zéro, et vaut null hors de la courbe`() {
         assertEquals(-9, tracker.gapPercent(Weighing(14, 20.0)))
         assertEquals(50, tracker.gapPercent(Weighing(14, 33.0)))

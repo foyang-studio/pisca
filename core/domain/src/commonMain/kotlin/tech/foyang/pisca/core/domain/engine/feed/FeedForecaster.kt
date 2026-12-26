@@ -9,19 +9,25 @@ import tech.foyang.pisca.core.model.feed.OrderTiming
  * Le stock d'aliment contre le plan (G6, A §0.6, CA-61.1, CA-61.2, règle R2), par granulé et en grammes entiers.
  * La date du jour est donnée, jamais lue.
  *
- * Le plan compte à partir du lendemain : la ration du jour est celle de l'écran Aujourd'hui, et le stock saisi
- * est celui qui reste pour la suite (lecture de G6.2, qui ne tombe juste que sous cette convention).
+ * Le jour même, le moteur ne lit pas le plan : il reçoit [remainingTodayG], ce qui reste à servir aujourd'hui,
+ * par granulé, et le prend sur le stock avant les jours suivants, tirés du plan. Le soir, après le dernier repas,
+ * c'est zéro et le calcul tombe sur G6.2 ; le matin, la ration du jour compte (décision de la coordination, en
+ * l'absence du fondateur).
  */
-public object FeedForecaster {
+public class FeedForecaster(
+    private val timing: OrderTiming,
+) {
     public fun forecast(
         today: LocalDate,
         plan: List<PlannedFeed>,
+        remainingTodayG: Map<String, Long>,
         stockG: Map<String, Long>,
         bagG: Map<String, Long>,
-        timing: OrderTiming,
     ): List<PelletForecast> {
-        require(stockG.values.all { it >= 0 } && bagG.values.all { it > 0 }) { "stock positif ou nul, sacs positifs attendus" }
-        val ahead = plan.filter { it.date > today }.sortedBy { it.date }
+        val quantities = remainingTodayG.values + stockG.values
+        require(quantities.all { it >= 0 } && bagG.values.all { it > 0 }) { "reste, stock positifs ou nuls, sacs positifs attendus" }
+        val todays = remainingTodayG.filterValues { it > 0 }.map { (pellet, grams) -> PlannedFeed(today, pellet, grams) }
+        val ahead = todays + plan.filter { it.date > today }.sortedBy { it.date }
         return (ahead.map { it.pelletMm } + stockG.keys).distinct().map { pellet ->
             val days = ahead.filter { it.pelletMm == pellet }
             val stock = stockG[pellet] ?: 0

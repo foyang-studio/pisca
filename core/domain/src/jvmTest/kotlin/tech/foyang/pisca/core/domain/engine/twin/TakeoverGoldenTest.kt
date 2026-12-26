@@ -14,7 +14,8 @@ import kotlin.test.assertTrue
 
 /**
  * CA-10.2 en golden complet (05 §8) : bac de 4 m³, 300 alevins le 20 juillet, 22 morts et 40 vendus connus,
- * 600 g estimés aujourd'hui, 9 sacs à 19 500 F. Date du jour injectée : 2026-12-09, celle de G6.2.
+ * 600 g estimés aujourd'hui. Date du jour injectée : 2026-12-09, celle de G6.2. Le coût engagé reste hors du golden :
+ * 05 §8 donne 63 500 F sans leur ventilation, et le prix d'un alevin manque (décision de la coordination).
  */
 class TakeoverGoldenTest {
     private val species = RealSpeciesPack.parameters
@@ -46,13 +47,6 @@ class TakeoverGoldenTest {
         assertEquals(Money(328_440, CurrencyCode.XAF), value.central)
         assertEquals(Money(274_482, CurrencyCode.XAF), value.low)
         assertEquals(Money(361_284, CurrencyCode.XAF), value.high)
-    }
-
-    @Test
-    fun `CA-10_2 - coût engagé, l'aliment seul étant donné - 9 sacs à 19 500 F`() {
-        // Le prix d'un alevin et les autres dépenses manquent à 05 §8 : le cas ne donne que l'aliment.
-        val xaf = { minor: Long -> Money(minor, CurrencyCode.XAF) }
-        assertEquals(xaf(175_500), EngagedCost.of(300, xaf(0), 9, xaf(19_500), xaf(0)))
     }
 
     @Test

@@ -5,6 +5,7 @@ import tech.foyang.pisca.core.model.EstimateBasis
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 /** ADR-006 §5 : poids moyen, sur la courbe terrain du pack embarqué. */
 class WeightEstimatorTest {
@@ -80,9 +81,12 @@ class WeightEstimatorTest {
     }
 
     @Test
-    fun `la borne basse ne descend pas sous zéro, et les grammes s'arrondissent pour l'affichage`() {
+    fun `100 jours après la pesée, la borne basse vaut zéro, jamais moins, et les grammes s'arrondissent pour l'affichage`() {
+        // 10 % de dispersion + 100 jours × 1 % de dérive = 110 % : la borne basse calculée serait négative.
         val far = estimator.estimate(100, Weighing(0, 6.0))
         assertEquals(0.0, far.lowG)
+        val sample = Weighing.ofSample(0, listOf(4.0, 6.0, 8.0))
+        assertTrue((0..200).all { day -> estimator.estimate(day, sample).lowG >= 0.0 && estimator.estimate(day, null).lowG >= 0.0 })
         assertEquals(437L, far.grams.value)
         assertEquals(0L, far.grams.low)
     }

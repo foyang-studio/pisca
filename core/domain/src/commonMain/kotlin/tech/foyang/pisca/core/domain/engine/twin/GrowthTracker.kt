@@ -11,7 +11,9 @@ import kotlin.math.sign
 /**
  * La courbe prévue contre les pesées réelles, avec l'écart en % (CA-12.4) et les pesées incohérentes (PRD §4 :
  * un poids moyen multiplié par `weighing.implausibleGrowthFactor` ou plus en `weighing.implausibleWithinDays`
- * jours, comparé à chaque pesée antérieure de cette fenêtre).
+ * jours, comparé à chaque pesée antérieure de cette fenêtre). La chute est signalée de même : un poids divisé par
+ * le même facteur ou plus dans la même fenêtre (extension du PRD, décision de la coordination en l'absence du
+ * fondateur).
  */
 public class GrowthTracker(
     private val curve: GrowthCurve,
@@ -53,8 +55,9 @@ public class GrowthTracker(
         weighing: Weighing,
     ): Boolean =
         earlier.any {
+            val factor = parameters.implausibleGrowthFactor.value
             weighing.day - it.day <= parameters.implausibleWithinDays.value &&
-                weighing.meanG >= it.meanG * parameters.implausibleGrowthFactor.value
+                (weighing.meanG >= it.meanG * factor || it.meanG >= weighing.meanG * factor)
         }
 
     private companion object {

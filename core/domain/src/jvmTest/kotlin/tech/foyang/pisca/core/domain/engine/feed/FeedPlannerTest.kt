@@ -8,9 +8,13 @@ import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** A §0.6, méthode 1 (CA-61.1), et G6.1 : son premier calcul, la tolérance restant à fixer (golden-tests.md). */
+/**
+ * A §0.6, méthodes 1 et 2 (CA-61.1), et G6.1. G6.1 est un écart ouvert (golden-tests.md) : 825,8 kg par la ration
+ * contre 551 kg chez Oladele. Ces tests ne valident pas G6.1, ils figent le calcul contre les régressions.
+ */
 class FeedPlannerTest {
     private val species = RealSpeciesPack.parameters
     private val planner = FeedPlanner(RationEngine(species.ration, species.packVersion), temperatureC = 28.0)
@@ -18,20 +22,69 @@ class FeedPlannerTest {
     private val stocked = LocalDate(2026, 6, 1)
 
     @Test
-    fun `G6_1, premier calcul - 500 poissons depuis 6 g, courbe terrain, 24 semaines, survie 95 pour cent, 28 °C`() {
+    fun `non-régression de G6_1, méthode 1 - 500 poissons depuis 6 g, courbe terrain, 24 semaines, survie 95 pour cent, 28 °C`() {
         val survival = 0.95
         val days = 168
         val plan = planner.plan(stocked, 0 until days, 500.0, 1 - survival.pow(1.0 / days), curve)
         val totalG = plan.sumOf { it.grams }
-        // 825,8 kg, 50 % au-dessus des 551 kg d'Oladele : la tolérance de G6.1 reste à fixer (envoyé à la coordination).
-        // Ce test fige le premier calcul, il ne valide pas G6.1.
-        assertEquals(G6_1_FIRST_RUN_G, totalG)
+        // 825,8 kg, 50 % au-dessus des 551 kg d'Oladele : écart ouvert, tranché à la porte de M2 (jalons.md).
+        assertEquals(G6_1_BY_RATION_G, totalG)
         assertEquals(
             mapOf("2" to 10_669L, "3" to 19_327L, "4.5" to 64_104L, "6" to 731_653L),
             plan.groupBy { it.pelletMm }.mapValues { (_, v) ->
                 v.sumOf { it.grams }
             },
         )
+    }
+
+    @Test
+    fun `non-régression de G6_1, méthode 2 - la production fois l'indice cible, et l'indice implicite au-dessus de fcr_bad`() {
+        val need = needs.need(stocked, 0 until G6_1_DAYS, 500.0, g61Mortality, curve)
+        assertEquals(G6_1_BY_RATION_G, need.byRationG)
+        // Production 425 430 g (3 kg au départ, 475 poissons de 883 g au jour 167, morts compris) × 1,2 = 510 516 g.
+        assertEquals(425_430, need.productionG)
+        assertEquals(510_516, need.byTargetFcrG)
+        assertEquals(510_516, need.lowG)
+        assertEquals(G6_1_BY_RATION_G, need.highG)
+        assertEquals(1.941, need.impliedFcr!!, 0.001)
+        assertEquals(setOf(FeedNeedSignal.ImpliedFcrAboveBad), need.signals)
+    }
+
+    @Test
+    fun `sous 70 g, la ration du pack reste sous fcr_bad - aucun signal, et la méthode 2 peut être la plus haute`() {
+        val need = needs.need(stocked, 0..34, 500.0, 0.0, curve)
+        assertTrue(need.impliedFcr!! < 1.6)
+        assertEquals(emptySet(), need.signals)
+        assertEquals(need.byRationG, need.lowG)
+        assertEquals(need.byTargetFcrG, need.highG)
+    }
+
+    @Test
+    fun `sans production, ni indice implicite, ni méthode 2, ni signal - et un départ hors de la courbe est refusé`() {
+        val oneDay = needs.need(stocked, 50..50, 10.0, 0.0, curve)
+        assertEquals(0, oneDay.productionG)
+        assertNull(oneDay.impliedFcr)
+        assertEquals(0, oneDay.byTargetFcrG)
+        assertEquals(emptySet(), oneDay.signals)
+        val noFish = needs.need(stocked, 0..10, 0.0, 0.0, curve)
+        assertEquals(0, noFish.byRationG)
+        assertNull(noFish.impliedFcr)
+        assertFailsWith<IllegalStateException> { needs.need(stocked, 200..201, 1.0, 0.0, curve) }
+    }
+
+    @Test
+    fun `les morts comptent dans la production - au poids du jour où ils sortent`() {
+        val alive = needs.need(stocked, 0..56, 100.0, 0.0, curve).productionG
+        val dying = needs.need(stocked, 0..56, 100.0, 0.01, curve).productionG
+        val noDeadCounted = (100.0 * 0.99.pow(56) * 184 - 600).toLong()
+        assertEquals(100 * 184 - 600L, alive)
+        assertTrue(dying in (noDeadCounted + 1) until alive, "production $dying")
+    }
+
+    @Test
+    fun `au-delà de la courbe, le poids est tenu et la production n'augmente plus`() {
+        val toEnd = needs.need(stocked, 0..168, 100.0, 0.0, curve).productionG
+        assertEquals(toEnd, needs.need(stocked, 0..180, 100.0, 0.0, curve).productionG)
     }
 
     @Test
@@ -54,7 +107,11 @@ class FeedPlannerTest {
         assertFailsWith<IllegalStateException> { planner.plan(stocked, 200..201, 1.0, 0.0, curve) }
     }
 
+    private val needs = FeedNeedEstimator(planner, species.fcr)
+    private val g61Mortality = 1 - 0.95.pow(1.0 / G6_1_DAYS)
+
     private companion object {
-        const val G6_1_FIRST_RUN_G = 825_753L
+        const val G6_1_DAYS = 168
+        const val G6_1_BY_RATION_G = 825_753L
     }
 }
