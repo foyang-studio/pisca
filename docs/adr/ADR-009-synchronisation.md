@@ -15,6 +15,12 @@ La synchronisation n'arrive qu'en M6, mais **deux choix ne se rattrapent pas** s
 ### 1. Dès M1 : l'outbox
 - **Table `outbox`** : `opId` (UUIDv7), `scope` (`farm:<farmId>`, ou `account` pour `party` ; ADR-015 §1), `entityType`, `entityId`, `kind` (`insert-event` ou `upsert-entity`), `payload` (JSON, schéma versionné), `occurredAt`, `attempts`, `lastError`, `sentAt`.
 - **Écriture :** chaque cas d'usage qui écrit ajoute sa ligne d'outbox **dans la même transaction Room** (ADR-006). Un test d'instrumentation tue le processus au milieu, puis vérifie qu'on a tout ou rien.
+- **`changedFields` : la ligne dit quels champs elle change** (décision de la Coordination du 2026-12-26, remarque de la Revue sur la #37). Une ligne `upsert-entity` porte l'entité entière, plus la liste des champs que cette écriture change. Sans elle, un champ non touché écraserait en M6 la correction plus récente d'un autre appareil (§2, « champ par champ »).
+  - Les noms sont les clés du JSON, écrites en dur dans le format, pas des noms de propriétés Kotlin.
+  - Une création les cite tous. Un champ cité mais absent du `payload` est vidé (un effacement levé, par exemple).
+  - L'instant de la correction est `occurredAt`. Le compteur du HLC se décide en M6.
+  - Le `payload` des entités passe à la **version 2**. La version 1, sans la liste, n'a servi qu'à des essais avant toute remise.
+  - Toute entité écrit sa ligne par `upsertOutbox` (`core:data`, paquet `write`).
 - **Avant M6 :** l'outbox se remplit et n'est jamais vidée. Sa taille est surveillée : à 10 000 événements par lot (ENF-3.3), cela fait environ 3 Mo, ce qui est acceptable. Une purge des lignes de plus de 90 jours est possible tant qu'aucun serveur n'est configuré. Elle est décidée en M2 sur mesure.
 
 ### 2. En M6 : `SyncEngine`

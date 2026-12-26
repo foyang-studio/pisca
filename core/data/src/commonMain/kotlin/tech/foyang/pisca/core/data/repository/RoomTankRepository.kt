@@ -2,14 +2,16 @@ package tech.foyang.pisca.core.data.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import tech.foyang.pisca.core.data.PiscaDatabase
 import tech.foyang.pisca.core.data.entity.TankEntity
+import tech.foyang.pisca.core.data.write.ENTITY_PAYLOAD_VERSION
 import tech.foyang.pisca.core.data.write.LocalWriter
-import tech.foyang.pisca.core.data.write.OutboxKind
 import tech.foyang.pisca.core.data.write.OutboxScope
 import tech.foyang.pisca.core.data.write.WriteScope
+import tech.foyang.pisca.core.data.write.upsertOutbox
 import tech.foyang.pisca.core.domain.tank.InvalidTankException
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankRepository
@@ -49,7 +51,6 @@ public class RoomTankRepository(
 }
 
 private const val TANK_ENTITY = "tank"
-private const val TANK_PAYLOAD_VERSION = 1
 private const val RECTANGULAR = "rectangular"
 private const val ROUND = "round"
 private const val KNOWN = "known"
@@ -89,7 +90,7 @@ internal suspend fun WriteScope.insertTank(
             deletedAt = null,
         ).withShape(draft.shape)
     tankWrites.insert(entity)
-    tankOutbox(entity)
+    tankOutbox(before = null, after = entity)
     return tank
 }
 
@@ -121,28 +122,28 @@ private fun TankEntity.withShape(shape: TankShape): TankEntity =
         volumeLiters = TankRules.liters(shape),
     )
 
-/** Le bac tel qu'il est dans la base, pour le serveur ; `deletedAt` n'y figure que s'il est retiré. */
-internal suspend fun WriteScope.tankOutbox(tank: TankEntity) {
-    outbox(
-        scope = OutboxScope.Farm(FarmId.of(tank.farmId)),
-        entityType = TANK_ENTITY,
-        entityId = tank.id,
-        kind = OutboxKind.UpsertEntity,
-        payload =
-            buildJsonObject {
-                put("v", TANK_PAYLOAD_VERSION)
-                put("farmId", tank.farmId)
-                put("name", tank.name)
-                put("type", tank.type)
-                put("shape", tank.shape)
-                put("lengthCm", tank.lengthCm)
-                put("widthCm", tank.widthCm)
-                put("diameterCm", tank.diameterCm)
-                put("waterDepthCm", tank.waterDepthCm)
-                put("volumeLiters", tank.volumeLiters)
-                put("feedingMode", tank.feedingMode)
-                put("seq", tank.seq)
-                tank.deletedAt?.let { put("deletedAt", it) }
-            },
-    )
+/** Le bac pour le serveur ; [before] est le bac d'avant la correction ou le retrait, `null` à la création. */
+internal suspend fun WriteScope.tankOutbox(
+    before: TankEntity?,
+    after: TankEntity,
+) {
+    upsertOutbox(OutboxScope.Farm(FarmId.of(after.farmId)), TANK_ENTITY, after.id, before?.payload(), after.payload())
 }
+
+/** `deletedAt` n'y figure que si le bac est retiré. */
+private fun TankEntity.payload(): JsonObject =
+    buildJsonObject {
+        put("v", ENTITY_PAYLOAD_VERSION)
+        put("farmId", farmId)
+        put("name", name)
+        put("type", type)
+        put("shape", shape)
+        put("lengthCm", lengthCm)
+        put("widthCm", widthCm)
+        put("diameterCm", diameterCm)
+        put("waterDepthCm", waterDepthCm)
+        put("volumeLiters", volumeLiters)
+        put("feedingMode", feedingMode)
+        put("seq", seq)
+        deletedAt?.let { put("deletedAt", it) }
+    }

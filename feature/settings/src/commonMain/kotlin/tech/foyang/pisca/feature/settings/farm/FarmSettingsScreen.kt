@@ -12,12 +12,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
@@ -51,11 +48,7 @@ public fun FarmSettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var leaving by rememberSaveable { mutableStateOf(false) }
-    DisposableEffect(state.changed, navigation) {
-        if (state.changed) navigation.holdBack { leaving = true }
-        onDispose { navigation.holdBack(null) }
-    }
+    LaunchedEffect(state.changed, navigation) { navigation.hold(state.changed) }
     FarmSettingsContent(
         state = state,
         actions = remember(viewModel, navigation) { ViewModelWelcomeActions(viewModel, navigation::search, navigation::help) },
@@ -63,16 +56,7 @@ public fun FarmSettingsScreen(
         onBack = navigation::back,
         modifier = modifier,
     )
-    if (leaving) {
-        LeaveDialog(
-            onStay = { leaving = false },
-            onQuit = {
-                leaving = false
-                navigation.holdBack(null)
-                navigation.back()
-            },
-        )
-    }
+    if (navigation.leaving) LeaveDialog(onStay = navigation::stay, onQuit = navigation::quit)
 }
 
 @Composable
