@@ -12,7 +12,10 @@ import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.satietyDay
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.species
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.today
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
+import tech.foyang.pisca.core.domain.engine.ration.RationEngine
 import tech.foyang.pisca.core.domain.engine.ration.RationWarning
+import tech.foyang.pisca.core.model.CurrencyCode
+import tech.foyang.pisca.core.model.Money
 import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -47,8 +50,8 @@ class MealPlannerTest {
     }
 
     @Test
-    fun `à satiété, un repas manquant la veille prend la référence, les autres leur quantité`() {
-        val partial = satietyDay(day(-1), quantities = listOf(7 to 2_070L)) + satietyDay(day(-2))
+    fun `à satiété, un repas jamais donné prend la référence, les autres leur quantité`() {
+        val partial = satietyDay(day(-1), quantities = listOf(7 to 2_070L))
         val meals = planner.plan(request(audrey, partial)).meals
         assertEquals(listOf(2_070L, 1_046L, 1_046L, 1_046L), meals.map { it.grams })
         assertEquals(MealBasis.ReferenceToAdjust, meals[1].basis)
@@ -57,11 +60,12 @@ class MealPlannerTest {
     @Test
     fun `deux refus deux jours de suite gardent la moitié du dernier jour plein, pas le quart`() {
         val history =
-            satietyDay(day(-2), refusedAtHour = 7) +
+            satietyDay(day(-3)) +
+                satietyDay(day(-2), refusedAtHour = 7, quantities = listOf(7 to 700L)) +
                 satietyDay(day(-1), refusedAtHour = 11, quantities = listOf(7 to 1_035L, 11 to 990L))
         val plan = planner.plan(request(audrey, history))
         assertEquals(listOf(1_035L, 990L, 1_080L, 945L), plan.grams())
-        assertEquals(MealBasis.SameMeal(day(-2)), plan.meals.first().basis)
+        assertEquals(MealBasis.SameMeal(day(-3)), plan.meals.first().basis)
     }
 
     @Test
@@ -73,7 +77,7 @@ class MealPlannerTest {
 
     @Test
     fun `un reste noté ce matin baisse le repas du soir, pas celui du matin`() {
-        val leftover = FedMeal(today, LocalTime(8, 0), 2_093, FeedingMode.Calculated, appetite = Appetite.Leftover)
+        val leftover = FedMeal(today, LocalTime(8, 0), MealSlot(1, 2), 2_093, FeedingMode.Calculated, appetite = Appetite.Leftover)
         assertEquals(listOf(2_093L, 1_883L), planner.plan(request(calculated, listOf(leftover))).grams())
     }
 
@@ -83,6 +87,46 @@ class MealPlannerTest {
         assertEquals(2_302, plan.grams().first())
         assertEquals(2_093, plan.meals.first().referenceG)
         assertEquals(4_185, plan.referenceG)
+    }
+
+    @Test
+    fun `le nombre de repas a changé - la même heure garde sa quantité, une heure nouvelle prend la référence`() {
+        val twice = audrey.copy(satietyTimes = listOf(LocalTime(7, 0), LocalTime(17, 0)))
+        val meals = planner.plan(request(twice, satietyDay(day(-1)))).meals
+        assertEquals(listOf(2_070L, 2_093L), meals.map { it.grams })
+        assertEquals(listOf(MealBasis.SameMeal(day(-1)), MealBasis.ReferenceToAdjust), meals.map { it.basis })
+    }
+
+    @Test
+    fun `à nombre de repas égal, le rang passe avant l'heure`() {
+        val later = audrey.copy(satietyTimes = listOf(11, 15, 19, 22).map { LocalTime(it, 0) })
+        assertEquals(listOf(2_070L, 1_980L, 2_160L, 1_890L), planner.plan(request(later, satietyDay(day(-1)))).grams())
+    }
+
+    @Test
+    fun `une pêche à venir n'efface pas l'habitude, les repas donnés après une pêche en refont une`() {
+        val coming = planner.plan(request(audrey, satietyDay(day(-1)), listOf(PlannedHarvest(day(5)))))
+        assertEquals(2_070, coming.grams().first())
+        val atTen = PlannedHarvest(day(-1), LocalTime(10, 0))
+        val plan = planner.plan(request(audrey, satietyDay(day(-1)), listOf(atTen)))
+        assertEquals(listOf(1_046L, 1_980L, 2_160L, 1_890L), plan.grams())
+    }
+
+    @Test
+    fun `un refus réduit la quantité proposée, pas la référence du repas`() {
+        val plan = planner.plan(request(calculated, calculatedMeals(Appetite.Refused)))
+        assertEquals(listOf(1_046L to 2_093L, 1_046L to 2_093L), plan.meals.map { it.grams to it.referenceG })
+        assertEquals(4_185, plan.referenceG)
+    }
+
+    @Test
+    fun `l'économie se compte à l'appétit observé`() {
+        val reference = RationEngine(species.ration, species.packVersion).recommend(238, 600.0, 28.0, FeedingPace.Normal)
+        val price = Money(1_300, CurrencyCode.XAF)
+        // k = 1,1 contre 0,825 : 4 185,4 × 0,275 × 7. Un reste : 0,9 contre 0,675.
+        val hungry = EconomySaving(species).perWeek(reference, calculatedMeals(fast, fast), price)
+        assertEquals(FeedSaving(8_057, Money(10_474, CurrencyCode.XAF)), hungry)
+        assertEquals(6_592, EconomySaving(species).perWeek(reference, calculatedMeals(Appetite.Leftover), price).grams)
     }
 
     @Test
@@ -104,8 +148,10 @@ class MealPlannerTest {
         assertFailsWith<IllegalArgumentException> { calculated.copy(calculatedTimes = mapOf(2 to listOf(six))) }
         assertFailsWith<IllegalArgumentException> { calculated.copy(calculatedTimes = mapOf(2 to listOf(six, six))) }
         assertFailsWith<IllegalArgumentException> { calculated.copy(calculatedTimes = mapOf(1 to listOf(six, six))) }
-        assertFailsWith<IllegalArgumentException> { FedMeal(today, six, 0, FeedingMode.Satiety) }
+        assertFailsWith<IllegalArgumentException> { FedMeal(today, six, MealSlot(1, 1), 0, FeedingMode.Satiety) }
         assertFailsWith<IllegalArgumentException> { request(audrey, satietyDay(today) + satietyDay(today)) }
+        assertFailsWith<IllegalArgumentException> { MealSlot(0, 4) }
+        assertFailsWith<IllegalArgumentException> { MealSlot(5, 4) }
         val adjustment = SatietyAdjustment(species.meals)
         assertFailsWith<IllegalArgumentException> { adjustment.adjust(-1, 180.0, 1) }
         assertFailsWith<IllegalArgumentException> { adjustment.adjust(1, 0.0, 1) }

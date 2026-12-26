@@ -200,6 +200,11 @@ Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du
 | G12.9 | Pêche le 12 décembre à 08:00 (CA-24.1) | Le 11, repas de 08:00 servi (24 h pile), celui de 17:30 à zéro ; le 12, 08:00 à zéro et 17:30 servi. Sans heure connue : 11 et 12 décembre à zéro, le 10 servi |
 | G12.10 | A11, référence 4 185 g/j, seuil 5 231,25 g (CA-20b.4) | 5 232 g trois jours de suite : carte. 5 231 g trois jours, ou 5 232 g deux jours : rien. 5 000 g pour 4 000 g (25 % pile) : rien |
 | G12.11 | Écart et enjeu d'A11 sur 7 jours : 4 jours à 4 185 g, puis 3 à 5 232 g | 32 436 − 29 295 = **3 141 g**, **4 083 F** |
+| G12.12 | Habitude (CA-20b.3) : 2 070, 1 980, 2 160, 1 890 g. Hier rien de saisi, ou le seul repas de 07:00 oublié | Les quatre quantités de l'avant-veille ; 2 070 de l'avant-veille, puis celles d'hier |
+| G12.13 | Aujourd'hui 07:30, 11:00, 15:00, 19:00 au lieu de 07:00 | 2 070 g à 07:30 : même rang, même nombre de repas |
+| G12.14 | Refus hier à 07:00, plus aucun repas ce jour-là ; habitude l'avant-veille | 1 035, 990, 1 080, 945 g ; le lendemain, 2 070, 1 980, 2 160, 1 890 g |
+| G12.15 | Dernier repas saisi il y a 7 jours ; il y a 8 jours (`meals.habitLookbackDays` = 7) | L'habitude ; la référence, 1 046 g « à ajuster » |
+| G12.16 | Pêche prévue hier, repas saisis l'avant-veille | La référence, 1 046 g « à ajuster ». Une vente courante, elle, ne change rien |
 
 ## G11 — Ferme d'Audrey (après le recueil)
 Ses chiffres réels (questionnaire `recueil-audrey.md`) deviennent un scénario complet de bout en bout : reprise → jumeau → ration → coût. Ce test part d'une **base vide sans doublure**, avec les vrais dépôts et les vrais cas d'usage (méthode FOYANG). Ajouté dès réception, au plus tard en M2.

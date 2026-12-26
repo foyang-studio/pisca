@@ -34,6 +34,8 @@ internal object MealFixtures {
         FedMeal(
             date,
             LocalTime(hour, 0),
+            // Le rang au plan d'Audrey, même quand les autres repas du jour n'ont pas été saisis.
+            MealSlot(yesterdayAtSatiety.indexOfFirst { it.first == hour } + 1, yesterdayAtSatiety.size),
             grams,
             FeedingMode.Satiety,
             appetite = if (hour == refusedAtHour) Appetite.Refused else null,
@@ -45,7 +47,7 @@ internal object MealFixtures {
         vararg appetites: Appetite?,
         pace: FeedingPace = FeedingPace.Normal,
     ) = appetites.mapIndexed { index, appetite ->
-        FedMeal(day(index - appetites.size), LocalTime(8, 0), 2_093, FeedingMode.Calculated, pace, appetite)
+        FedMeal(day(index - appetites.size), LocalTime(8, 0), MealSlot(1, 2), 2_093, FeedingMode.Calculated, pace, appetite)
     }
 
     fun MealPlan.grams() = meals.map { it.grams }
