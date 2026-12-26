@@ -95,6 +95,8 @@ Une clé ne devient `INVARIANT` que si la modifier casserait une garantie du pro
 
 - **SpeciesPack 2.2.0** (2026-12-26, lot des moteurs d'élevage de M2) : `mortality.undeclaredDailyRate`, HYPOTHÈSE de confiance basse (ADR-006 §5), lue par l'estimation de l'effectif.
 
+- **SpeciesPack 2.3.0** (2026-12-26, lot du jumeau du bac de M2) : `weighing.defaultSpreadPct` (10 %), `weighing.sampleConfidenceZ` (1,96), `growth.driftPctPerDay` (1 %/j), `growth.curveOnlySpreadPct` (25 %, CA-10.3), lues par l'estimation du poids moyen (ADR-006 §5) ; `weighing.implausibleGrowthFactor` (×3) et `weighing.implausibleWithinDays` (7 j), pesée incohérente du PRD §4. HYPOTHÈSES, sauf z (calculé).
+
 ## Clés annoncées par les ADR, à créer
 
 Une seule liste, pour n'en perdre aucune (Revue de la PR #4). Chaque clé entre dans le pack au jalon qui l'utilise, avec son statut.
@@ -102,8 +104,8 @@ Une seule liste, pour n'en perdre aucune (Revue de la PR #4). Chaque clé entre 
 | Clé | Pack | Annoncée par | Jalon |
 |---|---|---|---|
 | ~~`mortality.undeclaredDailyRate`~~ | SpeciesPack | ADR-006 §5 | **Créée** (2.2.0) |
-| `weighing.defaultSpreadPct` | SpeciesPack | ADR-006 §5 | M2 |
-| `growth.driftPctPerDay` | SpeciesPack | ADR-006 §5 | M2 |
+| ~~`weighing.defaultSpreadPct`~~ | SpeciesPack | ADR-006 §5 | **Créée** (2.3.0) |
+| ~~`growth.driftPctPerDay`~~ | SpeciesPack | ADR-006 §5 | **Créée** (2.3.0) |
 | `receipt.numbering.seriesFormat` | CountryPack | ADR-010 | M3 |
 | `locale.currency.rounding` | CountryPack | ADR-006 §4 (si une devise l'exige) | — |
 | ~~`ration.blend`~~ | SpeciesPack | ADR-012 | **Créée** (2.1.0) |

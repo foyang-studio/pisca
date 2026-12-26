@@ -407,7 +407,7 @@ Les propositions P1 à P15 de `completude.md` §2 sont **validées**, avec leur 
 | Cas | Comportement attendu |
 |---|---|
 | Reprise avec plus de morts et de ventes que le nombre de départ | Refus, avec un message qui montre le calcul |
-| Pesée incohérente (poids moyen ×3 en une semaine) | Enregistrée, mais confirmation demandée (« es-tu sûre ? ») et signalée sur la courbe |
+| Pesée incohérente (poids moyen ×3 en une semaine, ou divisé par 3 en une semaine) | Enregistrée, mais confirmation demandée (« es-tu sûre ? ») et signalée sur la courbe. La chute est une extension décidée par la coordination le 2026-12-26, en l'absence du fondateur (ADR-006 §5) |
 | Changement de date ou de fuseau du téléphone | Les événements gardent leur horodatage d'origine ; l'horloge est injectée ; un recul d'heure ne crée pas de « repas manqué » fantôme |
 | Batterie vide pendant une vente | Rien n'est enregistré à moitié : chaque écriture est une transaction, outbox comprise. Au retour, le brouillon de vente est proposé |
 | Mort du processus pendant « Nourri » | Soit l'événement est écrit, soit il ne l'est pas. Jamais de stock décrémenté sans repas |

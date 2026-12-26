@@ -65,6 +65,23 @@ G4.9 et G4.10 gardent le plafond de l'ADR-006 §5 exact : le taux se lit comme l
 
 Le modèle d'incertitude (largeur de la fourchette selon les jours écoulés depuis le dernier comptage ou la dernière pesée) est fixé par ADR en phase 3. G4.2 et G4.3 testent l'ordre (plus large, plus étroite) ; les valeurs exactes seront ajoutées avec l'ADR.
 
+## G4bis — Jumeau du bac, reprise de CA-10.2 (05 §8, ADR-006 §5)
+
+Date du jour injectée **2026-12-09** (celle de G6.2) ; jour 142 du cycle depuis le 20 juillet. Courbe terrain, SpeciesPack 2.3.0.
+
+| # | Entrée | Attendu |
+|---|---|---|
+| G4bis.1 | 300 alevins le 20 juillet, 22 morts et 40 vendus repris, aucun comptage | N = **238**, min 221 (⌈238 × 0,0005 × 142⌉ = 17), max 238 |
+| G4bis.2 | 600 g estimés aujourd'hui, sans poids individuels | 600 g, de 540 à 660 (± `weighing.defaultSpreadPct`) |
+| G4bis.3 | Biomasse, produit des bornes | **142 800 g** (« environ 143 kg »), de 119 340 à 157 080 g |
+| G4bis.4 | Valeur sur pied à 2 300 F/kg, un seul arrondi | **328 440 F**, de 274 482 à 361 284 F |
+| G4bis.6 | Date prévue à 800 g (`harvest.defaultTargetWeightG`) | 600 g au jour 142, soit 16,7 jours de retard sur la courbe ; 800 g au jour 176,2 → **12 janvier 2027** |
+| G4bis.7 | Alevins pesés à **4 g au jour 0**, sous le premier point de la courbe (6 g), sans poids individuels | Calcul à la main : SGR du premier segment ln(22 / 6) / 14 = 9,2806 %/j ; 6 g rejoints en ln(1,5) / 0,092806 = 4,369 jours ; jour 60 = jour 55,631 de la courbe, entre (42 ; 90) et (56 ; 184) : 90 × exp(ln(184 / 90) × 13,631 / 14) = **180,56 g**, de 54,17 à 306,96 g (± 70 %), signal « trop ancienne ». Au jour 4 : 5,80 g, signal « sous la courbe » |
+
+05 §8 annonce « environ 329 000 F » : 143 kg × 2 300, sur une biomasse déjà arrondie. La règle d'un seul arrondi (ADR-006 §4) donne 328 440 F, retenu par la coordination en l'absence du fondateur.
+
+Le coût engagé reste hors du golden (même décision). 05 §8 annonce « 239 000 F », dont 63 500 F sans leur ventilation entre alevins et autres dépenses, et le prix d'un alevin n'est donné nulle part. Pour l'ajouter, il manque : le prix d'un alevin de 6 g, le détail des 63 500 F, et si les 9 sacs à 19 500 F (175 500 F) en font partie. Le calcul lui-même (alevins × prix + sacs × prix + autres) a son test unitaire, sans valeur du cas.
+
 ## G5 — Densité (A §0.8)
 | # | Entrée | Attendu |
 |---|---|---|
@@ -74,10 +91,19 @@ Le modèle d'incertitude (largeur de la fourchette selon les jours écoulés dep
 ## G6 — FeedForecaster (A §0.6)
 | # | Entrée | Attendu |
 |---|---|---|
-| G6.1 | Oladele : 500 poissons depuis 6 g, courbe terrain, 24 semaines, survie 95 % | Ordre de grandeur de **551 kg** ; tolérance à fixer en phase 3 après le premier calcul (la ration FAO et la table Oladele diffèrent) |
+| G6.1 | Oladele : 500 poissons depuis 6 g, courbe terrain, 24 semaines, survie 95 % | **Écart ouvert : 825,8 contre 551 kg.** Méthode 1 (ration jour par jour) : 825 753 g ; méthode 2 (production 425 430 g × `fcr.target` 1,2) : 510 516 g ; besoin affiché de 510,5 à 825,8 kg, avec le signal « indice implicite au-dessus de `fcr.bad` » (1,94 > 1,6). Pas de tolérance élargie : les deux nombres sont figés en non-régression, l'écart se tranche à la porte de M2 |
 | G6.2 | Date du jour injectée **2026-12-09**. Stock 21 kg de 6 mm, consommation 4,4 → 4,9 kg/j. Paramètres **surchargés** : `supplierLeadDays = 2`, `safetyDays = 1` (R2) (exemple du prototype) | Rupture le 14 décembre, commande avant le 11 décembre (14 − 2 − 1) ; besoin de 62 kg jusqu'au 22 décembre → 41 kg → **3 sacs de 15 kg** |
 | G6.2b | Même cas, avec les valeurs du pack (`safetyDays = 7`, `supplierLeadDays = 2`) | Date limite le 5 décembre, déjà passée le 9 : R2 se déclenche à l'ouverture avec « commande aujourd'hui » |
 | G6.3 | Sacs = ceil((besoin − stock) / poids du sac) | Arrondi supérieur à chaque granulé |
+
+G6.1, causes de l'écart (décision de la coordination du 2026-12-26, en l'absence du fondateur, à revoir par lui) :
+- la ration du pack, mélange FAO raccordé par l'ADR-012, nourrit au-dessus de la table d'Oladele dès le granulé de 6 mm : l'indice implicite y vaut 2,23, contre 0,95 à 1,04 sur les granulés de 2 à 4,5 mm ;
+- la courbe terrain finit à 895 g au jour 168, pas à 1,05 kg : la production est plus faible que chez Oladele pour une ration comparable ;
+- l'indice implicite de la méthode 1 sur tout le cycle, 1,94, dépasse `fcr.bad` (1,6) : les deux sources ne décrivent pas le même bac.
+
+Ni la table de ration ni l'ADR-012 ne changent pour G6.1. Sacs, rupture et date de commande restent sur la méthode 1 ; la méthode 2 ne sert qu'à la fourchette du besoin jusqu'à la récolte.
+
+G6.2 se lit le soir : le moteur reçoit « reste à servir aujourd'hui » par granulé, et G6.2 le donne à zéro. Le matin, la ration du jour compte : avec 4,4 kg encore à servir, rupture le 13 décembre, commande avant le 10, besoin de 66 150 g, 4 sacs (même décision).
 
 ## G7 — CostEngine et TaxEngine (C §1.2-1.5) — le cas central
 

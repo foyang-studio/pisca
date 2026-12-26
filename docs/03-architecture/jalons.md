@@ -123,6 +123,7 @@ Ce qui la fait varier :
   - **restauration automatique réussie sur le même appareil** : `bmgr backupnow`, désinstallation, réinstallation d'un APK signé avec la même clé ;
   - **restauration réussie sur un autre téléphone**, le cas réel d'US-44 : compte Google restauré pendant la mise en route du nouveau téléphone, Pisca installé avec la même clé ; marqueur d'installation absent, donc `deviceId` régénéré et nouvelle série de reçus (CA-44.3) ; message « Ferme retrouvée » affiché ;
   - isolation entre fermes prouvée sur les DAO de M2 ;
+  - **écart G6.1 tranché avec les quantités réelles d'Audrey ou l'avis d'un technicien** (825,8 kg par la ration contre 551 kg chez Oladele, `golden-tests.md` G6 ; ajouté par la coordination le 2026-12-26, en l'absence du fondateur). L'écart ne porte pas que sur le nombre de sacs : la **ration quotidienne** affichée à Audrey vient du même moteur, et au granulé de 6 mm elle suppose un indice de consommation de 2,23 sur la courbe terrain. Soit la ration est trop forte au-delà de 200 g, soit la courbe est trop lente : c'est ce qu'il faut trancher ;
   - **packs lus en classes typées** (retour à l'ADR-007 §1, écart de M1b) : chaque moteur de M2 lit sa partie du pack en `PackValue<T>` et en types dédiés, et un test charge chaque pack réel dans ces classes ;
   - **ENF-0, première remise** :
     - identifiant de l'app et clé de signature définitifs, confirmés par le fondateur **avant** la construction de l'APK (R-5) ;

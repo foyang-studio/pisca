@@ -91,11 +91,25 @@ Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit
 - la fourchette vient de deux sources :
   - la dispersion de l'échantillon pesé : ± 1,96 × écart-type / √n quand on a les poids individuels ; sinon ± 10 % [pack : `weighing.defaultSpreadPct`, HYPOTHÈSE] ;
   - une dérive de ± 1 % par jour depuis la pesée [pack : `growth.driftPctPerDay`, HYPOTHÈSE].
-- **sans aucune pesée**, la courbe du pack s'applique avec ± 25 % (CA-10.3, « estimé, pèse 10 poissons »).
+- **sans aucune pesée**, la courbe du pack s'applique avec ± 25 % [pack : `growth.curveOnlySpreadPct`] (CA-10.3, « estimé, pèse 10 poissons »).
+- avec une pesée, les deux sources s'**additionnent**, en % : `± (dispersion + dérive × jours depuis la pesée)`. C'est la lecture prudente : une pesée de 10 % de dispersion vue 7 jours plus tard donne ± 17 %. z vient du pack (`weighing.sampleConfidenceZ` = 1,96) ;
+- sans pesée, ± 25 % fixes autour de la courbe, sans dérive ajoutée ;
+- la borne basse ne descend jamais sous zéro : 100 jours après une pesée sans poids individuels, 10 + 100 × 1 = 110 % donnerait une borne négative, elle vaut 0. Aucun plafond n'est ajouté à la fourchette ;
+- au-delà de la courbe (jour après son dernier point, pesée au-dessus de ses poids), le poids est **tenu** au dernier connu, sans extrapolation, avec un signal. Le plan d'aliment fait de même : un lot en retard gardé après la fin de la courbe, ou en avance sur elle, garde sa ration, sa rupture et sa date de commande, et chaque jour porte le même signal. Le jumeau et le plan lisent le poids au même endroit ;
+- une pesée **sous le premier point** (alevins plus petits que le départ de la courbe) suit le taux de croissance spécifique du premier segment jusqu'à rejoindre la courbe, puis la courbe ; signalée « sous la courbe » tant qu'elle est en dessous. Golden G4bis.7 ;
+- une pesée de `sampling.reminderDays` jours ou plus (10, le délai de la règle R10 « Pesée oubliée ») est signalée **trop ancienne**. La fourchette ne change pas.
 
-**Biomasse et valeur sur pied :** produit des bornes, `min × min` et `max × max`. Le central est le produit des centraux.
+*Lot hors de la courbe, pesée sous la courbe et pesée trop ancienne : décisions de la coordination du 2026-12-26 sur la revue de la #28, prises en l'absence du fondateur, à revoir par lui.*
 
-Les trois clés de pack nommées ci-dessus sont à **ajouter au SpeciesPack** (version mineure) au premier jalon qui implémente le jumeau (M2).
+*Addition des sources, ± 25 % sans pesée et borne basse à zéro : décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui.*
+
+**Pesée à vérifier :** une pesée est signalée quand son poids moyen est multiplié par `weighing.implausibleGrowthFactor` (3) ou plus par rapport à une pesée antérieure d'au plus `weighing.implausibleWithinDays` (7) jours, le septième jour compris, comme le dit le PRD §4 (« en une semaine »). La **chute** est signalée de même : un poids divisé par 3 ou plus dans la même fenêtre, avec les mêmes clés. Cette chute étend le PRD (même décision de la coordination).
+
+**Biomasse et valeur sur pied :** produit des bornes, `min × min` et `max × max`. Le central est le produit des centraux. La biomasse s'arrondit au gramme ; la valeur est `grammes × prix du kilo / 1 000`, exacte en entiers jusqu'au seul arrondi (§4). Cas de reprise de CA-10.2 : G4bis.
+
+**Date au poids cible :** le jour le plus proche de celui que donne le modèle. 176,2 donne le jour 176, où le poids prévu est encore un peu sous le poids visé : l'écran dit « vers le 12 janvier », jamais « le 12 janvier ».
+
+Les clés de pack nommées ci-dessus sont **créées** dans le SpeciesPack 2.3.0 (lot du jumeau, M2).
 
 ## Options écartées
 

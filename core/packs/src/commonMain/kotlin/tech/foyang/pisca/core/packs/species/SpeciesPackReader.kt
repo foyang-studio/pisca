@@ -14,6 +14,7 @@ import tech.foyang.pisca.core.model.species.RationBlend
 import tech.foyang.pisca.core.model.species.RationParameters
 import tech.foyang.pisca.core.model.species.RationTemperature
 import tech.foyang.pisca.core.model.species.SpeciesParameters
+import tech.foyang.pisca.core.model.species.TwinParameters
 import tech.foyang.pisca.core.packs.InvalidPackException
 import tech.foyang.pisca.core.packs.Pack
 import tech.foyang.pisca.core.packs.PackType
@@ -48,6 +49,7 @@ public object SpeciesPackReader {
                             defaultDailyRate = fields.doubleValue("mortality.defaultDailyRate"),
                             undeclaredDailyRate = fields.decimalValue("mortality.undeclaredDailyRate"),
                         ),
+                    twin = twin(fields),
                 )
             }
         // Une erreur de champ prime : la règle d'un constructeur qui échoue en est souvent la conséquence.
@@ -96,6 +98,18 @@ public object SpeciesPackReader {
                     val below = rule.element("belowG")?.takeUnless { it.isNullLiteral() }?.let { rule.double("belowG") }
                     MealRule(below, rule.int("meals")).also { fields.adopt("meals.rule[$index]", rule) }
                 },
+        )
+
+    private fun twin(fields: PackFields): TwinParameters =
+        TwinParameters(
+            defaultSpreadPct = fields.doubleValue("weighing.defaultSpreadPct"),
+            sampleConfidenceZ = fields.doubleValue("weighing.sampleConfidenceZ"),
+            driftPctPerDay = fields.doubleValue("growth.driftPctPerDay"),
+            curveOnlySpreadPct = fields.doubleValue("growth.curveOnlySpreadPct"),
+            implausibleGrowthFactor = fields.doubleValue("weighing.implausibleGrowthFactor"),
+            implausibleWithinDays = fields.doubleValue("weighing.implausibleWithinDays"),
+            weighingReminderDays = fields.doubleValue("sampling.reminderDays"),
+            targetWeightG = fields.doubleValue("harvest.defaultTargetWeightG"),
         )
 
     private fun growth(fields: PackFields): GrowthParameters {
