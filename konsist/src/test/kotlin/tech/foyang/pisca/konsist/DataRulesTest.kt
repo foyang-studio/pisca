@@ -101,9 +101,29 @@ class DataRulesTest {
         val outside =
             calls.filterNot { (dao, file) ->
                 val path = file.path.replace('\\', '/')
-                if (dao == "PurgeDao") file.name == "RoomFarmPurge" else WRITE_PACKAGE in path
+                if (dao in PURGE_DAOS) file.name == "RoomFarmPurge" else WRITE_PACKAGE in path
             }
         assertEquals(emptyList(), outside.map { (dao, file) -> "${file.name} → $dao" }, "écriture hors de LocalWriter.write")
+    }
+
+    /** ADR-006 §1 : un événement s'ajoute, se corrige par son inverse, et ne s'efface qu'avec sa ferme. */
+    @Test
+    fun `une table d'événements ne connaît que l'ajout, hors de la purge`() {
+        val events = entities.filter { EVENT_TABLE.matches(tableName(it.text)) }
+        assertTrue(events.size >= MIN_EVENT_TABLES, "trop peu de tables d'événements lues : ${events.size}")
+        assertEquals(emptyList(), events.filterNot { "@Embedded val meta: EventMeta" in it.text }.map { it.name }, "événements sans colonnes communes")
+        val names = events.map { it.name }
+        val changes =
+            daoFunctions.filter { entry ->
+                val (dao, function) = entry
+                if (dao in PURGE_DAOS) return@filter false
+                val rewrites = listOf("Update", "Delete", "Upsert").any(function::hasAnnotationWithName)
+                val touches = function.parameters.any { it.type.sourceType.removeSuffix("?") in names }
+                val replaces = function.annotations.any { it.name == "Insert" && "onConflict" in it.text }
+                val sql = if (function.hasAnnotationWithName("Query")) sql(entry) else ""
+                (touches && (rewrites || replaces)) || (WRITE_SQL.containsMatchIn(sql) && EVENT_TABLE.containsMatchIn(sql))
+            }
+        assertEquals(emptyList(), changes.map { label(it) }, "un événement ne se modifie ni ne s'efface (ADR-006 §1)")
     }
 
     private fun label(entry: Pair<String, KoFunctionDeclaration>): String = "${entry.first}.${entry.second.name}"
@@ -154,6 +174,9 @@ class DataRulesTest {
             )
 
         const val MIN_WRITES = 8
+        const val MIN_EVENT_TABLES = 9
+        val PURGE_DAOS = setOf("PurgeDao", "HusbandryPurgeDao")
+        val EVENT_TABLE = Regex("""\b\w+_event\b""")
         val WRITE_ANNOTATIONS = listOf("Insert", "Update", "Delete", "Upsert")
         val WRITE_SQL = Regex("""^\s*(INSERT|UPDATE|DELETE|REPLACE)\b""", RegexOption.IGNORE_CASE)
         const val WRITE_PACKAGE = "/core/data/write/"
@@ -166,7 +189,10 @@ class DataRulesTest {
                 "TankWriteDao" to "WriteScope",
                 "OutboxWriteDao" to "WriteScope.outbox",
                 "DeviceDao" to "LocalWriter et WriteScope : deviceId et seq",
+                "BatchWriteDao" to "WriteScope",
+                "HusbandryWriteDao" to "WriteScope : des ajouts seulement",
                 "PurgeDao" to "RoomFarmPurge, seul effacement physique",
+                "HusbandryPurgeDao" to "RoomFarmPurge, la part de l'élevage",
             )
     }
 }
