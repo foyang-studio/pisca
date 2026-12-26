@@ -1,6 +1,6 @@
 # Journal de M1e : l'écran Paramètres
 
-Branche `m1e/parametres`, tirée de la #20. Décision de la Coordination (2026-12-26, en l'absence du fondateur) : l'accueil promet que tout se corrige « plus tard dans les paramètres » (CA-01.1) ; ce lot tient cette promesse avant la porte de M1 (ENF-8.4).
+Branche `m1e/parametres`, PR #37, tirée de la #20 puis ramenée sur `main` une fois celle-ci fusionnée. Décision de la Coordination (2026-12-26, en l'absence du fondateur) : l'accueil promet que tout se corrige « plus tard dans les paramètres » (CA-01.1) ; ce lot tient cette promesse avant la porte de M1 (ENF-8.4).
 
 ## 1. Ce qui est livré
 - **Paramètres** : une icône en haut d'Aujourd'hui, et une entrée dans la recherche. Deux rubriques, Ferme et Apparence (l'écran de M1d).
@@ -35,6 +35,8 @@ Le choix d'un autre pays montre ce qu'il change (monnaie, langue, fiscalité, he
 |---|---|
 | Aujourd'hui ne lit la ferme qu'une fois | `RecreationTest` : « Ferme du puits » absent d'Aujourd'hui |
 | Le formulaire ne se relit pas après l'enregistrement | `FarmSettingsViewModelTest` : le bac neuf reste sans identifiant |
+
+**Images** : 9 nouvelles (Paramètres, Ferme, changement de pays ; en clair, en sombre et à 200 %) et 10 changées, rendues par la CI (run 51932097996) et regardées une par une. Les 95 autres sont identiques, dont l'accueil sans erreur, malgré le formulaire partagé.
 
 ## 6. Remarques de la Revue sur la #20, traitées ici
 - **La condition `key !in stack` d'`EntryViewModelStores`** n'était gardée par aucun test. Retirée, les quatre scénarios de `RecreationTest` passent encore, dont celui qui relit après la recréation une saisie que seul le ViewModel porte. Navigation 3 1.2.0 n'annonce donc pas la fin des écrans à la recréation. La condition reste, comme précaution, et le code le dit.
