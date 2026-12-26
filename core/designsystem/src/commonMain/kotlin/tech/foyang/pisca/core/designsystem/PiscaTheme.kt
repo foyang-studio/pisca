@@ -71,12 +71,14 @@ internal fun ConfiguredPiscaTheme(
     val colorScheme = remember(palette, darkTheme, dynamicSeed) { resolveColorScheme(palette, darkTheme, dynamicSeed) }
     val families = rememberFontFamilies(typePairing)
     val motion = remember(reducedMotion) { PiscaMotion(reduced = reducedMotion) }
-    val scale = appTextScale(textScale, LocalDensity.current.fontScale)
+    val fontScale = LocalDensity.current.fontScale
+    val scale = appTextScale(textScale, fontScale)
     CompositionLocalProvider(
         LocalPiscaDomainColors provides domainColors(darkTheme),
         LocalPiscaNumericStyles provides remember(families, scale) { piscaNumericStyles(families, scale) },
         LocalPiscaMotion provides motion,
         LocalPiscaDark provides darkTheme,
+        LocalPiscaEnlarged provides (scale * fontScale >= TextScaleTokens.SINGLE_COLUMN),
         LocalReducedMotion provides reducedMotion,
     ) {
         MaterialTheme(
@@ -107,6 +109,11 @@ public object PiscaTheme {
     public val dark: Boolean
         @Composable @ReadOnlyComposable
         get() = LocalPiscaDark.current
+
+    /** Le texte est très grossi (taille de l'app × taille du téléphone, à partir de 150 %) : une mise en page large couperait ses mots. */
+    public val enlarged: Boolean
+        @Composable @ReadOnlyComposable
+        get() = LocalPiscaEnlarged.current
 }
 
 private val LocalPiscaDomainColors = staticCompositionLocalOf { domainLight }
@@ -114,3 +121,4 @@ private val LocalPiscaNumericStyles =
     staticCompositionLocalOf<PiscaNumericStyles> { error("PiscaTheme absent : les styles des chiffres n'existent qu'à l'intérieur") }
 private val LocalPiscaMotion = staticCompositionLocalOf { PiscaMotion(reduced = false) }
 private val LocalPiscaDark = staticCompositionLocalOf { false }
+private val LocalPiscaEnlarged = staticCompositionLocalOf { false }

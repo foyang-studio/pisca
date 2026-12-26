@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.stringResource
+import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.components.PiscaIcons
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
@@ -27,8 +28,9 @@ import tech.foyang.pisca.core.ui.resources.screen_search
 /**
  * L'en-tête de chaque écran : une rangée d'icônes (le retour s'il y a où revenir, puis la loupe de la
  * recherche unique et le « ? » de l'aide contextuelle, CA-04.1, CA-05.1), et le titre dessous, sur
- * toute la largeur. Un titre long ou un texte à 200 % passe ainsi à la ligne entre deux mots, jamais au
- * milieu d'un mot. Un rappel nul cache son bouton.
+ * toute la largeur. Un titre long passe ainsi à la ligne entre deux mots. Quand le texte est très grossi, le
+ * titre prend un cran de moins : « Aujourd'hui » à 200 % se couperait au milieu du mot. Un rappel nul cache
+ * son bouton.
  */
 @Composable
 public fun ScreenHeader(
@@ -60,7 +62,7 @@ public fun ScreenHeader(
         }
         Text(
             title,
-            style = MaterialTheme.typography.headlineMedium,
+            style = if (PiscaTheme.enlarged) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
             modifier =
                 Modifier
                     .padding(horizontal = PiscaLayout.marginCompact)

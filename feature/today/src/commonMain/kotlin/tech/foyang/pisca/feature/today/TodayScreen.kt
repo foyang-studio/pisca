@@ -60,7 +60,7 @@ public fun TodayContent(
                     .widthIn(max = PiscaLayout.proseMaxWidth),
             verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
         ) {
-            state.farmName?.let { Text(it, style = MaterialTheme.typography.headlineSmall) }
+            state.farmName?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
             if (state.loaded) Tanks(state.tanks)
             Text(
                 stringResource(Res.string.today_next),

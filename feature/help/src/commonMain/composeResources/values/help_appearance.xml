@@ -3,7 +3,7 @@
     <string name="help_appearance_title">Changer les couleurs, la police et la taille du texte</string>
     <string name="help_appearance_keywords">apparence couleurs palette thème sombre clair police taille texte appearance colors theme dark font text size</string>
     <string name="help_appearance_brief">Choisis les couleurs, la police et la taille du texte qui te vont. L’aperçu montre le résultat tout de suite.</string>
-    <string name="help_appearance_step1">Ouvre Paramètres, puis Apparence.</string>
+    <string name="help_appearance_step1">Touche la loupe, écris « couleurs », puis ouvre le réglage : tu arrives dans Apparence.</string>
     <string name="help_appearance_step2">Choisis une palette. « Dynamique » prend les couleurs de ton fond d’écran, quand ton téléphone le permet.</string>
     <string name="help_appearance_step3">Choisis le thème clair, sombre, ou comme le téléphone, puis la police.</string>
     <string name="help_appearance_step4">Règle la taille du texte, de 85 % à 130 %. Elle s’ajoute à celle du téléphone.</string>

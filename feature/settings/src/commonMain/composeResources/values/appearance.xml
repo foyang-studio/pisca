@@ -5,7 +5,7 @@
     <string name="appearance_preview">Aperçu</string>
     <string name="appearance_preview_time">07:30</string>
     <string name="appearance_preview_task">Repas du matin</string>
-    <string name="appearance_preview_detail">Bac A · 2,4 kg</string>
+    <string name="appearance_preview_detail">Bac A · 2,4 kg</string>
     <string name="appearance_preview_task_spoken">Maintenant, 7 heures 30 : repas du matin, bac A, 2,4 kilos</string>
     <string name="appearance_preview_sentence">Les poissons ont bien mangé hier. La pesée de vendredi dira si la ration suit.</string>
     <string name="appearance_preview_spoken">Aperçu : %1$s, %2$s, %3$s</string>

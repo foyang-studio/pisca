@@ -219,6 +219,7 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - le titre « Apparence » se coupait en « Apparen-ce » à côté des icônes : d'où l'en-tête sur deux rangées ;
 - les cartes de police passent à une par ligne au-delà de 150 % de taille cumulée (`PiscaTextSizes.singleColumnPercent`, lu dans les tokens) ;
 - la mise en évidence d'un réglage était en `tertiaryContainer`, rouille en sombre : elle se lisait comme une alerte. Elle passe en `primaryContainer` (composants.md §9 mis à jour) ;
+- vu sur les images de la CI : « Aujourd'hui » à 200 % se coupait avant son dernier « i ». Le titre prend un cran de moins dès 150 % de taille cumulée (`PiscaTheme.enlarged`). « 2,4 kg » ne se sépare plus de son unité, et l'aide d'Apparence ne renvoie plus à un écran Paramètres qui n'existe pas en M1 ;
 - les numéros d'étape de l'aide sont en chiffres tabulaires, et l'en-tête de l'article s'appelle « Aide ».
 
 **Règle « chaque article cite au moins un écran » (tests.md §2.2) : appliquée.** Les articles des bacs et de la boîte citent l'accueil, où on les règle en M1. Violation : en retirant l'écran de l'article de la boîte, le test échoue sur « Articles sans écran : [box] ».
@@ -265,6 +266,7 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 - **Aucune exécution réelle** : ni appareil Android, ni bureau, ni web. La recréation est jouée par Robolectric sur l'image de l'API 36 ; l'app vise l'API 37.
 - **Splash :** il joue toujours sa version longue. La dernière version vue n'est pas encore enregistrée.
 - **Mort du processus :** la pile des écrans est enregistrée pour y survivre, mais seule la recréation est jouée. Une saisie d'accueil en cours, elle, est perdue si le système tue l'app.
+- **Promesses en avance :** l'accueil dit que tout se corrige « plus tard dans les paramètres » (CA-01.1), et la recherche situe un réglage dans « Paramètres · Apparence ». Aucun écran Paramètres n'existe en M1.
 - **Reportés :** glossaire, retour d'avis, illustrations de l'aide, et le poids de police propre à chaque paire.
 - detekt signale « 6 compiler errors found during analysis » sur `core:platform` (sans échec) : l'analyse typée ne relie pas les `expect` à leurs `actual`. Non creusé.
 - Langue anglaise : aucune ressource. M1 ne livre que le français.
