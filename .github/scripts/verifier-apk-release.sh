@@ -23,11 +23,18 @@ echec() { echo "::error::$1"; echo "ÉCHEC : $1" >&2; exit 1; }
 
 [ -f "$apk" ] || echec "APK absent : $apk"
 certificats=$("$apksigner" verify --verbose --print-certs "$apk") || echec "apksigner verify refuse $apk"
-signataires=$(grep -c '^Signer #[0-9]* certificate DN:' <<<"$certificats" || true)
-[ "$signataires" = 1 ] || echec "un seul signataire attendu, $signataires trouvés"
-dn=$(grep '^Signer #1 certificate DN:' <<<"$certificats" | sed 's/^Signer #1 certificate DN: //')
+# Selon la version d'apksigner, un signataire s'écrit « Signer #1 » ou « Signer (minSdkVersion=…) » : on compte
+# les certificats distincts, pas les lignes.
+certificats=$(tr -d '\r' <<<"$certificats")
+empreintes=$(grep -E '^Signer.* certificate SHA-256 digest: ' <<<"$certificats" | awk '{print $NF}' | tr 'A-F' 'a-f' | sort -u || true)
+noms=$(grep -E '^Signer.* certificate DN: ' <<<"$certificats" | sed 's/^Signer.* certificate DN: //' | sort -u || true)
+if [ "$(grep -c . <<<"$empreintes")" != 1 ] || [ "$(grep -c . <<<"$noms")" != 1 ]; then
+  echo "$certificats" >&2
+  echec "un seul certificat signataire attendu, trouvés : $(grep -c . <<<"$empreintes")"
+fi
+dn=$noms
+sha256=$empreintes
 grep -qi 'CN=Android Debug' <<<"$dn" && echec "APK release signé avec la clé de débogage ($dn)"
-sha256=$(grep '^Signer #1 certificate SHA-256 digest:' <<<"$certificats" | awk '{print $NF}' | tr 'A-F' 'a-f')
 echo "Certificat : $dn"
 echo "SHA-256    : $sha256"
 
