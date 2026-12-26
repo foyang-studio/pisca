@@ -35,6 +35,8 @@
     <string name="welcome_tank_feeding">Repas</string>
     <string name="welcome_tank_feeding_satiety">À satiété</string>
     <string name="welcome_tank_feeding_calculated">Ration calculée</string>
+    <string name="welcome_tank_feeding_own_percent">Mon pourcentage</string>
+    <string name="welcome_tank_feeding_own_quantities">Mes quantités</string>
     <string name="welcome_problem_name_blank">Donne un nom à ce bac.</string>
     <string name="welcome_problem_length">La longueur doit être plus grande que 0.</string>
     <string name="welcome_problem_width">La largeur doit être plus grande que 0.</string>

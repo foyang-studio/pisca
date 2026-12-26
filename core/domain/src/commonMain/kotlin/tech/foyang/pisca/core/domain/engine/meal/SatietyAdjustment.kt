@@ -16,4 +16,10 @@ public class SatietyAdjustment(
         require(grams >= 0 && boxG > 0) { "quantité positive ou nulle et boîte positive attendues" }
         return (grams + steps * parameters.adjustStepBoxes.value.toDouble() * boxG).roundToLong().coerceAtLeast(0)
     }
+
+    /** [units] corrigées de [steps] demi-unités, quand le poids de l'unité n'est pas connu (CA-29.3). */
+    public fun adjust(
+        units: FeedQuantity.Units,
+        steps: Int,
+    ): FeedQuantity.Units = units.copy(halfUnits = (units.halfUnits + steps).coerceAtLeast(0))
 }

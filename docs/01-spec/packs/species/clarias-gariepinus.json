@@ -1,7 +1,7 @@
 {
   "packType": "SpeciesPack",
   "id": "clarias-gariepinus",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "schemaVersion": 2,
   "updated": "2026-12-26",
   "status": "complete",
@@ -573,7 +573,9 @@
     },
     "feedingModes": [
       "satiety",
-      "calculated"
+      "calculated",
+      "own_percent",
+      "own_quantities"
     ],
     "defaultMode": {
       "value": "satiety",
@@ -581,14 +583,14 @@
       "status": "HYPOTHESIS",
       "confidence": "medium",
       "editable": true,
-      "note": "Décision du fondateur du 2026-12-10 : c'est la pratique d'Audrey. Le mode se choisit à l'accueil et se change par bac"
+      "note": "Décision du fondateur du 2026-12-10 : c'est la pratique d'Audrey. La méthode se choisit à la création du bac ou à la reprise du lot, et se change par bac"
     },
     "satietySchedulePresets": {
       "source": "prd",
       "status": "HYPOTHESIS",
       "confidence": "high",
       "editable": true,
-      "note": "CA-20b.2 : horaires préréglés à l'accueil, sans saisie heure par heure. « every4h_7_19 » est la pratique d'Audrey",
+      "note": "CA-20b.2 : horaires préréglés à la création du bac ou à la reprise du lot, sans saisie heure par heure. « every4h_7_19 » est la pratique d'Audrey",
       "default": "every4h_7_19",
       "presets": [
         {
@@ -654,7 +656,7 @@
       "editable": true,
       "note": "CA-20b.3 : correction par ± demi-boîte"
     },
-    "feedingModesNote": "US-20b (CA-20b.1) : « satiety » = À satiété (la quantité réellement donnée est enregistrée, la ration calculée devient une référence) ; « calculated » = Ration calculée (consigne). Liste de structure, pas une valeur métier"
+    "feedingModesNote": "US-20b et US-29 (CA-29.1) : « satiety » = À satiété (la quantité réellement donnée est enregistrée, la ration calculée devient une référence) ; « calculated » = Ration calculée (consigne) ; « own_percent » = Mon pourcentage du poids du bac ; « own_quantities » = Mes quantités, fixes par repas. Liste de structure, pas une valeur métier"
   },
   "pellets": {
     "source": "coppens2023",

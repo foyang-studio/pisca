@@ -1,6 +1,7 @@
 package tech.foyang.pisca.core.domain.engine.meal
 
 import kotlinx.datetime.LocalTime
+import tech.foyang.pisca.core.domain.engine.Reading
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.audrey
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.calculated
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.calculatedMeals
@@ -14,6 +15,7 @@ import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.today
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
 import tech.foyang.pisca.core.domain.engine.ration.RationEngine
 import tech.foyang.pisca.core.domain.engine.ration.RationWarning
+import tech.foyang.pisca.core.domain.engine.valueOrNull
 import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.Money
 import tech.foyang.pisca.core.model.species.FeedingMode
@@ -29,31 +31,31 @@ class MealPlannerTest {
     fun `un bac vide n'a aucun repas, même avec un historique`() {
         val plan = planner.plan(request(audrey, satietyDay(day(-1))).copy(fishCount = 0))
         assertEquals(emptyList(), plan.meals)
-        assertEquals(0, plan.referenceG)
+        assertEquals(Reading.Known(0L), plan.referenceG)
     }
 
     @Test
     fun `la température de la ferme passe avant celle du pack, le relevé avant les deux, et les alertes suivent`() {
         val assumed = planner.plan(request(calculated).copy(measuredWaterTempC = null, farmWaterTempC = 28.0))
-        assertEquals(4_185, assumed.referenceG)
+        assertEquals(Reading.Known(4_185L), assumed.referenceG)
         assertEquals(setOf(MealPlanSignal.AssumedTemperature), assumed.signals)
         val hot = planner.plan(request(calculated).copy(measuredWaterTempC = 34.0, farmWaterTempC = 28.0))
         assertEquals(setOf(RationWarning.TemperatureAboveTable), hot.warnings)
     }
 
     @Test
-    fun `les heures choisies valent pour leur nombre de repas, sinon celles du pack, toujours triées`() {
-        val chosen = calculated.copy(calculatedTimes = mapOf(2 to listOf(LocalTime(18, 0), LocalTime(6, 30))))
-        assertEquals(listOf(LocalTime(6, 30), LocalTime(18, 0)), planner.plan(request(chosen)).meals.map { it.time })
-        val grown = planner.plan(request(chosen).copy(weightG = 850.0))
-        assertEquals(listOf(LocalTime(8, 0)), grown.meals.map { it.time })
+    fun `les heures choisies tiennent quand le poids change, celles du pack suivent le poids`() {
+        val chosen = calculated.copy(times = listOf(LocalTime(6, 30), LocalTime(18, 0)))
+        assertEquals(chosen.times, planner.plan(request(chosen).copy(weightG = 850.0)).meals.map { it.time })
+        val proposed = planner.plan(request(calculated).copy(weightG = 850.0))
+        assertEquals(listOf(LocalTime(8, 0)), proposed.meals.map { it.time })
     }
 
     @Test
     fun `à satiété, un repas jamais donné prend la référence, les autres leur quantité`() {
         val partial = satietyDay(day(-1), quantities = listOf(7 to 2_070L))
         val meals = planner.plan(request(audrey, partial)).meals
-        assertEquals(listOf(2_070L, 1_046L, 1_046L, 1_046L), meals.map { it.grams })
+        assertEquals(listOf(2_070L, 1_046L, 1_046L, 1_046L), meals.map { it.grams() })
         assertEquals(MealBasis.ReferenceToAdjust, meals[1].basis)
     }
 
@@ -77,7 +79,8 @@ class MealPlannerTest {
 
     @Test
     fun `un reste noté ce matin baisse le repas du soir, pas celui du matin`() {
-        val leftover = FedMeal(today, LocalTime(8, 0), MealSlot(1, 2), 2_093, FeedingMode.Calculated, appetite = Appetite.Leftover)
+        val leftover =
+            FedMeal(today, LocalTime(8, 0), MealSlot(1, 2), FeedQuantity.Grams(2_093), FeedingMode.Calculated, appetite = Appetite.Leftover)
         assertEquals(listOf(2_093L, 1_883L), planner.plan(request(calculated, listOf(leftover))).grams())
     }
 
@@ -85,21 +88,19 @@ class MealPlannerTest {
     fun `l'appétit ne déplace pas la référence, à laquelle A11 compare`() {
         val plan = planner.plan(request(calculated, calculatedMeals(Appetite.Refused, fast, fast)))
         assertEquals(2_302, plan.grams().first())
-        assertEquals(2_093, plan.meals.first().referenceG)
-        assertEquals(4_185, plan.referenceG)
+        assertEquals(Reading.Known(2_093L), plan.meals.first().referenceG)
+        assertEquals(Reading.Known(4_185L), plan.referenceG)
     }
 
     @Test
-    fun `le nombre de repas a changé - la même heure garde sa quantité, une heure nouvelle prend la référence`() {
-        val twice = audrey.copy(satietyTimes = listOf(LocalTime(7, 0), LocalTime(17, 0)))
-        val meals = planner.plan(request(twice, satietyDay(day(-1)))).meals
-        assertEquals(listOf(2_070L, 2_093L), meals.map { it.grams })
-        assertEquals(listOf(MealBasis.SameMeal(day(-1)), MealBasis.ReferenceToAdjust), meals.map { it.basis })
+    fun `un repas déjà donné aujourd'hui n'est pas sa propre habitude`() {
+        val history = satietyDay(day(-1)) + satietyDay(today, quantities = listOf(7 to 2_500L))
+        assertEquals(2_070, planner.plan(request(audrey, history)).grams().first())
     }
 
     @Test
     fun `à nombre de repas égal, le rang passe avant l'heure`() {
-        val later = audrey.copy(satietyTimes = listOf(11, 15, 19, 22).map { LocalTime(it, 0) })
+        val later = audrey.copy(times = listOf(11, 15, 19, 22).map { LocalTime(it, 0) })
         assertEquals(listOf(2_070L, 1_980L, 2_160L, 1_890L), planner.plan(request(later, satietyDay(day(-1)))).grams())
     }
 
@@ -115,8 +116,8 @@ class MealPlannerTest {
     @Test
     fun `un refus réduit la quantité proposée, pas la référence du repas`() {
         val plan = planner.plan(request(calculated, calculatedMeals(Appetite.Refused)))
-        assertEquals(listOf(1_046L to 2_093L, 1_046L to 2_093L), plan.meals.map { it.grams to it.referenceG })
-        assertEquals(4_185, plan.referenceG)
+        assertEquals(listOf(1_046L to 2_093L, 1_046L to 2_093L), plan.meals.map { it.grams() to it.referenceG.valueOrNull })
+        assertEquals(Reading.Known(4_185L), plan.referenceG)
     }
 
     @Test
@@ -144,11 +145,9 @@ class MealPlannerTest {
     fun `des réglages et des saisies incohérents sont refusés`() {
         val six = LocalTime(6, 0)
         assertFailsWith<IllegalArgumentException> { TankFeeding(FeedingMode.Satiety) }
-        assertFailsWith<IllegalArgumentException> { TankFeeding(FeedingMode.Satiety, satietyTimes = listOf(six, six)) }
-        assertFailsWith<IllegalArgumentException> { calculated.copy(calculatedTimes = mapOf(2 to listOf(six))) }
-        assertFailsWith<IllegalArgumentException> { calculated.copy(calculatedTimes = mapOf(2 to listOf(six, six))) }
-        assertFailsWith<IllegalArgumentException> { calculated.copy(calculatedTimes = mapOf(1 to listOf(six, six))) }
-        assertFailsWith<IllegalArgumentException> { FedMeal(today, six, MealSlot(1, 1), 0, FeedingMode.Satiety) }
+        assertFailsWith<IllegalArgumentException> { TankFeeding(FeedingMode.Satiety, times = listOf(six, six)) }
+        assertFailsWith<IllegalArgumentException> { calculated.copy(times = listOf(LocalTime(18, 0), six)) }
+        assertFailsWith<IllegalArgumentException> { FedMeal(today, six, MealSlot(1, 1), FeedQuantity.Grams(0), FeedingMode.Satiety) }
         assertFailsWith<IllegalArgumentException> { request(audrey, satietyDay(today) + satietyDay(today)) }
         assertFailsWith<IllegalArgumentException> { MealSlot(0, 4) }
         assertFailsWith<IllegalArgumentException> { MealSlot(5, 4) }

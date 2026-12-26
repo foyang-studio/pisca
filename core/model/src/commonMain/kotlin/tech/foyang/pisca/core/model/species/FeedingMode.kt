@@ -1,6 +1,6 @@
 package tech.foyang.pisca.core.model.species
 
-/** Le mode d'alimentation d'un bac (`meals.feedingModes`, CA-20b.1). */
+/** La méthode d'alimentation d'un bac, au choix de l'éleveur (`meals.feedingModes`, CA-29.1). */
 public enum class FeedingMode(
     public val packId: String,
 ) {
@@ -9,6 +9,12 @@ public enum class FeedingMode(
 
     /** « Ration calculée » : la ration est la consigne. */
     Calculated("calculated"),
+
+    /** « Mon pourcentage » : un % du poids total du bac par jour, choisi par l'éleveur. */
+    OwnPercent("own_percent"),
+
+    /** « Mes quantités » : une quantité fixe par repas, choisie par l'éleveur. */
+    OwnQuantities("own_quantities"),
     ;
 
     public companion object {
