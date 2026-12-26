@@ -58,7 +58,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 
 **US-00** — En tant qu'éleveuse, à chaque ouverture, je vois un splash qui me stupéfie, signé et à mon nom, sans attendre plus que nécessaire.
 - CA-00.1 : le splash affiche la signature de l'éditeur (Foyang Studio, un studio de Foyang Tech), le **numéro de version** et le **nom de l'entreprise de pisciculture** de l'utilisatrice (ex. « Audrey Aqua Fish »), lu dans les paramètres de la ferme. Avant le premier accueil, l'emplacement du nom reste vide, sans texte de remplissage.
-- CA-00.2 : animation signature, novatrice et futuriste, composée sur les tokens de mouvement. Elle **masque le démarrage sans jamais l'allonger** : elle ne retarde pas le premier écran utile au-delà du budget d'ENF-3.1.
+- CA-00.2 : animation signature, novatrice et futuriste, composée sur les tokens de mouvement. Elle se laisse voir : 3,2 s au premier lancement et après une mise à jour, 2 s ensuite, comptées depuis la fin du démarrage (décision du fondateur du 2026-12-26, ADR-016 ; elle remplace la règle « sans jamais allonger le démarrage »). Des silures y nagent.
 - CA-00.3 : un tap l'abrège. Ouverte depuis une notification (« Nourri », I1) ou un raccourci (I2), l'app saute l'animation longue.
 - CA-00.4 : avec « Réduire les animations » du système, une version statique s'affiche d'un coup.
 - CA-00.5 : fluide sur l'appareil de référence (aucune image perdue au-delà du budget d'ENF-3) ; mesurée par un test de performance, pas au jugé.
@@ -103,7 +103,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-01.5 : je ne peux pas atteindre l'écran Aujourd'hui sans avoir au moins une ferme et un bac.
 
 **US-02** — En tant qu'éleveuse, je décris mes bacs par leur forme et leurs dimensions pour que l'app connaisse le volume d'eau.
-- CA-02.1 : formes rectangulaire (L × l × hauteur d'eau) et ronde (diamètre × hauteur d'eau) ; le volume s'affiche en m³ et en litres, arrondi à 0,1 m³.
+- CA-02.1 : formes rectangulaire (L × l × hauteur d'eau) et ronde (diamètre × hauteur d'eau) ; le volume s'affiche en m³ et en litres, arrondi à 0,1 m³ ; sous 0,1 m³, en litres seulement.
 - CA-02.2 : une saisie directe du volume est possible, si je le connais.
 - CA-02.3 : type de bac au choix : bâche, béton, plastique, étang, cage.
 - CA-02.4 : dimensions hors bornes (≤ 0, ou volume > 1 000 m³) → message qui dit quoi corriger ; aucun enregistrement.

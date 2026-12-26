@@ -19,4 +19,5 @@ Un ADR court par choix structurant : contexte, options, décision, conséquences
 | [ADR-013](ADR-013-recherche-hors-ligne.md) | Recherche hors ligne : index en mémoire et FTS4 | Proposé | 2026-12-10 |
 | [ADR-014](ADR-014-chiffrement-au-repos.md) | Chiffrement au repos : système et sauvegarde chiffrée, pas de SQLCipher en M1-M5 | Proposé | 2026-12-10 |
 | [ADR-015](ADR-015-fermes-import-changement-telephone.md) | Plusieurs fermes (ferme jamais implicite, totaux par devise), import CSV et PDF connus, dossier comptable, sauvegarde automatique Android | Proposé | 2026-12-15 |
+| [ADR-016](ADR-016-direction-visuelle-vivier.md) | Direction visuelle « Le vivier » : bacs dessinés, en-tête d'eau, une question par écran ; ouverture « Goutte » avec des silures, 3,2 s puis 2 s | **Accepté** | 2026-12-26 |
 
