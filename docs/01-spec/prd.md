@@ -207,7 +207,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
   1. « Restes-tu voir les poissons manger ? » → « À satiété » ;
   2. « Connais-tu leur nombre, même à peu près ? » → « Ration calculée » ;
   3. « Donnes-tu toujours la même quantité ? » → « Mes quantités » ;
-  - trois « non » → « À satiété », avec l'invitation à compter le bac.
+  - trois « non » → « À satiété » : c'est la seule méthode qui ne demande ni nombre ni quantité connue. L'app explique alors le geste (donner peu à peu, arrêter quand ils ne viennent plus) et invite à compter le bac.
 - CA-29.5 : les méthodes « À satiété » et « Mes quantités » marchent **sans connaître le nombre de poissons**. Les autres demandent un effectif, même approximatif, et un poids moyen, pesé ou lu sur la courbe.
 - CA-29.6 : la carte « au-dessus de la référence » (CA-20b.4) vaut pour « À satiété », « Mes quantités » et « Mon pourcentage ». Elle se règle et se coupe, par bac. Sans effectif, sans poids moyen ou sans poids d'unité, elle est « inconnue », jamais « tout va bien ».
 

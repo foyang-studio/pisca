@@ -91,18 +91,33 @@ Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit
 
   *Décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui* (goldens G4.6 à G4.8).
 
-**Effectif approximatif ou inconnu** (CA-10.6, décision de la coordination du 2026-12-26, à revoir par le fondateur) :
-- **approximatif**, « entre a et b » : `min = a`, `max = b`, `central = ⌊(a + b) / 2⌋`, `basis = declared`. Entre 150 et 200, le central est 175 ;
-- ensuite, avec `S` les morts et ventes **datées après la déclaration** :
-  - tant que `S ≤ b` : `bas = max(a, S)`, puis `min = bas − S`, `central = ⌊(bas + b) / 2⌋ − S`, `max = b − S`. Ce qui est sorti existait : 180 vendus sur « 150 à 200 » laissent 0 à 20, central 10 ;
-  - dès que `S > a`, la borne basse déclarée est démentie : signal « comptage conseillé » ;
-  - si `S > b` : `min = central = 0`, `max = S − b`, même signal (règle de l'excédent) ;
-  - les morts non vues s'appliquent en dernier, recalculées chaque jour et jamais cumulées : `min − ⌈min × u × j⌉`, où `j` compte les jours depuis la déclaration. 150 à 200, 100 jours, rien de sorti : min 142 ;
-- l'éleveur peut déclarer une nouvelle fourchette à tout moment, même après un comptage. C'est un événement en ajout seul ; le plus récent par sa date fait foi ;
-- la fourchette donnée l'emporte sur `N0` s'il est connu ; l'écart est signalé, jamais refusé ;
-- **inconnu** : la projection « Effectif » a un état « sans valeur », distinct de zéro. Tout moteur qui en dépend rend un résultat typé « inconnu ». Morts et ventes s'enregistrent et s'additionnent ;
-- **un comptage total devient la base**, dans tous les cas : `brut = compté − morts et ventes datées après lui`, sans besoin de `N0`. L'écart (CA-82.1) se mesure contre le central d'avant ; il n'y en a pas si l'effectif était inconnu ;
-- **un comptage partiel** de `n` poissons ne prouve qu'un minimum : `min` et `central` remontent à `n` s'ils étaient plus bas. `max` ne bouge que s'il était sous `n` : il passe à `n`, avec le signal « comptage conseillé ». Effectif inconnu : il le reste, et l'écran dit « au moins `n` ». Un comptage partiel n'enregistre pas d'écart.
+**Effectif approximatif, inconnu, et comptages** (CA-10.6, CA-82.1, décision de la coordination du 2026-12-26, à revoir par le fondateur). Une seule formule fermée, recalculée à chaque lecture. La règle ci-dessus en est le cas `a = b`.
+
+- **La base** est le dernier, par `occurredAt` puis `seq`, de ces événements : départ du lot (`a = b = N0`), comptage total de `c` poissons (`a = b = c`), déclaration « entre `a` et `b` » (`basis = declared`), déclaration « je ne sais pas ». L'éleveur peut en déclarer une nouvelle à tout moment. Ce qui précède la base ne compte plus. Si une déclaration contredit la fourchette d'avant (aucune valeur commune), l'écart est signalé, jamais refusé.
+- **Les sorties** `S` : morts et ventes placées après la base dans ce même ordre, donc aussi celles du même jour.
+- **Un comptage partiel** de `n` poissons, placé après la base, prouve un minimum : `p = n + sorties entre la base et lui`. Placé avant la base, il est ignoré. S'il y en a plusieurs, `P` est le plus grand `p` ; sans comptage partiel, `P = 0`. Il n'enregistre pas d'écart.
+- **Bornes** : `bas = max(a, S, P)` et `haut = max(b, P)`.
+  - si `S ≤ haut` : `central = ⌊(bas + haut) / 2⌋ − S` et `max = haut − S` ;
+  - si `S > haut` : `central = 0` et `max = S − haut` (règle de l'excédent).
+- **`min`** est la plus haute des preuves, chacune diminuée de ses propres morts non vues, avec `perte(m, j) = m − ⌈m × u × j⌉`, au moins 0 :
+  - la base : `perte(max(0, a − S), jours depuis la base)` ;
+  - chaque comptage partiel : `perte(max(0, p − S), jours depuis ce comptage)`.
+- **Signal « comptage conseillé »** : dès que `S > max(a, P)` ou que `P > b`.
+- **Effectif inconnu** : la projection « Effectif » a un état « sans valeur », distinct de zéro, et tout moteur qui en dépend rend un résultat typé « inconnu ». Morts et ventes s'additionnent quand même. Après un comptage partiel, l'écran dit « au moins `min` », calculé comme ci-dessus.
+- **L'écart d'un comptage total** (CA-82.1) se mesure contre le central d'avant ; il n'y en a pas si l'effectif était inconnu.
+
+| Cas | min | central | max | Signal |
+|---|---|---|---|---|
+| « 150 à 200 », rien d'autre | 150 | 175 | 200 | non |
+| « 150 à 200 », 100 jours | 142 | 175 | 200 | non |
+| « 150 à 200 », 180 vendus | 0 | 10 | 20 | oui |
+| « 150 à 200 », 210 vendus | 0 | 0 | 10 | oui |
+| « 150 à 200 », 160 comptés en partie, puis 30 vendus | 130 | 150 | 170 | non |
+| « 150 à 200 », 160 comptés en partie au jour 100, le jour même | 160 | 180 | 200 | non |
+| Comptage total 100, partiel 120, puis 5 vendus | 115 | 115 | 115 | oui |
+| Inconnu, 160 comptés en partie, puis 30 vendus | 130 | — | — | — |
+
+Sauf mention contraire, tout se passe le même jour. Chaque ligne devient un golden.
 
 **Poids moyen W :**
 - dernière pesée prolongée par le taux de croissance spécifique de la courbe, recalée sur cette pesée ;
