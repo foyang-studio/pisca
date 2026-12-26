@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_box_title">Étalonner ta boîte de mesure</string>
+    <string name="help_box_keywords">boîte mesure grammes ration aliment étalonner box scoop measure feed</string>
+    <string name="help_box_brief">Si tu sers l’aliment avec une boîte, dis combien elle pèse pleine : les rations s’afficheront aussi en boîtes.</string>
+    <string name="help_box_step1">Pèse ta boîte pleine d’aliment, puis vide.</string>
+    <string name="help_box_step2">Entre la différence, en grammes : « 1 boîte = 180 g ».</string>
+    <string name="help_box_tip">La boîte est facultative. Sans elle, les rations restent en kilos.</string>
+</resources>

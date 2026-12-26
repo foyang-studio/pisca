@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_farm_name_label">Nom de ta ferme</string>
+    <string name="welcome_farm_name_optional">Facultatif</string>
+    <string name="welcome_farm_name_help">Il s’affiche à l’ouverture de Pisca, et plus tard sur tes reçus. Tu peux le laisser vide et l’ajouter plus tard dans les paramètres.</string>
+    <string name="welcome_farm_name_too_long">%1$d caractères au plus. Raccourcis le nom.</string>
+</resources>

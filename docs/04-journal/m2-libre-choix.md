@@ -41,6 +41,7 @@ Trois sont des décisions de la Coordination (2026-12-26) ; les autres restent �
 - **Table des repas** : la quantité (grammes, ou demi-unités et identifiant de l'unité) et la place au plan (`MealSlot`).
 - **Moteurs qui dépendent de l'effectif** (densité, IC entre deux pesées, prévision d'aliment, valeur sur pied, coût prévu) : ils gardent un nombre en entrée. L'appelant passe par `StockReading.fish.map { … }`, qui rend « inconnu » sans appeler le moteur.
 - **Prévision d'aliment** : elle suit la ration calculée raccordée, pas encore la table ni la méthode du bac.
+- **Écran d'accueil (US-01)** : il propose toujours les deux méthodes qu'il sait régler. « Mon pourcentage » et « Mes quantités » y entreront avec la saisie de leur réglage.
 - **Ordre du journal** : `StockEstimator` attend les événements dans l'ordre `occurredAt`, puis `seq`. C'est à la lecture de la base de le garantir.
 
 ## 4. Les tests mordent

@@ -7,7 +7,7 @@ import androidx.room3.Upsert
 import tech.foyang.pisca.core.data.entity.InstallationEntity
 import tech.foyang.pisca.core.data.entity.LocalSequenceEntity
 
-/** Ce qui est propre à l'appareil : le `deviceId` et le compteur `seq` (ADR-006 §2). */
+/** Ce qui est propre à l'appareil : le `deviceId`, le compteur `seq` (ADR-006 §2) et la ferme active (ADR-015 §1). */
 @Dao
 public interface DeviceDao {
     @Query("SELECT * FROM installation WHERE id = 1")
@@ -15,6 +15,9 @@ public interface DeviceDao {
 
     @Insert
     public suspend fun insert(installation: InstallationEntity)
+
+    @Query("UPDATE installation SET activeFarmId = :farmId WHERE id = 1")
+    public suspend fun activate(farmId: String)
 
     @Query("SELECT value FROM local_sequence WHERE name = :name")
     public suspend fun sequence(name: String): Long?

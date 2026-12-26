@@ -12,6 +12,10 @@ public interface PurgeDao {
     @Query("DELETE FROM farm WHERE farmId = :farmId")
     public suspend fun farm(farmId: String)
 
+    /** Les bacs de la ferme partent avec elle. */
+    @Query("DELETE FROM tank WHERE farmId = :farmId")
+    public suspend fun tanks(farmId: String)
+
     /** Les liens de la ferme partent avec elle. */
     @Query("DELETE FROM party_farm WHERE farmId = :farmId")
     public suspend fun links(farmId: String)
@@ -19,6 +23,13 @@ public interface PurgeDao {
     /** Un contact lié à aucune ferme est supprimé (ADR-015 §1). */
     @Query("DELETE FROM party WHERE NOT EXISTS (SELECT 1 FROM party_farm WHERE party_farm.partyId = party.id)")
     public suspend fun orphanParties()
+
+    /**
+     * Une ferme purgée n'est plus active. L'écriture touche `installation`, la table que lit la ferme
+     * active publiée : son état passe à « aucune » sans attendre une relance.
+     */
+    @Query("UPDATE installation SET activeFarmId = NULL WHERE activeFarmId = :farmId")
+    public suspend fun deactivate(farmId: String)
 
     /** Les opérations d'une ferme supprimée ne partent jamais. */
     @Query("DELETE FROM outbox WHERE scope = :scope")

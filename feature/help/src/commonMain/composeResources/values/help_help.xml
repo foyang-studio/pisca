@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_help_title">Trouver de l’aide</string>
+    <string name="help_help_keywords">aide question article explication comment help question article how</string>
+    <string name="help_help_brief">Chaque écran a son article, derrière le « ? » en haut. Toute l’aide est aussi rangée par tâche.</string>
+    <string name="help_help_step1">Touche le « ? » en haut d’un écran : l’article de cet écran s’ouvre.</string>
+    <string name="help_help_step2">Pour tout voir, ouvre Toute l’aide : les articles y sont rangés par tâche.</string>
+    <string name="help_help_step3">En bas d’un article, « Voir aussi » mène aux articles proches.</string>
+    <string name="help_help_tip">L’aide est dans l’application : elle s’ouvre aussi sans réseau.</string>
+</resources>

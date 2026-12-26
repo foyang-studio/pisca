@@ -6,7 +6,9 @@ import androidx.room3.useWriterConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import tech.foyang.pisca.core.data.repository.RoomFarmPurge
 import tech.foyang.pisca.core.data.repository.RoomFarmRepository
+import tech.foyang.pisca.core.data.repository.RoomFarmSetup
 import tech.foyang.pisca.core.data.repository.RoomPartyRepository
+import tech.foyang.pisca.core.data.repository.RoomTankRepository
 import tech.foyang.pisca.core.data.write.LocalWriter
 import tech.foyang.pisca.core.testing.FixedClock
 
@@ -21,6 +23,8 @@ class TestBase {
     val writer = LocalWriter(db, clock)
     val farms = RoomFarmRepository(db, writer)
     val parties = RoomPartyRepository(db, writer)
+    val tanks = RoomTankRepository(db, writer)
+    val setup = RoomFarmSetup(writer)
     val purge = RoomFarmPurge(db)
 
     /** Exécute un ordre SQL brut, pour préparer une panne dans un test. */
