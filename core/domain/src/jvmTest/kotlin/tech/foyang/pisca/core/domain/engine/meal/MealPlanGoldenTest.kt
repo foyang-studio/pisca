@@ -1,11 +1,13 @@
 package tech.foyang.pisca.core.domain.engine.meal
 
 import kotlinx.datetime.LocalTime
+import tech.foyang.pisca.core.domain.engine.Reading
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.audrey
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.calculated
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.calculatedMeals
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.day
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.grams
+import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.planned
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.planner
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.request
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.satietyDay
@@ -29,13 +31,13 @@ class MealPlanGoldenTest {
         val plan = planner.plan(request(calculated))
         assertEquals(
             listOf(
-                PlannedMeal(morning, 2_093, 2_093, MealBasis.CalculatedRation),
-                PlannedMeal(evening, 2_093, 2_093, MealBasis.CalculatedRation),
+                planned(morning, 2_093, 2_093, MealBasis.CalculatedRation),
+                planned(evening, 2_093, 2_093, MealBasis.CalculatedRation),
             ),
             plan.meals,
         )
-        assertEquals("6", plan.pelletMm)
-        assertEquals(4_185, plan.referenceG)
+        assertEquals(Reading.Known("6"), plan.pelletMm)
+        assertEquals(Reading.Known(4_185L), plan.referenceG)
         assertEquals(emptySet(), plan.signals)
         assertEquals(species.packVersion, plan.packVersion)
     }
@@ -44,7 +46,7 @@ class MealPlanGoldenTest {
     fun `G12_2 - sans relevé, 26 °C supposés, 1 890 g par repas`() {
         val plan = planner.plan(request(calculated).copy(measuredWaterTempC = null))
         assertEquals(listOf(1_890L, 1_890L), plan.grams())
-        assertEquals(3_780, plan.referenceG)
+        assertEquals(Reading.Known(3_780L), plan.referenceG)
         assertEquals(setOf(MealPlanSignal.AssumedTemperature), plan.signals)
     }
 
@@ -52,7 +54,7 @@ class MealPlanGoldenTest {
     fun `G12_3 - à satiété sans historique, les horaires d'Audrey et la référence à ajuster`() {
         val plan = planner.plan(request(audrey))
         assertEquals(
-            listOf(7, 11, 15, 19).map { PlannedMeal(LocalTime(it, 0), 1_046, 1_046, MealBasis.ReferenceToAdjust) },
+            listOf(7, 11, 15, 19).map { planned(LocalTime(it, 0), 1_046, 1_046, MealBasis.ReferenceToAdjust) },
             plan.meals,
         )
     }
@@ -62,7 +64,7 @@ class MealPlanGoldenTest {
         val plan = planner.plan(request(audrey, satietyDay(day(-1))))
         assertEquals(listOf(2_070L, 1_980L, 2_160L, 1_890L), plan.grams())
         assertEquals(setOf<MealBasis>(MealBasis.SameMeal(day(-1))), plan.meals.map { it.basis }.toSet())
-        assertEquals(4_185, plan.referenceG)
+        assertEquals(Reading.Known(4_185L), plan.referenceG)
     }
 
     @Test
@@ -104,7 +106,7 @@ class MealPlanGoldenTest {
 
     @Test
     fun `G12_8 - mode économie, 1 570 g par repas, 7 324 g et 9 521 F épargnés par semaine`() {
-        val economy = TankFeeding(FeedingMode.Calculated, FeedingPace.Economy)
+        val economy = calculated.copy(pace = FeedingPace.Economy)
         assertEquals(listOf(1_570L, 1_570L), planner.plan(request(economy)).grams())
         val reference = RationEngine(species.ration, species.packVersion).recommend(238, 600.0, 28.0, FeedingPace.Normal)
         val price = Money(1_300, CurrencyCode.XAF)
@@ -148,7 +150,7 @@ class MealPlanGoldenTest {
 
     @Test
     fun `G12_13 - un horaire déplacé garde l'habitude du repas de même rang`() {
-        val moved = audrey.copy(satietyTimes = listOf(LocalTime(7, 30)) + audrey.satietyTimes.drop(1))
+        val moved = audrey.copy(times = listOf(LocalTime(7, 30)) + audrey.times.drop(1))
         assertEquals(habit, planner.plan(request(moved, satietyDay(day(-1)))).grams())
     }
 
@@ -165,7 +167,7 @@ class MealPlanGoldenTest {
     fun `G12_15 - sept jours en arrière, encore l'habitude, huit jours, la référence`() {
         assertEquals(habit, planner.plan(request(audrey, satietyDay(day(-7)))).grams())
         val tooOld = planner.plan(request(audrey, satietyDay(day(-8))))
-        assertEquals(List(4) { PlannedMeal(audrey.satietyTimes[it], 1_046, 1_046, MealBasis.ReferenceToAdjust) }, tooOld.meals)
+        assertEquals(List(4) { planned(audrey.times[it], 1_046, 1_046, MealBasis.ReferenceToAdjust) }, tooOld.meals)
     }
 
     @Test

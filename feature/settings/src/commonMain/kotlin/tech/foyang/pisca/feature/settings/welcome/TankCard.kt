@@ -25,7 +25,6 @@ import tech.foyang.pisca.core.domain.tank.TankProblem
 import tech.foyang.pisca.core.domain.tank.TankRules
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
-import tech.foyang.pisca.core.model.species.FeedingMode
 import tech.foyang.pisca.core.ui.format.waterVolume
 import tech.foyang.pisca.feature.settings.resources.Res
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_depth
@@ -89,7 +88,7 @@ internal fun TankCard(
                 Text(volume(tank.shape), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             }
             Label(Res.string.welcome_tank_feeding)
-            Chips(FeedingMode.entries, tank.feedingMode, { onChange(tank.copy(feedingMode = it)) }) { stringResource(it.label()) }
+            Chips(offeredFeedingModes, tank.feedingMode, { onChange(tank.copy(feedingMode = it)) }) { stringResource(it.label()) }
         }
     }
 }

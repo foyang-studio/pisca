@@ -13,6 +13,8 @@ import tech.foyang.pisca.feature.settings.resources.welcome_problem_volume
 import tech.foyang.pisca.feature.settings.resources.welcome_problem_volume_large
 import tech.foyang.pisca.feature.settings.resources.welcome_problem_width
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_feeding_calculated
+import tech.foyang.pisca.feature.settings.resources.welcome_tank_feeding_own_percent
+import tech.foyang.pisca.feature.settings.resources.welcome_tank_feeding_own_quantities
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_feeding_satiety
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_type_cage
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_type_concrete
@@ -42,8 +44,13 @@ internal fun TankType.label(): StringResource =
         TankType.Cage -> Res.string.welcome_tank_type_cage
     }
 
+/** Les méthodes proposées ici : les deux autres (CA-29.1) demandent un pourcentage ou des quantités, que cet écran ne saisit pas. */
+internal val offeredFeedingModes: List<FeedingMode> = listOf(FeedingMode.Satiety, FeedingMode.Calculated)
+
 internal fun FeedingMode.label(): StringResource =
     when (this) {
         FeedingMode.Satiety -> Res.string.welcome_tank_feeding_satiety
         FeedingMode.Calculated -> Res.string.welcome_tank_feeding_calculated
+        FeedingMode.OwnPercent -> Res.string.welcome_tank_feeding_own_percent
+        FeedingMode.OwnQuantities -> Res.string.welcome_tank_feeding_own_quantities
     }

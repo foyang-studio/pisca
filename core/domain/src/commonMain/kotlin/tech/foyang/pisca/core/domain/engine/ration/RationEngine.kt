@@ -24,29 +24,40 @@ public class RationEngine(
     public fun rate(
         weightG: Double,
         temperatureC: Double,
+        table: RationTable = RationTable.Blended,
     ): RationRate {
         // Un lot sans poids connu n'a pas de ration : l'appelant ne la demande pas (revue de la #27).
         require(weightG > 0) { "poids moyen positif attendu : $weightG" }
-        val warnings = mutableSetOf<RationWarning>()
-        val temperature = parameters.temperature
-        if (temperatureC > temperature.alertAboveC) warnings += RationWarning.TemperatureAboveTable
-        if (temperatureC <= temperature.veryReducedAtOrBelowC) {
-            warnings += RationWarning.VeryReducedFeeding
-        } else if (temperatureC < fao.temperaturesC.first()) {
-            warnings += RationWarning.TemperatureBelowTable
-        }
-        val t = temperatureC.coerceAtMost(temperature.maxTableC)
+        val warnings = waterWarnings(temperatureC).toMutableSet()
+        val t = temperatureC.coerceAtMost(parameters.temperature.maxTableC)
         val ceiling = parameters.weightCeilingG.value
         if (weightG > ceiling) warnings += RationWarning.WeightAboveTable
         if (weightG < fao.lowestWeightG) warnings += RationWarning.WeightBelowTable
         val w = weightG.coerceAtMost(ceiling)
 
         val blend = parameters.blend
-        val alpha = ((w - blend.fromG.value) / (blend.toG.value - blend.fromG.value)).coerceIn(0.0, 1.0)
+        val alpha =
+            when (table) {
+                RationTable.Blended -> ((w - blend.fromG.value) / (blend.toG.value - blend.fromG.value)).coerceIn(0.0, 1.0)
+                RationTable.Field -> 1.0
+            }
         val field =
             interpolate(fieldMidWeights, fieldMidPct, w) * faoPct(blend.fromG.value, t) /
                 faoPct(blend.fromG.value, blend.fieldReferenceC.value)
         return RationRate((1 - alpha) * faoPct(w, t) + alpha * field, warnings)
+    }
+
+    /** Les alertes de l'eau, qui valent même sans poids connu (CA-20.4). */
+    public fun waterWarnings(temperatureC: Double): Set<RationWarning> {
+        val temperature = parameters.temperature
+        return buildSet {
+            if (temperatureC > temperature.alertAboveC) add(RationWarning.TemperatureAboveTable)
+            if (temperatureC <= temperature.veryReducedAtOrBelowC) {
+                add(RationWarning.VeryReducedFeeding)
+            } else if (temperatureC < fao.temperaturesC.first()) {
+                add(RationWarning.TemperatureBelowTable)
+            }
+        }
     }
 
     /**
@@ -58,9 +69,10 @@ public class RationEngine(
         weightG: Double,
         temperatureC: Double,
         pace: FeedingPace,
+        table: RationTable = RationTable.Blended,
     ): Ration {
         require(fishCount >= 0) { "effectif négatif : $fishCount" }
-        val rate = rate(weightG, temperatureC)
+        val rate = rate(weightG, temperatureC, table)
         val appetite =
             when (pace) {
                 FeedingPace.Normal -> parameters.appetiteDefault.value
