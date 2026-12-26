@@ -91,6 +91,15 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `R10 - aucun littéral numérique dans core domain hors 0, 1 et 100, le reste vient d'un pack`() {
+        val offenders =
+            production.files
+                .filter { it.packagee?.name?.let { name -> name == DOMAIN || name.startsWith("$DOMAIN.") } == true }
+                .mapNotNull { file -> EngineLiterals.of(file.text).takeIf { it.isNotEmpty() }?.let { "${file.path} : ${it.joinToString()}" } }
+        kotlin.test.assertTrue(offenders.isEmpty(), "Valeur en dur dans core:domain (R10) :\n" + offenders.joinToString("\n"))
+    }
+
+    @Test
     fun `chaque Route est associée à un écran dans l'assemblage`() {
         val routes = production.objects().filter { it.parentInterfaces().any { p -> p.name == "Route" } }.map { it.name }
         val app = production.files.single { it.name == "App" && it.path.replace(BACKSLASH, "/").contains("/composeApp/") }
@@ -99,3 +108,6 @@ class ArchitectureRulesTest {
 }
 
 private const val BACKSLASH = "\\"
+
+/** R10 couvre tout core:domain : moteurs, arrondis, et les calculs à venir (coûts, trésorerie). */
+private const val DOMAIN = "tech.foyang.pisca.core.domain"

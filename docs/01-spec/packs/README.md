@@ -93,13 +93,15 @@ Une clé ne devient `INVARIANT` que si la modifier casserait une garantie du pro
   - `meals.feedingModes`, `meals.defaultMode`, `meals.satietySchedulePresets` (« toutes les 4 h de 7 h à 19 h »), `meals.satietyPrefill` et `meals.satietyAdjustStepBoxes` : mode « À satiété » (PRD US-20b) ;
   - règle **A11** : quantité donnée au-delà de la référence de plus de `overReferencePct` (25 %) pendant `consecutiveDays` (3) jours. Les seuils sont des HYPOTHÈSES.
 
+- **SpeciesPack 2.2.0** (2026-12-26, lot des moteurs d'élevage de M2) : `mortality.undeclaredDailyRate`, HYPOTHÈSE de confiance basse (ADR-006 §5), lue par l'estimation de l'effectif.
+
 ## Clés annoncées par les ADR, à créer
 
 Une seule liste, pour n'en perdre aucune (Revue de la PR #4). Chaque clé entre dans le pack au jalon qui l'utilise, avec son statut.
 
 | Clé | Pack | Annoncée par | Jalon |
 |---|---|---|---|
-| `mortality.undeclaredDailyRate` | SpeciesPack | ADR-006 §5 | M2 |
+| ~~`mortality.undeclaredDailyRate`~~ | SpeciesPack | ADR-006 §5 | **Créée** (2.2.0) |
 | `weighing.defaultSpreadPct` | SpeciesPack | ADR-006 §5 | M2 |
 | `growth.driftPctPerDay` | SpeciesPack | ADR-006 §5 | M2 |
 | `receipt.numbering.seriesFormat` | CountryPack | ADR-010 | M3 |
