@@ -16,7 +16,9 @@ Rien n'est branché sur un écran, une table ni une notification. Les moteurs so
 
 Goldens **G12.1 à G12.11**, écrits avant le code.
 
-## 2. Lectures à confirmer par la coordination
+## 2. Lectures : décision de la Coordination
+
+Acceptées toutes par la Coordination le 2026-12-26.
 
 | Point | Lecture retenue | Pourquoi |
 |---|---|---|
