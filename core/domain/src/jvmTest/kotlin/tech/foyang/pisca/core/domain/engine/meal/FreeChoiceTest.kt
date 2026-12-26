@@ -98,6 +98,27 @@ class FreeChoiceTest {
     }
 
     @Test
+    fun `une part nulle laisse la place à la référence, ou à un champ vide sans effectif`() {
+        val twice = listOf(fed(-1, 1, 2, bowls(1)), fed(-1, 2, 2, bowls(1)))
+        val plan = planner.plan(request(audrey, twice))
+        assertEquals(List(2) { Reading.Known(bowls(1)) }, plan.meals.take(2).map { it.quantity })
+        assertEquals(List(2) { Reading.Known(grams(1_046)) }, plan.meals.drop(2).map { it.quantity })
+        assertEquals(List(2) { MealBasis.ReferenceToAdjust }, plan.meals.drop(2).map { it.basis })
+        val blind = planner.plan(request(audrey, twice).copy(fishCount = null))
+        assertEquals(List(2) { Reading.unknown(Missing.FishCount) }, blind.meals.drop(2).map { it.quantity })
+        // En grammes aussi : 3 g pour quatre repas.
+        val few = planner.plan(request(audrey, listOf(fed(-1, 1, 2, grams(2)), fed(-1, 2, 2, grams(1)))))
+        assertEquals(listOf(1L, 1L, 1L, 1_046L), few.grams())
+    }
+
+    @Test
+    fun `la moitié d'une demi-unité reste une demi-unité`() {
+        val own = audrey.copy(mode = FeedingMode.OwnQuantities, ownQuantities = List(4) { bowls(1) })
+        val refused = fed(-1, 1, 4, bowls(1)).copy(appetite = Appetite.Refused)
+        assertEquals(List(4) { Reading.Known(bowls(1)) }, planner.plan(request(own, listOf(refused))).meals.map { it.quantity })
+    }
+
+    @Test
     fun `un jour sans total ou incomplet ne se partage pas`() {
         val first = fed(-1, 1, 2, grams(900))
         val days =
@@ -205,6 +226,12 @@ class FreeChoiceTest {
     fun `A11 - aujourd'hui seul sans effectif ni poids d'unité, inconnue et non pas tout va bien`() {
         val today = fed(0, Reading.unknown(Missing.UnitWeight), Reading.unknown(Missing.FishCount, Missing.MeanWeight))
         assertEquals(OverReferenceReading.Unknown(Missing.entries.toSet()), evaluate(listOf(today)))
+    }
+
+    @Test
+    fun `A11 - une carte coupée reste coupée quand un jour est inconnu`() {
+        val today = fed(0, Reading.unknown(Missing.UnitWeight))
+        assertEquals(OverReferenceReading.Off, evaluate(listOf(today), OverReferenceSettings(enabled = false)))
     }
 
     @Test
