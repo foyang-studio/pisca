@@ -77,10 +77,10 @@ Les conditions :
 - **8.2** La mention « aide à la décision » et le renvoi vers un vétérinaire figurent sur chaque écran santé.
 - **8.3** Chaque valeur HYPOTHÈSE est signalée comme telle dans les paramètres avancés et modifiable.
 - **8.4 Libre choix de l'éleveur** (décision du fondateur du 2026-12-26). L'app propose, l'éleveur décide :
-  - toute pratique d'élevage se règle : mode d'alimentation, heures et nombre de repas, quantités, unité de mesure, seuils d'alerte, rappels ;
+  - toute pratique d'élevage se règle : mode d'alimentation, heures et nombre de repas, quantités d'aliment, unité de mesure, seuils d'alerte, rappels ;
   - qui ne sait pas reçoit une **proposition** prête à l'emploi, avec sa raison et sa source, qu'il accepte, modifie ou ignore. Un réglage modifié se remet à la valeur proposée en un geste ;
-  - un conseil ne bloque jamais une saisie, et un conseil d'élevage se coupe carte par carte ;
-  - **ne se règlent pas** : la liste noire des molécules (8.1), l'exactitude des montants, la numérotation des reçus et la trace des corrections.
+  - un conseil ne bloque jamais une saisie, et un conseil d'élevage se coupe carte par carte. Les alertes de santé et d'eau et le stock d'aliment négatif ne sont pas des conseils au sens de cette règle : ils ne se coupent pas, et ne bloquent rien non plus ;
+  - **ne se règlent pas** : la liste noire des molécules et les doses de traitement (8.1), la mention des écrans santé (8.2), l'exactitude des montants, la numérotation des reçus et la trace des corrections.
 
 ## ENF-9 Portabilité et maintenabilité
 - **9.1** Moteurs en Kotlin pur dans `commonMain`, **100 % couverts** ; domaine et données ≥ 80 %.

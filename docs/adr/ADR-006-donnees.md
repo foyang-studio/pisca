@@ -63,10 +63,15 @@ Un **journal d'audit** (`audit_log`) trace les actions sensibles : réouverture 
   - nombre de sacs : arrondi supérieur (G6.3).
 
   Ces arrondis sont **d'affichage** : l'événement enregistre la valeur conseillée exacte en grammes.
+- **Repas en unités sans poids connu** (CA-29.3, décision de la coordination du 2026-12-26, à revoir par le fondateur) :
+  - l'événement enregistre le nombre de demi-unités et l'identifiant de l'unité ; ses grammes sont **absents**, jamais à zéro ;
+  - le poids d'une unité est un événement en ajout seul, « poids de l'unité », avec sa date d'effet. L'éleveur choisit s'il vaut aussi pour les repas passés ;
+  - les grammes de ces repas se **calculent à la lecture** avec ce poids. Le repas d'origine n'est jamais modifié, et les projections (stock, IC) se reconstruisent ;
+  - un repas enregistré avec ses grammes les garde, même si le poids de l'unité change ensuite.
 
 ### 5. Fourchettes d'estimation (CA-12.1, CA-12.2)
 
-Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit d'où elle vient : `count`, `weighing`, `curve` ou `default`. L'interface affiche la fourchette, et TalkBack lit « entre 230 et 241 ».
+Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit d'où elle vient : `count`, `weighing`, `curve`, `default` ou `declared` (fourchette donnée par l'éleveur). L'interface affiche la fourchette, et TalkBack lit « entre 230 et 241 ».
 
 **Effectif N du jumeau :**
 - `brut = N0 − morts déclarés − vendus − écarts de comptage`, `central = max(0, brut)` ;
@@ -85,6 +90,14 @@ Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit
   La **reprise en cours de cycle**, dont les totaux sont saisis d'un coup, garde son refus (PRD §4, « Reprise avec plus de morts et de ventes que le nombre de départ ») : morts + vendus > N0 est refusé, avec les nombres du calcul ; égal à N0 est accepté (G4.4).
 
   *Décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui* (goldens G4.6 à G4.8).
+
+**Effectif approximatif ou inconnu** (CA-10.6, décision de la coordination du 2026-12-26, à revoir par le fondateur) :
+- **approximatif**, « entre a et b » : `min = a`, `max = b`, `central = ⌊(a + b) / 2⌋`, `basis = declared`. Entre 150 et 200, le central est 175 ;
+- ensuite, morts et ventes se retranchent des trois valeurs, sans descendre sous zéro ; `min` baisse en plus de `⌈min × u × j⌉`, où `j` compte les jours depuis la déclaration ;
+- l'excédent se mesure sur la borne haute : au-delà de `b`, la règle de la vente supérieure à l'effectif s'applique, avec son signal « comptage conseillé » ;
+- la fourchette donnée l'emporte sur `N0` s'il est connu ; l'écart est signalé, jamais refusé ;
+- **inconnu** : la projection « Effectif » a un état « sans valeur », distinct de zéro. Tout moteur qui en dépend rend un résultat typé « inconnu ». Morts et ventes s'enregistrent et s'additionnent ;
+- un comptage total remplace les deux cas par un effectif compté.
 
 **Poids moyen W :**
 - dernière pesée prolongée par le taux de croissance spécifique de la courbe, recalée sur cette pesée ;
