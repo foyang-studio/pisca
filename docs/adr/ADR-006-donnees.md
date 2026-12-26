@@ -69,21 +69,47 @@ Un **journal d'audit** (`audit_log`) trace les actions sensibles : réouverture 
 Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit d'où elle vient : `count`, `weighing`, `curve` ou `default`. L'interface affiche la fourchette, et TalkBack lit « entre 230 et 241 ».
 
 **Effectif N du jumeau :**
-- `central = N0 − morts déclarés − vendus − écarts de comptage` ;
+- `brut = N0 − morts déclarés − vendus − écarts de comptage`, `central = max(0, brut)` ;
 - **après un comptage total**, la fourchette est nulle (`min = max = central`) ;
-- **ensuite**, elle s'élargit du côté bas seulement, avec les morts non vues : `min = central − ⌈central × u × j⌉`, où `j` est le nombre de jours depuis le dernier comptage, et `u` le taux journalier de mortalité non déclarée [pack : `mortality.undeclaredDailyRate`, HYPOTHÈSE à créer, éditable ; valeur initiale reprise de `mortality.defaultDailyRate`, 0,0005]. `max = central`, puisqu'on ne gagne pas de poissons ;
-- **une vente supérieure à l'effectif estimé** (PRD §4) recale `central` et ajoute la vente excédentaire à l'incertitude.
+- **ensuite**, elle s'élargit du côté bas seulement, avec les morts non vues : `min = central − ⌈central × u × j⌉`, où `j` est le nombre de jours depuis le dernier comptage, et `u` le taux journalier de mortalité non déclarée [pack : `mortality.undeclaredDailyRate`, HYPOTHÈSE à créer, éditable ; valeur initiale reprise de `mortality.defaultDailyRate`, 0,0005]. `max = central`, puisqu'on ne gagne pas de poissons, **sauf excédent** (ligne suivante). Le plafond est **exact** : `u` se lit comme le décimal écrit dans le pack et `⌈N × u × j⌉` se calcule en entiers, sans virgule flottante ni epsilon (140 poissons, 100 jours : ⌈7⌉ = 7, min 133 ; G4.9 et G4.10). Même règle partout où un moteur arrondit vers un entier ou compare un résultat calculé à un seuil du pack : l'indice de consommation se classe sur la fraction aliment / gain en grammes entiers ;
+- **une vente supérieure à l'effectif estimé** (PRD §4, « Vente supérieure à l'effectif estimé ») n'est jamais refusée : les poissons vendus existaient, c'est l'estimation qui était trop basse. Avec `excédent = max(0, −brut)` :
+  - `central = max(0, brut)`, et `min` suit la règle ci-dessus sur ce central (0 quand il vaut 0) ;
+  - `max = central + excédent` : c'est la seule exception à `max = central` ;
+  - le résultat porte un signal typé « comptage conseillé » tant que l'excédent est positif. La carte « compte ton bac » s'en sert ; le moteur n'a aucun texte ;
+  - un comptage total remet l'excédent à zéro, par l'écart de comptage ;
+  - `max = central + excédent` est une **convention d'incertitude, pas une borne** : les poissons vendus en trop sont partis. L'excédent prouve que l'estimation était trop basse d'au moins autant, pas qu'il reste au plus autant de poissons. La vraie réponse est le signal « comptage conseillé » ;
+  - l'excédent **se cumule** tant qu'aucun comptage n'a lieu : une vente de 12 sur 10 poissons, puis 3 morts, donne central 0 et max 5.
+
+  **Des morts déclarés au-dessus de l'effectif** suivent la même règle : c'est un fait constaté, on ne le refuse pas. Ce point **étend le PRD**, qui ne parle que de la vente.
+
+  La **reprise en cours de cycle**, dont les totaux sont saisis d'un coup, garde son refus (PRD §4, « Reprise avec plus de morts et de ventes que le nombre de départ ») : morts + vendus > N0 est refusé, avec les nombres du calcul ; égal à N0 est accepté (G4.4).
+
+  *Décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui* (goldens G4.6 à G4.8).
 
 **Poids moyen W :**
 - dernière pesée prolongée par le taux de croissance spécifique de la courbe, recalée sur cette pesée ;
 - la fourchette vient de deux sources :
   - la dispersion de l'échantillon pesé : ± 1,96 × écart-type / √n quand on a les poids individuels ; sinon ± 10 % [pack : `weighing.defaultSpreadPct`, HYPOTHÈSE] ;
   - une dérive de ± 1 % par jour depuis la pesée [pack : `growth.driftPctPerDay`, HYPOTHÈSE].
-- **sans aucune pesée**, la courbe du pack s'applique avec ± 25 % (CA-10.3, « estimé, pèse 10 poissons »).
+- **sans aucune pesée**, la courbe du pack s'applique avec ± 25 % [pack : `growth.curveOnlySpreadPct`] (CA-10.3, « estimé, pèse 10 poissons »).
+- avec une pesée, les deux sources s'**additionnent**, en % : `± (dispersion + dérive × jours depuis la pesée)`. C'est la lecture prudente : une pesée de 10 % de dispersion vue 7 jours plus tard donne ± 17 %. z vient du pack (`weighing.sampleConfidenceZ` = 1,96) ;
+- sans pesée, ± 25 % fixes autour de la courbe, sans dérive ajoutée ;
+- la borne basse ne descend jamais sous zéro : 100 jours après une pesée sans poids individuels, 10 + 100 × 1 = 110 % donnerait une borne négative, elle vaut 0. Aucun plafond n'est ajouté à la fourchette ;
+- au-delà de la courbe (jour après son dernier point, pesée au-dessus de ses poids), le poids est **tenu** au dernier connu, sans extrapolation, avec un signal. Le plan d'aliment fait de même : un lot en retard gardé après la fin de la courbe, ou en avance sur elle, garde sa ration, sa rupture et sa date de commande, et chaque jour porte le même signal. Le jumeau et le plan lisent le poids au même endroit ;
+- une pesée **sous le premier point** (alevins plus petits que le départ de la courbe) suit le taux de croissance spécifique du premier segment jusqu'à rejoindre la courbe, puis la courbe ; signalée « sous la courbe » tant qu'elle est en dessous. Golden G4bis.7 ;
+- une pesée de `sampling.reminderDays` jours ou plus (10, le délai de la règle R10 « Pesée oubliée ») est signalée **trop ancienne**. La fourchette ne change pas.
 
-**Biomasse et valeur sur pied :** produit des bornes, `min × min` et `max × max`. Le central est le produit des centraux.
+*Lot hors de la courbe, pesée sous la courbe et pesée trop ancienne : décisions de la coordination du 2026-12-26 sur la revue de la #28, prises en l'absence du fondateur, à revoir par lui.*
 
-Les trois clés de pack nommées ci-dessus sont à **ajouter au SpeciesPack** (version mineure) au premier jalon qui implémente le jumeau (M2).
+*Addition des sources, ± 25 % sans pesée et borne basse à zéro : décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui.*
+
+**Pesée à vérifier :** une pesée est signalée quand son poids moyen est multiplié par `weighing.implausibleGrowthFactor` (3) ou plus par rapport à une pesée antérieure d'au plus `weighing.implausibleWithinDays` (7) jours, le septième jour compris, comme le dit le PRD §4 (« en une semaine »). La **chute** est signalée de même : un poids divisé par 3 ou plus dans la même fenêtre, avec les mêmes clés. Cette chute étend le PRD (même décision de la coordination).
+
+**Biomasse et valeur sur pied :** produit des bornes, `min × min` et `max × max`. Le central est le produit des centraux. La biomasse s'arrondit au gramme ; la valeur est `grammes × prix du kilo / 1 000`, exacte en entiers jusqu'au seul arrondi (§4). Cas de reprise de CA-10.2 : G4bis.
+
+**Date au poids cible :** lue sur la même courbe que le poids et le plan (sous le premier point comprise, G4bis.8), au jour le plus proche de celui qu'elle donne. 176,2 donne le jour 176, où le poids prévu est encore un peu sous le poids visé : l'écran dit « vers le 12 janvier », jamais « le 12 janvier ». Vue d'aujourd'hui (`CycleCalendar.targetDate`), elle n'est jamais passée : si le poids estimé du jour atteint déjà le poids visé, le moteur rend « déjà atteint », sans date (G4bis.9).
+
+Les clés de pack nommées ci-dessus sont **créées** dans le SpeciesPack 2.3.0 (lot du jumeau, M2).
 
 ## Options écartées
 

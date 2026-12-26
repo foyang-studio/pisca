@@ -82,6 +82,7 @@ abstract class VersionsAgainstAdrTask : DefaultTask() {
             "androidx-test-core" to "AndroidX Test Core",
             "androidx-compose-ui-test" to "Compose UI Test (Android)",
             "junit4" to "JUnit 4",
+            "vico" to "Graphiques",
         )
     }
 }

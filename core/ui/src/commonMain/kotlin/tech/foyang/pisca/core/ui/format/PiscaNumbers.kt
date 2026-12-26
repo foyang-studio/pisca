@@ -50,6 +50,9 @@ public object PiscaNumbers {
         return padded.dropLast(decimals) + DECIMAL_SEPARATOR + padded.takeLast(decimals)
     }
 
+    /** 8 → « 8 % » : l'espace insécable avant le signe, comme le veut l'écriture française. */
+    public fun percent(value: Long): String = group(value) + NO_BREAK_SPACE + PERCENT
+
     private fun sign(value: Long): String = if (value < 0) MINUS.toString() else ""
 
     /** La valeur absolue en chiffres, Long.MIN_VALUE compris. */
@@ -62,6 +65,7 @@ public object PiscaNumbers {
             .joinToString(THIN_SPACE.toString())
             .reversed()
 
+    private const val PERCENT = '%'
     private const val GROUP = 3
     private const val MAX_DECIMALS = 4
 }

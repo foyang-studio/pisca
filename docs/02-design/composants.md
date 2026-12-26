@@ -212,13 +212,19 @@ Règles communes :
 - **États :** aucune donnée (« Pèse 10 poissons pour voir ta courbe »), un seul point, données partielles ; chacun a sa preview.
 - **Tests :** previews et test d'image par graphique et par état (R9), en clair et en sombre ; test des formateurs d'axe ; test du résumé TalkBack.
 
+`GrowthChart`, fait au lot core:charts (2026-12-25) :
+- **Entrée :** `GrowthChartState` (`Empty`, `Failed`, `Shown(GrowthSeries)`) ; `GrowthSeries` porte la courbe prévue (`ForecastPoint` : jour, `Estimate` en grammes), les pesées (`WeighingPoint`, `toCheck` pour une pesée incohérente), l'écart en % et la limite de la table. Les poids et les jours sont écrits par `core:ui` (`WeightFormatter`, `CycleDayFormatter`).
+- **Tokens :** `comp.growthChart` (hauteur 240, point 8, point signalé 12 et son anneau 3, guide 1, opacité de la bande 0,45, 5 étiquettes d'axe, 3 dès 150 % de texte) ; courbe en `water.color` et `stroke.emphasis` ; pesée à vérifier en anneau `attention` (forme et couleur) ; « Hors table » en ligne nommée.
+- **États joués :** courbe complète, une seule pesée (note sous le titre), courbe prévue seule, sortie de table avec pesée à vérifier, aucune donnée, erreur avec « Réessayer », vue en tableau. Chacun en clair, sombre et 200 %.
+- **Statique :** ni défilement ni zoom, tout le cycle tient dans la largeur ; les étiquettes de jour tombent sur des semaines entières.
+
 ## Non vérifié à ce stade
 
 - Disponibilité dans Material3 1.5.0 (Compose Multiplatform 1.13) de `FloatingToolbar`, `FloatingActionButtonMenu`, `ButtonGroup` et `MaterialShapes` : **à vérifier au spike M1**. S'il en manque, ils s'écrivent dans `core:designsystem` d'après cette spécification.
 - Lecture en toutes lettres des montants par TalkBack en français : dépend du moteur de synthèse ; un `contentDescription` explicite est prévu, son rendu sur un téléphone d'Audrey n'est pas testé.
 - Cibles de 56 dp avec des mains mouillées : à observer chez Audrey (M2).
 - `PaletteSwatch` : la Dynamique n'est vue qu'en **aperçu simulé** (fond d'écran d'exemple `#6E5A8A`). La lecture des rampes `system_accent1` et `system_neutral1`, puis leur régénération en Kotlin, sont à éprouver sur un vrai Android 12+ en M1. Le fondu global au changement de palette n'est pas mesuré sur un téléphone d'entrée de gamme.
-- Graphiques (§13) : aucune maquette encore ; Vico 3.4.0 n'a pas été compilé avec CMP 1.13 et Kotlin 2.5.0 ; le résumé TalkBack et la vue en tableau ne sont pas joués. À éprouver en M2 avec `GrowthChart`.
+- Graphiques (§13) : Vico 3.4.0 compile avec CMP 1.13 et Kotlin 2.5.0 (ADR-001), le résumé TalkBack et la vue en tableau sont joués en test sur JVM. Restent à voir : le repère au toucher et le tracé progressif sur un vrai téléphone, la lecture du résumé par TalkBack lui-même, et le contraste de la bande sur l'écran d'Audrey au soleil.
 - La navigation au clavier par flèches dans le groupe de pastilles n'est pas encore jouée dans les maquettes HTML (seulement Tab, puis Entrée).
 - Recherche unique (§9) : le classement et la tolérance aux fautes sont joués dans la maquette sur un index d'une cinquantaine d'entrées. Leur coût sur un vrai index Room (plusieurs milliers de ventes) n'est pas mesuré ; une table FTS4 est l'hypothèse à éprouver en M1.
 - Aide (§11) : les onze articles de la maquette sont des exemples, ni relus par Audrey ni traduits.

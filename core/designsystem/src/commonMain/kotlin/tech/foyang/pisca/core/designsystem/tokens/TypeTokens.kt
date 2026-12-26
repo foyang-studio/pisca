@@ -54,12 +54,12 @@ internal object NumericTokens {
         TypeToken(font = FontRole.Display, weight = 600, size = 14, line = 20, tracking = 0.2f, tabular = true)
 }
 
-/** Taille du texte dans l'app, multipliée par la taille système. */
-internal object TextScaleTokens {
-    const val DEFAULT: Float = 1.0f
-    const val MAX_COMBINED: Float = 2.0f
+/** Taille du texte dans l'app, multipliée par la taille système ; publique pour les previews à 200 % des autres modules. */
+public object TextScaleTokens {
+    public const val DEFAULT: Float = 1.0f
+    public const val MAX_COMBINED: Float = 2.0f
 
     /** Au-delà de cette taille cumulée, deux cartes côte à côte coupent leurs mots : une par ligne. */
-    const val SINGLE_COLUMN: Float = 1.5f
-    val steps: List<Float> = listOf(0.85f, 0.92f, 1.0f, 1.08f, 1.15f, 1.3f)
+    internal const val SINGLE_COLUMN: Float = 1.5f
+    internal val steps: List<Float> = listOf(0.85f, 0.92f, 1.0f, 1.08f, 1.15f, 1.3f)
 }

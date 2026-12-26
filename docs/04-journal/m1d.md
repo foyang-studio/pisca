@@ -231,16 +231,45 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 
 **Course dans le test CA-01.5, vue en CI Linux.** « une ferme active sans bac rouvre l'accueil » a échoué sur Ubuntu (run 51384259446), et passait sous Windows. La porte suit l'état publié de la ferme active, que Room met à jour plus tard, sur sa propre coroutine (même mécanisme qu'au §9). Si l'invalidation n'était pas encore passée, l'état valait encore « aucune ». La première assertion donnait alors l'accueil pour une autre raison, et la seconde aussi, bac ajouté. Le test attend désormais l'état publié « choisie » avant de juger la porte. Pour l'app, rien ne change : l'accueil écrit la ferme active et ses bacs dans la même transaction, et le flux relit les deux ensemble. La course n'a pas été reproduite sous Windows : seule la CI dira si elle est close.
 
+## 12. Recréation de l'activité, pile des écrans, Aujourd'hui (Revue de la #20)
+**Ce qui n'allait pas.** Une activité se recrée à la rotation, au passage clair/sombre ou au changement de taille de police. La pile des écrans n'était pas enregistrée : l'écran ouvert était perdu. Le graphe était construit dans la composition.
+
+**Ce qui change.**
+- **Un graphe par processus.** `AppGraph` est créé et gardé par `PiscaApplication` et par le `main` du bureau, après le journal de plantage ; `App` le reçoit.
+- **La pile est enregistrée** (`RouteStack`, `rememberSaveable`). `RouteCodec` écrit chaque route en texte stable ; son `when` exhaustif refuse de compiler une route oubliée. `@Serializable` aurait demandé un plugin de plus pour six routes. Une pile restaurée dont la racine est la bonne n'est pas vidée.
+- **Un écran n'est qu'une fois dans la pile.** Ouvrir une route déjà présente revient à elle. Apparence sur un autre réglage reste le même écran, et la mise en évidence suit.
+- **Un magasin de ViewModels par écran** (`EntryViewModelStores`), vidé quand l'écran quitte la pile : la Recherche rouverte repart d'un champ vide. Écrit avec l'API de Navigation 3, sans l'artefact `lifecycle-viewmodel-navigation3`.
+- **Aujourd'hui dit vrai (R8).** « 238 poissons » et les autres textes du spike sont retirés. L'écran montre la ferme et les bacs enregistrés, puis une phrase qui dit ce qui viendra, sans bouton. L'article d'aide décrit cet écran.
+
+**Le test.** `RecreationTest` (`androidApp`, Robolectric) recrée vraiment l'activité, avec la vraie `PiscaApplication`, la vraie base et le vrai fichier d'apparence :
+1. Apparence est ouverte, l'activité est recréée : Apparence est toujours là, l'ouverture ne se rejoue pas, et un réglage s'enregistre encore ;
+2. un bac est saisi à l'accueil, l'activité est recréée : la saisie est là, l'accueil se valide, et Aujourd'hui montre ce bac ;
+3. la Recherche, fermée puis rouverte, est vide.
+
+**Ce qui prouve qu'il mord :**
+
+| Code éprouvé | Résultat |
+|---|---|
+| L'ancien `App.kt`, avec ses points d'entrée | Scénario 1 : « absent : … 'Apparence' » ; l'app est revenue à l'accueil |
+| Un graphe par activité | Scénarios 1 et 2 : « There are multiple DataStores active for the same file » |
+| Sans magasin de ViewModels par écran | Scénario 3 : « La saisie d'avant est restée expected:<0> but was:<1> » |
+
+**Ce qui était faux dans le constat de la Revue.** Il annonçait un second graphe à chaque recréation, donc une app qui tombe à la première rotation. Ses sondes montrent ce que font deux graphes sur un même stockage, et la deuxième ligne du tableau le confirme. Mais l'ancien code n'en créait pas deux à la recréation : dans Koin 4.2.2, `KoinApplication` reprend le graphe global s'il existe, et ne l'arrête pas en quittant la composition. Le scénario 2 passait donc aussi sur l'ancien code. Le graphe par processus ne dépend plus de ce détail.
+
+**Fusion de main (#23 à #29).** Les conflits de tokens sont résolus dans `tokens_kotlin.py`, puis régénérés. La garde R10, étendue à tout `core:domain`, a signalé quatre fichiers de ce lot. Le classement de la recherche s'écrit maintenant sans nombre. Les conversions et la constante du disque entrent dans la liste blanche.
+
+**Décision de la Coordination (2026-12-26, en l'absence du fondateur) :** une seconde liste, à part, accueille les bornes de saisie ou de recherche fixées par la spec, une constante nommée par ligne, avec sa source : 1 000 m³ (CA-02.4), 50 candidats et 5 résultats par groupe (ADR-013), 4 lettres (composants.md §9). Une valeur zootechnique, fiscale ou tarifaire n'y entre jamais. Un test prouve qu'une autre valeur ou une ligne voisine reste refusée. La longueur du nom de la ferme (60) était un choix de ce lot, sans critère. La Coordination l'a inscrite le même jour dans CA-01.1, en l'absence du fondateur : 60 caractères au plus ; au-delà, un message le dit et la saisie est gardée.
+
 ## Non vérifié à ce stade
 - **Images de référence :** les tests d'image comparent à des images Linux, enregistrées par le workflow manuel `roborazzi-record`. Tant qu'elles ne sont pas dans la branche, `verifyRoborazziJvm` échoue en CI. Les rendus regardés ici sont ceux de Windows, qui ne sont pas commités.
-- **Aucune exécution réelle** : ni appareil Android, ni desktop, ni web. Seules la compilation et les tests JVM ont tourné.
+- **Aucune exécution réelle** : ni appareil Android, ni bureau, ni web. La recréation est jouée par Robolectric sur l'image de l'API 36 ; l'app vise l'API 37.
 - **Splash :** il joue toujours sa version longue. La dernière version vue n'est pas encore enregistrée.
-- **Portée des ViewModels :** le catalogue n'a pas le décorateur d'entrée de Navigation 3 pour les ViewModels. `viewModel {}` est donc rattaché à l'hôte : la saisie de la recherche, par exemple, survit entre deux ouvertures. L'ajouter demande un téléchargement.
+- **Mort du processus :** la pile des écrans est enregistrée pour y survivre, mais seule la recréation est jouée. Une saisie d'accueil en cours, elle, est perdue si le système tue l'app.
 - **Reportés :** glossaire, retour d'avis, illustrations de l'aide, et le poids de police propre à chaque paire.
 - detekt signale « 6 compiler errors found during analysis » sur `core:platform` (sans échec) : l'analyse typée ne relie pas les `expect` à leurs `actual`. Non creusé.
 - Langue anglaise : aucune ressource. M1 ne livre que le français.
 - La garde de la recherche (les actions et les réglages du registre ont leur article) n'existe que pour les réglages : aucun contributeur d'actions n'existe encore.
-- La performance de la recherche (≤ 50 ms par frappe) n'est pas mesurée.
+- **La recherche tourne sur le fil principal, sans mesure** (cible : ≤ 50 ms par frappe). À mesurer en M2, sur un appareil d'entrée de gamme, et à déplacer si besoin.
 - Le fichier d'apparence n'est pas encore dans la sauvegarde : la sauvegarde arrive plus tard (ADR-015 §3).
 - Le test de chaîne s'arrête à la porte et aux dépôts : les ViewModels et les écrans n'y sont pas.
 - L'espèce « données provisoires » (CA-01.4) n'est pas exercée : un seul pack espèce est embarqué (Clarias), avec le statut `complete`.

@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.Density
 import tech.foyang.pisca.core.designsystem.ConfiguredPiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
 import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
@@ -89,5 +92,18 @@ internal fun OpeningPreview(
                 onTap = {},
             )
         }
+    }
+}
+
+/**
+ * L'attente, texte à 200 % (ENF-5) : le nom de l'élevage, la signature et la version restent lisibles et
+ * dans l'écran ; le logotype, dessiné, ne change pas.
+ */
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun OpeningLargestTextPreview() {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, TextScaleTokens.MAX_COMBINED)) {
+        OpeningPreview(OpeningMoment.Holding)
     }
 }

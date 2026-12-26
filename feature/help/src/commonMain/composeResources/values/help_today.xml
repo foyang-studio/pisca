@@ -2,7 +2,7 @@
 <resources>
     <string name="help_today_title">Lire l’écran Aujourd’hui</string>
     <string name="help_today_keywords">aujourd’hui journée accueil today day home</string>
-    <string name="help_today_brief">La page qui s’ouvre quand tu lances Pisca. Elle montre ta ferme et les bacs que tu as décrits.</string>
+    <string name="help_today_brief">La page qui s’ouvre quand tu lances Pisca. Tu y vois ta ferme et les bacs que tu as décrits.</string>
     <string name="help_today_step1">Ouvre Pisca : le nom de ta ferme s’affiche, puis chaque bac avec son volume d’eau.</string>
     <string name="help_today_step2">Touche la loupe pour chercher une fonction, un réglage ou un article.</string>
     <string name="help_today_step3">Touche « ? » pour lire l’aide de l’écran où tu es.</string>

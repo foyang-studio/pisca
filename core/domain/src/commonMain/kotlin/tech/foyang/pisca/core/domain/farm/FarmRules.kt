@@ -2,9 +2,8 @@ package tech.foyang.pisca.core.domain.farm
 
 /**
  * Le nom de la ferme : facultatif (CA-01.1), lu par le splash (CA-00.1) et plus tard par le reçu
- * (CA-51.2). Le modèle de données ne fixe pas de longueur ; [MAX_NAME_LENGTH] est un choix de M1d,
- * consigné dans son journal : assez pour « Audrey Aqua Fish SARL de Bonabéri », et deux lignes au
- * plus sur le splash avant l'ellipse.
+ * (CA-51.2). [MAX_NAME_LENGTH] caractères au plus (CA-01.1) : assez pour « Audrey Aqua Fish SARL de
+ * Bonabéri », et deux lignes au plus sur le splash avant l'ellipse. Un nom trop long n'est jamais coupé.
  */
 public object FarmRules {
     public const val MAX_NAME_LENGTH: Int = 60

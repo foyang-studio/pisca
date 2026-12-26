@@ -611,6 +611,9 @@ def export_css(tokens, preview):
             out.append(f'  --shape-{kebab(k)}: {"999px" if k == "full" else str(v) + "px"};')
     for k, v in tokens['sys']['spacing'].items():
         out.append(f'  --sp-{k}: {v}px;')
+    for k, v in tokens['sys']['stroke'].items():
+        if not k.startswith('$'):
+            out.append(f'  --stroke-{kebab(k)}: {v}px;')
     for k, v in tokens['sys']['motion']['spring'].items():
         curve, ms = spring_curve(v['damping'], v['stiffness'])
         out.append(f'  --ease-{kebab(k)}: {curve};')
@@ -634,7 +637,7 @@ def export_css(tokens, preview):
                 out.append(f'  --comp-{kebab(name)}-{kebab(k)}: var(--shape-{kebab(v)});')
             else:
                 # Un rapport ou une opacité n'a pas d'unité ; seules les tailles entières sont des px.
-                unitless = isinstance(v, float) or any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes', 'ratio'))
+                unitless = isinstance(v, float) or any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes', 'ratio', 'labels'))
                 out.append(f'  --comp-{kebab(name)}-{kebab(k)}: {v}{"" if unitless else "px"};')
     faces = tokens['sys']['typeface']
     # Les rôles typographiques sont redéclarés sur chaque conteneur [data-police] : une variable

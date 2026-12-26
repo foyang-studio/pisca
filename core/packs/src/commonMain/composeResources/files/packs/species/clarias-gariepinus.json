@@ -1,9 +1,9 @@
 {
   "packType": "SpeciesPack",
   "id": "clarias-gariepinus",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "schemaVersion": 2,
-  "updated": "2026-12-10",
+  "updated": "2026-12-26",
   "status": "complete",
   "names": {
     "fr": "Silure africain (Clarias)",
@@ -829,6 +829,24 @@
         "pointsUnit": "[jour, g]"
       }
     },
+    "driftPctPerDay": {
+      "value": 1,
+      "unit": "%/jour",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "low",
+      "editable": true,
+      "note": "ADR-006 §5 : la fourchette du poids moyen s'élargit de ce pourcentage par jour écoulé depuis la pesée"
+    },
+    "curveOnlySpreadPct": {
+      "value": 25,
+      "unit": "%",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "low",
+      "editable": true,
+      "note": "ADR-006 §5, CA-10.3 : sans aucune pesée, la courbe du pack s'applique avec cette demi-largeur ; elle borne aussi la bande de la courbe prévue"
+    },
     "recalibration": "Une pesée remplace W(t) au jour de la pesée ; la suite de la courbe est décalée dans le temps (même SGR, à partir du poids mesuré)",
     "cameroonNote": {
       "value": "field",
@@ -901,6 +919,15 @@
       "source": "researchA",
       "status": "CALCULATED",
       "note": "10 % de mortalité prévue sur 200 jours (Hecht 2013, p. 472) : 1 − 0,90^(1/200) = 0,000527 par jour, arrondi à 0,0005. Avec 0,0005, la survie à 200 jours est de 90,5 % (golden G4.5), et non de 90 %"
+    },
+    "undeclaredDailyRate": {
+      "value": 0.0005,
+      "unit": "fraction/jour",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "low",
+      "editable": true,
+      "note": "ADR-006 §5 : part des morts que l'éleveuse ne voit pas et ne déclare pas. Elle élargit le bas de la fourchette de l'effectif depuis le dernier comptage : min = N − ⌈N × u × jours⌉. Valeur initiale reprise de defaultDailyRate, faute de mesure"
     },
     "normalBelowDailyPct": {
       "value": 0.1,
@@ -1192,6 +1219,40 @@
       "status": "HYPOTHESIS",
       "confidence": "medium",
       "editable": true
+    }
+  },
+  "weighing": {
+    "defaultSpreadPct": {
+      "value": 10,
+      "unit": "%",
+      "source": "researchA",
+      "status": "HYPOTHESIS",
+      "confidence": "low",
+      "editable": true,
+      "note": "ADR-006 §5 : demi-largeur de la fourchette du poids moyen quand la pesée n'a pas les poids individuels (poids moyen seul, ou poids estimé à la reprise)"
+    },
+    "sampleConfidenceZ": {
+      "value": 1.96,
+      "source": "researchA",
+      "status": "CALCULATED",
+      "note": "ADR-006 §5 : ± z × écart-type / √n avec les poids individuels ; z = 1,96 pour un intervalle de confiance à 95 % (loi normale)"
+    },
+    "implausibleGrowthFactor": {
+      "value": 3,
+      "source": "prd",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "PRD §4 : un poids moyen multiplié par 3 ou plus en une semaine est enregistré mais signalé « à vérifier » sur la courbe"
+    },
+    "implausibleWithinDays": {
+      "value": 7,
+      "unit": "j",
+      "source": "prd",
+      "status": "HYPOTHESIS",
+      "confidence": "medium",
+      "editable": true,
+      "note": "PRD §4 : « en une semaine »"
     }
   },
   "sampling": {

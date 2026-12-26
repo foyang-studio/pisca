@@ -97,6 +97,29 @@ class WelcomeViewModelTest {
         }
 
     @Test
+    fun `un nom de 60 caracteres passe, un nom de 61 donne un message et reste entier (CA-01_1)`() =
+        runTest {
+            val vm = WelcomeViewModel(catalog, complete)
+            vm.addTank(tank)
+
+            val tooLong = "x".repeat(61)
+            vm.setFarmName(tooLong)
+            vm.submit()
+            assertEquals(listOf<WelcomeProblem>(WelcomeProblem.FarmNameTooLong), vm.state.value.problems)
+            assertEquals(tooLong, vm.state.value.farmName)
+            assertTrue(saved.isEmpty())
+
+            val longest = "x".repeat(60)
+            vm.setFarmName(longest)
+            assertTrue(
+                vm.state.value.problems
+                    .isEmpty(),
+            )
+            vm.submit()
+            assertEquals(listOf<String?>(longest), saved.map { it.name })
+        }
+
+    @Test
     fun `les problemes s'affichent apres une tentative, puis suivent les corrections`() =
         runTest {
             val vm = WelcomeViewModel(catalog, complete)

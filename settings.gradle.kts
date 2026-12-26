@@ -47,6 +47,7 @@ include(
     ":core:designsystem",
     ":core:testing",
     ":core:ui",
+    ":core:charts",
     ":feature:today",
     ":feature:help",
     ":feature:settings",

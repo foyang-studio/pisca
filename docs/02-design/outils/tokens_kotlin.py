@@ -20,7 +20,7 @@ CHEMIN = 'core/designsystem/src/{}/kotlin/tech/foyang/pisca/core/designsystem/to
 ENTETE = '// GÉNÉRÉ par docs/02-design/outils/tokens.py depuis tokens.json : ne pas modifier à la main.\n'
 
 # Clés de composants qui ne sont pas des dimensions.
-COMP_INT = {'lanes', 'laneGapMinutes'}
+COMP_INT = {'lanes', 'laneGapMinutes', 'axisLabels', 'axisLabelsLarge'}
 
 
 def pascal(n):
@@ -178,6 +178,8 @@ def dimensions(tokens):
     corps += ''.join(f'    public val space{k}: Dp = {v}.dp\n' for k, v in s['spacing'].items())
     corps += '}\n\n/** Élévations. La profondeur se dit par la teinte de surface. */\npublic object PiscaElevation {\n'
     corps += ''.join(f'    public val {k}: Dp = {v}.dp\n' for k, v in s['elevation'].items() if not k.startswith('$'))
+    corps += '}\n\n/** Épaisseurs de trait partagées par plusieurs composants. */\npublic object PiscaStroke {\n'
+    corps += ''.join(f'    public val {k}: Dp = {v}.dp\n' for k, v in s['stroke'].items() if not k.startswith('$'))
     lay = s['layout']
     corps += '}\n\n/** Mise en page adaptative. */\npublic object PiscaLayout {\n'
     corps += ''.join(f'    public val margin{pascal(k)}: Dp = {v}.dp\n' for k, v in lay['margin'].items())
@@ -212,12 +214,12 @@ def typographie(tokens):
     corps += '}\n\n/** Chiffres, nommés par importance. Tous en chiffres tabulaires. */\ninternal object NumericTokens {\n'
     corps += ''.join(f'    val {k}: TypeToken =\n        {type_token(v)}\n' for k, v in s['numeric'].items() if not k.startswith('$'))
     ts = s['textScale']
-    corps += '}\n\n/** Taille du texte dans l\'app, multipliée par la taille système. */\ninternal object TextScaleTokens {\n'
-    corps += f'    const val DEFAULT: Float = {num(ts["default"])}\n'
-    corps += f'    const val MAX_COMBINED: Float = {num(ts["maxCombined"])}\n'
+    corps += '}\n\n/** Taille du texte dans l\'app, multipliée par la taille système ; publique pour les previews à 200 % des autres modules. */\npublic object TextScaleTokens {\n'
+    corps += f'    public const val DEFAULT: Float = {num(ts["default"])}\n'
+    corps += f'    public const val MAX_COMBINED: Float = {num(ts["maxCombined"])}\n'
     corps += '\n    /** Au-delà de cette taille cumulée, deux cartes côte à côte coupent leurs mots : une par ligne. */\n'
-    corps += f'    const val SINGLE_COLUMN: Float = {num(ts["singleColumn"])}\n'
-    corps += '    val steps: List<Float> = listOf(' + ', '.join(num(v) for v in ts['steps']) + ')\n'
+    corps += f'    internal const val SINGLE_COLUMN: Float = {num(ts["singleColumn"])}\n'
+    corps += '    internal val steps: List<Float> = listOf(' + ', '.join(num(v) for v in ts['steps']) + ')\n'
     corps += '}\n'
     imports = ['tech.foyang.pisca.core.designsystem.type.FontRole', 'tech.foyang.pisca.core.designsystem.type.TypeToken']
     return fichier('commonMain', 'TypeTokens', imports, corps)

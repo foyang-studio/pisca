@@ -38,6 +38,15 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `Vico n'est importé que dans core charts`() {
+        // ADR-001 : la bibliothèque de graphiques reste derrière core:charts, qui la remplacerait seul. Un écran
+        // passe par GrowthChart et ses semblables, jamais par Vico.
+        production.files
+            .filterNot { it.packagee?.name?.startsWith("tech.foyang.pisca.core.charts") == true }
+            .assertFalse { file -> file.imports.any { it.name.startsWith("com.patrykandpatrick.vico") } }
+    }
+
+    @Test
     fun `R1 - jamais de Double ni de Float pour un montant`() {
         val money = Regex("(?i).*(money|price|amount|cost|montant|prix).*")
         production.classes().properties().withNameMatching(money)
@@ -89,6 +98,15 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `R10 - aucun littéral numérique dans core domain hors 0, 1 et 100, le reste vient d'un pack`() {
+        val offenders =
+            production.files
+                .filter { it.packagee?.name?.let { name -> name == DOMAIN || name.startsWith("$DOMAIN.") } == true }
+                .mapNotNull { file -> EngineLiterals.of(file.text).takeIf { it.isNotEmpty() }?.let { "${file.path} : ${it.joinToString()}" } }
+        kotlin.test.assertTrue(offenders.isEmpty(), "Valeur en dur dans core:domain (R10) :\n" + offenders.joinToString("\n"))
+    }
+
+    @Test
     fun `chaque Route est associée à un écran dans l'assemblage`() {
         val routes = production.objects().filter { it.parentInterfaces().any { p -> p.name == "Route" } }.map { it.name }
         val app = production.files.single { it.name == "App" && it.path.replace(BACKSLASH, "/").contains("/composeApp/") }
@@ -112,3 +130,6 @@ private val SYSTEM_TIME =
             """|\b(Instant|LocalDate|LocalDateTime|LocalTime|ZonedDateTime|OffsetDateTime)\.now\(|\bDate\(\s*\)""" +
             """|\bTimeSource\.Monotonic\b|\bSystemClock\.|\bgetRuntimeMXBean\b|\bgetStartUptimeMillis\b|\bperformance\.now\b""",
     )
+
+/** R10 couvre tout core:domain : moteurs, arrondis, et les calculs à venir (coûts, trésorerie). */
+private const val DOMAIN = "tech.foyang.pisca.core.domain"

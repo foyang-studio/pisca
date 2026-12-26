@@ -79,9 +79,9 @@ public class SearchIndex(
         private fun best(term: String): Int? {
             var best: Int? = null
             fields.forEachIndexed { field, words ->
-                val quality = words.maxOfOrNull { quality(term, it) } ?: NO_MATCH
-                if (quality > NO_MATCH) {
-                    val score = quality * FIELD_COUNT + (FIELD_COUNT - 1 - field)
+                val quality = words.maxOfOrNull { quality(term, it) } ?: Match.None
+                if (quality > Match.None) {
+                    val score = quality.ordinal * fields.size + (fields.size - 1 - field)
                     best = maxOf(best ?: score, score)
                 }
             }
@@ -91,18 +91,21 @@ public class SearchIndex(
         private fun quality(
             term: String,
             word: String,
-        ): Int =
+        ): Match =
             when {
-                word.startsWith(term) -> PREFIX
+                word.startsWith(term) -> Match.Prefix
 
-                word.contains(term) -> CONTAINS
+                word.contains(term) -> Match.Contains
 
                 term.length >= MIN_FUZZY_LENGTH &&
-                    (SearchText.withinOneEdit(term, word) || SearchText.withinOneEdit(term, word.take(term.length))) -> NEAR
+                    (SearchText.withinOneEdit(term, word) || SearchText.withinOneEdit(term, word.take(term.length))) -> Match.Near
 
-                else -> NO_MATCH
+                else -> Match.None
             }
     }
+
+    /** Comment un terme trouve un mot, du moins bon au meilleur : l'ordre fait le classement (ADR-013 §2). */
+    private enum class Match { None, Near, Contains, Prefix }
 
     public companion object {
         /** Au plus cinq résultats par groupe (ADR-013 §3). */
@@ -110,12 +113,6 @@ public class SearchIndex(
 
         /** Une faute de frappe n'est pardonnée qu'à partir de quatre lettres (composants.md §9). */
         public const val MIN_FUZZY_LENGTH: Int = 4
-
-        private const val NO_MATCH = 0
-        private const val NEAR = 1
-        private const val CONTAINS = 2
-        private const val PREFIX = 3
-        private const val FIELD_COUNT = 3
 
         /** L'index du registre : chaque contributeur est lu une fois. */
         public suspend fun build(contributors: List<SearchContributor>): SearchIndex = SearchIndex(contributors.flatMap { it.entries() })
