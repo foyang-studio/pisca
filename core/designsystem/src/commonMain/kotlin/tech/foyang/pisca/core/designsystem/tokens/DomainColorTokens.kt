@@ -76,4 +76,9 @@ internal object BrandColorTokens {
     val deepWater: Color = Color(0xFF113834)
     val water: Color = Color(0xFF208883)
     val foam: Color = Color(0xFFB4F0F0)
+    val fishShadow: Color = Color(0xFF04110F)
+    val fishFin: Color = Color(0xFF0B2521)
+    val fishEdge: Color = Color(0xFF0F302D)
+    val fishBack: Color = Color(0xFF1B6C67)
+    val fishBarbel: Color = Color(0xFF5ABEBC)
 }

@@ -52,6 +52,7 @@ internal class GoutteDrawing(
     private val diagonal = hypot(size.width, size.height)
     private val bubbles = seedBubbles(size, iconPx, unit)
     private val caustics = Caustics(size, unit)
+    private val silures = SilureDrawing(size)
 
     // Ce qui se dessine à chaque image est construit ici, une fois par taille d'écran (identite.md §5.5).
     private val bubbleStroke = Stroke(unit * Goutte.BUBBLE_STROKE)
@@ -90,6 +91,8 @@ internal class GoutteDrawing(
     /** La composition finale, d'un coup (mouvement réduit). */
     fun DrawScope.still(anchors: OpeningAnchors) {
         background(glow = 0f)
+        // La même composition, immobile : les silures d'un instant choisi, avant leur fuite.
+        with(silures) { draw(MotionTokens.Silures.STILL_MS.toFloat(), strength = 1f, scatter = 0f, from = anchors.dot) }
         mark(anchors.slot, anchors.slotDiameter)
         drop(anchors.dot, anchors.dotSize)
     }
@@ -97,18 +100,23 @@ internal class GoutteDrawing(
     /**
      * Le concept joué à la part [u] ; [timeMillis] anime ce qui vit (caustiques, bulles) ; [anchors] porte
      * déjà le décalage du i (voir [OpeningAnchors.lifted]), pour que la goutte suive la lettre ; [holdMillis]
-     * allume le sonar d'attente.
+     * allume le sonar d'attente ; [playedMillis] compte depuis le relais et fait nager les silures.
      */
     fun DrawScope.play(
         choreography: GoutteChoreography,
         anchors: OpeningAnchors,
         u: Float,
         timeMillis: Long,
+        playedMillis: Long,
         holdMillis: Long?,
     ) {
         caustics.watch(timeMillis)
         background(choreography.glow(u))
         with(caustics) { draw(timeMillis, choreography.caustics(u), frozen = holdMillis != null) }
+        // Sous les bulles, l'icône et les textes.
+        with(silures) {
+            draw(choreography.siluresStartMillis + playedMillis.toFloat(), choreography.silures(u), choreography.scatter(u), anchors.dot)
+        }
         bubbles(timeMillis, choreography.bubbles(u))
         choreography.rings(u).forEach { p ->
             if (p > 0f && p < 1f) {

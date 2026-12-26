@@ -3,6 +3,7 @@ package tech.foyang.pisca.core.designsystem.opening
 import tech.foyang.pisca.core.designsystem.motion.SpringEasing
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens.Goutte
+import tech.foyang.pisca.core.designsystem.tokens.MotionTokens.Silures
 import kotlin.math.PI
 
 /**
@@ -68,6 +69,16 @@ internal class GoutteChoreography(
 
     /** L'opacité de la goutte (la version courte la fait paraître sur place). */
     fun dropAlpha(u: Float): Float = if (short) seg(u, Goutte.SHORT_DROP_START, Goutte.SHORT_DROP_END) else 1f
+
+    /** La présence des silures : ils entrent avec les premières ondes. */
+    fun silures(u: Float): Float = seg(u, 0f, if (short) Silures.ENTER_SHORT else Silures.ENTER)
+
+    /** Leur fuite : à l'impact de la goutte, ou, en version courte, quand elle se pose. */
+    fun scatter(u: Float): Float =
+        if (short) seg(u, Silures.SCATTER_START_SHORT, 1f) * Silures.SCATTER_SHORT else seg(u, Silures.SCATTER_START, 1f)
+
+    /** L'instant de leur nage au relais : la version courte les prend en route. */
+    val siluresStartMillis: Int = if (short) Silures.CLOCK_START_SHORT_MS else Silures.CLOCK_START_MS
 
     /** Après l'impact : part écoulée de l'écrasement, de l'onde elliptique et de l'éclat. */
     fun impact(u: Float): Float = if (short || u < Goutte.LAND) 0f else seg(u, Goutte.LAND, 1f)
