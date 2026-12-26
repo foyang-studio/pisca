@@ -60,6 +60,20 @@ public class HeldCurve(
         }
     }
 
+    /**
+     * Le jour du cycle, fractionnaire, où le poids lu ici atteint [targetG] ; `null` si la courbe n'y va pas. Sous le
+     * premier point, au taux du premier segment, comme [weightAt]. Une pesée au-dessus de la courbe qui a déjà
+     * dépassé [targetG] l'a atteint le jour de la pesée.
+     */
+    public fun dayFor(targetG: Double): Double? {
+        require(targetG > 0) { "poids visé positif attendu : $targetG" }
+        return when {
+            anchor != null && anchor.meanG < first.grams && targetG < first.grams -> anchor.day + ln(targetG / anchor.meanG) / firstSgr
+            model == null -> anchor?.takeIf { targetG <= it.meanG }?.day?.toDouble()
+            else -> model.dayFor(targetG)
+        }
+    }
+
     private fun signalsOf(grams: Double): Set<WeightSignal> =
         when {
             grams < first.grams -> setOf(WeightSignal.BelowCurveStart)
