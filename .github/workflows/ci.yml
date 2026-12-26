@@ -63,11 +63,30 @@ jobs:
           git diff --exit-code -- core/data/schemas || { echo "Schéma Room non versionné : committer core/data/schemas"; exit 1; }
           test -z "$(git status --porcelain -- core/data/schemas)" || { echo "Schéma Room non versionné :"; git status --porcelain -- core/data/schemas; exit 1; }
       # Le test de restauration (ENF-2.6) s'ajoute ici en M2, avec la sauvegarde.
+      # Build release signé (ci.md §4.1) : clé jetable, valable le temps du job, dans le dossier temporaire du runner.
+      # Elle n'est ni versionnée ni publiée en artefact ; elle passe par les mêmes variables que la clé définitive.
       - if: steps.gradle.outputs.present == 'true'
-        name: Taille de l'APK (Q6)
+        name: Clé de signature jetable
+        run: |
+          mot=$(openssl rand -hex 24)
+          echo "::add-mask::$mot"
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/pisca-ci.p12" -storetype PKCS12 -alias pisca-ci \
+            -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Pisca CI jetable" -storepass "$mot" -keypass "$mot"
+          {
+            echo "PISCA_RELEASE_KEYSTORE=$RUNNER_TEMP/pisca-ci.p12"
+            echo "PISCA_RELEASE_STORE_PASSWORD=$mot"
+            echo "PISCA_RELEASE_KEY_ALIAS=pisca-ci"
+            echo "PISCA_RELEASE_KEY_PASSWORD=$mot"
+          } >> "$GITHUB_ENV"
+      - if: steps.gradle.outputs.present == 'true'
+        name: APK release signé, contrôlé, et sa taille (Q6, ci.md §4.1)
         run: |
           ./gradlew :androidApp:assembleRelease
           ls -l androidApp/build/outputs/apk/release/*.apk | tee -a "$GITHUB_STEP_SUMMARY"
+          bash .github/scripts/verifier-apk-release.sh androidApp/build/outputs/apk/release/androidApp-release.apk androidApp/build/outputs/mapping/release/mapping.txt
+      - if: always() && steps.gradle.outputs.present == 'true'
+        name: Effacer la clé jetable
+        run: rm -f "$RUNNER_TEMP/pisca-ci.p12"
       - if: always() && steps.gradle.outputs.present == 'true'
         uses: actions/upload-artifact@v7.0.2
         with:

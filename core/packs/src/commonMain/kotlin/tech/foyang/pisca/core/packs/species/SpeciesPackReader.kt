@@ -50,6 +50,9 @@ public object SpeciesPackReader {
                             undeclaredDailyRate = fields.decimalValue("mortality.undeclaredDailyRate"),
                         ),
                     twin = twin(fields),
+                    meals = MealParametersReader.meals(fields),
+                    appetite = MealParametersReader.appetite(fields),
+                    harvestFast = MealParametersReader.harvestFast(fields),
                 )
             }
         // Une erreur de champ prime : la règle d'un constructeur qui échoue en est souvent la conséquence.
