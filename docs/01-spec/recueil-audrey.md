@@ -49,6 +49,17 @@ Merci ! Avec ça, Pisca te dira dès le premier jour combien de poissons tu as, 
 
 ---
 
+## Réponses déjà reçues
+
+Transmises par le fondateur le 2026-12-26 :
+
+| Question | Réponse |
+|---|---|
+| 5 à 7 | Le nombre exact de poissons n'est pas connu : ils se vendent au fil de l'eau (CA-10.6) |
+| 13 | Repas dès 7 h, puis toutes les 4 h (11 h ensuite), à satiété. Environ **2 bols par repas pour un bac de 1 m³**, parfois plus, parfois moins |
+
+**Il manque le poids d'un bol plein**, en grammes : sans lui, ces 2 bols ne se comparent pas à la ration calculée (écart G6.1).
+
 ## Usage des réponses (pour l'équipe)
 
 | Réponse | Où elle sert |

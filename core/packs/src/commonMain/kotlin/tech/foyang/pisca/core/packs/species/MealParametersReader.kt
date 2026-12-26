@@ -13,7 +13,7 @@ import tech.foyang.pisca.core.model.species.SatietyPreset
 /** Les parties du SpeciesPack que lit le plan de repas : horaires, mode, appétit, jeûne avant une pêche. */
 internal object MealParametersReader {
     /** La seule règle de préremplissage que le moteur sait appliquer (CA-20b.3). */
-    private const val PREFILL = "same_meal_previous_day"
+    private const val PREFILL = "same_meal_last_given_day"
 
     fun meals(fields: PackFields): MealParameters {
         val prefill = fields.string("meals.satietyPrefill.value")
@@ -34,6 +34,7 @@ internal object MealParametersReader {
                         .also { fields.adopt("meals.satietySchedulePresets.presets[$index]", preset) }
                 },
             defaultPresetId = fields.string("meals.satietySchedulePresets.default"),
+            habitLookbackDays = fields.packValue("meals.habitLookbackDays", 1) { fields.int("meals.habitLookbackDays.value") },
             adjustStepBoxes = fields.decimalValue("meals.satietyAdjustStepBoxes"),
             defaultWaterTempC = fields.doubleValue("water.defaultTempC"),
         )

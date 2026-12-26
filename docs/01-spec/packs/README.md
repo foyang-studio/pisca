@@ -97,6 +97,8 @@ Une clé ne devient `INVARIANT` que si la modifier casserait une garantie du pro
 
 - **SpeciesPack 2.3.0** (2026-12-26, lot du jumeau du bac de M2) : `weighing.defaultSpreadPct` (10 %), `weighing.sampleConfidenceZ` (1,96), `growth.driftPctPerDay` (1 %/j), `growth.curveOnlySpreadPct` (25 %, CA-10.3), lues par l'estimation du poids moyen (ADR-006 §5) ; `weighing.implausibleGrowthFactor` (×3) et `weighing.implausibleWithinDays` (7 j), pesée incohérente du PRD §4. HYPOTHÈSES, sauf z (calculé).
 
+- **SpeciesPack 2.4.0** (2026-12-26, quantité habituelle) : `meals.habitLookbackDays` (7 jours), HYPOTHÈSE de confiance basse ; `meals.satietyPrefill` devient `same_meal_last_given_day` (CA-20b.3).
+
 ## Clés annoncées par les ADR, à créer
 
 Une seule liste, pour n'en perdre aucune (Revue de la PR #4). Chaque clé entre dans le pack au jalon qui l'utilise, avec son statut.

@@ -1,7 +1,7 @@
 {
   "packType": "SpeciesPack",
   "id": "clarias-gariepinus",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "schemaVersion": 2,
   "updated": "2026-12-26",
   "status": "complete",
@@ -629,12 +629,21 @@
       ]
     },
     "satietyPrefill": {
-      "value": "same_meal_previous_day",
+      "value": "same_meal_last_given_day",
       "source": "prd",
       "status": "HYPOTHESIS",
       "confidence": "medium",
       "editable": true,
-      "note": "CA-20b.3 : la quantité proposée est celle du même repas la veille ; sans historique, la référence calculée"
+      "note": "CA-20b.3 : la quantité proposée est celle du dernier jour où ce repas a été donné, sans compter un jour de refus ni son lendemain réduit ; sans historique ou après une pêche, la référence calculée"
+    },
+    "habitLookbackDays": {
+      "value": 7,
+      "unit": "jour",
+      "source": "prd",
+      "status": "HYPOTHESIS",
+      "confidence": "low",
+      "editable": true,
+      "note": "CA-20b.3 : au-delà, la quantité d'un repas n'est plus une habitude. Choix de produit, à confronter à la pratique d'Audrey"
     },
     "satietyAdjustStepBoxes": {
       "value": 0.5,

@@ -120,6 +120,10 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-10.3 : sans poids estimé, l'app prend la courbe terrain du pack au jour du cycle et affiche une **fourchette plus large**, avec la mention « estimé, pèse 10 poissons pour préciser ».
 - CA-10.4 : les totaux repris sont enregistrés comme **événements d'ouverture** (`source = reprise`), distincts des saisies au jour le jour. Ils sont visibles et corrigeables dans l'historique du lot.
 - CA-10.5 : la reprise prend ≤ 5 minutes, chronométrée avec Audrey à la porte de M2.
+- CA-10.6 : l'effectif d'aujourd'hui peut être **approximatif** (« entre 150 et 200 ») ou **inconnu** (décision du fondateur du 2026-12-26 : avec les ventes, Audrey ne connaît pas son nombre exact). Dans ces deux cas, le nombre de départ de CA-10.1 devient facultatif.
+  - **Approximatif** : la fourchette de départ est celle qu'il donne (ADR-006 §5).
+  - **Inconnu** : les repas, les ventes, les morts et les dépenses s'enregistrent quand même, et l'app propose de compter le bac. Ce qui dépend de l'effectif **attend un nombre et le dit, sans chiffre inventé** : effectif, biomasse, valeur sur pied, densité (CA-12.5), IC entre deux pesées (CA-26.1), référence de ration et sa carte (CA-20b.4), prévision d'aliment, coût de revient prévu à la récolte (CA-62.1) et alerte du prix plancher (CA-50.3).
+  - Le coût engagé reste affiché. L'IC du cycle se calcule à la clôture, par les kg vendus.
 
 **US-11** — En tant qu'éleveuse, je crée un nouveau lot (empoissonnement) pour suivre un cycle depuis le début.
 - CA-11.1 : champs : bac, date, nombre, poids moyen, prix d'un alevin, poids de vente visé [pack: `species.harvest.defaultTargetWeightG`].
@@ -148,9 +152,12 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-20.6 : de 550 à 900 g, la ration passe progressivement de la table FAO à la table de terrain (Oladele, A §0.3b), sans marche d'un jour à l'autre ; au-delà de 900 g, la table de terrain seule, ajustée à la température (ADR-012, pack `ration.blend`).
 
 **US-20b** — En tant qu'éleveuse qui nourrit « jusqu'à ce qu'ils soient rassasiés », je garde mon rythme et l'app apprend de ce que je donne réellement (décision du fondateur du 2026-12-10 : c'est la pratique d'Audrey, qui nourrit toutes les 4 h, de 7 h à 19 h, à satiété).
-- CA-20b.1 : deux modes d'alimentation par bac : **« À satiété »**, le défaut pour la ferme d'Audrey, et **« Ration calculée »**. Le mode se choisit à l'accueil (US-01) et se change dans les paramètres du bac.
-- CA-20b.2 : en mode « À satiété », le plan de repas suit **les horaires de l'éleveuse**. Pour Audrey : 07:00, 11:00, 15:00, 19:00, préréglés à l'accueil quand elle choisit « toutes les 4 h de 7 h à 19 h », sans saisie heure par heure. Le nombre de repas ne vient pas de `nb_repas(W)`.
-- CA-20b.3 : « Nourri » enregistre **la quantité réellement donnée**. Le champ est prérempli avec la quantité donnée au même repas la veille, en boîtes et en kg. Un tap valide ; un réglage en ± demi-boîte corrige.
+- CA-20b.1 : **« À satiété »** est l'une des quatre méthodes d'alimentation d'un bac (CA-29.1), et le défaut pour la ferme d'Audrey. La méthode se choisit à la création du bac ou à la reprise du lot, et se change dans les paramètres du bac.
+- CA-20b.2 : en mode « À satiété », le plan de repas suit **les horaires de l'éleveuse**. Pour Audrey : 07:00, 11:00, 15:00, 19:00, préréglés à la création du bac ou à la reprise du lot, quand elle choisit « toutes les 4 h de 7 h à 19 h », sans saisie heure par heure. Le nombre de repas ne vient pas de `nb_repas(W)`.
+- CA-20b.3 : « Nourri » enregistre **la quantité réellement donnée**. Le champ est prérempli avec la quantité habituelle de ce repas, en boîtes et en kg. Un tap valide ; un réglage en ± demi-boîte corrige. La quantité habituelle est celle du **dernier jour où ce repas a été donné**, la veille en général :
+  - on remonte de 7 jours au plus [pack: `meals.habitLookbackDays`, HYPOTHÈSE à créer], sans compter un jour de refus ni son lendemain réduit ;
+  - un horaire déplacé garde l'habitude du repas de même rang, si le nombre de repas n'a pas changé ;
+  - une vente courante ne l'efface pas. Après une pêche prévue (US-24), ou sans historique, l'app propose la référence, marquée « à ajuster » ; sans effectif connu, le champ reste vide.
 - CA-20b.4 : la ration calculée (US-20, ADR-012) devient **une référence**, pas une consigne. L'app montre l'écart entre la quantité donnée sur 7 jours et la référence. Si elle dépasse la référence de plus de 25 % trois jours de suite, une carte du conseiller parle de l'IC et de l'eau, sans jamais bloquer [pack : seuils en HYPOTHÈSE].
 - CA-20b.5 : la quantité réelle alimente l'IC (US-26), le stock, le coût du lot, et l'innovation I10 (ration qui apprend).
 - CA-20b.6 : la notification « Nourri » (US-27) enregistre, en mode « À satiété », la quantité habituelle de ce repas ; elle se corrige ensuite dans l'app.
@@ -187,6 +194,22 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 
 **US-28** (innovation I2) — En tant qu'éleveuse, j'atteins « Nourri », « Mort » et « Vente » par un appui long sur l'icône de l'app.
 - CA-28.1 : trois raccourcis d'app Android qui ouvrent directement la saisie correspondante, sur le bac du prochain repas.
+
+**US-29** — En tant qu'éleveur, je nourris selon ma méthode, et l'app m'en propose une si je n'en ai pas (décision du fondateur du 2026-12-26, ENF-8.4).
+- CA-29.1 : quatre méthodes par bac, à changer à tout moment sans perdre l'historique :
+  - **« À satiété »** (US-20b) ;
+  - **« Ration calculée »** (US-20), avec la table au choix : FAO raccordée au terrain (ADR-012), ou table de terrain seule. Elle s'ajuste à la température comme dans l'ADR-012, à tous les poids, et garde les alertes de CA-20.4 ;
+  - **« Mon pourcentage »** : un % du poids total du bac par jour. Ni l'appétit ni le mode économie ne le modifient ; après un refus, l'app propose la moitié le lendemain (CA-22.3) ;
+  - **« Mes quantités »** : une quantité fixe par repas.
+- CA-29.2 : heures et nombre de repas libres, avec des préréglages (« toutes les 4 h de 7 h à 19 h »). Une première heure, un intervalle et une dernière heure suffisent à remplir la journée ; chaque heure se corrige ensuite. En « Ration calculée » et en « Mon pourcentage », la ration du jour se divise par le nombre de repas de l'éleveur ; `nb_repas(W)` (CA-20.1) n'est que la valeur proposée.
+- CA-29.3 : l'unité de mesure porte le nom que l'éleveur lui donne (bol, boîte, gobelet, seau) et son poids plein en grammes, par aliment si besoin. Sans poids connu, les repas s'enregistrent en nombre d'unités ; les kg, le stock et l'IC attendent ce poids et le disent, sans chiffre inventé. Une fois le poids saisi, l'app propose de l'appliquer aux repas passés, sans modifier leurs enregistrements (ADR-006 §4). Cette unité est la « boîte » de CA-03.1, CA-03.2 et CA-20b.3.
+- CA-29.4 : « Je ne sais pas » est une réponse. L'app pose alors au plus trois questions, propose une méthode et dit pourquoi. Ces questions se posent à la création du bac ou à la reprise du lot, jamais dans les trois questions de l'accueil (CA-01.1) : ses 2 minutes ne changent pas. Dans l'ordre, le premier « oui » décide :
+  1. « Restes-tu voir les poissons manger ? » → « À satiété » ;
+  2. « Connais-tu leur nombre, même à peu près ? » → « Ration calculée » ;
+  3. « Donnes-tu toujours la même quantité ? » → « Mes quantités » ;
+  - trois « non » → « À satiété » : c'est la seule méthode qui ne demande ni nombre ni quantité connue. L'app explique alors le geste (donner peu à peu, arrêter quand ils ne viennent plus) et invite à compter le bac.
+- CA-29.5 : les méthodes « À satiété » et « Mes quantités » marchent **sans connaître le nombre de poissons**. Les autres demandent un effectif, même approximatif, et un poids moyen, pesé ou lu sur la courbe.
+- CA-29.6 : la carte « au-dessus de la référence » (CA-20b.4) vaut pour « À satiété », « Mes quantités » et « Mon pourcentage ». Elle se règle et se coupe, par bac. Sans effectif, sans poids moyen ou sans poids d'unité, elle est « inconnue », jamais « tout va bien ».
 
 ### E4 — Morts, pesées, comptages (M2)
 
@@ -407,7 +430,7 @@ Les propositions P1 à P15 de `completude.md` §2 sont **validées**, avec leur 
 
 | Cas | Comportement attendu |
 |---|---|
-| Reprise avec plus de morts et de ventes que le nombre de départ | Refus, avec un message qui montre le calcul |
+| Reprise avec plus de morts et de ventes que le nombre de départ | Refus, avec un message qui montre le calcul. Sans objet si l'effectif du jour est donné approximatif ou inconnu (CA-10.6) : un écart avec le nombre de départ est signalé, jamais refusé |
 | Pesée incohérente (poids moyen ×3 en une semaine, ou divisé par 3 en une semaine) | Enregistrée, mais confirmation demandée (« es-tu sûre ? ») et signalée sur la courbe. La chute est une extension décidée par la coordination le 2026-12-26, en l'absence du fondateur (ADR-006 §5) |
 | Changement de date ou de fuseau du téléphone | Les événements gardent leur horodatage d'origine ; l'horloge est injectée ; un recul d'heure ne crée pas de « repas manqué » fantôme |
 | Batterie vide pendant une vente | Rien n'est enregistré à moitié : chaque écriture est une transaction, outbox comprise. Au retour, le brouillon de vente est proposé |
