@@ -37,6 +37,16 @@ class ArchitectureRulesTest {
     }
 
     @Test
+    fun `aucune donnée fictive hors des jeux de sources debug`() {
+        // Une constante est recopiée par le compilateur : ni le dex ni mapping.txt n'en gardent le paquet. La garde de
+        // l'APK (verifier-apk-release.sh) complète celle-ci pour ce que R8 voit.
+        val fictional = Regex("tech\\.foyang\\.pisca\\.(.+\\.)?(demo|fake)(\\..+)?")
+        production.files
+            .filterNot { Regex("/src/(debug|[a-zA-Z]+Debug)/").containsMatchIn(it.path.replace('\\', '/')) }
+            .assertFalse { file -> file.packagee?.name?.let(fictional::matches) == true }
+    }
+
+    @Test
     fun `Vico n'est importé que dans core charts`() {
         // ADR-001 : la bibliothèque de graphiques reste derrière core:charts, qui la remplacerait seul. Un écran
         // passe par GrowthChart et ses semblables, jamais par Vico.
