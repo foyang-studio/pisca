@@ -1,7 +1,7 @@
 package tech.foyang.pisca.konsist
 
 /**
- * Les littéraux numériques d'un fichier de moteur, hors commentaires, chaînes, 0, 1, 100 et liste blanche (R10,
+ * Les littéraux numériques d'un fichier de core:domain, hors commentaires, chaînes, 0, 1, 100 et liste blanche (R10,
  * tests.md) : toute autre valeur vient d'un pack.
  */
 object EngineLiterals {
@@ -15,6 +15,9 @@ object EngineLiterals {
             "const val GRAMS_PER_KG = 1_000.0",
             // Milieu de deux valeurs : constante mathématique (Interpolation.kt).
             "): Double = (a + b) / 2",
+            // Deux demi-boîtes par boîte, et le demi de l'arrondi « demi vers le haut » : règle d'arrondi (RationRounding).
+            "private const val HALVES_PER_BOX = 2",
+            "private const val HALF_UP = 0.5",
         )
 
     private val ALLOWED = Regex("""(0|1|100)(\.0)?[LfF]?""")

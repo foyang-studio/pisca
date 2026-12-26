@@ -25,11 +25,16 @@ public class RationEngine(
         weightG: Double,
         temperatureC: Double,
     ): RationRate {
+        // Un lot sans poids connu n'a pas de ration : l'appelant ne la demande pas (revue de la #27).
         require(weightG > 0) { "poids moyen positif attendu : $weightG" }
         val warnings = mutableSetOf<RationWarning>()
         val temperature = parameters.temperature
         if (temperatureC > temperature.alertAboveC) warnings += RationWarning.TemperatureAboveTable
-        if (temperatureC <= temperature.veryReducedAtOrBelowC) warnings += RationWarning.VeryReducedFeeding
+        if (temperatureC <= temperature.veryReducedAtOrBelowC) {
+            warnings += RationWarning.VeryReducedFeeding
+        } else if (temperatureC < fao.temperaturesC.first()) {
+            warnings += RationWarning.TemperatureBelowTable
+        }
         val t = temperatureC.coerceAtMost(temperature.maxTableC)
         val ceiling = parameters.weightCeilingG.value
         if (weightG > ceiling) warnings += RationWarning.WeightAboveTable

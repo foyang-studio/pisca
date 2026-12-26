@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
+import tech.foyang.pisca.core.model.ExactDecimal
 import tech.foyang.pisca.core.model.pack.PackConfidence
 import tech.foyang.pisca.core.model.pack.PackStatus
 import tech.foyang.pisca.core.model.pack.PackValue
@@ -40,10 +41,19 @@ internal class PackFields(
     fun string(path: String): String = typed(path) { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }.orEmpty()
 
     /** Un objet valeur numérique (`{ value, unit, source, status, … }`). */
-    fun doubleValue(path: String): PackValue<Double> {
+    fun doubleValue(path: String): PackValue<Double> = packValue(path, Double.NaN) { double("$path.value") }
+
+    /** Un objet valeur dont le nombre sert à un arrondi ou à un seuil : lu exact ([decimal]). */
+    fun decimalValue(path: String): PackValue<ExactDecimal> = packValue(path, ExactDecimal.ZERO) { decimal("$path.value") }
+
+    private fun <T> packValue(
+        path: String,
+        missing: T,
+        read: () -> T,
+    ): PackValue<T> {
         // L'objet d'abord : s'il manque, une seule erreur, pas une de plus pour sa valeur.
         val node = obj(path)
-        val value = if (node == null) Double.NaN else double("$path.value")
+        val value = if (node == null) missing else read()
         val status = node?.text("status")?.let(PackStatus::of)
         if (node != null && status == null) errors += "$path.status : statut inconnu"
         return PackValue(
@@ -95,3 +105,13 @@ internal fun PackFields.adopt(
 }
 
 internal fun JsonElement.isNullLiteral(): Boolean = this is JsonNull
+
+/**
+ * Un nombre décimal exact, lu dans le texte du nombre tel que le pack l'écrit (« 0.0005 »), jamais en passant par un
+ * `Double`. Un nombre que le décimal exact n'écrit pas (plus de 18 décimales) est noté comme d'un autre type.
+ */
+internal fun PackFields.decimal(path: String): ExactDecimal {
+    val node = element(path) ?: return ExactDecimal.ZERO
+    val decimal = (node as? JsonPrimitive)?.takeUnless { it.isString }?.let { ExactDecimal.parse(it.content) }
+    return decimal ?: ExactDecimal.ZERO.also { errors += "$path : type inattendu" }
+}

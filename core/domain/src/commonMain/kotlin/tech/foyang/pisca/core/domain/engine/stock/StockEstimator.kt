@@ -5,7 +5,6 @@ import kotlinx.datetime.daysUntil
 import tech.foyang.pisca.core.model.Estimate
 import tech.foyang.pisca.core.model.EstimateBasis
 import tech.foyang.pisca.core.model.species.MortalityParameters
-import kotlin.math.ceil
 import kotlin.math.pow
 
 /**
@@ -15,7 +14,7 @@ import kotlin.math.pow
  * - `central = max(0, brut)` et `excédent = max(0, −brut)` ;
  * - après un comptage total la fourchette est nulle, puis elle s'élargit vers le bas avec les morts non vues :
  *   `min = central − ⌈central × u × j⌉`, `j` jours depuis le dernier comptage (la mise en charge en est un),
- *   `u` = `mortality.undeclaredDailyRate` ;
+ *   `u` = `mortality.undeclaredDailyRate`, le plafond calculé exactement (140 poissons, 100 jours : 7, pas 8) ;
  * - `max = central + excédent`. Un excédent signale [StockSignal.CountAdvised] ; un comptage le remet à zéro.
  *
  * Au jour le jour, une vente ou des morts au-dessus de l'effectif estimé ne sont jamais refusés : les poissons
@@ -58,7 +57,8 @@ public class StockEstimator(
         val central = raw.coerceAtLeast(0)
         val excess = (-raw).coerceAtLeast(0)
         val days = lastCount.daysUntil(today)
-        val unseen = ceil(central * mortality.undeclaredDailyRate.value * days).toLong()
+        // En entiers, depuis le décimal écrit dans le pack : en Double, 140 × 0,0005 × 100 vaut 7,000000000000001.
+        val unseen = mortality.undeclaredDailyRate.value.ceilTimes(central * days)
         return StockEstimate(
             fish = Estimate(value = central, low = (central - unseen).coerceAtLeast(0), high = central + excess),
             basis = if (counted) EstimateBasis.Count else EstimateBasis.Default,

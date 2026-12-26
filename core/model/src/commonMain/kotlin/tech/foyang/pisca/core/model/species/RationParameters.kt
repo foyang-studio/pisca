@@ -18,6 +18,13 @@ public data class RationParameters(
 ) {
     init {
         require(fieldTable.isNotEmpty()) { "table de terrain vide" }
+        require(fieldTable.all { it.toG > it.fromG } && fieldTable.zipWithNext().all { (a, b) -> b.fromG >= a.toG }) {
+            "table de terrain : classes croissantes et disjointes attendues (fromG < toG, puis la suivante)"
+        }
+        require(meals.mapNotNull { it.belowG }.isStrictlyIncreasing()) { "repas : bornes strictement croissantes attendues" }
+        require(temperature.veryReducedAtOrBelowC <= temperature.maxTableC) {
+            "ration.temperature : seuil très réduit au-dessus de la table"
+        }
         require(meals.isNotEmpty() && meals.last().belowG == null) { "repas : la dernière marche n'a pas de borne" }
     }
 }

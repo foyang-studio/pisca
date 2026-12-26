@@ -81,4 +81,22 @@ class StockGoldenTest {
 
     private fun dayByDay(sold: Long) =
         listOf(StockEvent.Deaths(stockedOn.plus(DatePeriod(days = 30)), 22), StockEvent.Sale(stockedOn.plus(DatePeriod(days = 120)), sold))
+
+    private fun untouched(
+        stocked: Long,
+        days: Int,
+    ) = estimator.estimate(stockedOn, stocked, emptyList(), stockedOn.plus(DatePeriod(days = days))).fish
+
+    @Test
+    fun `G4_9 - 140 poissons, 100 jours sans comptage, 140 × 0,0005 × 100 = 7 exactement, min 133`() {
+        assertEquals(Estimate(value = 140, low = 133, high = 140), untouched(140, 100))
+        // Les deux autres cas faux relevés par la revue, où le produit tombe juste lui aussi.
+        assertEquals(63, untouched(70, 200).low)
+        assertEquals(1_999, untouched(2_000, 1).low)
+    }
+
+    @Test
+    fun `G4_10 - 141 poissons, 100 jours, 7,05 juste au-dessus de 7, le plafond monte à 8, min 133`() {
+        assertEquals(Estimate(value = 141, low = 133, high = 141), untouched(141, 100))
+    }
 }

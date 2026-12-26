@@ -7,4 +7,9 @@ public data class RationBlend(
     val fromG: PackValue<Double>,
     val toG: PackValue<Double>,
     val fieldReferenceC: PackValue<Double>,
-)
+) {
+    init {
+        // α divise par toG − fromG.
+        require(toG.value > fromG.value) { "ration.blend : toG (${toG.value}) doit dépasser fromG (${fromG.value})" }
+    }
+}

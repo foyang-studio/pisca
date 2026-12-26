@@ -45,6 +45,17 @@ class RationEngineTest {
     }
 
     @Test
+    fun `sous la table sans atteindre le seuil « très réduite », la valeur du bord et l'avertissement « hors table »`() {
+        // Pack modifié : seuil à 14 °C, table à partir de 16 °C. À 15 °C, la ligne 16 °C sert, signalée.
+        val lowered = species.ration.copy(temperature = species.ration.temperature.copy(veryReducedAtOrBelowC = 14.0))
+        val modified = RationEngine(lowered, species.packVersion)
+        assertEquals(setOf(RationWarning.TemperatureBelowTable), modified.rate(200.0, 15.0).warnings)
+        assertEquals(modified.rate(200.0, 16.0).pctOfBiomass, modified.rate(200.0, 15.0).pctOfBiomass)
+        assertEquals(setOf(RationWarning.VeryReducedFeeding), modified.rate(200.0, 14.0).warnings)
+        assertEquals(emptySet(), modified.rate(200.0, 16.0).warnings)
+    }
+
+    @Test
     fun `granulé de la classe fromG inclus, toG exclu, et les classes du bord au-delà`() {
         fun pellet(weightG: Double) = engine.recommend(1, weightG, 28.0, FeedingPace.Normal).pelletMm
         assertEquals("0.9-1.3", pellet(0.5))

@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import tech.foyang.pisca.core.model.ExactDecimal
 import tech.foyang.pisca.core.model.pack.PackConfidence
 import tech.foyang.pisca.core.model.pack.PackStatus
 import tech.foyang.pisca.core.packs.EmbeddedPacks
@@ -59,12 +60,13 @@ class SpeciesPackReaderTest {
                     .toSet(),
             )
             assertEquals(13, species.growth.defaultCurve.points.size)
-            assertEquals(1.2, species.fcr.good.value)
-            assertEquals(1.6, species.fcr.bad.value)
+            assertEquals(ExactDecimal(12, 1), species.fcr.good.value)
+            assertEquals(ExactDecimal(16, 1), species.fcr.bad.value)
             assertEquals(40.0, species.density.maxKgPerM3Static.value)
             assertEquals(0.9, species.density.expectedSurvival.value)
             with(species.mortality.undeclaredDailyRate) {
-                assertEquals(0.0005, value)
+                // Le décimal écrit dans le pack, exact : 5 × 10^−4, pas le Double le plus proche.
+                assertEquals(ExactDecimal(5, 4), value)
                 assertEquals(PackStatus.Hypothesis, status)
                 assertEquals(PackConfidence.Low, confidence)
                 assertEquals("fraction/jour", unit)
@@ -117,6 +119,65 @@ class SpeciesPackReaderTest {
         val falling = content.with("growth.curves.field.points", fallingPoints)
         assertEquals(listOf("courbe field : jours et poids croissants"), errorsOf(falling))
         assertEquals(listOf("courbe par défaut absente : nulle"), errorsOf(content.with("growth.defaultCurve", JsonPrimitive("nulle"))))
+    }
+
+    @Test
+    fun `ce que les moteurs supposent est vérifié au chargement, pas au calcul (revue de la #27)`() {
+        fun refusal(json: JsonObject) = errorsOf(json).single()
+        // α divise par toG − fromG.
+        assertTrue(refusal(content.with("ration.blend.toG.value", JsonPrimitive(550))).startsWith("ration.blend : toG"))
+        // L'interpolation suppose des axes croissants.
+        val unsortedAnchors = array(*listOf(5.5, 37.5, 17.5, 75, 200, 550).map { JsonPrimitive(it) }.toTypedArray())
+        assertTrue(refusal(content.with("ration.faoTable.weightAnchorsG", unsortedAnchors)).startsWith("table FAO : axes"))
+        val unsortedTemperatures = array(*listOf(16, 18, 20, 22, 24, 22, 28, 30, 32).map { JsonPrimitive(it) }.toTypedArray())
+        assertTrue(refusal(content.with("ration.faoTable.temperaturesC", unsortedTemperatures)).startsWith("table FAO : axes"))
+        val row = { from: Int, to: Int ->
+            JsonObject(
+                mapOf(
+                    "fromG" to JsonPrimitive(from),
+                    "toG" to JsonPrimitive(to),
+                    "pctMin" to JsonPrimitive(1),
+                    "pctMax" to JsonPrimitive(2),
+                    "pelletMm" to JsonPrimitive("2"),
+                ),
+            )
+        }
+        assertTrue(refusal(content.with("feedingTable.rows", array(row(10, 30), row(1, 2)))).startsWith("table de terrain"))
+        assertTrue(refusal(content.with("feedingTable.rows", array(row(30, 10)))).startsWith("table de terrain"))
+        // Taux et seuils hors de leur domaine.
+        assertTrue(
+            refusal(
+                content.with("mortality.undeclaredDailyRate.value", JsonPrimitive(1.5)),
+            ).startsWith("mortality.undeclaredDailyRate hors"),
+        )
+        assertTrue(
+            refusal(content.with("mortality.defaultDailyRate.value", JsonPrimitive(-0.1))).startsWith("mortality.defaultDailyRate hors"),
+        )
+        assertTrue(refusal(content.with("stocking.expectedSurvival.value", JsonPrimitive(0))).startsWith("stocking.expectedSurvival hors"))
+        assertTrue(refusal(content.with("fcr.bad.value", JsonPrimitive(1.1))).startsWith("fcr : seuils"))
+        assertTrue(refusal(content.with("density.maxKgPerM3Static.value", JsonPrimitive(0))).startsWith("density : maxima"))
+        val fallingMeals =
+            array(
+                *listOf(100, 10, null)
+                    .map { below ->
+                        JsonObject(
+                            mapOf("belowG" to (below?.let(::JsonPrimitive) ?: JsonNull), "meals" to JsonPrimitive(2)),
+                        )
+                    }.toTypedArray(),
+            )
+        assertTrue(refusal(content.with("meals.rule", fallingMeals)).startsWith("repas : bornes"))
+        assertTrue(refusal(content.with("ration.temperature.veryReducedAtOrBelowC", JsonPrimitive(40))).startsWith("ration.temperature"))
+    }
+
+    @Test
+    fun `un décimal se lit tel qu'il est écrit, et un nombre illisible est refusé avec son chemin`() {
+        assertEquals(
+            ExactDecimal(5, 4),
+            read(content.with("mortality.undeclaredDailyRate.value", JsonPrimitive(5e-4))).mortality.undeclaredDailyRate.value,
+        )
+        // 1e-22 a plus de 18 décimales : illisible exactement, refusé plutôt qu'arrondi.
+        val tooFine = content.with("mortality.undeclaredDailyRate.value", JsonPrimitive(1e-22))
+        assertEquals(listOf("mortality.undeclaredDailyRate.value : type inattendu"), errorsOf(tooFine))
     }
 
     @Test

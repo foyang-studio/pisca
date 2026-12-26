@@ -56,8 +56,12 @@ Le 2026-12-09, chaque cas ci-dessous a été **recalculé** à partir des formul
 | G4.6 | Saisie au jour le jour : N0 = 300, morts 22, vendus 279 | Central 0, min 0, max 1, signal « comptage conseillé » |
 | G4.7 | Même cas, puis comptage total de 3 | N = 3, fourchette nulle, plus de signal |
 | G4.8 | N0 = 300, morts 22, vendus 278 | N = 0, fourchette nulle, pas de signal |
+| G4.9 | N0 = 140, aucun événement, 100 jours | 140 × 0,0005 × 100 = 7 exactement : min = 140 − 7 = **133** (pas 132) |
+| G4.10 | N0 = 141, aucun événement, 100 jours | 7,05, juste au-dessus de 7 : le plafond monte à 8, min = **133** |
 
 G4.4 porte sur la reprise saisie en totaux ; G4.6 à G4.8 sur la saisie au jour le jour, où une vente ou des morts au-delà de l'estimation ne sont jamais refusés (ADR-006 §5). Ces quatre lignes viennent de la décision de la coordination du 2026-12-26, prise en l'absence du fondateur, à revoir par lui.
+
+G4.9 et G4.10 gardent le plafond de l'ADR-006 §5 exact : le taux se lit comme le décimal écrit dans le pack et le produit se calcule en entiers. En virgule flottante, 140 × 0,0005 × 100 vaut 7,000000000000001 et le plafond rendrait 8 (revue de la #27).
 
 Le modèle d'incertitude (largeur de la fourchette selon les jours écoulés depuis le dernier comptage ou la dernière pesée) est fixé par ADR en phase 3. G4.2 et G4.3 testent l'ordre (plus large, plus étroite) ; les valeurs exactes seront ajoutées avec l'ADR.
 

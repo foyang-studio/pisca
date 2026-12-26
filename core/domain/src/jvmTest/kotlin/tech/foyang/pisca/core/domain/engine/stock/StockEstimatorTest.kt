@@ -73,6 +73,12 @@ class StockEstimatorTest {
     }
 
     @Test
+    fun `sans comptage, l'excédent se cumule - 12 vendus sur 10, puis 3 morts, max 5 (ADR-006 §5)`() {
+        val events = listOf(StockEvent.Sale(day(1), 12), StockEvent.Deaths(day(2), 3))
+        assertEquals(Estimate(value = 0, low = 0, high = 5), estimator.estimate(start, 10, events, day(2)).fish)
+    }
+
+    @Test
     fun `après un comptage, l'excédent repart de zéro et les sorties suivantes recomptent`() {
         val events = listOf(StockEvent.Sale(day(1), 12), StockEvent.Count(day(2), 4), StockEvent.Sale(day(3), 6))
         assertEquals(Estimate(value = 0, low = 0, high = 2), estimator.estimate(start, 10, events, day(3)).fish)

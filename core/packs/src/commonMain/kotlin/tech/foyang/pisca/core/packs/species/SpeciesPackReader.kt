@@ -21,7 +21,9 @@ import tech.foyang.pisca.core.packs.PackType
 /**
  * Lit, dans un SpeciesPack validé, les parties qu'utilisent les moteurs d'élevage (ADR-007 §1, porte de M2).
  * Un champ absent, mal nommé ou d'un autre type lève [InvalidPackException] au chargement, avec tous les
- * chemins fautifs : jamais au moment du calcul, et jamais avec une valeur par défaut inventée.
+ * chemins fautifs : jamais au moment du calcul, et jamais avec une valeur par défaut inventée. Ce que les moteurs
+ * supposent est vérifié aussi, par les constructeurs du modèle : axes et classes croissants, `blend.toG > fromG`,
+ * taux dans [0, 1], seuils ordonnés. Les nombres qui servent à un arrondi ou à un seuil sont lus exacts.
  */
 public object SpeciesPackReader {
     public fun read(pack: Pack): SpeciesParameters {
@@ -34,7 +36,7 @@ public object SpeciesPackReader {
                     packVersion = pack.version,
                     ration = ration(fields),
                     growth = growth(fields),
-                    fcr = FcrThresholds(fields.doubleValue("fcr.good"), fields.doubleValue("fcr.bad"), fields.doubleValue("fcr.target")),
+                    fcr = FcrThresholds(fields.decimalValue("fcr.good"), fields.decimalValue("fcr.bad"), fields.decimalValue("fcr.target")),
                     density =
                         DensityParameters(
                             maxKgPerM3Static = fields.doubleValue("density.maxKgPerM3Static"),
@@ -44,7 +46,7 @@ public object SpeciesPackReader {
                     mortality =
                         MortalityParameters(
                             defaultDailyRate = fields.doubleValue("mortality.defaultDailyRate"),
-                            undeclaredDailyRate = fields.doubleValue("mortality.undeclaredDailyRate"),
+                            undeclaredDailyRate = fields.decimalValue("mortality.undeclaredDailyRate"),
                         ),
                 )
             }

@@ -65,6 +65,34 @@ La garde R10 a aussi mordu sur du vrai code, à sa première exécution : les de
   - poids et jour sont réciproques sur la courbe ;
   - la fourchette d'effectif ne s'élargit que vers le bas.
 
+## 5 bis. Reprise après la revue (tête `fc4d978`)
+
+**Le plafond du minimum, en arithmétique exacte.** `ExactDecimal` (core:model) lit le taux dans le texte du nombre tel que le pack l'écrit (« 0.0005 » : 5 × 10^−4), jamais en passant par un `Double`, et calcule `⌈N × u × j⌉` en entiers. Pas d'epsilon. G4.9 (140 poissons, 100 jours : min 133) et G4.10 (141 poissons : 7,05, le plafond monte à 8, min 133) entrent dans `golden-tests.md` ; une propriété compare le plafond à l'arithmétique entière sur le balayage de la revue.
+
+**Le même piège ailleurs.** Recherche de chaque arrondi et de chaque comparaison à un seuil dans `core:domain`, avec une sonde contre l'arithmétique exacte (fractions) :
+
+| Endroit | Constat | Suite |
+|---|---|---|
+| Effectif, `⌈central × u × j⌉` | **Faux** : 659 couples sur N 1 à 5 000 et 1 à 365 jours, tous quand le produit exact est entier | Corrigé : `ExactDecimal.ceilTimes` |
+| Indice de consommation, classes « bon » et « mauvais » | **Faux** : des masses en kilos `Double` font un gain inexact. Sur 400 000 tirages en grammes entiers, 39 691 indices exactement égaux à 1,2 ou 1,6 changent de classe (1 278 912 g d'aliment pour 1 065 760 g de gain : 1,2 exactement, 1,2000000000000004 en kilos) | Corrigé : `FcrPeriod` en grammes entiers (comme les événements, ADR-006 §4) ; la classe compare la fraction aliment / gain aux seuils `ExactDecimal`, en entiers. L'indice `Double` ne sert plus qu'à l'affichage |
+| Demi-boîtes, `floor(g / boîte × 2 + 0,5)` | Pas de défaut trouvé : 0 écart sur 343 000 rations (biomasses de 1 à 400 kg, six pourcentages du pack, boîte de 180 g). Un demi exact tombe sur `(2n+1)/4` boîtes, représentable en binaire, et la division correctement arrondie le rend exact | Laissé ; les bornes 45, 135, 225 g restent testées. Si la contenance de boîte devient une valeur de pack non entière, à revoir |
+| Ration : bornes de température (`> alertAboveC`, `≤ veryReducedAtOrBelowC`) et de poids (plafond, plus petite classe, classes de granulé `fromG ≤ W < toG`, marches de repas) | Pas de défaut : on compare une saisie ou une moyenne à une valeur du pack, deux décimaux arrondis au plus proche ; l'arrondi est monotone, l'égalité est conservée. Un poids moyen issu de grammes entiers divisés par un effectif reste à plus de 1/N g d'une borne entière qu'il n'atteint pas, bien au-delà d'un ulp | Laissé, noté |
+| Interpolations (FAO, terrain, courbe, α) | Pas de seuil : fonctions continues, une borne donne la même valeur des deux côtés | Laissé |
+| Courbe de croissance, jours | Entiers | Rien à faire |
+
+**R10 étendue à `core.domain` entier.** La constante `RV_BOITE_G = 180.0` de la revue, posée dans `RationRounding`, est refusée. Liste blanche : les deux constantes d'arrondi de `RationRounding` (deux demi-boîtes par boîte, le demi de « demi vers le haut »).
+
+**Ce que les moteurs supposent est refusé au chargement**, par les constructeurs du modèle : `blend.toG > fromG`, axes FAO strictement croissants, classes de terrain croissantes et disjointes, bornes de repas croissantes, taux de mortalité dans [0, 1], survie dans ]0, 1], seuils d'indice `0 ≤ good ≤ bad`, densités maximales positives, seuil « très réduite » sous la table. Un test par règle sur un pack modifié.
+
+**ADR-006 §5 précisé** : le plafond exact ; `max = central + excédent` est une convention d'incertitude, pas une borne ; l'excédent se cumule sans comptage (12 vendus sur 10, puis 3 morts : max 5, testé).
+
+**Remarques de la revue** :
+- une température sous la table sans atteindre le seuil « très réduite » prend le bord **avec** l'avertissement `TemperatureBelowTable` ;
+- `RationEngine.rate` refuse un poids nul : un lot sans poids n'a pas de ration, l'appelant ne la demande pas (commentaire dans le code) ;
+- `GrowthModel` rend `null` hors de la courbe sans dire avant ou après : l'écran comparera au premier et au dernier point de la courbe, que le pack donne. Laissé au lot des écrans.
+
+**Les tests mordent** : plafond en `Double` (G4.9 refusé), classe d'indice en kilos `Double` (le test du seuil exact refusé), contrôle des axes FAO retiré (le test de chargement refusé), `RV_BOITE_G = 180.0` dans `RationRounding` (R10 refusée).
+
 ## 6. Pour la fusion
 
 `core/domain/build.gradle.kts` gagne un bloc `jvmTest.dependencies { implementation(project(":core:packs")) }`, pour que les golden tests lisent le vrai pack. La PR #20 ajoute un bloc `jvmTest.dependencies` au même endroit : les deux lignes vont dans le même bloc. Après #20, `core:packs` dépend de `core:domain`. Une dépendance de test seulement, dans l'autre sens, ne fait pas de cycle de tâches : `core:domain` est compilé avant ses tests.
