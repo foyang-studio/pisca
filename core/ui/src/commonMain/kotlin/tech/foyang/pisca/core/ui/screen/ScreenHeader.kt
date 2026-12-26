@@ -24,6 +24,7 @@ import tech.foyang.pisca.core.ui.resources.Res
 import tech.foyang.pisca.core.ui.resources.screen_back
 import tech.foyang.pisca.core.ui.resources.screen_help
 import tech.foyang.pisca.core.ui.resources.screen_search
+import tech.foyang.pisca.core.ui.resources.screen_settings
 
 /**
  * L'en-tête de chaque écran : une rangée d'icônes (le retour s'il y a où revenir, puis la loupe de la
@@ -39,6 +40,7 @@ public fun ScreenHeader(
     onBack: (() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
     onHelp: (() -> Unit)? = null,
+    onSettings: (() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxWidth()) {
         Row(
@@ -55,6 +57,11 @@ public fun ScreenHeader(
             Spacer(Modifier.weight(1f))
             if (onSearch != null) {
                 IconButton(onClick = onSearch) { Icon(PiscaIcons.Search, contentDescription = stringResource(Res.string.screen_search)) }
+            }
+            if (onSettings != null) {
+                IconButton(
+                    onClick = onSettings,
+                ) { Icon(PiscaIcons.Settings, contentDescription = stringResource(Res.string.screen_settings)) }
             }
             if (onHelp != null) {
                 IconButton(onClick = onHelp) { Icon(PiscaIcons.Help, contentDescription = stringResource(Res.string.screen_help)) }

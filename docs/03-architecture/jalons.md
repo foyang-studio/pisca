@@ -71,7 +71,7 @@ Ce qui la fait varier : le design system complet (5 palettes, 4 accords typograp
   - composants de `composants.md` avec previews et tests d'image.
 - **Écran d'ouverture :** les deux étages de l'ADR-004, concept A « Goutte » seulement.
 - **Accueil (E1)** : pays, espèce, bacs et volume, boîte de mesure (US-01 à US-03). Packs embarqués et validés.
-- **Paramètres :** rubrique **Apparence** (couleurs, police, taille, aperçu en direct).
+- **Paramètres :** rubrique **Ferme** (tout ce que l'accueil a demandé se corrige, ENF-8.4 ; ajoutée par la Coordination le 2026-12-26, lot M1e) et rubrique **Apparence** (couleurs, police, taille, aperçu en direct).
 - **Recherche unique et aide contextuelle sur les écrans de M1.** Index en mémoire (ADR-013) ; l'index FTS arrive avec les premières données, en M2.
 - **Base Room avec outbox** (ADR-006, ADR-009 §1), dans sa forme multi-fermes de l'ADR-015 §1 ; **export du schéma Room activé** dès la première version de la base, pour que les tests de migration d'ENF-0 aient leur point de départ ; journal de plantage local.
 - **Porte de M1 :**

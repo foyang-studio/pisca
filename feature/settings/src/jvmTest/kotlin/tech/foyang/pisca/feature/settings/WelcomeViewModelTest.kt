@@ -19,6 +19,9 @@ import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.feature.settings.welcome.WelcomeViewModel
+import tech.foyang.pisca.feature.settings.welcome.addTank
+import tech.foyang.pisca.feature.settings.welcome.removeTank
+import tech.foyang.pisca.feature.settings.welcome.replaceTank
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

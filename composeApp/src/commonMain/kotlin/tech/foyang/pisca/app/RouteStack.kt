@@ -30,8 +30,15 @@ internal class RouteStack(
         if (routes[index] != route) routes[index] = route
     }
 
+    /** Ce que fait le retour à la place de l'écran du dessus, tant qu'il a une saisie à ne pas perdre. */
+    var holdBack: (() -> Unit)? = null
+
     /** Le premier écran ne se ferme pas : c'est l'app qui se quitte. */
     fun back() {
+        holdBack?.let {
+            it()
+            return
+        }
         if (routes.size > 1) routes.removeAt(routes.lastIndex)
     }
 
@@ -57,5 +64,12 @@ internal class RouteStack(
     }
 }
 
-/** L'identité d'un écran dans la pile. Le réglage mis en évidence n'en fait pas partie : Apparence est un seul écran. */
-internal fun Route.screenKey(): String = RouteCodec.encode(if (this is Route.Appearance) Route.Appearance() else this)
+/** L'identité d'un écran dans la pile. Le réglage mis en évidence n'en fait pas partie. */
+internal fun Route.screenKey(): String =
+    RouteCodec.encode(
+        when (this) {
+            is Route.Appearance -> Route.Appearance()
+            is Route.FarmSettings -> Route.FarmSettings()
+            else -> this
+        },
+    )

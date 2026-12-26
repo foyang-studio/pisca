@@ -8,6 +8,8 @@ import io.github.takahirom.roborazzi.captureRoboImage
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.feature.settings.appearance.AppearanceHighlightPreview
 import tech.foyang.pisca.feature.settings.appearance.AppearancePreview
+import tech.foyang.pisca.feature.settings.farm.FarmCountryChangePreview
+import tech.foyang.pisca.feature.settings.farm.FarmSettingsPreview
 import tech.foyang.pisca.feature.settings.welcome.WelcomePreview
 import tech.foyang.pisca.feature.settings.welcome.WelcomeProblemsPreview
 import kotlin.test.Test
@@ -26,6 +28,15 @@ class ScreenScreenshotTest {
 
     @Test
     fun appearanceHighlight() = captureAll("appearance_highlight", 1800) { AppearanceHighlightPreview(it) }
+
+    @Test
+    fun settings() = captureAll("settings", 780) { SettingsPreview(it) }
+
+    @Test
+    fun farm() = captureAll("farm", 1800) { FarmSettingsPreview(it) }
+
+    @Test
+    fun farmCountryChange() = captureAll("farm_country_change", 1300) { FarmCountryChangePreview(it) }
 
     private fun captureAll(
         name: String,

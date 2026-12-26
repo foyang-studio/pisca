@@ -6,6 +6,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import tech.foyang.pisca.core.data.farm.RoomActiveFarm
+import tech.foyang.pisca.core.data.repository.RoomFarmCorrection
 import tech.foyang.pisca.core.data.repository.RoomFarmRepository
 import tech.foyang.pisca.core.data.repository.RoomFarmSetup
 import tech.foyang.pisca.core.data.repository.RoomTankRepository
@@ -13,7 +14,10 @@ import tech.foyang.pisca.core.data.settings.DataStoreAppearance
 import tech.foyang.pisca.core.data.write.LocalWriter
 import tech.foyang.pisca.core.domain.FarmClock
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
+import tech.foyang.pisca.core.domain.farm.CorrectFarm
+import tech.foyang.pisca.core.domain.farm.FarmCorrection
 import tech.foyang.pisca.core.domain.farm.FarmRepository
+import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
@@ -46,6 +50,9 @@ public fun appModule(storage: AppStorage): Module =
         factory { CompleteWelcome(get()) }
         single { ResolveStart(get(), get()) }
         factory { ReadFarmName(get(), get()) }
+        factory { ReadFarmDraft(get(), get(), get()) }
+        single<FarmCorrection> { RoomFarmCorrection(get()) }
+        factory { CorrectFarm(get(), get()) }
         single<AppearanceStore> { DataStoreAppearance.inDirectory(storage.directory, get(), get()) }
         single<List<SearchContributor>> { listOf(HelpSearchContributor(), SettingsSearchContributor()) }
     }

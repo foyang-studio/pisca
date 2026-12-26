@@ -26,6 +26,8 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.SettingKey
+import tech.foyang.pisca.core.model.route
+import tech.foyang.pisca.core.ui.screen.ListRow
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.feature.help.HelpArticle
 import tech.foyang.pisca.feature.help.HelpArticles
@@ -36,7 +38,13 @@ import tech.foyang.pisca.feature.help.resources.help_article_step_spoken
 import tech.foyang.pisca.feature.help.resources.help_article_steps
 import tech.foyang.pisca.feature.help.resources.help_article_tip
 import tech.foyang.pisca.feature.help.resources.help_screen_title
+import tech.foyang.pisca.feature.help.resources.help_setting_country
+import tech.foyang.pisca.feature.help.resources.help_setting_cycle
+import tech.foyang.pisca.feature.help.resources.help_setting_farm_name
+import tech.foyang.pisca.feature.help.resources.help_setting_measuring_box
 import tech.foyang.pisca.feature.help.resources.help_setting_palette
+import tech.foyang.pisca.feature.help.resources.help_setting_species
+import tech.foyang.pisca.feature.help.resources.help_setting_tanks
 import tech.foyang.pisca.feature.help.resources.help_setting_text_size
 import tech.foyang.pisca.feature.help.resources.help_setting_theme
 import tech.foyang.pisca.feature.help.resources.help_setting_type_pairing
@@ -86,7 +94,7 @@ public fun HelpArticleScreen(
             if (article.settings.isNotEmpty()) {
                 Section(stringResource(Res.string.help_article_settings)) {
                     article.settings.forEach { key ->
-                        ListRow(title = key.label(), detail = null, onClick = { onOpen(Route.Appearance(highlight = key)) })
+                        ListRow(title = key.label(), detail = null, onClick = { onOpen(key.route()) })
                     }
                 }
             }
@@ -160,6 +168,12 @@ private fun SettingKey.label(): String =
             SettingKey.Palette -> Res.string.help_setting_palette
             SettingKey.TypePairing -> Res.string.help_setting_type_pairing
             SettingKey.TextSize -> Res.string.help_setting_text_size
+            SettingKey.FarmName -> Res.string.help_setting_farm_name
+            SettingKey.Country -> Res.string.help_setting_country
+            SettingKey.Species -> Res.string.help_setting_species
+            SettingKey.Cycle -> Res.string.help_setting_cycle
+            SettingKey.Tanks -> Res.string.help_setting_tanks
+            SettingKey.MeasuringBox -> Res.string.help_setting_measuring_box
         },
     )
 

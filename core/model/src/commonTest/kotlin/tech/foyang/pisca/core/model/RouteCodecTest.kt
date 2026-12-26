@@ -16,8 +16,10 @@ class RouteCodecTest {
                 Route.HelpArticle("tank"),
                 Route.HelpArticle("a:b"),
                 Route.Appearance(),
+                Route.Settings,
+                Route.FarmSettings(),
             ) +
-                SettingKey.entries.map { Route.Appearance(it) }
+                SettingKey.entries.map { it.route() }
         assertEquals(routes, routes.map { RouteCodec.decode(RouteCodec.encode(it)) })
     }
 

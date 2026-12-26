@@ -6,6 +6,7 @@ import tech.foyang.pisca.core.domain.search.SearchGroup
 import tech.foyang.pisca.core.domain.search.SearchIndex
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.SettingKey
+import tech.foyang.pisca.core.model.route
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -62,7 +63,10 @@ class HelpArticlesTest {
     @Test
     fun `l'ecran et le reglage trouvent leur article`() {
         assertEquals("today", HelpArticles.articleFor(Route.Today)?.id)
-        SettingKey.entries.forEach { assertEquals("appearance", HelpArticles.articleFor(it)?.id) }
+        SettingKey.entries.forEach { key ->
+            val expected = if (key.route() is Route.Appearance) "appearance" else "farm"
+            assertEquals(expected, HelpArticles.articleFor(key)?.id)
+        }
     }
 
     @Test

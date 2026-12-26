@@ -59,13 +59,7 @@ class RecreationTest {
 
     @Test
     fun `l'accueil commence avant la recreation finit apres, sur Aujourd'hui`() {
-        waitFor(title(WELCOME))
-        rule.onNode(hasText(ADD_TANK)).performScrollTo().performClick()
-        waitFor(hasText(KNOWN_VOLUME))
-        rule.onNode(hasText(KNOWN_VOLUME)).performScrollTo().performClick()
-        waitFor(hasText(VOLUME) and hasSetTextAction())
-        rule.onNode(hasText(VOLUME) and hasSetTextAction()).performScrollTo().performTextInput("4000")
-        waitFor(hasText("4000"))
+        describeTank()
 
         recreate()
 
@@ -90,6 +84,49 @@ class RecreationTest {
         waitUntil("la recherche reste ouverte") { count(title(SEARCH)) == 0 }
         openSearch()
         assertEquals("La saisie d'avant est restée", 0, count(hasText("zzzz") and hasSetTextAction()))
+    }
+
+    @Test
+    fun `une correction dans Parametres se lit sur Aujourd'hui, et survit a la recreation`() {
+        describeTank()
+        rule.onNode(hasText(SUBMIT)).performScrollTo().performClick()
+        waitFor(title(TODAY))
+        rule.onNode(hasContentDescription(SETTINGS)).performClick()
+        waitFor(title(SETTINGS))
+        rule.onNode(hasText(FARM) and hasClickAction()).performClick()
+        waitFor(hasText(FARM_NAME) and hasSetTextAction())
+        rule.onNode(hasText(FARM_NAME) and hasSetTextAction()).performTextInput("Ferme du puits")
+        waitFor(hasText("Ferme du puits"))
+
+        // La saisie en attente survit à la recréation, et le retour demande avant de la perdre.
+        recreate()
+        waitFor(hasText("Ferme du puits"))
+        rule.onNode(hasContentDescription(BACK)).performClick()
+        waitFor(hasText(LEAVE))
+        rule.onNode(hasText(STAY)).performClick()
+        waitUntil("la question reste à l'écran") { count(hasText(LEAVE)) == 0 }
+        rule.onNode(hasText(SAVE)).performScrollTo().performClick()
+        waitFor(hasText(SAVED))
+
+        rule.onNode(hasContentDescription(BACK)).performClick()
+        waitFor(title(SETTINGS))
+        rule.onNode(hasContentDescription(BACK)).performClick()
+        waitFor(title(TODAY))
+        waitFor(hasText("Ferme du puits"))
+        recreate()
+        waitFor(title(TODAY))
+        waitFor(hasText("Ferme du puits"))
+    }
+
+    /** Un bac de 4 000 L sur l'accueil, pas encore enregistré. */
+    private fun describeTank() {
+        waitFor(title(WELCOME))
+        rule.onNode(hasText(ADD_TANK)).performScrollTo().performClick()
+        waitFor(hasText(KNOWN_VOLUME))
+        rule.onNode(hasText(KNOWN_VOLUME)).performScrollTo().performClick()
+        waitFor(hasText(VOLUME) and hasSetTextAction())
+        rule.onNode(hasText(VOLUME) and hasSetTextAction()).performScrollTo().performTextInput("4000")
+        waitFor(hasText("4000"))
     }
 
     private fun openAppearance() {
@@ -172,5 +209,12 @@ class RecreationTest {
         const val TANK_NAME = "Bac 1"
         const val TANK_VOLUME = "4,0 m³"
         const val BACK = "Retour"
+        const val SETTINGS = "Paramètres"
+        const val FARM = "Ferme"
+        const val FARM_NAME = "Nom de ta ferme"
+        const val SAVE = "Enregistrer"
+        const val SAVED = "C’est enregistré."
+        const val LEAVE = "Quitter sans enregistrer ?"
+        const val STAY = "Rester"
     }
 }

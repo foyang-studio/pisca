@@ -37,10 +37,11 @@ public fun TodayScreen(
     viewModel: TodayViewModel,
     onSearch: () -> Unit,
     onHelp: () -> Unit,
+    onSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TodayContent(state, modifier, onSearch, onHelp)
+    TodayContent(state, modifier, onSearch, onHelp, onSettings)
 }
 
 @Composable
@@ -49,9 +50,10 @@ public fun TodayContent(
     modifier: Modifier = Modifier,
     onSearch: (() -> Unit)? = null,
     onHelp: (() -> Unit)? = null,
+    onSettings: (() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(Res.string.today_title), onSearch = onSearch, onHelp = onHelp)
+        ScreenHeader(stringResource(Res.string.today_title), onSearch = onSearch, onHelp = onHelp, onSettings = onSettings)
         Column(
             modifier =
                 Modifier

@@ -24,6 +24,14 @@ public object PiscaIcons {
     public val Help: ImageVector by lazy {
         stroked("Help", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4V14M12 17v.01")
     }
+
+    /** Paramètres : deux curseurs. */
+    public val Settings: ImageVector by lazy {
+        stroked(
+            "Settings",
+            "M4 8h8M17 8h3M4 16h3M12 16h8M14.5 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5zM9.5 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z",
+        )
+    }
     public val Back: ImageVector by lazy { stroked("Back", "M19 12H5M11 6l-6 6 6 6") }
     public val ChevronRight: ImageVector by lazy { stroked("ChevronRight", "M9 6l6 6-6 6") }
 

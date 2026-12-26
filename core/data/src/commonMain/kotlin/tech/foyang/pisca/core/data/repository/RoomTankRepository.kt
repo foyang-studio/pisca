@@ -32,7 +32,8 @@ public class RoomTankRepository(
 
     override suspend fun tanks(farmId: FarmId): List<Tank> = db.tankDao().tanks(farmId.value).map { it.toTank() }
 
-    override fun observe(farmId: FarmId): Flow<List<Tank>> = db.tankDao().observeTanks(farmId.value).map { rows -> rows.map { it.toTank() } }
+    override fun observe(farmId: FarmId): Flow<List<Tank>> =
+        db.tankDao().observeTanks(farmId.value).map { rows -> rows.map { it.toTank() } }
 
     private fun TankEntity.toTank(): Tank {
         val shape =

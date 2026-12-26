@@ -8,6 +8,18 @@ public sealed interface Route {
     /** L'accueil de configuration (E1, US-01 à US-03). */
     public data object Welcome : Route
 
+    /** Les paramètres et leurs rubriques : la ferme, l'apparence (E1). */
+    public data object Settings : Route
+
+    /**
+     * La rubrique Ferme : tout ce que l'accueil a demandé se corrige ici (CA-01.1, ENF-8.4).
+     *
+     * @property highlight le réglage à mettre en évidence quand la recherche y mène (CA-04.2).
+     */
+    public data class FarmSettings(
+        val highlight: SettingKey? = null,
+    ) : Route
+
     /**
      * La rubrique Apparence (composants.md §12).
      *

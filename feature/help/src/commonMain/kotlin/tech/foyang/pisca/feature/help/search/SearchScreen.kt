@@ -37,6 +37,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.search.SearchGroup
 import tech.foyang.pisca.core.model.Route
+import tech.foyang.pisca.core.ui.screen.ListRow
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.feature.help.resources.Res
 import tech.foyang.pisca.feature.help.resources.search_clear
@@ -52,7 +53,6 @@ import tech.foyang.pisca.feature.help.resources.search_placeholder
 import tech.foyang.pisca.feature.help.resources.search_results_spoken
 import tech.foyang.pisca.feature.help.resources.search_suggestions
 import tech.foyang.pisca.feature.help.resources.search_title
-import tech.foyang.pisca.feature.help.screen.ListRow
 
 /**
  * La recherche unique (composants.md §9) : le champ est actif dès l'ouverture, les résultats se

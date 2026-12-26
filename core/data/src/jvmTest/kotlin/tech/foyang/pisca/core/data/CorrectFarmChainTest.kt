@@ -43,7 +43,11 @@ class CorrectFarmChainTest {
             speciesId = "clarias-gariepinus",
             cycleStarted = false,
             measuringBoxGrams = null,
-            tanks = listOf(TankDraft("Bac 1", TankType.Tarp, TankShape.Known(4_000)), TankDraft("Bac 2", TankType.Pond, TankShape.Round(200, 100))),
+            tanks =
+                listOf(
+                    TankDraft("Bac 1", TankType.Tarp, TankShape.Known(4_000)),
+                    TankDraft("Bac 2", TankType.Pond, TankShape.Round(200, 100)),
+                ),
         )
 
     private fun active(scope: CoroutineScope) = RoomActiveFarm(base.db, base.writer, scope)
@@ -76,7 +80,11 @@ class CorrectFarmChainTest {
                     measuringBoxGrams = 180,
                     tanks =
                         listOf(
-                            before.tanks[0].copy(name = "Bac du puits", shape = TankShape.Rectangular(400, 250, 100), feedingMode = FeedingMode.Calculated),
+                            before.tanks[0].copy(
+                                name = "Bac du puits",
+                                shape = TankShape.Rectangular(400, 250, 100),
+                                feedingMode = FeedingMode.Calculated,
+                            ),
                             TankDraft("Bac neuf", TankType.Concrete, TankShape.Known(2_000)),
                         ),
                 )
@@ -85,7 +93,10 @@ class CorrectFarmChainTest {
             // 3. Ce qu'observe Aujourd'hui : la ferme et les bacs corrigés ; le bac corrigé garde sa place.
             val seen = base.farms.observe(farm.id).first()!!
             assertEquals("Audrey Aqua Fish", seen.name)
-            assertEquals(listOf<Any?>("CI", "Africa/Abidjan", "hybride", true, 180), listOf(seen.countryCode, seen.timeZone, seen.speciesId, seen.cycleStarted, seen.measuringBoxGrams))
+            assertEquals(
+                listOf<Any?>("CI", "Africa/Abidjan", "hybride", true, 180),
+                listOf(seen.countryCode, seen.timeZone, seen.speciesId, seen.cycleStarted, seen.measuringBoxGrams),
+            )
             val tanks = base.tanks.observe(farm.id).first()
             assertEquals(listOf("Bac du puits" to 10_000L, "Bac neuf" to 2_000L), tanks.map { it.name to it.volumeLiters })
             assertEquals(before.tanks[0].id, tanks[0].id)
@@ -97,13 +108,22 @@ class CorrectFarmChainTest {
             val payloads = lines.associate { it.entityId to Json.parseToJsonElement(it.payload).jsonObject }
             assertEquals("Audrey Aqua Fish", payloads.getValue(farm.id.value)["name"]!!.jsonPrimitive.content)
             assertNull(payloads.getValue(before.tanks[0].id!!.value)["deletedAt"])
-            assertEquals(base.clock.now().toEpochMilliseconds().toString(), payloads.getValue(before.tanks[1].id!!.value)["deletedAt"]!!.jsonPrimitive.content)
+            assertEquals(
+                base.clock
+                    .now()
+                    .toEpochMilliseconds()
+                    .toString(),
+                payloads.getValue(before.tanks[1].id!!.value)["deletedAt"]!!.jsonPrimitive.content,
+            )
 
             // 5. Une relance relit la même chose, et ouvre Aujourd'hui.
             job.cancelAndJoin()
             val secondJob = Job()
             val again = active(CoroutineScope(coroutineContext + secondJob))
-            assertEquals(StartDestination.Today(farm.id), ResolveStart(again, base.tanks).destination.first { it != StartDestination.Loading })
+            assertEquals(
+                StartDestination.Today(farm.id),
+                ResolveStart(again, base.tanks).destination.first { it != StartDestination.Loading },
+            )
             assertEquals("Audrey Aqua Fish", ReadFarmName(again, base.farms)())
             assertEquals(tanks.map { it.id }, ReadFarmDraft(again, base.farms, base.tanks)()!!.tanks.map { it.id })
             secondJob.cancelAndJoin()

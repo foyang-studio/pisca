@@ -17,6 +17,13 @@ import tech.foyang.pisca.feature.help.resources.help_box_step1
 import tech.foyang.pisca.feature.help.resources.help_box_step2
 import tech.foyang.pisca.feature.help.resources.help_box_tip
 import tech.foyang.pisca.feature.help.resources.help_box_title
+import tech.foyang.pisca.feature.help.resources.help_farm_brief
+import tech.foyang.pisca.feature.help.resources.help_farm_keywords
+import tech.foyang.pisca.feature.help.resources.help_farm_step1
+import tech.foyang.pisca.feature.help.resources.help_farm_step2
+import tech.foyang.pisca.feature.help.resources.help_farm_step3
+import tech.foyang.pisca.feature.help.resources.help_farm_tip
+import tech.foyang.pisca.feature.help.resources.help_farm_title
 import tech.foyang.pisca.feature.help.resources.help_help_brief
 import tech.foyang.pisca.feature.help.resources.help_help_keywords
 import tech.foyang.pisca.feature.help.resources.help_help_step1
@@ -97,7 +104,7 @@ public object HelpArticles {
                 brief = Res.string.help_tank_brief,
                 steps = listOf(Res.string.help_tank_step1, Res.string.help_tank_step2, Res.string.help_tank_step3),
                 tip = Res.string.help_tank_tip,
-                // En M1, les bacs et la boîte se décrivent à l'accueil ; leurs écrans propres viennent en M2.
+                // Décrits à l'accueil, corrigés dans Paramètres, Ferme ; leurs écrans propres viennent en M2.
                 screens = setOf(Route.Welcome::class),
                 seeAlso = listOf("box"),
             ),
@@ -109,9 +116,29 @@ public object HelpArticles {
                 brief = Res.string.help_box_brief,
                 steps = listOf(Res.string.help_box_step1, Res.string.help_box_step2),
                 tip = Res.string.help_box_tip,
-                // En M1, les bacs et la boîte se décrivent à l'accueil ; leurs écrans propres viennent en M2.
+                // Décrits à l'accueil, corrigés dans Paramètres, Ferme ; leurs écrans propres viennent en M2.
                 screens = setOf(Route.Welcome::class),
                 seeAlso = listOf("tank"),
+            ),
+            HelpArticle(
+                id = "farm",
+                topic = HelpTopic.Settings,
+                title = Res.string.help_farm_title,
+                keywords = Res.string.help_farm_keywords,
+                brief = Res.string.help_farm_brief,
+                steps = listOf(Res.string.help_farm_step1, Res.string.help_farm_step2, Res.string.help_farm_step3),
+                tip = Res.string.help_farm_tip,
+                screens = setOf(Route.Settings::class, Route.FarmSettings::class),
+                settings =
+                    setOf(
+                        SettingKey.FarmName,
+                        SettingKey.Country,
+                        SettingKey.Species,
+                        SettingKey.Cycle,
+                        SettingKey.Tanks,
+                        SettingKey.MeasuringBox,
+                    ),
+                seeAlso = listOf("tank", "box", "appearance"),
             ),
             HelpArticle(
                 id = "appearance",
