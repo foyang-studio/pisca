@@ -183,5 +183,23 @@ La répartition mensuelle exacte de l'aliment et de l'énergie dans C §1.6 doit
 | G10.2 | 300 poissons, 7 morts en un jour | Crise (> 2 %/jour) |
 | G10.3 | Coût d'un mort au jour 142 (05 §2 : « −1 450 F ») | Alevin + aliment consommé par poisson à date. La valeur exacte dépend des données ; on teste la formule |
 
+## G12 — Plan de repas (US-20, US-20b, US-22 à US-24, règle A11)
+
+Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du jour injectée **2026-12-09**. Grammes entiers, un seul arrondi par repas. Prix de l'aliment : 1 300 F/kg (sac de 15 kg à 19 500 F).
+
+| # | Entrée | Attendu |
+|---|---|---|
+| G12.1 | Ration calculée (CA-20.3) | 08:00 et 17:30, **2 093 g** chacun (4 185,4 / 2), granulé 6 mm |
+| G12.2 | Même cas, aucun relevé d'eau (CA-20.4) | 26 °C : 142 800 × (6/7 × 2,8 + 1/7 × 23/12 × 2,8/3,1) % = 3 780,4 g/j, **1 890 g** par repas, signal « température supposée » |
+| G12.3 | « À satiété », horaires d'Audrey, sans historique (CA-20b.2) | 07:00, 11:00, 15:00, 19:00 ; **1 046 g** proposés (4 185,4 / 4), « à ajuster » |
+| G12.4 | « À satiété », la veille : 2 070, 1 980, 2 160 et 1 890 g (CA-20b.3) | Les mêmes quantités, repas par repas ; référence du jour 4 185 g |
+| G12.5 | 2 070 g, boîte de 180 g, ± une demi-boîte | 2 160 et 1 980 g ; jamais sous zéro |
+| G12.6 | Appétit (CA-22.2) : « vite » 1, 2, 3 et 4 repas de suite ; « reste » 1 et 10 fois | k = 1 ; 1,1 (**2 302 g**) ; 1,1 ; 1,2 (1,21 borné, **2 511 g**) ; 0,9 (**1 883 g**) ; 0,5 (borne, **1 046 g**) |
+| G12.7 | « N'a pas mangé » la veille (CA-22.3) | Ration calculée : **1 046 g** par repas, 2 093 g le surlendemain. « À satiété » : 2 070 g → **1 035 g**, puis 2 070 g de nouveau, pas 1 035 |
+| G12.8 | Mode économie (CA-23.1) | **1 570 g** par repas (3 139,05 / 2) ; économie par semaine : 1 046,35 × 7 = **7 324 g**, **9 521 F** |
+| G12.9 | Pêche le 12 décembre à 08:00 (CA-24.1) | Le 11, repas de 08:00 servi (24 h pile), celui de 17:30 à zéro ; le 12, 08:00 à zéro et 17:30 servi. Sans heure connue : 11 et 12 décembre à zéro, le 10 servi |
+| G12.10 | A11, référence 4 185 g/j, seuil 5 231,25 g (CA-20b.4) | 5 232 g trois jours de suite : carte. 5 231 g trois jours, ou 5 232 g deux jours : rien. 5 000 g pour 4 000 g (25 % pile) : rien |
+| G12.11 | Écart et enjeu d'A11 sur 7 jours : 4 jours à 4 185 g, puis 3 à 5 232 g | 32 436 − 29 295 = **3 141 g**, **4 083 F** |
+
 ## G11 — Ferme d'Audrey (après le recueil)
 Ses chiffres réels (questionnaire `recueil-audrey.md`) deviennent un scénario complet de bout en bout : reprise → jumeau → ration → coût. Ce test part d'une **base vide sans doublure**, avec les vrais dépôts et les vrais cas d'usage (méthode FOYANG). Ajouté dès réception, au plus tard en M2.
