@@ -36,7 +36,7 @@ class FarmWriteTest {
             assertEquals(farm.id.value, operation.entityId)
             assertEquals("upsert-entity", operation.kind)
             val payload = Json.parseToJsonElement(operation.payload).jsonObject
-            assertEquals(1, payload.getValue("v").jsonPrimitive.int)
+            assertEquals(2, payload.getValue("v").jsonPrimitive.int)
             assertEquals("Ferme de Bonabéri", payload.getValue("name").jsonPrimitive.content)
         }
 

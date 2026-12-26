@@ -14,6 +14,16 @@ internal interface FarmFormSource {
 
     fun problems(draft: FarmDraft): List<WelcomeProblem>
 
-    /** @return la ferme créée ; `null` pour une correction. */
-    suspend fun save(draft: FarmDraft): FarmId?
+    suspend fun save(draft: FarmDraft): Saved
+
+    /**
+     * Ce que l'enregistrement a fait.
+     *
+     * @property created la ferme créée par l'accueil ; `null` pour une correction.
+     * @property stored les réponses corrigées, telles qu'enregistrées ; `null` à l'accueil, qui se ferme.
+     */
+    data class Saved(
+        val created: FarmId? = null,
+        val stored: FarmDraft? = null,
+    )
 }

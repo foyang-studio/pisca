@@ -1,5 +1,6 @@
 package tech.foyang.pisca.feature.settings
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -59,6 +60,12 @@ class FarmSettingsViewModelTest {
     private var failure: Exception? = null
     private var saves = 0
 
+    /** Retient l'enregistrement tant qu'il n'est pas ouvert. */
+    private var gate: CompletableDeferred<Unit>? = null
+
+    /** Panne des lectures, après l'ouverture de l'écran. */
+    private var unreadable = false
+
     private fun tank(name: String) = TankDraft(name, TankType.Tarp, TankShape.Known(4_000)).saved()
 
     private fun TankDraft.saved() = Tank(id ?: TankId.new(), farmId, name, type, shape, TankRules.liters(shape), feedingMode)
@@ -79,7 +86,7 @@ class FarmSettingsViewModelTest {
                 timeZone: String,
             ): Farm = error("inutile ici")
 
-            override suspend fun farm(farmId: FarmId) = farm
+            override suspend fun farm(farmId: FarmId) = if (unreadable) error("base illisible") else farm
 
             override fun observe(farmId: FarmId): Flow<Farm?> = flowOf(farm)
 
@@ -97,11 +104,13 @@ class FarmSettingsViewModelTest {
             override fun observe(farmId: FarmId): Flow<List<Tank>> = flowOf(tanks)
         }
 
-    private fun save(draft: FarmDraft) {
+    private suspend fun save(draft: FarmDraft): FarmDraft {
+        gate?.await()
         failure?.let { throw it }
         saves++
         farm = Farm(farmId, draft.name, draft.countryCode, draft.timeZone, draft.speciesId, draft.cycleStarted, draft.measuringBoxGrams)
         tanks = draft.tanks.map { it.saved() }
+        return draft.copy(tanks = draft.tanks.zip(tanks) { given, tank -> given.copy(id = tank.id) })
     }
 
     private fun viewModel(onFailure: (Throwable) -> Unit = {}) =
@@ -208,5 +217,38 @@ class FarmSettingsViewModelTest {
             val state = viewModel().state.value
             assertTrue(state.missing)
             assertNull(state.initial)
+        }
+
+    @Test
+    fun `une base illisible juste apres l'enregistrement ne cree pas le bac neuf deux fois`() =
+        runTest {
+            val vm = viewModel()
+            vm.addTank(TankDraft("Bac neuf", TankType.Pond, TankShape.Known(2_000)))
+            unreadable = true
+            vm.submit()
+            assertTrue(vm.state.value.saved)
+            assertFalse(vm.state.value.saveFailed)
+            assertEquals(
+                tanks.map { it.id },
+                vm.state.value.tanks
+                    .map { it.id },
+            )
+        }
+
+    @Test
+    fun `pendant l'enregistrement, la saisie ne bouge pas et un second appui n'enregistre rien de plus`() =
+        runTest {
+            val opened = CompletableDeferred<Unit>()
+            gate = opened
+            val vm = viewModel()
+            vm.setFarmName("Ferme du puits")
+            vm.submit()
+            vm.submit()
+            vm.setFarmName("Trop tard")
+            assertEquals("Ferme du puits", vm.state.value.farmName)
+
+            opened.complete(Unit)
+            assertEquals(1, saves)
+            assertEquals("Ferme du puits", farm?.name)
         }
 }

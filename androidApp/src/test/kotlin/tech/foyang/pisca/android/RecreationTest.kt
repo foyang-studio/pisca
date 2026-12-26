@@ -118,6 +118,56 @@ class RecreationTest {
         waitFor(hasText("Ferme du puits"))
     }
 
+    @Test
+    fun `quitter sans enregistrer sort de l'ecran, et la recherche ne perd plus la saisie sans demander`() {
+        describeTank()
+        rule.onNode(hasText(SUBMIT)).performScrollTo().performClick()
+        waitFor(title(TODAY))
+        editFarmName("Nom abandonné")
+
+        // Paramètres, ouvert depuis la recherche, fermerait Ferme : la question est posée, et rester garde la saisie.
+        openSettingsFromSearch()
+        waitFor(hasText(LEAVE))
+        rule.onNode(hasText(STAY)).performClick()
+        waitFor(hasText("Nom abandonné"))
+
+        // La même chose, puis quitter : Paramètres s'ouvre, et le nom n'a pas changé.
+        openSettingsFromSearch()
+        waitFor(hasText(LEAVE))
+        rule.onNode(hasText(QUIT)).performClick()
+        waitFor(title(SETTINGS))
+        assertEquals(0, count(hasText(LEAVE)))
+
+        // Par le retour aussi, on sort vraiment.
+        rule.onNode(hasContentDescription(BACK)).performClick()
+        waitFor(title(TODAY))
+        assertEquals(0, count(hasText("Nom abandonné")))
+        editFarmName("Autre abandon")
+        rule.onNode(hasContentDescription(BACK)).performClick()
+        waitFor(hasText(LEAVE))
+        rule.onNode(hasText(QUIT)).performClick()
+        waitFor(title(SETTINGS))
+    }
+
+    /** Depuis Aujourd'hui : un nouveau nom dans la rubrique Ferme, pas encore enregistré. */
+    private fun editFarmName(name: String) {
+        rule.onNode(hasContentDescription(SETTINGS)).performClick()
+        waitFor(title(SETTINGS))
+        rule.onNode(hasText(FARM) and hasClickAction()).performClick()
+        waitFor(hasText(FARM_NAME) and hasSetTextAction())
+        rule.onNode(hasText(FARM_NAME) and hasSetTextAction()).performTextInput(name)
+        waitFor(hasText(name))
+    }
+
+    private fun openSettingsFromSearch() {
+        rule.onNode(hasContentDescription(SEARCH) and hasClickAction()).performClick()
+        waitFor(searchField())
+        rule.onNode(searchField()).performTextInput("paramètres")
+        val result = hasText(SETTINGS) and hasClickAction() and hasText(SETTINGS_DETAIL)
+        waitFor(result)
+        rule.onNode(result).performClick()
+    }
+
     /** Un bac de 4 000 L sur l'accueil, pas encore enregistré. */
     private fun describeTank() {
         waitFor(title(WELCOME))
@@ -216,5 +266,7 @@ class RecreationTest {
         const val SAVED = "C’est enregistré."
         const val LEAVE = "Quitter sans enregistrer ?"
         const val STAY = "Rester"
+        const val QUIT = "Quitter"
+        const val SETTINGS_DETAIL = "Ferme et apparence"
     }
 }

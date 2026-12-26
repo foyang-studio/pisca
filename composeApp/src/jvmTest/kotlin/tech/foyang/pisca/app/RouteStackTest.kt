@@ -5,6 +5,7 @@ import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.SettingKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class RouteStackTest {
     private fun stack(vararg routes: Route) = RouteStack(routes.toList())
@@ -54,17 +55,61 @@ class RouteStackTest {
         assertRoutes(stack, Route.Today)
     }
 
+    private val farm = arrayOf(Route.Today, Route.Settings, Route.FarmSettings())
+
+    private fun saved(stack: RouteStack) =
+        RouteStack.Saver.restore(checkNotNull(with(RouteStack.Saver) { SaverScope { true }.save(stack) }))!!
+
     @Test
-    fun `une saisie en attente retient le retour, jusqu'a ce qu'on la lache`() {
-        val stack = stack(Route.Today, Route.Settings, Route.FarmSettings())
-        var asked = 0
-        stack.holdBack = { asked++ }
+    fun `une saisie en attente retient le retour, et quitter le laisse passer`() {
+        val stack = stack(*farm)
+        stack.hold(Route.FarmSettings(), unsaved = true)
         stack.back()
-        assertRoutes(stack, Route.Today, Route.Settings, Route.FarmSettings())
-        assertEquals(1, asked)
-        stack.holdBack = null
+        assertRoutes(stack, *farm)
+        assertEquals(RouteStack.Leaving(to = null), stack.leaving)
+
+        stack.stay()
+        assertNull(stack.leaving)
+        stack.back()
+        stack.quit()
+        assertRoutes(stack, Route.Today, Route.Settings)
+        stack.back()
+        assertRoutes(stack, Route.Today)
+    }
+
+    @Test
+    fun `une route qui fermerait l'ecran retenu y ramene et attend, meme depuis la recherche et apres une recreation`() {
+        val stack = stack(*farm)
+        stack.hold(Route.FarmSettings(), unsaved = true)
+        stack.open(Route.Search)
+        assertNull(stack.leaving)
+        stack.back()
+        assertRoutes(stack, *farm)
+        assertNull(stack.leaving, "fermer la recherche ne perd rien")
+
+        stack.open(Route.Search)
+        val again = saved(stack)
+        again.open(Route.Settings)
+        assertRoutes(again, *farm)
+        assertEquals(RouteStack.Leaving(Route.Settings), saved(again).leaving)
+        again.quit()
+        assertRoutes(again, Route.Today, Route.Settings)
+    }
+
+    @Test
+    fun `une fois enregistre, plus rien ne retient l'ecran`() {
+        val stack = stack(*farm)
+        stack.hold(Route.FarmSettings(), unsaved = true)
+        stack.hold(Route.FarmSettings(), unsaved = false)
         stack.back()
         assertRoutes(stack, Route.Today, Route.Settings)
+    }
+
+    @Test
+    fun `la rubrique Ferme sur un autre reglage reste un seul ecran`() {
+        val stack = stack(*farm, Route.Search)
+        stack.open(Route.FarmSettings(SettingKey.Tanks))
+        assertRoutes(stack, Route.Today, Route.Settings, Route.FarmSettings(SettingKey.Tanks))
     }
 
     @Test

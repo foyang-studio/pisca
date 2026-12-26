@@ -1,5 +1,6 @@
 package tech.foyang.pisca.app
 
+import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.feature.settings.farm.FarmSettingsNavigation
 
 /** La rubrique Ferme sur la pile de l'app. */
@@ -14,7 +15,11 @@ internal class StackFarmNavigation(
 
     override fun help() = onHelp()
 
-    override fun holdBack(instead: (() -> Unit)?) {
-        stack.holdBack = instead
-    }
+    override val leaving: Boolean get() = stack.leaving != null
+
+    override fun hold(unsaved: Boolean) = stack.hold(Route.FarmSettings(), unsaved)
+
+    override fun stay() = stack.stay()
+
+    override fun quit() = stack.quit()
 }
