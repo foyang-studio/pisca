@@ -9,15 +9,19 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import org.koin.compose.KoinIsolatedContext
 import org.koin.compose.koinInject
 import tech.foyang.pisca.core.designsystem.PiscaTheme
@@ -32,6 +36,7 @@ import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
+import tech.foyang.pisca.core.domain.settings.OpeningMemory
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
@@ -77,6 +82,7 @@ public fun crashRecorder(
  *
  * [graph] vient du point d'entrée : l'activité peut se recréer, le graphe non.
  *
+ * @param build ce qui distingue une version de l'app de la précédente (le `versionCode` sur Android).
  * @param onDarkTheme reçoit le thème de l'app à chaque changement : l'heure et la batterie s'affichent par-dessus elle, et
  *   doivent rester lisibles quand l'app est en sombre sur un téléphone en clair.
  */
@@ -84,6 +90,7 @@ public fun crashRecorder(
 public fun App(
     graph: AppGraph,
     crashRecorder: CrashRecorder? = null,
+    build: String = BuildInfo.VERSION_NAME,
     onDarkTheme: (Boolean) -> Unit = {},
 ) {
     KoinIsolatedContext(graph.koin) {
@@ -103,20 +110,28 @@ public fun App(
             textScale = (look?.textScalePercent ?: Appearance.DEFAULT_TEXT_SCALE_PERCENT) / PERCENT,
         ) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                AppContent(crashRecorder)
+                AppContent(crashRecorder, build)
             }
         }
     }
 }
 
 @Composable
-private fun AppContent(crashRecorder: CrashRecorder?) {
+private fun AppContent(
+    crashRecorder: CrashRecorder?,
+    build: String,
+) {
     val destination by koinInject<ResolveStart>().destination.collectAsStateWithLifecycle(StartDestination.Loading)
     val readFarmName = koinInject<ReadFarmName>()
     val farmName by produceState("", destination) { value = readFarmName().orEmpty() }
     val stack = rememberSaveable(saver = RouteStack.Saver) { RouteStack() }
     LaunchedEffect(destination) { destination.root()?.let(stack::resetTo) }
     LaunchedEffect(stack.top) { crashRecorder?.screen = stack.top?.toString() }
+    // Le temps de lire ce qui a été vu, l'image du splash système reste : ni attente ajoutée, ni version choisie au hasard.
+    val memory = koinInject<OpeningMemory>()
+    val appScope = koinInject<CoroutineScope>()
+    var opening by rememberSaveable { mutableStateOf<OpeningVersion?>(null) }
+    LaunchedEffect(memory) { if (opening == null) opening = openingFor(build, memory.lastSeen()) }
     Box {
         if (stack.top != null) {
             // La seule marge du système de toute l'app : barres, encoche et clavier. Les écrans n'en ajoutent aucune.
@@ -124,11 +139,12 @@ private fun AppContent(crashRecorder: CrashRecorder?) {
             Box(Modifier.safeDrawingPadding()) { Screens(stack, crashRecorder) }
         }
         Opening(
-            version = OpeningVersion.Long,
-            dataReady = destination != StartDestination.Loading,
+            version = opening ?: OpeningVersion.None,
+            dataReady = opening != null && destination != StartDestination.Loading,
             farmName = farmName,
             versionName = BuildInfo.VERSION_NAME,
             clock = SystemClocks::processUptimeMillis,
+            onSeen = { appScope.launch { memory.markSeen(build) } },
         )
     }
 }
@@ -213,6 +229,12 @@ private fun Screen(
         }
     }
 }
+
+/** Longue tant que l'ouverture de cette version n'a pas été vue sur cet appareil, courte ensuite (ADR-004). */
+internal fun openingFor(
+    build: String,
+    lastSeen: String?,
+): OpeningVersion = if (lastSeen == build) OpeningVersion.Short else OpeningVersion.Long
 
 /** Le premier écran de la porte ; `null` tant que le stockage est lu. */
 private fun StartDestination.root(): Route? =

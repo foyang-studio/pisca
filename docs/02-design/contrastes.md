@@ -4,17 +4,17 @@
 > Seuils : 4,5 texte (AA), 7 chiffres critiques et texte de carte (AAA), 3 objets graphiques et bordures (WCAG 1.4.11).
 > Séparation (ΔE_ok, informative, comme au lot 1) : sous 0.08, deux aplats voisins se confondent facilement. La couleur ne porte jamais seule l’information (ENF-5.6). La dernière colonne du sommaire donne, pour chaque palette, l’écart minimal entre sa primaire et une teinte qui porte un sens.
 
-**4 palettes statiques : 368 paires. Dynamique : 4416 paires simulées sur 48 couleurs sources. 0 échec(s) au total.**
+**4 palettes statiques : 480 paires. Dynamique : 5760 paires simulées sur 48 couleurs sources. 0 échec(s) au total.**
 
 ## Sommaire
 
 | Palette | Paires | Échecs | Plus petite marge | Primaire ↔ teintes de sens, ΔE_ok min |
 |---|---:|---:|---|---:|
-| Eau profonde | 92 | 0 | dark `onSecondaryContainer` sur `secondaryContainer` : 7.16 pour 7 | 0.058 |
-| Lagune | 92 | 0 | dark `success.onContainer` sur `success.container` : 7.19 pour 7 | 0.126 |
-| Basalte | 92 | 0 | dark `success.onContainer` sur `success.container` : 7.19 pour 7 | 0.082 |
-| Argile | 92 | 0 | dark `onSecondaryContainer` sur `secondaryContainer` : 7.18 pour 7 | 0.079 |
-| Dynamique (simulée) | 4416 | 0 | dark `onPrimaryContainer` sur `primaryContainer` : 7.06 pour 7 (teinte 150°, chroma 0.16) | voir la note |
+| Eau profonde | 120 | 0 | dark `onSecondaryContainer` sur `secondaryContainer` : 7.16 pour 7 | 0.058 |
+| Lagune | 120 | 0 | dark `success.onContainer` sur `success.container` : 7.19 pour 7 | 0.126 |
+| Basalte | 120 | 0 | dark `success.onContainer` sur `success.container` : 7.19 pour 7 | 0.082 |
+| Argile | 120 | 0 | dark `onSecondaryContainer` sur `secondaryContainer` : 7.18 pour 7 | 0.079 |
+| Dynamique (simulée) | 5760 | 0 | dark `onPrimaryContainer` sur `primaryContainer` : 7.06 pour 7 (teinte 150°, chroma 0.16) | voir la note |
 
 ## Différences entre palettes
 
@@ -63,6 +63,20 @@ Deux palettes doivent se distinguer d'un coup d'œil, en clair comme en sombre. 
 | light | `onSurfaceVariant` #3A4B48 | `surfaceContainerHigh` #E0EBE9 | 7.56 | 4.5 | OK | texte secondaire |
 | light | `onSurface` #151D1C | `surfaceContainerHighest` #DAE5E3 | 13.31 | 7 | OK | texte et chiffres critiques |
 | light | `onSurfaceVariant` #3A4B48 | `surfaceContainerHighest` #DAE5E3 | 7.15 | 4.5 | OK | texte secondaire |
+| light | `onBackground` #151D1C | `background` #F6FBFA | 16.41 | 7 | OK | texte sur le fond de l'écran |
+| light | `onSurfaceVariant` #3A4B48 | `surfaceVariant` #D3E8E4 | 7.21 | 4.5 | OK | texte secondaire |
+| light | `onPrimaryFixed` #09201D | `primaryFixed` #B4F0F0 | 13.48 | 4.5 | OK | texte sur couleur fixe |
+| light | `onPrimaryFixedVariant` #16514C | `primaryFixed` #B4F0F0 | 7.20 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onPrimaryFixed` #09201D | `primaryFixedDim` #89D7D6 | 10.32 | 4.5 | OK | texte sur couleur fixe |
+| light | `onPrimaryFixedVariant` #16514C | `primaryFixedDim` #89D7D6 | 5.51 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onSecondaryFixed` #121E1C | `secondaryFixed` #CCEAE5 | 13.41 | 4.5 | OK | texte sur couleur fixe |
+| light | `onSecondaryFixedVariant` #2E4E48 | `secondaryFixed` #CCEAE5 | 7.16 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onSecondaryFixed` #121E1C | `secondaryFixedDim` #ACCFCA | 10.20 | 4.5 | OK | texte sur couleur fixe |
+| light | `onSecondaryFixedVariant` #2E4E48 | `secondaryFixedDim` #ACCFCA | 5.45 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onTertiaryFixed` #340D07 | `tertiaryFixed` #FADBD0 | 13.35 | 4.5 | OK | texte sur couleur fixe |
+| light | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixed` #FADBD0 | 7.61 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onTertiaryFixed` #340D07 | `tertiaryFixedDim` #F8B49D | 9.95 | 4.5 | OK | texte sur couleur fixe |
+| light | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixedDim` #F8B49D | 5.67 | 4.5 | OK | texte secondaire sur couleur fixe |
 | light | `primary` #1B6C67 | `surface` #F6FBFA | 5.93 | 4.5 | OK | texte ou icône coloré |
 | light | `primary` #1B6C67 | `surfaceContainerHighest` #DAE5E3 | 4.81 | 4.5 | OK | texte ou icône coloré |
 | light | `tertiary` #A13419 | `surface` #F6FBFA | 6.65 | 4.5 | OK | texte ou icône coloré |
@@ -109,6 +123,20 @@ Deux palettes doivent se distinguer d'un coup d'œil, en clair comme en sombre. 
 | dark | `onSurfaceVariant` #B8CBC8 | `surfaceContainerHigh` #242C2B | 8.44 | 4.5 | OK | texte secondaire |
 | dark | `onSurface` #DAE5E3 | `surfaceContainerHighest` #2E3735 | 9.51 | 7 | OK | texte et chiffres critiques |
 | dark | `onSurfaceVariant` #B8CBC8 | `surfaceContainerHighest` #2E3735 | 7.24 | 4.5 | OK | texte secondaire |
+| dark | `onBackground` #DAE5E3 | `background` #0D1514 | 14.37 | 7 | OK | texte sur le fond de l'écran |
+| dark | `onSurfaceVariant` #B8CBC8 | `surfaceVariant` #3A4B48 | 5.45 | 4.5 | OK | texte secondaire |
+| dark | `onPrimaryFixed` #09201D | `primaryFixed` #B4F0F0 | 13.48 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onPrimaryFixedVariant` #16514C | `primaryFixed` #B4F0F0 | 7.20 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onPrimaryFixed` #09201D | `primaryFixedDim` #89D7D6 | 10.32 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onPrimaryFixedVariant` #16514C | `primaryFixedDim` #89D7D6 | 5.51 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onSecondaryFixed` #121E1C | `secondaryFixed` #CCEAE5 | 13.41 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onSecondaryFixedVariant` #2E4E48 | `secondaryFixed` #CCEAE5 | 7.16 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onSecondaryFixed` #121E1C | `secondaryFixedDim` #ACCFCA | 10.20 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onSecondaryFixedVariant` #2E4E48 | `secondaryFixedDim` #ACCFCA | 5.45 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onTertiaryFixed` #340D07 | `tertiaryFixed` #FADBD0 | 13.35 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixed` #FADBD0 | 7.61 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onTertiaryFixed` #340D07 | `tertiaryFixedDim` #F8B49D | 9.95 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixedDim` #F8B49D | 5.67 | 4.5 | OK | texte secondaire sur couleur fixe |
 | dark | `primary` #89D7D6 | `surface` #0D1514 | 11.24 | 4.5 | OK | texte ou icône coloré |
 | dark | `primary` #89D7D6 | `surfaceContainerHighest` #2E3735 | 7.44 | 4.5 | OK | texte ou icône coloré |
 | dark | `tertiary` #F8B49D | `surface` #0D1514 | 10.58 | 4.5 | OK | texte ou icône coloré |
@@ -183,6 +211,20 @@ Séparation (Eau profonde)
 | light | `onSurfaceVariant` #3B4661 | `surfaceContainerHigh` #DEE8FF | 7.65 | 4.5 | OK | texte secondaire |
 | light | `onSurface` #141B2C | `surfaceContainerHighest` #D8E3FA | 13.32 | 7 | OK | texte et chiffres critiques |
 | light | `onSurfaceVariant` #3B4661 | `surfaceContainerHighest` #D8E3FA | 7.29 | 4.5 | OK | texte secondaire |
+| light | `onBackground` #141B2C | `background` #F7F9FF | 16.31 | 7 | OK | texte sur le fond de l'écran |
+| light | `onSurfaceVariant` #3B4661 | `surfaceVariant` #D6E3FF | 7.29 | 4.5 | OK | texte secondaire |
+| light | `onPrimaryFixed` #051B38 | `primaryFixed` #D6E3FB | 13.31 | 4.5 | OK | texte sur couleur fixe |
+| light | `onPrimaryFixedVariant` #0D448B | `primaryFixed` #D6E3FB | 7.33 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onPrimaryFixed` #051B38 | `primaryFixedDim` #ABC7FA | 10.06 | 4.5 | OK | texte sur couleur fixe |
+| light | `onPrimaryFixedVariant` #0D448B | `primaryFixedDim` #ABC7FA | 5.54 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onSecondaryFixed` #111B2E | `secondaryFixed` #DAE3F4 | 13.34 | 4.5 | OK | texte sur couleur fixe |
+| light | `onSecondaryFixedVariant` #3B475D | `secondaryFixed` #DAE3F4 | 7.25 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onSecondaryFixed` #111B2E | `secondaryFixedDim` #BBC7DD | 10.10 | 4.5 | OK | texte sur couleur fixe |
+| light | `onSecondaryFixedVariant` #3B475D | `secondaryFixedDim` #BBC7DD | 5.49 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onTertiaryFixed` #340D07 | `tertiaryFixed` #FADBD0 | 13.35 | 4.5 | OK | texte sur couleur fixe |
+| light | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixed` #FADBD0 | 7.61 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onTertiaryFixed` #340D07 | `tertiaryFixedDim` #F8B49D | 9.95 | 4.5 | OK | texte sur couleur fixe |
+| light | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixedDim` #F8B49D | 5.67 | 4.5 | OK | texte secondaire sur couleur fixe |
 | light | `primary` #195AB6 | `surface` #F7F9FF | 6.27 | 4.5 | OK | texte ou icône coloré |
 | light | `primary` #195AB6 | `surfaceContainerHighest` #D8E3FA | 5.12 | 4.5 | OK | texte ou icône coloré |
 | light | `tertiary` #A13419 | `surface` #F7F9FF | 6.60 | 4.5 | OK | texte ou icône coloré |
@@ -229,6 +271,20 @@ Séparation (Eau profonde)
 | dark | `onSurfaceVariant` #B8C7E7 | `surfaceContainerHigh` #222A3B | 8.45 | 4.5 | OK | texte secondaire |
 | dark | `onSurface` #D8E3FA | `surfaceContainerHighest` #2D3447 | 9.62 | 7 | OK | texte et chiffres critiques |
 | dark | `onSurfaceVariant` #B8C7E7 | `surfaceContainerHighest` #2D3447 | 7.30 | 4.5 | OK | texte secondaire |
+| dark | `onBackground` #D8E3FA | `background` #0C1323 | 14.38 | 7 | OK | texte sur le fond de l'écran |
+| dark | `onSurfaceVariant` #B8C7E7 | `surfaceVariant` #3B4661 | 5.53 | 4.5 | OK | texte secondaire |
+| dark | `onPrimaryFixed` #051B38 | `primaryFixed` #D6E3FB | 13.31 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onPrimaryFixedVariant` #0D448B | `primaryFixed` #D6E3FB | 7.33 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onPrimaryFixed` #051B38 | `primaryFixedDim` #ABC7FA | 10.06 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onPrimaryFixedVariant` #0D448B | `primaryFixedDim` #ABC7FA | 5.54 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onSecondaryFixed` #111B2E | `secondaryFixed` #DAE3F4 | 13.34 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onSecondaryFixedVariant` #3B475D | `secondaryFixed` #DAE3F4 | 7.25 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onSecondaryFixed` #111B2E | `secondaryFixedDim` #BBC7DD | 10.10 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onSecondaryFixedVariant` #3B475D | `secondaryFixedDim` #BBC7DD | 5.49 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onTertiaryFixed` #340D07 | `tertiaryFixed` #FADBD0 | 13.35 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixed` #FADBD0 | 7.61 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onTertiaryFixed` #340D07 | `tertiaryFixedDim` #F8B49D | 9.95 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixedDim` #F8B49D | 5.67 | 4.5 | OK | texte secondaire sur couleur fixe |
 | dark | `primary` #ABC7FA | `surface` #0C1323 | 10.84 | 4.5 | OK | texte ou icône coloré |
 | dark | `primary` #ABC7FA | `surfaceContainerHighest` #2D3447 | 7.25 | 4.5 | OK | texte ou icône coloré |
 | dark | `tertiary` #F8B49D | `surface` #0C1323 | 10.60 | 4.5 | OK | texte ou icône coloré |
@@ -303,6 +359,20 @@ Séparation (Lagune)
 | light | `onSurfaceVariant` #4C415B | `surfaceContainerHigh` #EDE3FA | 7.66 | 4.5 | OK | texte secondaire |
 | light | `onSurface` #1F1828 | `surfaceContainerHighest` #E7DEF4 | 13.24 | 7 | OK | texte et chiffres critiques |
 | light | `onSurfaceVariant` #4C415B | `surfaceContainerHighest` #E7DEF4 | 7.29 | 4.5 | OK | texte secondaire |
+| light | `onBackground` #1F1828 | `background` #FBF8FF | 16.38 | 7 | OK | texte sur le fond de l'écran |
+| light | `onSurfaceVariant` #4C415B | `surfaceVariant` #E9DCFB | 7.27 | 4.5 | OK | texte secondaire |
+| light | `onPrimaryFixed` #25093F | `primaryFixed` #ECDAFB | 13.44 | 4.5 | OK | texte sur couleur fixe |
+| light | `onPrimaryFixedVariant` #5A2886 | `primaryFixed` #ECDAFB | 7.68 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onPrimaryFixed` #25093F | `primaryFixedDim` #DAB4FA | 10.00 | 4.5 | OK | texte sur couleur fixe |
+| light | `onPrimaryFixedVariant` #5A2886 | `primaryFixedDim` #DAB4FA | 5.71 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onSecondaryFixed` #20172B | `secondaryFixed` #E8DDF3 | 13.18 | 4.5 | OK | texte sur couleur fixe |
+| light | `onSecondaryFixedVariant` #4C4158 | `secondaryFixed` #E8DDF3 | 7.29 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onSecondaryFixed` #20172B | `secondaryFixedDim` #CCC1D8 | 10.00 | 4.5 | OK | texte sur couleur fixe |
+| light | `onSecondaryFixedVariant` #4C4158 | `secondaryFixedDim` #CCC1D8 | 5.53 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onTertiaryFixed` #340D07 | `tertiaryFixed` #FADBD0 | 13.35 | 4.5 | OK | texte sur couleur fixe |
+| light | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixed` #FADBD0 | 7.61 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onTertiaryFixed` #340D07 | `tertiaryFixedDim` #F8B49D | 9.95 | 4.5 | OK | texte sur couleur fixe |
+| light | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixedDim` #F8B49D | 5.67 | 4.5 | OK | texte secondaire sur couleur fixe |
 | light | `primary` #7342A0 | `surface` #FBF8FF | 6.62 | 4.5 | OK | texte ou icône coloré |
 | light | `primary` #7342A0 | `surfaceContainerHighest` #E7DEF4 | 5.36 | 4.5 | OK | texte ou icône coloré |
 | light | `tertiary` #A13419 | `surface` #FBF8FF | 6.61 | 4.5 | OK | texte ou icône coloré |
@@ -349,6 +419,20 @@ Séparation (Lagune)
 | dark | `onSurfaceVariant` #CDC0DF | `surfaceContainerHigh` #2D2637 | 8.45 | 4.5 | OK | texte secondaire |
 | dark | `onSurface` #E7DEF4 | `surfaceContainerHighest` #383142 | 9.58 | 7 | OK | texte et chiffres critiques |
 | dark | `onSurfaceVariant` #CDC0DF | `surfaceContainerHighest` #383142 | 7.24 | 4.5 | OK | texte secondaire |
+| dark | `onBackground` #E7DEF4 | `background` #17101F | 14.29 | 7 | OK | texte sur le fond de l'écran |
+| dark | `onSurfaceVariant` #CDC0DF | `surfaceVariant` #4C415B | 5.51 | 4.5 | OK | texte secondaire |
+| dark | `onPrimaryFixed` #25093F | `primaryFixed` #ECDAFB | 13.44 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onPrimaryFixedVariant` #5A2886 | `primaryFixed` #ECDAFB | 7.68 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onPrimaryFixed` #25093F | `primaryFixedDim` #DAB4FA | 10.00 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onPrimaryFixedVariant` #5A2886 | `primaryFixedDim` #DAB4FA | 5.71 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onSecondaryFixed` #20172B | `secondaryFixed` #E8DDF3 | 13.18 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onSecondaryFixedVariant` #4C4158 | `secondaryFixed` #E8DDF3 | 7.29 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onSecondaryFixed` #20172B | `secondaryFixedDim` #CCC1D8 | 10.00 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onSecondaryFixedVariant` #4C4158 | `secondaryFixedDim` #CCC1D8 | 5.53 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onTertiaryFixed` #340D07 | `tertiaryFixed` #FADBD0 | 13.35 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixed` #FADBD0 | 7.61 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onTertiaryFixed` #340D07 | `tertiaryFixedDim` #F8B49D | 9.95 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixedDim` #F8B49D | 5.67 | 4.5 | OK | texte secondaire sur couleur fixe |
 | dark | `primary` #DAB4FA | `surface` #17101F | 10.52 | 4.5 | OK | texte ou icône coloré |
 | dark | `primary` #DAB4FA | `surfaceContainerHighest` #383142 | 7.05 | 4.5 | OK | texte ou icône coloré |
 | dark | `tertiary` #F8B49D | `surface` #17101F | 10.62 | 4.5 | OK | texte ou icône coloré |
@@ -423,6 +507,20 @@ Séparation (Basalte)
 | light | `onSurfaceVariant` #4B4640 | `surfaceContainerHigh` #ECE7E3 | 7.61 | 4.5 | OK | texte secondaire |
 | light | `onSurface` #1E1B18 | `surfaceContainerHighest` #E6E2DD | 13.29 | 7 | OK | texte et chiffres critiques |
 | light | `onSurfaceVariant` #4B4640 | `surfaceContainerHighest` #E6E2DD | 7.24 | 4.5 | OK | texte secondaire |
+| light | `onBackground` #1E1B18 | `background` #FBF9F7 | 16.32 | 7 | OK | texte sur le fond de l'écran |
+| light | `onSurfaceVariant` #4B4640 | `surfaceVariant` #E8E1DA | 7.21 | 4.5 | OK | texte secondaire |
+| light | `onPrimaryFixed` #1F1B16 | `primaryFixed` #E5E2DD | 13.25 | 4.5 | OK | texte sur couleur fixe |
+| light | `onPrimaryFixedVariant` #4B4640 | `primaryFixed` #E5E2DD | 7.23 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onPrimaryFixed` #1F1B16 | `primaryFixedDim` #CAC6C0 | 10.07 | 4.5 | OK | texte sur couleur fixe |
+| light | `onPrimaryFixedVariant` #4B4640 | `primaryFixedDim` #CAC6C0 | 5.49 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onSecondaryFixed` #1C1B19 | `secondaryFixed` #E3E2E0 | 13.29 | 4.5 | OK | texte sur couleur fixe |
+| light | `onSecondaryFixedVariant` #484744 | `secondaryFixed` #E3E2E0 | 7.18 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onSecondaryFixed` #1C1B19 | `secondaryFixedDim` #C7C6C4 | 10.08 | 4.5 | OK | texte sur couleur fixe |
+| light | `onSecondaryFixedVariant` #484744 | `secondaryFixedDim` #C7C6C4 | 5.44 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onTertiaryFixed` #340D07 | `tertiaryFixed` #FADBD0 | 13.35 | 4.5 | OK | texte sur couleur fixe |
+| light | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixed` #FADBD0 | 7.61 | 4.5 | OK | texte secondaire sur couleur fixe |
+| light | `onTertiaryFixed` #340D07 | `tertiaryFixedDim` #F8B49D | 9.95 | 4.5 | OK | texte sur couleur fixe |
+| light | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixedDim` #F8B49D | 5.67 | 4.5 | OK | texte secondaire sur couleur fixe |
 | light | `primary` #635D57 | `surface` #FBF9F7 | 6.18 | 4.5 | OK | texte ou icône coloré |
 | light | `primary` #635D57 | `surfaceContainerHighest` #E6E2DD | 5.04 | 4.5 | OK | texte ou icône coloré |
 | light | `tertiary` #A13419 | `surface` #FBF9F7 | 6.62 | 4.5 | OK | texte ou icône coloré |
@@ -469,6 +567,20 @@ Séparation (Basalte)
 | dark | `onSurfaceVariant` #CCC5BE | `surfaceContainerHigh` #2D2926 | 8.44 | 4.5 | OK | texte secondaire |
 | dark | `onSurface` #E6E2DD | `surfaceContainerHighest` #383430 | 9.57 | 7 | OK | texte et chiffres critiques |
 | dark | `onSurfaceVariant` #CCC5BE | `surfaceContainerHighest` #383430 | 7.23 | 4.5 | OK | texte secondaire |
+| dark | `onBackground` #E6E2DD | `background` #161310 | 14.35 | 7 | OK | texte sur le fond de l'écran |
+| dark | `onSurfaceVariant` #CCC5BE | `surfaceVariant` #4B4640 | 5.47 | 4.5 | OK | texte secondaire |
+| dark | `onPrimaryFixed` #1F1B16 | `primaryFixed` #E5E2DD | 13.25 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onPrimaryFixedVariant` #4B4640 | `primaryFixed` #E5E2DD | 7.23 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onPrimaryFixed` #1F1B16 | `primaryFixedDim` #CAC6C0 | 10.07 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onPrimaryFixedVariant` #4B4640 | `primaryFixedDim` #CAC6C0 | 5.49 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onSecondaryFixed` #1C1B19 | `secondaryFixed` #E3E2E0 | 13.29 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onSecondaryFixedVariant` #484744 | `secondaryFixed` #E3E2E0 | 7.18 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onSecondaryFixed` #1C1B19 | `secondaryFixedDim` #C7C6C4 | 10.08 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onSecondaryFixedVariant` #484744 | `secondaryFixedDim` #C7C6C4 | 5.44 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onTertiaryFixed` #340D07 | `tertiaryFixed` #FADBD0 | 13.35 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixed` #FADBD0 | 7.61 | 4.5 | OK | texte secondaire sur couleur fixe |
+| dark | `onTertiaryFixed` #340D07 | `tertiaryFixedDim` #F8B49D | 9.95 | 4.5 | OK | texte sur couleur fixe |
+| dark | `onTertiaryFixedVariant` #7C2412 | `tertiaryFixedDim` #F8B49D | 5.67 | 4.5 | OK | texte secondaire sur couleur fixe |
 | dark | `primary` #CAC6C0 | `surface` #161310 | 10.88 | 4.5 | OK | texte ou icône coloré |
 | dark | `primary` #CAC6C0 | `surfaceContainerHighest` #383430 | 7.26 | 4.5 | OK | texte ou icône coloré |
 | dark | `tertiary` #F8B49D | `surface` #161310 | 10.58 | 4.5 | OK | texte ou icône coloré |
@@ -519,5 +631,5 @@ Séparation (Argile)
 
 ## Aperçu Dynamique des maquettes (fond d'écran d'exemple #6E5A8A)
 
-92 paires, 0 échec(s). Primaire ↔ teintes de sens, ΔE_ok min : 0.078.
+120 paires, 0 échec(s). Primaire ↔ teintes de sens, ΔE_ok min : 0.078.
 

@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.pm.PackageInfoCompat
 import tech.foyang.pisca.R
 import tech.foyang.pisca.app.App
 
@@ -21,8 +22,10 @@ class MainActivity : ComponentActivity() {
             splashScreen.setOnExitAnimationListener { view -> view.remove() }
         }
         val app = application as PiscaApplication
-        setContent { App(app.graph, app.crashRecorder, onDarkTheme = ::showBarsOn) }
+        setContent { App(app.graph, app.crashRecorder, versionCode().toString(), ::showBarsOn) }
     }
+
+    private fun versionCode(): Long = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
 
     /** L'heure, la batterie et la barre de navigation, claires sur l'app en sombre et sombres sur l'app en clair. */
     private fun showBarsOn(dark: Boolean) {

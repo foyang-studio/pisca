@@ -26,7 +26,11 @@ Le clavier et la barre de navigation ne s'additionnent pas : seule la plus haute
 - **Petits volumes** : sous 0,1 m³, les litres seuls (« 5 L d'eau » au lieu de « 0,0 m³ · 5 L d'eau »).
 - **Une boîte sans poids reste refusée**, avec un message qui dit quoi faire. L'accepter demande une table : elle attend `feeding_unit` (US-29, M2 ; décision de la Coordination du 2026-12-26). Le téléphone porte une vraie ferme, dans la version 1 de la base.
 
+- **Fond rose lavande.** Seize rôles de Material 3 n'étaient pas remplis, dans toutes les palettes et les deux modes : `background`, `onBackground`, `surfaceVariant`, `surfaceTint` et les douze couleurs « fixed ». Ils gardaient le violet de Material, et `App` peint `background`. Ce rose était sur toutes les images de référence ; personne ne l'avait relevé avant le téléphone. Les rôles viennent maintenant de `tokens.py`, contrastes compris (0 échec sur 6 240 paires). `ColorSchemeRolesTest` lit les rôles sur la classe de Material : un rôle ajouté plus tard sera contrôlé d'office.
+- **Ouverture « beaucoup trop rapide ».** Sa durée se compte depuis le relais : 3 200 ms, ou 2 000 ms les fois suivantes (ADR-004). La version courte n'avait encore jamais été jouée dans l'app ; elle l'est maintenant dès la deuxième ouverture d'un même `versionCode`.
+
 ## Non vérifié à ce stade
+- **L'ouverture à l'œil**, dans ses nouvelles durées : à juger sur le téléphone.
 - **Le rendu sur un téléphone** : à revoir avec le prochain APK d'essai, en portrait, en paysage et clavier ouvert.
 - **La couleur de l'heure et de la batterie** n'a pas de test.
 - **Android 14 et avant** : non joué. Robolectric tourne sur l'API 36.
