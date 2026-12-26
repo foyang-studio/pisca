@@ -25,6 +25,7 @@ android {
         targetSdk = Android.TARGET_SDK
         versionCode = 1
         versionName = providers.gradleProperty("pisca.versionName").get()
+        manifestPlaceholders["appLabel"] = "Pisca"
     }
     signingConfigs {
         if (missingReleaseSigning.isEmpty()) {
@@ -43,6 +44,16 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Jamais la clé de débogage : sans les variables, pas de signature, et l'empaquetage est refusé plus bas.
             signingConfig = signingConfigs.findByName("release")
+        }
+        // L'app minifiée à essayer sur un téléphone (docs/03-architecture/essai-telephone.md). Elle ne peut pas passer pour
+        // une version publiée : autre identifiant, autre nom, et la clé de débogage, que verifier-apk-release.sh refuse.
+        create("essai") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".essai"
+            versionNameSuffix = "-essai"
+            manifestPlaceholders["appLabel"] = "Pisca essai"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
         }
     }
     compileOptions {
