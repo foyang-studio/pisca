@@ -7,7 +7,7 @@ Relevé du 2026-12-26, sur la tête `c1278a8` (M1e, PR #37). Il dit ce qui est m
 | Point | État | Relevé |
 |---|---|---|
 | Accueil en moins de 2 minutes, sans réseau | **À faire sur un appareil** | Sans réseau : l'APK release ne demande aucune permission `INTERNET`, il ne peut donc pas joindre le réseau. La durée ne se mesure qu'avec une personne et un téléphone |
-| Démarrage mesuré (non bloquant) | **À faire sur un appareil** | Rien n'est mesuré depuis le spike (2 619 ms sur émulateur, une tendance). Le code n'appelle pas `reportFullyDrawn()`, et il n'y a ni module Macrobenchmark ni Baseline Profile |
+| Démarrage mesuré (non bloquant) | **Mesuré** | Médiane 428,5 ms, maximum 492 ms, jusqu'à la première image. Voir §7 |
 | Taille de l'APK (alerte) | **Tenu** | 7,28 Mo pour les quatre architectures (CI, run 51935314768). Environ 3,65 Mo pour arm64 seul, calculé en retirant les trois autres. Cible : 15 Mo |
 | Contrastes à 0 échec | **Tenu** | 4 784 paires vérifiées par `tokens.py`, 0 échec |
 | Vitesse réelle consignée, calendrier recalculé | **À décider** | Voir §4 |
@@ -49,11 +49,7 @@ Relevé du 2026-12-26, sur la tête `c1278a8` (M1e, PR #37). Il dit ce qui est m
 
 ## 5. Ce qu'il faut pour franchir la porte
 
-**Sur ce poste, un lot court :**
-1. Kover : combler les cinq manques des moteurs ou les justifier, puis poser les seuils (100 % sur les moteurs, 80 % sur `core:domain` et `core:data` réunis, sans le code généré), avec une violation qui les prouve.
-2. StrictMode en debug, et la garde Konsist sur les DAO.
-3. Un test des hauteurs de cibles sur les écrans de M1.
-4. La garde `TODO`.
+**Sur ce poste :** fait, voir §6.
 
 **Sur un téléphone Android, avec le fondateur :**
 1. Installer l'APK, activer le mode avion et effacer les données de l'app.
@@ -64,6 +60,42 @@ Relevé du 2026-12-26, sur la tête `c1278a8` (M1e, PR #37). Il dit ce qui est m
 
 Aucun de ces cinq points n'a été simulé. L'émulateur n'a pas été lancé : le poste manquait de mémoire, et `qualite.md` ne lui reconnaît qu'une valeur de tendance.
 
+## 6. Le lot des gardes (décision de la Coordination, 2026-12-26)
+Les §1 et §2 décrivent l'état d'avant ce lot. Depuis :
+
+| Garde | Où | Violation refusée |
+|---|---|---|
+| Moteurs à 100 %, lignes et branches | `koverVerify` de `core:domain` | Un test de moteur retiré : « branches covered percentage is 99.706700, but expected minimum is 100 » |
+| `core:domain` et `core:data` réunis à 80 %, sans le code de Room | `koverVerify` de la racine | Seuil commun, non éprouvé : la mesure est à 98 % des lignes et 95 % des branches |
+| Fil principal surveillé en débogage | `watchMainThread`, `MainThreadWatchTest` | Surveillance retirée : « expected RuntimeException to be thrown, but nothing was thrown » |
+| Un DAO est `suspend` ou rend un `Flow` | `DataRulesTest` | « fonctions de DAO bloquantes : [TankDao.tanksNow] » |
+| Cibles de 48 dp qui ne se recouvrent pas, à 100 % et à 200 % | `TouchTargetTest` de chaque feature | Ligne de choix deux fois plus basse : « se recouvrent : Pas encore et Oui, il a commencé » |
+| Aucun `TODO` | `TodoRulesTest` | « travail en attente dans le code : […/TodayUiState.kt:1] » |
+
+**La recherche** se calcule maintenant hors du fil principal. StrictMode ne l'aurait pas vue : il signale le disque et le réseau, pas un calcul long. `SearchViewModelTest` le garde (violation refusée).
+
+**Moteurs : ce qui a changé, sans toucher à un calcul ni à un golden.**
+- `HeldCurve` : le cas « modèle absent sans pesée » n'existe pas, le modèle n'est absent que pour une pesée au-dessus de la courbe.
+- `MealPlanner` : les `?:` après une valeur jamais nulle (les alertes, les heures du préréglage, l'habitude trouvée) ; et le pourcentage absent, que `TankFeeding` refuse déjà.
+- `StockEstimator` : deux `checkNotNull` sur une base que la ligne d'avant vient de trouver.
+- `MethodAdvisor` : la méthode d'une question n'est jamais nulle.
+- `StockReading.gapTo` et l'heure de début de jour de `HarvestFast` : Kotlin générait un accès que personne n'appelle.
+- Tests ajoutés : un jour négatif, un repas noté après l'heure du plan, un second comptage partiel plus fort, et plus de sorties qu'un comptage partiel n'en prouvait. Ces deux derniers sont calculés à la main avec l'ADR-006 §5.
+
+## 7. Mesures sur téléphone (faites par la Coordination, 2026-12-26)
+Xiaomi 2607DRA18G, Android 16, 8 Go de mémoire, écran 1280 × 2772, police du système à 1,15. APK `0.1.0-essai` (sha256 `83b4919f…`), mode avion, câble branché, batterie à 26 %, profil `speed-profile`.
+
+- **Démarrage à froid**, `am force-stop` puis `am start -W`, `TotalTime` en ms : 490, 414, 476, 436, 412, 421, 465, 492, 419, 421. **Médiane 428,5, maximum 492.** Cible de Q1 : 1,5 s.
+- **Mémoire :** 74 Mo (PSS) après le dernier démarrage.
+- **Aucun plantage** : c'est le premier lancement de la version minifiée.
+- **Défaut trouvé :** les barres du système recouvraient l'app, en haut et en bas. Corrigé dans une PR à part.
+
+**Limites.** Mesuré sur l'accueil d'une base vide, pas sur Aujourd'hui avec une ferme. `TotalTime` s'arrête à la première image, pas à l'écran prêt à servir ; Q1 demande l'écran utilisable. Le téléphone d'Audrey peut être plus lent.
+
+**Pas encore fait :** le parcours, la première configuration chronométrée, TalkBack.
+
 ## Non vérifié à ce stade
 - Tout ce qui demande un appareil, listé au §5.
+- **StrictMode sur un appareil.** Sur la JVM, il ne voit que les accès qui passent par Android, et pas la recherche d'un dossier qui existe déjà (violation jouée, non refusée). L'app de débogage n'a été lancée sur aucun téléphone avec cette surveillance : un accès au disque au démarrage l'arrêterait.
+- Le seuil commun de 80 % n'a pas été éprouvé par une violation.
 - La taille d'arm64 seul est calculée, pas mesurée sur un APK découpé.

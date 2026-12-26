@@ -6,6 +6,9 @@
 val releaseSigningVariables =
     listOf("PISCA_RELEASE_KEYSTORE", "PISCA_RELEASE_STORE_PASSWORD", "PISCA_RELEASE_KEY_ALIAS", "PISCA_RELEASE_KEY_PASSWORD")
 val releaseSigning = releaseSigningVariables.associateWith { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
+
+// Le numéro de l'essai (gradle.properties), à monter à chaque APK remis : il s'installe alors par-dessus le précédent.
+val essaiNumber = providers.gradleProperty("pisca.essaiNumber").get()
 val missingReleaseSigning = releaseSigning.filterValues { it == null }.keys
 
 plugins {
@@ -50,7 +53,7 @@ android {
         create("essai") {
             initWith(getByName("release"))
             applicationIdSuffix = ".essai"
-            versionNameSuffix = "-essai"
+            versionNameSuffix = "-essai$essaiNumber"
             manifestPlaceholders["appLabel"] = "Pisca essai"
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += "release"
@@ -59,6 +62,12 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("essai")) { variant ->
+        variant.outputs.forEach { it.versionCode.set(essaiNumber.toInt()) }
     }
 }
 
