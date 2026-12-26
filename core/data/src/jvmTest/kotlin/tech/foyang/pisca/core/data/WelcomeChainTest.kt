@@ -19,9 +19,9 @@ import tech.foyang.pisca.core.domain.welcome.InvalidWelcomeException
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.StartDestination
 import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
-import tech.foyang.pisca.core.model.FeedingMode
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
+import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails

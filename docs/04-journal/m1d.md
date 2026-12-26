@@ -263,6 +263,8 @@ Les 30 images de référence des écrans viennent du workflow `roborazzi-record`
 
 **Décision de la Coordination (2026-12-26, en l'absence du fondateur) :** une seconde liste, à part, accueille les bornes de saisie ou de recherche fixées par la spec, une constante nommée par ligne, avec sa source : 1 000 m³ (CA-02.4), 50 candidats et 5 résultats par groupe (ADR-013), 4 lettres (composants.md §9). Une valeur zootechnique, fiscale ou tarifaire n'y entre jamais. Un test prouve qu'une autre valeur ou une ligne voisine reste refusée. La longueur du nom de la ferme (60) était un choix de ce lot, sans critère. La Coordination l'a inscrite le même jour dans CA-01.1, en l'absence du fondateur : 60 caractères au plus ; au-delà, un message le dit et la saisie est gardée.
 
+**Fusion de #30 et #32.** `main` et ce lot avaient chacun leur `FeedingMode`, aux mêmes valeurs. Il n'en reste qu'un, `core.model.species.FeedingMode`, celui des moteurs ; la valeur enregistrée en base est la même.
+
 ## Non vérifié à ce stade
 - **Bas des écrans à 200 % :** les images d'Accueil et d'Apparence à 200 % s'arrêtent avant le bas de l'écran. La suite, dont les messages d'erreur de l'accueil, n'est pas vue à cette taille.
 - **Aucune exécution réelle** : ni appareil Android, ni bureau, ni web. La recréation est jouée par Robolectric sur l'image de l'API 36 ; l'app vise l'API 37.

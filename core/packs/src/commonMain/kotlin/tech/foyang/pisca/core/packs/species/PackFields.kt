@@ -46,7 +46,8 @@ internal class PackFields(
     /** Un objet valeur dont le nombre sert à un arrondi ou à un seuil : lu exact ([decimal]). */
     fun decimalValue(path: String): PackValue<ExactDecimal> = packValue(path, ExactDecimal.ZERO) { decimal("$path.value") }
 
-    private fun <T> packValue(
+    /** Un objet valeur dont [read] lit la valeur ; [missing] la remplace si l'objet manque (l'erreur est notée). */
+    fun <T> packValue(
         path: String,
         missing: T,
         read: () -> T,

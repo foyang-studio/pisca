@@ -23,9 +23,9 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankProblem
 import tech.foyang.pisca.core.domain.tank.TankRules
-import tech.foyang.pisca.core.model.FeedingMode
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
+import tech.foyang.pisca.core.model.species.FeedingMode
 import tech.foyang.pisca.core.ui.format.waterVolume
 import tech.foyang.pisca.feature.settings.resources.Res
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_depth

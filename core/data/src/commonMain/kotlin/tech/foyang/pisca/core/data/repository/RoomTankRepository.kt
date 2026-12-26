@@ -13,11 +13,11 @@ import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.tank.TankRules
 import tech.foyang.pisca.core.model.FarmId
-import tech.foyang.pisca.core.model.FeedingMode
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
+import tech.foyang.pisca.core.model.species.FeedingMode
 
 public class RoomTankRepository(
     private val db: PiscaDatabase,
@@ -38,7 +38,8 @@ public class RoomTankRepository(
                 KNOWN -> TankShape.Known(volumeLiters)
                 else -> error("Forme de bac inconnue : $shape")
             }
-        return Tank(TankId.of(id), FarmId.of(farmId), name, TankType.of(type), shape, volumeLiters, FeedingMode.of(feedingMode))
+        val mode = checkNotNull(FeedingMode.of(feedingMode)) { "Mode d'alimentation inconnu : $feedingMode" }
+        return Tank(TankId.of(id), FarmId.of(farmId), name, TankType.of(type), shape, volumeLiters, mode)
     }
 }
 
@@ -84,7 +85,7 @@ internal suspend fun WriteScope.insertTank(
             diameterCm = diameterCm,
             waterDepthCm = waterDepthCm,
             volumeLiters = tank.volumeLiters,
-            feedingMode = tank.feedingMode.code,
+            feedingMode = tank.feedingMode.packId,
             recordedAt = stamp.recordedAt,
             seq = stamp.seq,
             deviceId = stamp.deviceId,
@@ -110,7 +111,7 @@ internal suspend fun WriteScope.insertTank(
                 put("diameterCm", diameterCm)
                 put("waterDepthCm", waterDepthCm)
                 put("volumeLiters", tank.volumeLiters)
-                put("feedingMode", tank.feedingMode.code)
+                put("feedingMode", tank.feedingMode.packId)
                 put("seq", stamp.seq)
             },
     )

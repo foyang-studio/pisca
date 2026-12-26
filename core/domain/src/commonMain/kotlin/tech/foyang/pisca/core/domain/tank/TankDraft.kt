@@ -1,8 +1,8 @@
 package tech.foyang.pisca.core.domain.tank
 
-import tech.foyang.pisca.core.model.FeedingMode
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
+import tech.foyang.pisca.core.model.species.FeedingMode
 
 /**
  * Un bac décrit, pas encore enregistré : à l'accueil (US-02) ou ajouté ensuite. [feedingMode] vaut

@@ -2,8 +2,8 @@ package tech.foyang.pisca.feature.settings.welcome
 
 import org.jetbrains.compose.resources.StringResource
 import tech.foyang.pisca.core.domain.tank.TankProblem
-import tech.foyang.pisca.core.model.FeedingMode
 import tech.foyang.pisca.core.model.TankType
+import tech.foyang.pisca.core.model.species.FeedingMode
 import tech.foyang.pisca.feature.settings.resources.Res
 import tech.foyang.pisca.feature.settings.resources.welcome_problem_depth
 import tech.foyang.pisca.feature.settings.resources.welcome_problem_diameter

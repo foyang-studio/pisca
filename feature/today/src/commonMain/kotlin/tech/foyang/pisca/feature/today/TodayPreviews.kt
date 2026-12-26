@@ -7,11 +7,11 @@ import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewModeProvider
 import tech.foyang.pisca.core.model.FarmId
-import tech.foyang.pisca.core.model.FeedingMode
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
+import tech.foyang.pisca.core.model.species.FeedingMode
 
 @Preview(widthDp = 360, heightDp = 780)
 @Composable

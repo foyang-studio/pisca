@@ -13,4 +13,12 @@ public data class SpeciesParameters(
     val density: DensityParameters,
     val mortality: MortalityParameters,
     val twin: TwinParameters,
-)
+    val meals: MealParameters,
+    val appetite: AppetiteParameters,
+    val harvestFast: HarvestFastParameters,
+) {
+    init {
+        val missing = ration.meals.map { it.meals } - meals.defaultTimes.keys
+        require(missing.isEmpty()) { "meals.defaultTimes : aucune heure pour ${missing.joinToString()} repas" }
+    }
+}

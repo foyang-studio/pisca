@@ -1,0 +1,30 @@
+package tech.foyang.pisca.core.model.species
+
+import kotlinx.datetime.LocalTime
+import tech.foyang.pisca.core.model.ExactDecimal
+import tech.foyang.pisca.core.model.pack.PackValue
+
+/** Les horaires et le mode d'alimentation par défaut (`meals`), et la température supposée sans relevé (CA-20.4). */
+public data class MealParameters(
+    /** `meals.defaultTimes` : les heures par défaut, par nombre de repas (CA-20.5). */
+    val defaultTimes: Map<Int, List<LocalTime>>,
+    /** `meals.defaultMode` : le mode d'un bac qui n'a rien choisi. */
+    val defaultMode: PackValue<FeedingMode>,
+    val satietyPresets: List<SatietyPreset>,
+    /** `meals.satietySchedulePresets.default`. */
+    val defaultPresetId: String,
+    /** `meals.satietyAdjustStepBoxes` : le pas de correction, en boîtes (CA-20b.3). */
+    val adjustStepBoxes: PackValue<ExactDecimal>,
+    /** `water.defaultTempC`. */
+    val defaultWaterTempC: PackValue<Double>,
+) {
+    init {
+        require(defaultTimes.all { (meals, times) -> times.size == meals && times.zipWithNext().all { (a, b) -> a < b } }) {
+            "meals.defaultTimes : autant d'heures croissantes que de repas attendues"
+        }
+        require(satietyPresets.any { it.id == defaultPresetId }) { "meals.satietySchedulePresets.default inconnu : $defaultPresetId" }
+        require(adjustStepBoxes.value > ExactDecimal.ZERO) { "meals.satietyAdjustStepBoxes positif attendu" }
+    }
+
+    public val defaultPreset: SatietyPreset get() = satietyPresets.first { it.id == defaultPresetId }
+}
