@@ -66,7 +66,7 @@ Les §1 et §2 décrivent l'état d'avant ce lot. Depuis :
 | Garde | Où | Violation refusée |
 |---|---|---|
 | Moteurs à 100 %, lignes et branches | `koverVerify` de `core:domain` | Un test de moteur retiré : « branches covered percentage is 99.706700, but expected minimum is 100 » |
-| `core:domain` et `core:data` réunis à 80 %, sans le code de Room | `koverVerify` de la racine | Seuil commun, non éprouvé : la mesure est à 98 % des lignes et 95 % des branches |
+| `core:domain` et `core:data` réunis à 80 %, sans le code de Room | `koverVerify` de la racine | Seuil porté à 99 pour l'essai : « lines covered percentage is 98.452600, but expected minimum is 99 ». Mesure : 98 % des lignes, 95 % des branches |
 | Fil principal surveillé en débogage | `watchMainThread`, `MainThreadWatchTest` | Surveillance retirée : « expected RuntimeException to be thrown, but nothing was thrown » |
 | Un DAO est `suspend` ou rend un `Flow` | `DataRulesTest` | « fonctions de DAO bloquantes : [TankDao.tanksNow] » |
 | Cibles de 48 dp qui ne se recouvrent pas, à 100 % et à 200 % | `TouchTargetTest` de chaque feature | Ligne de choix deux fois plus basse : « se recouvrent : Pas encore et Oui, il a commencé » |
@@ -105,5 +105,5 @@ Xiaomi 2607DRA18G, Android 16, 8 Go de mémoire, écran 1280 × 2772, police du 
 ## Non vérifié à ce stade
 - Tout ce qui demande un appareil, listé au §5.
 - **StrictMode sur un appareil.** Sur la JVM, il ne voit que les accès qui passent par Android, et pas la recherche d'un dossier qui existe déjà (violation jouée, non refusée). L'app de débogage n'a été lancée sur aucun téléphone avec cette surveillance : un accès au disque au démarrage l'arrêterait.
-- Le seuil commun de 80 % n'a pas été éprouvé par une violation.
+- Le seuil commun a été éprouvé en le relevant à 99, pas en retirant des tests jusqu'à passer sous 80 %.
 - La taille d'arm64 seul est calculée, pas mesurée sur un APK découpé.
