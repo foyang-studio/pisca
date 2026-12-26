@@ -67,7 +67,9 @@ Le parcours de remise se joue sur une variante minifiée (`tests.md` §2.6), sur
 - les trois contrôles et la comparaison d'empreinte sont dans `.github/scripts/verifier-apk-release.sh`, le même script pour la PR et l'étiquette ;
 - `release.yml` existe. **Reste au fondateur** : la clé définitive, l'environnement `release` et ses quatre secrets, puis l'empreinte versionnée dans `signing/empreinte-android.txt` (`signature-android.md`). D'ici là, une étiquette `v*` fait échouer le job avec un message clair.
 
-Preuves par violation (le 2026-12-26) : un APK signé par la clé de débogage, passée par les mêmes variables, est refusé (« CN=Android Debug ») ; une empreinte différente est refusée, et l'absence du fichier d'empreinte aussi ; une classe `tech.foyang.pisca.demo` gardée dans `main` est refusée par la garde R8. La clé jetable et une empreinte conforme passent.
+Preuves par violation (le 2026-12-26) : un APK signé par la clé de débogage, passée par les mêmes variables, est refusé (« CN=Android Debug ») ; une empreinte différente est refusée, et l'absence du fichier d'empreinte aussi ; une classe `tech.foyang.pisca.demo` de `main`, créée et lue au démarrage **sans règle de conservation**, est refusée. R8 la fusionne dans d'autres classes : le dex n'en montre plus le paquet, `mapping.txt` garde son nom d'origine, et c'est lui que la garde lit (revue de la #30). Une constante, que le compilateur recopie, échappe aux deux : Konsist refuse tout paquet `…demo` ou `…fake` hors d'un jeu de sources `debug`. La clé jetable et une empreinte conforme passent, y compris la ligne `SHA256:` de keytool copiée telle quelle.
+
+`release.yml` épingle ses actions par SHA de commit, puisqu'il tient la clé définitive, et refuse une étiquette posée hors de `main`.
 
 Le même schéma vaudra pour l'installeur desktop signé, quand il sera remis.
 

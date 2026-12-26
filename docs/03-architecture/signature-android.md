@@ -17,11 +17,16 @@ keytool -genkeypair -keystore pisca-release.jks -storetype PKCS12 -alias pisca -
 keytool -list -v -keystore pisca-release.jks -alias pisca
 ```
 
-Copiez la ligne `SHA256:` dans `signing/empreinte-android.txt`, seule, avec ou sans les deux-points, puis proposez-la par une PR. L'empreinte est publique : elle identifie la clé sans permettre de signer. Tant que ce fichier manque, `release.yml` échoue avec un message, et rien n'est publié.
+Copiez la ligne `SHA256:` telle quelle dans `signing/empreinte-android.txt`, seule, puis proposez-la par une PR. L'empreinte est publique : elle identifie la clé sans permettre de signer. Tant que ce fichier manque, `release.yml` échoue avec un message, et rien n'est publié.
 
 ## 3. Créer l'environnement `release`
 
 Dans GitHub, *Settings → Environments → New environment* : nom `release`. Sous *Deployment branches and tags*, choisissez *Selected branches and tags*, puis ajoutez la règle d'étiquette `v*`. Seule une étiquette `v*` atteint alors ses secrets ; une PR n'y a jamais accès.
+
+Sans autre règle, quiconque peut pousser une étiquette `v*` atteint ces secrets. Fermez ce passage de deux façons :
+
+- dans l'environnement `release`, cochez *Required reviewers* et ajoutez-vous : chaque signature attend votre accord ;
+- dans *Settings → Rules → Rulesets → New tag ruleset*, visez `v*` et cochez *Restrict creations*, *Restrict updates* et *Restrict deletions*, avec vous seul en *Bypass list*.
 
 ## 4. Y ranger les quatre secrets
 

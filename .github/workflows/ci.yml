@@ -83,7 +83,7 @@ jobs:
         run: |
           ./gradlew :androidApp:assembleRelease
           ls -l androidApp/build/outputs/apk/release/*.apk | tee -a "$GITHUB_STEP_SUMMARY"
-          bash .github/scripts/verifier-apk-release.sh androidApp/build/outputs/apk/release/androidApp-release.apk
+          bash .github/scripts/verifier-apk-release.sh androidApp/build/outputs/apk/release/androidApp-release.apk androidApp/build/outputs/mapping/release/mapping.txt
       - if: always() && steps.gradle.outputs.present == 'true'
         name: Effacer la clé jetable
         run: rm -f "$RUNNER_TEMP/pisca-ci.p12"
