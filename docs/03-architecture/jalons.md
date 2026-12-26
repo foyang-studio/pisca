@@ -298,11 +298,11 @@ Ce qui la fait varier :
 | ENF-0 : migration du jalon, états et finition, contrôles de remise | 0,25 | 0,5 | 0,75 |
 
 Ce qui la fait varier :
-- l'hébergement du serveur, qui n'est pas choisi (le prix de PowerSync est à revérifier, ADR-009) ;
+- le serveur : Supabase est choisi (ADR-009 §2 bis), mais son partage avec le serveur Ktor reste à trancher et ses limites gratuites à revérifier ;
 - la cible web : elle est compilée à chaque CI depuis le spike, mais ses tests sont désactivés et elle n'a pas encore de base de données (`spike-m1-rapport.md`).
 
 - **Fonctions :**
-  - serveur Ktor ;
+  - serveur : Supabase (ADR-009 §2 bis), et du code côté serveur là où il ne suffit pas ;
   - **synchronisation** (ADR-009), avec `party` servi seulement à travers une ferme où l'on a un rôle ;
   - séries de reçus attribuées par le serveur (ADR-010 §4) ;
   - rôles vérifiés côté serveur, dont l'**observateur** (P12) ;
@@ -513,7 +513,7 @@ Je recommande le parallèle. Le fondateur doit savoir qu'il laisse deux jalons o
 | R-8 | **Disponibilité d'Audrey** pour les rendez-vous de porte : reprise chronométrée (M2), partage WhatsApp (M3) | Une porte reste ouverte sans que le code soit en cause | Fixer ces rendez-vous au début de chaque jalon, hors jours fériés (§4.3) |
 | R-9 | **Délai de revue** entre la fin d'un jalon et sa fusion | Chiffré au §4.5, absent des dates du §4.3 | Revue au fil du jalon, par PR courtes |
 | R-10 | **Garde `farmId` lexicale** : `WHERE farmId = :farmId OR …` la trompe (ADR-015 §1) | Une fuite entre fermes passerait la garde Konsist | Test de comportement exigé à chaque porte (§1, point 3) |
-| R-11 | **Hébergement du serveur** non choisi ; prix de PowerSync à revérifier (ADR-009) | M6 haute à 9,75 sem. | Décision d'hébergement au plus tard à la fin de M5 |
+| R-11 | **Offre gratuite de Supabase** (ADR-009 §2 bis) : taille limitée, pause après inactivité, conditions qui peuvent changer | M6 haute à 9,75 sem. | Limites et prix revérifiés à la fin de M5 ; PowerSync ou un autre PostgreSQL en repli |
 | R-12 | **Cible web** : compilée à chaque CI, mais tests désactivés et sans base de données jusqu'en M6 (`spike-m1-rapport.md`) | Les écarts de comportement web apparaissent tous en M6 | Lancer l'app web une fois par jalon, sans attendre M6 |
 | R-13 | **Questions de licence** de l'ADR-015 §1 (essai par ferme, nombre de fermes hors ligne) | M7 ne peut pas fixer ses paliers | Trancher avant M7 |
 | R-14 | **Temps d'usage imposés par les portes** : deux semaines de consommation réelle (M4), une semaine de données réelles (M5), retour d'un comptable (M4b). Ces durées courent au rythme de la ferme, pas du code | Jusqu'à 8,75 semaines de plus si rien n'est mené en parallèle (§4.5) | Séparer porte de remise et clôture : la collecte commence à la remise, et le jalon suivant démarre pendant l'attente (§4.5) |
