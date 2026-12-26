@@ -36,6 +36,10 @@ Le choix d'un autre pays montre ce qu'il change (monnaie, langue, fiscalité, he
 | Aujourd'hui ne lit la ferme qu'une fois | `RecreationTest` : « Ferme du puits » absent d'Aujourd'hui |
 | Le formulaire ne se relit pas après l'enregistrement | `FarmSettingsViewModelTest` : le bac neuf reste sans identifiant |
 
+## 6. Remarques de la Revue sur la #20, traitées ici
+- **La condition `key !in stack` d'`EntryViewModelStores`** n'était gardée par aucun test. Retirée, les quatre scénarios de `RecreationTest` passent encore, dont celui qui relit après la recréation une saisie que seul le ViewModel porte. Navigation 3 1.2.0 n'annonce donc pas la fin des écrans à la recréation. La condition reste, comme précaution, et le code le dit.
+- **Messages d'erreur d'un bac et de la boîte** : ils s'affichent sous leur champ, plus en bas de la carte. Un volume hors bornes se dit sous les dimensions.
+
 ## Non vérifié à ce stade
 - **Un vrai changement de pays ou d'espèce :** un seul pack pays (Cameroun) et un seul pack espèce (Clarias) sont embarqués. Le changement est éprouvé avec un catalogue de test. Le second pays des images est un exemple, montré par son code.
 - **Aucun appareil réel.** Robolectric tourne sur l'image de l'API 36 ; l'app vise l'API 37.

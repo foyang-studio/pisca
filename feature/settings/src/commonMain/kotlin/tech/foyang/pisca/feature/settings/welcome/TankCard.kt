@@ -62,6 +62,7 @@ internal fun TankCard(
                     onValueChange = { onChange(tank.copy(name = it)) },
                     label = { Text(stringResource(Res.string.welcome_tank_name)) },
                     isError = TankProblem.NameBlank in problems,
+                    supportingText = problems.message(TankProblem.NameBlank)?.let { { Text(it) } },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
@@ -74,14 +75,21 @@ internal fun TankCard(
             Label(Res.string.welcome_tank_shape)
             ShapeChoice(tank.shape) { onChange(tank.copy(shape = it)) }
             Dimensions(tank.shape, problems) { onChange(tank.copy(shape = it)) }
+            // Un volume hors bornes ne vient pas d'une seule dimension : il se dit sous elles toutes.
+            if (tank.shape !is TankShape.Known) {
+                problems.firstOrNull { it.isVolume() }?.let { problem ->
+                    Text(
+                        stringResource(problem.message()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
             if (TankRules.liters(tank.shape) > 0) {
                 Text(volume(tank.shape), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             }
             Label(Res.string.welcome_tank_feeding)
             Chips(FeedingMode.entries, tank.feedingMode, { onChange(tank.copy(feedingMode = it)) }) { stringResource(it.label()) }
-            problems.forEach { problem ->
-                Text(stringResource(problem.message()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            }
         }
     }
 }
@@ -128,29 +136,35 @@ private fun Dimensions(
                 Field(
                     shape.lengthCm,
                     Res.string.welcome_tank_length,
-                    TankProblem.LengthNotPositive in problems,
+                    problems.message(TankProblem.LengthNotPositive),
                 ) { onChange(shape.copy(lengthCm = it)) }
                 Field(
                     shape.widthCm,
                     Res.string.welcome_tank_width,
-                    TankProblem.WidthNotPositive in problems,
+                    problems.message(TankProblem.WidthNotPositive),
                 ) { onChange(shape.copy(widthCm = it)) }
-                Field(shape.waterDepthCm, Res.string.welcome_tank_depth, TankProblem.WaterDepthNotPositive in problems) {
+                Field(shape.waterDepthCm, Res.string.welcome_tank_depth, problems.message(TankProblem.WaterDepthNotPositive)) {
                     onChange(shape.copy(waterDepthCm = it))
                 }
             }
 
             is TankShape.Round -> {
-                Field(shape.diameterCm, Res.string.welcome_tank_diameter, TankProblem.DiameterNotPositive in problems) {
+                Field(shape.diameterCm, Res.string.welcome_tank_diameter, problems.message(TankProblem.DiameterNotPositive)) {
                     onChange(shape.copy(diameterCm = it))
                 }
-                Field(shape.waterDepthCm, Res.string.welcome_tank_depth, TankProblem.WaterDepthNotPositive in problems) {
+                Field(shape.waterDepthCm, Res.string.welcome_tank_depth, problems.message(TankProblem.WaterDepthNotPositive)) {
                     onChange(shape.copy(waterDepthCm = it))
                 }
             }
 
             is TankShape.Known -> {
-                Field(shape.volumeLiters.toInt(), Res.string.welcome_tank_volume_liters, problems.any { it.isVolume() }) {
+                Field(
+                    shape.volumeLiters.toInt(),
+                    Res.string.welcome_tank_volume_liters,
+                    problems.firstOrNull { it.isVolume() }?.let { problem ->
+                        stringResource(problem.message())
+                    },
+                ) {
                     onChange(TankShape.Known(it.toLong()))
                 }
             }
@@ -162,10 +176,10 @@ private fun Dimensions(
 private fun Field(
     value: Int,
     label: StringResource,
-    isError: Boolean,
+    error: String?,
     onChange: (Int) -> Unit,
 ) {
-    NumberField(value, onChange, stringResource(label), isError, Modifier.fillMaxWidth())
+    NumberField(value, onChange, stringResource(label), error, Modifier.fillMaxWidth())
 }
 
 @Composable
@@ -194,3 +208,7 @@ internal fun <T> Chips(
 /** « 12,0 m³ · 12 000 L d'eau » : le dixième de m³ est arrondi au plus proche (CA-02.1). */
 @Composable
 private fun volume(shape: TankShape): String = waterVolume(TankRules.liters(shape))
+
+/** Le message de [problem] s'il est signalé ; `null` sinon. */
+@Composable
+private fun List<TankProblem>.message(problem: TankProblem): String? = if (problem in this) stringResource(problem.message()) else null

@@ -37,8 +37,11 @@ internal class EntryViewModelStores : ViewModel() {
 
 /**
  * Donne à chaque écran ses propres ViewModels, détruits quand on le quitte : la Recherche rouverte repart
- * d'un champ vide. La fin d'une entrée peut aussi être annoncée quand l'activité se recrée : seul un écran
- * vraiment sorti de [stack] est vidé.
+ * d'un champ vide.
+ *
+ * `if (key !in stack)` est une **précaution**, qu'aucun test ne garde : avec Navigation 3 1.2.0, la recréation de
+ * l'activité n'annonce pas la fin des écrans (`RecreationTest` passe sans elle, vérifié en M1e). Si une version
+ * l'annonçait, un écran encore dans [stack] garderait ses ViewModels.
  */
 @Composable
 internal fun rememberEntryViewModels(stack: RouteStack): NavEntryDecorator<Route> {

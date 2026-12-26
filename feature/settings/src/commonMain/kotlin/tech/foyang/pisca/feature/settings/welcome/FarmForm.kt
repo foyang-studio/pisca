@@ -202,15 +202,15 @@ private fun MeasuringBox(
             Switch(checked = grams != null, onCheckedChange = { onChange(if (it) 0 else null) })
         }
         if (grams != null) {
-            val wrong = WelcomeProblem.MeasuringBoxNotPositive in state.problems
-            NumberField(grams, { onChange(it) }, stringResource(Res.string.welcome_box_grams), wrong, Modifier.fillMaxWidth())
-            if (wrong) {
-                Text(
-                    stringResource(Res.string.welcome_problem_box),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
+            val error =
+                if (WelcomeProblem.MeasuringBoxNotPositive in
+                    state.problems
+                ) {
+                    stringResource(Res.string.welcome_problem_box)
+                } else {
+                    null
+                }
+            NumberField(grams, { onChange(it) }, stringResource(Res.string.welcome_box_grams), error, Modifier.fillMaxWidth())
         }
     }
 }
