@@ -97,6 +97,8 @@ Les quatre palettes statiques passent les **92 paires de contraste** chacune (`c
 
 Le logotype est composé avec la police ; en M1 il sera **vectorisé** (contours) pour ne pas dépendre de la police au rendu du splash.
 
+**Exception à la taille du texte : le logotype garde sa taille.** Partout ailleurs, le texte suit la taille choisie par l'éleveuse, jusqu'à 200 % (ENF-5). Le logotype de l'écran d'ouverture n'en fait pas partie. C'est un dessin, comme l'icône et l'image du splash système, et non un texte à lire : la goutte d'or qui tombe doit devenir le point du *i* (§5), et elle ne le trouverait plus si les lettres grandissaient. Sa lecture passe par TalkBack, qui dit « Pisca ». Le nom de l'élevage, la signature et la version, eux, grandissent avec le texte, sans coupure.
+
 ## 4. Icône de lanceur : trois concepts
 
 Contraintes : canevas 108 × 108, zone sûre ⌀ 66, couches `background`, `foreground`, `monochrome`, aucun texte, aucun dégradé. **Les trois concepts passent le contrôle automatique de la zone sûre** (0 pixel du premier plan hors du cercle, rendu à 432 px dans la planche).
