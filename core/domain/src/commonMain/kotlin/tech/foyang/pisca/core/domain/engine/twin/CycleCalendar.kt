@@ -24,7 +24,28 @@ public object CycleCalendar {
         return stockedOn.daysUntil(today)
     }
 
-    /** La date où le poids lu sur [curve] atteint [targetG] ; `null` si la courbe n'y va pas. */
+    /**
+     * Le poids visé [targetG] vu d'aujourd'hui : [TargetDate.AlreadyReached] si le poids estimé ce jour-là l'atteint
+     * déjà, sinon la date de [dateAtWeight], qui tombe alors aujourd'hui ou après. C'est ce que l'écran affiche.
+     */
+    public fun targetDate(
+        stockedOn: LocalDate,
+        today: LocalDate,
+        curve: HeldCurve,
+        targetG: Double,
+    ): TargetDate {
+        val date = dateAtWeight(stockedOn, curve, targetG)
+        return when {
+            curve.weightAt(cycleDay(stockedOn, today)).grams >= targetG -> TargetDate.AlreadyReached
+            date == null -> TargetDate.BeyondCurve
+            else -> TargetDate.Expected(date)
+        }
+    }
+
+    /**
+     * La date où le poids lu sur [curve] atteint [targetG] ; `null` si la courbe n'y va pas. Lecture de la courbe
+     * seule, qui peut tomber avant aujourd'hui : l'écran passe par [targetDate].
+     */
     public fun dateAtWeight(
         stockedOn: LocalDate,
         curve: HeldCurve,
