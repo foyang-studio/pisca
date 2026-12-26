@@ -13,5 +13,9 @@ public data class MortalityParameters(
         require(undeclaredDailyRate.value in ExactDecimal.ZERO..ExactDecimal.ONE) {
             "mortality.undeclaredDailyRate hors de [0, 1] : ${undeclaredDailyRate.value}"
         }
+        // Au-delà, ⌈N × u × j⌉ pourrait déborder d'un Long au calcul : on le refuse au chargement (revue de la #27).
+        require(undeclaredDailyRate.value.scale <= ExactDecimal.MAX_RATE_SCALE) {
+            "mortality.undeclaredDailyRate : plus de ${ExactDecimal.MAX_RATE_SCALE} décimales"
+        }
     }
 }

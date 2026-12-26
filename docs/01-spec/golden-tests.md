@@ -65,6 +65,21 @@ G4.9 et G4.10 gardent le plafond de l'ADR-006 §5 exact : le taux se lit comme l
 
 Le modèle d'incertitude (largeur de la fourchette selon les jours écoulés depuis le dernier comptage ou la dernière pesée) est fixé par ADR en phase 3. G4.2 et G4.3 testent l'ordre (plus large, plus étroite) ; les valeurs exactes seront ajoutées avec l'ADR.
 
+## G4bis — Jumeau du bac, reprise de CA-10.2 (05 §8, ADR-006 §5)
+
+Date du jour injectée **2026-12-09** (celle de G6.2) ; jour 142 du cycle depuis le 20 juillet. Courbe terrain, SpeciesPack 2.3.0.
+
+| # | Entrée | Attendu |
+|---|---|---|
+| G4bis.1 | 300 alevins le 20 juillet, 22 morts et 40 vendus repris, aucun comptage | N = **238**, min 221 (⌈238 × 0,0005 × 142⌉ = 17), max 238 |
+| G4bis.2 | 600 g estimés aujourd'hui, sans poids individuels | 600 g, de 540 à 660 (± `weighing.defaultSpreadPct`) |
+| G4bis.3 | Biomasse, produit des bornes | **142 800 g** (« environ 143 kg »), de 119 340 à 157 080 g |
+| G4bis.4 | Valeur sur pied à 2 300 F/kg, un seul arrondi | **328 440 F**, de 274 482 à 361 284 F |
+| G4bis.5 | Aliment déjà acheté : 9 sacs à 19 500 F | **175 500 F** |
+| G4bis.6 | Date prévue à 800 g (`harvest.defaultTargetWeightG`) | 600 g au jour 142, soit 16,7 jours de retard sur la courbe ; 800 g au jour 176,2 → **12 janvier 2027** |
+
+05 §8 annonce « environ 329 000 F » : 143 kg × 2 300, sur une biomasse déjà arrondie. La règle d'un seul arrondi (ADR-006 §4) donne 328 440 F. Le coût engagé complet (« 239 000 F ») demande le prix d'un alevin et les autres dépenses, que 05 §8 ne donne pas.
+
 ## G5 — Densité (A §0.8)
 | # | Entrée | Attendu |
 |---|---|---|

@@ -12,4 +12,5 @@ public data class SpeciesParameters(
     val fcr: FcrThresholds,
     val density: DensityParameters,
     val mortality: MortalityParameters,
+    val twin: TwinParameters,
 )

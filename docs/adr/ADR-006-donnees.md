@@ -91,11 +91,13 @@ Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit
 - la fourchette vient de deux sources :
   - la dispersion de l'échantillon pesé : ± 1,96 × écart-type / √n quand on a les poids individuels ; sinon ± 10 % [pack : `weighing.defaultSpreadPct`, HYPOTHÈSE] ;
   - une dérive de ± 1 % par jour depuis la pesée [pack : `growth.driftPctPerDay`, HYPOTHÈSE].
-- **sans aucune pesée**, la courbe du pack s'applique avec ± 25 % (CA-10.3, « estimé, pèse 10 poissons »).
+- **sans aucune pesée**, la courbe du pack s'applique avec ± 25 % [pack : `growth.curveOnlySpreadPct`] (CA-10.3, « estimé, pèse 10 poissons »).
+- les deux sources s'**additionnent** (dispersion + dérive, en %), lecture prudente ; z vient du pack (`weighing.sampleConfidenceZ` = 1,96) ; la borne basse ne descend pas sous zéro ;
+- au-delà de la courbe (jour après son dernier point, pesée hors de ses poids), le poids est **tenu** au dernier connu, sans extrapolation, avec un signal.
 
-**Biomasse et valeur sur pied :** produit des bornes, `min × min` et `max × max`. Le central est le produit des centraux.
+**Biomasse et valeur sur pied :** produit des bornes, `min × min` et `max × max`. Le central est le produit des centraux. La biomasse s'arrondit au gramme ; la valeur est `grammes × prix du kilo / 1 000`, exacte en entiers jusqu'au seul arrondi (§4). Cas de reprise de CA-10.2 : G4bis.
 
-Les trois clés de pack nommées ci-dessus sont à **ajouter au SpeciesPack** (version mineure) au premier jalon qui implémente le jumeau (M2).
+Les clés de pack nommées ci-dessus sont **créées** dans le SpeciesPack 2.3.0 (lot du jumeau, M2).
 
 ## Options écartées
 

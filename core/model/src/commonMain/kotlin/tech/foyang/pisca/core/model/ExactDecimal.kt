@@ -19,12 +19,19 @@ public data class ExactDecimal(
 
     public fun toDouble(): Double = unscaled.toDouble() / POWERS[scale].toDouble()
 
-    /** ⌈n × ce nombre⌉, en entiers, pour n ≥ 0 et ce nombre ≥ 0. */
+    /**
+     * ⌈n × ce nombre⌉, en entiers, pour n ≥ 0 et ce nombre ≥ 0. Pour un taux de [0, 1] d'au plus [MAX_RATE_SCALE]
+     * décimales, le calcul ne déborde pour aucun `n` : n se coupe en `q × 10^échelle + r`, et `r × unscaled` reste
+     * sous 10^18. Au-delà, un débordement lève une [ArithmeticException], jamais un résultat faux.
+     */
     public fun ceilTimes(n: Long): Long {
         require(n >= 0 && !isNegative) { "plafond d'un produit négatif : $n × $this" }
-        val numerator = timesExact(n, unscaled)
-        val denominator = POWERS[scale]
-        return numerator / denominator + if (numerator % denominator == 0L) 0 else 1
+        val power = POWERS[scale]
+        val whole = timesExact(n / power, unscaled)
+        val rest = timesExact(n % power, unscaled)
+        val restCeil = rest / power + if (rest % power == 0L) 0 else 1
+        if (whole > Long.MAX_VALUE - restCeil) throw ArithmeticException("dépassement : $n × $this")
+        return whole + restCeil
     }
 
     /**
@@ -36,7 +43,8 @@ public data class ExactDecimal(
         denominator: Long,
     ): Int {
         require(denominator > 0) { "dénominateur positif attendu : $denominator" }
-        return timesExact(numerator, POWERS[scale]).compareTo(timesExact(unscaled, denominator))
+        require(!isNegative) { "comparaison à un nombre négatif : $this" }
+        return if (numerator < 0) -1 else compareRatios(numerator, denominator, unscaled, POWERS[scale])
     }
 
     override fun compareTo(other: ExactDecimal): Int {
@@ -52,6 +60,9 @@ public data class ExactDecimal(
 
     public companion object {
         private const val MAX_SCALE = 18
+
+        /** Le plus de décimales d'un taux lu dans un pack : la moitié de ce qu'un `Long` écrit (voir [ceilTimes]). */
+        public const val MAX_RATE_SCALE: Int = MAX_SCALE / 2
         private const val TEN = 10L
         private val POWERS: LongArray =
             LongArray(MAX_SCALE + 1).also { p ->
@@ -94,6 +105,38 @@ public data class ExactDecimal(
                 exponent++
             }
             return if (exponent in 0..MAX_SCALE) ExactDecimal(if (negative) -unscaled else unscaled, exponent) else null
+        }
+
+        /**
+         * Le signe de `a / b − c / d`, pour a, c ≥ 0 et b, d > 0, sans aucun produit : on compare les parties
+         * entières, puis les inverses des restes (fraction continue). Aucun débordement possible.
+         */
+        private fun compareRatios(
+            a: Long,
+            b: Long,
+            c: Long,
+            d: Long,
+        ): Int {
+            var n1 = a
+            var d1 = b
+            var n2 = c
+            var d2 = d
+            var sign = 1
+            while (true) {
+                val r1 = n1 % d1
+                val r2 = n2 % d2
+                val decided =
+                    when {
+                        n1 / d1 != n2 / d2 -> (n1 / d1).compareTo(n2 / d2)
+                        r1 == 0L || r2 == 0L -> r1.compareTo(r2)
+                        else -> null
+                    }
+                if (decided != null) return sign * decided
+                // r1 / d1 contre r2 / d2 revient à d1 / r1 contre d2 / r2, de sens contraire.
+                n1 = d1.also { d1 = r1 }
+                n2 = d2.also { d2 = r2 }
+                sign = -sign
+            }
         }
 
         private fun timesExact(
