@@ -214,6 +214,8 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 
 **Previews et images (R9).** Chaque écran a ses previews, chacune en clair, sombre et texte le plus grand (200 %), et un test d'image par preview (`ScreenScreenshotTest` dans chaque feature).
 
+Les 30 images de référence des écrans viennent du workflow `roborazzi-record` (run 51920585268, rendu Linux de `6d8f712`). Elles ont été regardées une par une ; les 75 images déjà versionnées sont ressorties identiques.
+
 **Corrections tirées des images.** Les rendus ont été regardés un par un avant de livrer :
 - à 200 %, des segments coupaient leurs mots (« Rectangula-ire », « Comme le télép-hone », « Somb-re »). Les formes, types et repas du bac passent en puces qui vont à la ligne ; le thème et « Ton cycle a-t-il commencé ? » en liste de choix ;
 - le titre « Apparence » se coupait en « Apparen-ce » à côté des icônes : d'où l'en-tête sur deux rangées ;
@@ -262,7 +264,7 @@ Il part d'une base vide et d'un fichier DataStore vide, avec les vrais dépôts 
 **Décision de la Coordination (2026-12-26, en l'absence du fondateur) :** une seconde liste, à part, accueille les bornes de saisie ou de recherche fixées par la spec, une constante nommée par ligne, avec sa source : 1 000 m³ (CA-02.4), 50 candidats et 5 résultats par groupe (ADR-013), 4 lettres (composants.md §9). Une valeur zootechnique, fiscale ou tarifaire n'y entre jamais. Un test prouve qu'une autre valeur ou une ligne voisine reste refusée. La longueur du nom de la ferme (60) était un choix de ce lot, sans critère. La Coordination l'a inscrite le même jour dans CA-01.1, en l'absence du fondateur : 60 caractères au plus ; au-delà, un message le dit et la saisie est gardée.
 
 ## Non vérifié à ce stade
-- **Images de référence :** les tests d'image comparent à des images Linux, enregistrées par le workflow manuel `roborazzi-record`. Tant qu'elles ne sont pas dans la branche, `verifyRoborazziJvm` échoue en CI. Les rendus regardés ici sont ceux de Windows, qui ne sont pas commités.
+- **Bas des écrans à 200 % :** les images d'Accueil et d'Apparence à 200 % s'arrêtent avant le bas de l'écran. La suite, dont les messages d'erreur de l'accueil, n'est pas vue à cette taille.
 - **Aucune exécution réelle** : ni appareil Android, ni bureau, ni web. La recréation est jouée par Robolectric sur l'image de l'API 36 ; l'app vise l'API 37.
 - **Splash :** il joue toujours sa version longue. La dernière version vue n'est pas encore enregistrée.
 - **Mort du processus :** la pile des écrans est enregistrée pour y survivre, mais seule la recréation est jouée. Une saisie d'accueil en cours, elle, est perdue si le système tue l'app.
