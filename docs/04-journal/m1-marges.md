@@ -1,4 +1,4 @@
-# Journal : les barres du système ne recouvrent plus l'app
+# Journal : les barres du système, et les défauts du premier essai
 
 **Défaut**, vu sur un téléphone le 2026-12-26 (Xiaomi 2607DRA18G, Android 16, 1280 × 2772) : la loupe et l'aide étaient dessinées par-dessus l'heure et la batterie, et la barre de gestes passait sur « Ajouter un bac ». `MainActivity` dessine bord à bord (`enableEdgeToEdge`), mais aucune marge n'était appliquée. Les images de la CI ont des marges nulles et ne pouvaient pas le voir.
 
@@ -18,6 +18,13 @@
 | Bas de « Commencer », barre de navigation de 60 px | 470 px | 410 px |
 
 Le clavier et la barre de navigation ne s'additionnent pas : seule la plus haute des deux compte.
+
+**Clavier ouvert sur le champ du bas** : l'en-tête garde sa place, et le champ reste visible entre l'en-tête et le clavier. Sur le téléphone, toute l'app glissait vers le haut et le titre passait sous l'heure : c'est ce que fait Android sans `adjustResize`. La JVM ne joue pas ce glissement ; le test vérifie donc aussi que le mode est bien posé.
+
+## Autres défauts du premier essai
+- **Un champ vide n'est plus traité comme une faute.** Il dit quoi écrire (« Écris le diamètre, en cm. »). « Doit être plus grand que 0 » reste pour un 0 écrit, que le champ garde maintenant au lieu de l'effacer. Même champ à l'accueil et dans Paramètres.
+- **Petits volumes** : sous 0,1 m³, les litres seuls (« 5 L d'eau » au lieu de « 0,0 m³ · 5 L d'eau »).
+- **Une boîte sans poids reste refusée**, avec un message qui dit quoi faire. L'accepter demande une table : elle attend `feeding_unit` (US-29, M2 ; décision de la Coordination du 2026-12-26). Le téléphone porte une vraie ferme, dans la version 1 de la base.
 
 ## Non vérifié à ce stade
 - **Le rendu sur un téléphone** : à revoir avec le prochain APK d'essai, en portrait, en paysage et clavier ouvert.

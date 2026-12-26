@@ -48,6 +48,7 @@ import tech.foyang.pisca.feature.settings.resources.welcome_country_cm_detail
 import tech.foyang.pisca.feature.settings.resources.welcome_cycle
 import tech.foyang.pisca.feature.settings.resources.welcome_cycle_no
 import tech.foyang.pisca.feature.settings.resources.welcome_cycle_yes
+import tech.foyang.pisca.feature.settings.resources.welcome_empty_box
 import tech.foyang.pisca.feature.settings.resources.welcome_farm_name_help
 import tech.foyang.pisca.feature.settings.resources.welcome_farm_name_label
 import tech.foyang.pisca.feature.settings.resources.welcome_farm_name_optional
@@ -210,7 +211,14 @@ private fun MeasuringBox(
                 } else {
                     null
                 }
-            NumberField(grams, { onChange(it) }, stringResource(Res.string.welcome_box_grams), error, Modifier.fillMaxWidth())
+            NumberField(
+                value = grams,
+                onValueChange = { onChange(it) },
+                label = stringResource(Res.string.welcome_box_grams),
+                error = error,
+                whenEmpty = stringResource(Res.string.welcome_empty_box),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
