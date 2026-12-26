@@ -4,7 +4,6 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
-import tech.foyang.pisca.core.domain.engine.growth.GrowthModel
 import kotlin.math.roundToInt
 
 /**
@@ -12,6 +11,9 @@ import kotlin.math.roundToInt
  * courbes du pack. La date dite au poids cible est le jour le plus proche de celui que donne le modèle : c'est la
  * lecture d'une courbe continue, pas un seuil, et un plafond y ferait sauter un jour sur une erreur d'arrondi. Ce
  * jour-là, le poids prévu peut être encore un peu sous le poids visé : l'écran dit « vers le … » (ADR-006 §5).
+ *
+ * La date se lit sur [HeldCurve], comme le poids du jumeau et le plan d'aliment : des alevins pesés sous le départ
+ * de la courbe y arrivent à la même date que celle que suit leur poids.
  */
 public object CycleCalendar {
     public fun cycleDay(
@@ -22,10 +24,10 @@ public object CycleCalendar {
         return stockedOn.daysUntil(today)
     }
 
-    /** La date où le modèle atteint [targetG] ; `null` si la courbe n'y va pas. */
+    /** La date où le poids lu sur [curve] atteint [targetG] ; `null` si la courbe n'y va pas. */
     public fun dateAtWeight(
         stockedOn: LocalDate,
-        model: GrowthModel,
+        curve: HeldCurve,
         targetG: Double,
-    ): LocalDate? = model.dayFor(targetG)?.let { stockedOn.plus(it.roundToInt(), DateTimeUnit.DAY) }
+    ): LocalDate? = curve.dayFor(targetG)?.let { stockedOn.plus(it.roundToInt(), DateTimeUnit.DAY) }
 }

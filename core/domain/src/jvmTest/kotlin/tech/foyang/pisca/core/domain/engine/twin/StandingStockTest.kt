@@ -2,7 +2,6 @@ package tech.foyang.pisca.core.domain.engine.twin
 
 import kotlinx.datetime.LocalDate
 import tech.foyang.pisca.core.domain.engine.RealSpeciesPack
-import tech.foyang.pisca.core.domain.engine.growth.GrowthModel
 import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.Estimate
 import tech.foyang.pisca.core.model.EstimateBasis
@@ -52,7 +51,7 @@ class StandingStockTest {
         val stocked = LocalDate(2026, 7, 20)
         assertEquals(0, CycleCalendar.cycleDay(stocked, stocked))
         assertFailsWith<IllegalArgumentException> { CycleCalendar.cycleDay(stocked, LocalDate(2026, 7, 19)) }
-        val model = GrowthModel(RealSpeciesPack.parameters.growth.defaultCurve)
+        val model = HeldCurve(RealSpeciesPack.parameters.growth.defaultCurve)
         // 605 g est le point du jour 126 : 20 juillet + 126 jours.
         assertEquals(LocalDate(2026, 11, 23), CycleCalendar.dateAtWeight(stocked, model, 605.0))
         assertNull(CycleCalendar.dateAtWeight(stocked, model, 1_000.0))

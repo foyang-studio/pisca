@@ -65,6 +65,10 @@ Une mutation par moteur, chacune refusée : dérive retirée (poids), arrondi de
 
 Après les décisions : signal d'indice implicite neutralisé, méthode 2 sur `fcr.bad` au lieu de `fcr.target`, morts retirés de la production, reste du jour ignoré (G6.2 le matin), chute de poids non signalée, borne basse sans plancher à zéro (test à 100 jours). Toutes refusées.
 
+## 4bis. Suite : la date au poids cible sur la courbe tenue
+
+Remarque de la Revue après la fusion de la #28 : `CycleCalendar.dateAtWeight` lit `HeldCurve`, comme le poids et le plan. Des alevins de 4 g arrivent à 800 g le 31 décembre 2026 (G4bis.8) ; G4bis garde le 12 janvier 2027. Violation : sans le prolongement sous la courbe, la date des alevins tombe à `null` et G4bis.8 échoue.
+
 ## 5. Couverture
 
 Moteurs : 100 % des lignes et des branches (Kover, `core:domain`). Gardes R10 et R12 vertes.

@@ -107,7 +107,7 @@ Toute grandeur estimée est un `Estimate(central, min, max, basis)`. `basis` dit
 
 **Biomasse et valeur sur pied :** produit des bornes, `min × min` et `max × max`. Le central est le produit des centraux. La biomasse s'arrondit au gramme ; la valeur est `grammes × prix du kilo / 1 000`, exacte en entiers jusqu'au seul arrondi (§4). Cas de reprise de CA-10.2 : G4bis.
 
-**Date au poids cible :** le jour le plus proche de celui que donne le modèle. 176,2 donne le jour 176, où le poids prévu est encore un peu sous le poids visé : l'écran dit « vers le 12 janvier », jamais « le 12 janvier ».
+**Date au poids cible :** lue sur la même courbe que le poids et le plan (sous le premier point comprise, G4bis.8), au jour le plus proche de celui qu'elle donne. 176,2 donne le jour 176, où le poids prévu est encore un peu sous le poids visé : l'écran dit « vers le 12 janvier », jamais « le 12 janvier ».
 
 Les clés de pack nommées ci-dessus sont **créées** dans le SpeciesPack 2.3.0 (lot du jumeau, M2).
 

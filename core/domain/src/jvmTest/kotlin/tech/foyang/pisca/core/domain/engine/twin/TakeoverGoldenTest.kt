@@ -10,6 +10,7 @@ import tech.foyang.pisca.core.model.Estimate
 import tech.foyang.pisca.core.model.Money
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
@@ -53,7 +54,29 @@ class TakeoverGoldenTest {
     fun `CA-10_2 - jour du cycle et date prévue au poids de vente visé`() {
         val model = GrowthModel(species.growth.defaultCurve).recalibrate(day.toDouble(), 600.0)!!
         // 600 g au jour 142 : 16,7 jours de retard sur la courbe terrain ; 800 g au jour 176,2 → 12 janvier 2027.
-        assertEquals(LocalDate(2027, 1, 12), CycleCalendar.dateAtWeight(stockedOn, model, species.twin.targetWeightG.value))
+        val held = HeldCurve(species.growth.defaultCurve, Weighing(day, 600.0))
+        assertEquals(LocalDate(2027, 1, 12), CycleCalendar.dateAtWeight(stockedOn, held, species.twin.targetWeightG.value))
         assertTrue(model.shiftDays < 0)
+    }
+
+    @Test
+    fun `golden - alevins de 4 g au jour 0, 800 g le 31 décembre 2026, par la même courbe que leur poids`() {
+        // Calcul à la main : 6 g rejoints au jour 4,369 (ln(1,5) / 0,092806) ; 800 g au jour 159,498 de la courbe,
+        // 154 + 14 × ln(800 / 744) / ln(895 / 744) ; jour du cycle 163,867 → 164 → 20 juillet + 164 = 31 décembre.
+        val fry = HeldCurve(species.growth.defaultCurve, Weighing(0, 4.0))
+        assertEquals(163.867, fry.dayFor(species.twin.targetWeightG.value)!!, 1e-3)
+        assertEquals(LocalDate(2026, 12, 31), CycleCalendar.dateAtWeight(stockedOn, fry, species.twin.targetWeightG.value))
+        // Sous 6 g, au taux du premier segment : 5 g au jour 2,404 → 22 juillet.
+        assertEquals(LocalDate(2026, 7, 22), CycleCalendar.dateAtWeight(stockedOn, fry, 5.0))
+        assertEquals(LocalDate(2026, 7, 20), CycleCalendar.dateAtWeight(stockedOn, fry, 4.0))
+    }
+
+    @Test
+    fun `une pesée au-dessus de la courbe a atteint le poids visé le jour de la pesée, pas un poids plus haut`() {
+        val heavy = HeldCurve(species.growth.defaultCurve, Weighing(150, 900.0))
+        assertEquals(150.0, heavy.dayFor(800.0))
+        assertEquals(null, heavy.dayFor(950.0))
+        assertEquals(null, HeldCurve(species.growth.defaultCurve).dayFor(1_000.0))
+        assertFailsWith<IllegalArgumentException> { heavy.dayFor(0.0) }
     }
 }
