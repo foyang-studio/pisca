@@ -4,6 +4,7 @@ import tech.foyang.pisca.core.data.write.LocalWriter
 import tech.foyang.pisca.core.data.write.WriteScope
 import tech.foyang.pisca.core.domain.farm.FarmCorrection
 import tech.foyang.pisca.core.domain.farm.FarmRules
+import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.model.FarmId
@@ -56,6 +57,14 @@ public class RoomFarmCorrection(
         val kept = drafts.mapNotNull { it.id?.value }.toSet()
         require(before.keys.containsAll(kept)) { "Bac inconnu dans cette ferme : ${kept - before.keys}" }
         val changed = drafts.mapNotNull { draft -> draft.id?.let { corrected(before.getValue(it.value), draft) } }
+        // ADR-006 §1 : un bac ne s'efface que si rien n'y renvoie.
+        val occupied =
+            db
+                .batchDao()
+                .batches(farmId.value)
+                .map { it.tankId }
+                .toSet()
+        if ((before.keys - kept).any { it in occupied }) refuse(HusbandryRefusal.TankOccupied)
         val removed = (before - kept).values.map { it.copy(deletedAt = writtenAt) }
         (changed + removed).filter { it != before[it.id] }.forEach { tank ->
             tankWrites.update(tank)
