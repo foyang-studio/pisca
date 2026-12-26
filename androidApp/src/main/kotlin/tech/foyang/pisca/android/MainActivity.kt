@@ -19,6 +19,6 @@ class MainActivity : ComponentActivity() {
             splashScreen.setOnExitAnimationListener { view -> view.remove() }
         }
         val app = application as PiscaApplication
-        setContent { App(platform = "Android", storage = app.storage, crashRecorder = app.crashRecorder) }
+        setContent { App(app.graph, app.crashRecorder) }
     }
 }

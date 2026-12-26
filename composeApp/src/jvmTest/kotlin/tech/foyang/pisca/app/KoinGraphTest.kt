@@ -2,8 +2,6 @@ package tech.foyang.pisca.app
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
@@ -24,7 +22,8 @@ class KoinGraphTest {
     @Test
     fun `le graphe se résout sur un dossier vide, et la porte mène à l'accueil`() {
         val directory = Files.createTempDirectory("pisca")
-        val koin = startKoin { modules(appModule(appStorage(directory.toString()))) }.koin
+        val graph = AppGraph(appStorage(directory.toString())).koin
+        val koin = graph.koin
         try {
             koin.get<WelcomeCatalog>()
             koin.get<CompleteWelcome>()
@@ -34,7 +33,7 @@ class KoinGraphTest {
             val start = runBlocking { koin.get<ResolveStart>().destination.first { it != StartDestination.Loading } }
             assertEquals(StartDestination.Welcome, start)
         } finally {
-            stopKoin()
+            graph.close()
             directory.toFile().deleteRecursively()
         }
     }

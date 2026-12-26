@@ -4,6 +4,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.app.App
+import tech.foyang.pisca.app.AppGraph
 import tech.foyang.pisca.app.CrashRecorder
 import tech.foyang.pisca.app.appStorage
 import tech.foyang.pisca.app.crashRecorder
@@ -14,10 +15,11 @@ import java.io.File
 fun main() {
     val directory = dataDirectory()
     val crashRecorder = installCrashJournal(directory)
-    val storage = appStorage(directory.absolutePath)
+    // Un seul graphe par processus, créé hors de la composition et après le journal de plantage.
+    val graph = AppGraph(appStorage(directory.absolutePath))
     application {
         Window(onCloseRequest = ::exitApplication, title = stringResource(Res.string.app_name)) {
-            App(platform = "Desktop", storage = storage, crashRecorder = crashRecorder)
+            App(graph, crashRecorder)
         }
     }
 }

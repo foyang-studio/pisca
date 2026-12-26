@@ -6,11 +6,30 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewModeProvider
+import tech.foyang.pisca.core.model.FarmId
+import tech.foyang.pisca.core.model.FeedingMode
+import tech.foyang.pisca.core.model.Tank
+import tech.foyang.pisca.core.model.TankId
+import tech.foyang.pisca.core.model.TankShape
+import tech.foyang.pisca.core.model.TankType
 
 @Preview(widthDp = 360, heightDp = 780)
 @Composable
 internal fun TodayPreview(
     @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
 ) {
-    ScreenPreviewFrame(mode) { TodayScreen(platform = "Aperçu", onSearch = {}, onHelp = {}) }
+    ScreenPreviewFrame(mode) { TodayContent(previewState, onSearch = {}, onHelp = {}) }
 }
+
+private val previewFarm = FarmId.new()
+
+private val previewState =
+    TodayUiState(
+        loaded = true,
+        farmName = "Ferme Mbouda",
+        tanks =
+            listOf(
+                Tank(TankId.new(), previewFarm, "Bac 1", TankType.Tarp, TankShape.Rectangular(400, 250, 100), 10_000, FeedingMode.Satiety),
+                Tank(TankId.new(), previewFarm, "Étang du bas", TankType.Pond, TankShape.Known(85_500), 85_500, FeedingMode.Satiety),
+            ),
+    )

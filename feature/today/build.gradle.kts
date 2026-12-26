@@ -10,6 +10,9 @@ compose.resources {
 
 kotlin {
     sourceSets {
+        commonMain.dependencies {
+            implementation(project(":core:domain"))
+        }
         jvmTest.dependencies {
             implementation(libs.roborazzi.compose.desktop)
             implementation(libs.compose.ui.test)

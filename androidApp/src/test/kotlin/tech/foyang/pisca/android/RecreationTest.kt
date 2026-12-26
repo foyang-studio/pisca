@@ -1,0 +1,176 @@
+package tech.foyang.pisca.android
+
+import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+
+/**
+ * L'activité recréée (rotation, clair/sombre, taille de police) garde l'app entière : un seul graphe et un
+ * seul stockage par processus, la pile de navigation, la saisie en cours, et l'ouverture déjà jouée ne se
+ * rejoue pas. Vrai `PiscaApplication`, vraie base et vrai DataStore, sans doublure.
+ */
+@RunWith(RobolectricTestRunner::class)
+class RecreationTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    /** L'ouverture redessine à chaque image : l'app n'est jamais « au repos », le test avance alors l'horloge lui-même. */
+    @Before
+    fun driveTheClock() {
+        rule.mainClock.autoAdvance = false
+        passOpening()
+        rule.mainClock.autoAdvance = true
+    }
+
+    @Test
+    fun `Apparence survit a la recreation, sans rejouer l'ouverture`() {
+        openAppearance()
+
+        recreate()
+
+        waitFor(title(APPEARANCE))
+        // Assez d'images pour que l'ouverture, si elle devait se rejouer, soit à l'écran.
+        repeat(FRAMES) {
+            pump()
+            assertEquals("L'ouverture se rejoue", 0, count(hasContentDescription(OPENING)))
+        }
+        assertEquals(1, count(title(APPEARANCE)))
+        // Le stockage recréé répond encore : un second DataStore sur le même fichier planterait ici.
+        rule.onNode(hasText(DARK) and hasClickAction()).performScrollTo().performClick()
+        waitFor(title(APPEARANCE))
+    }
+
+    @Test
+    fun `l'accueil commence avant la recreation finit apres, sur Aujourd'hui`() {
+        waitFor(title(WELCOME))
+        rule.onNode(hasText(ADD_TANK)).performScrollTo().performClick()
+        waitFor(hasText(KNOWN_VOLUME))
+        rule.onNode(hasText(KNOWN_VOLUME)).performScrollTo().performClick()
+        waitFor(hasText(VOLUME) and hasSetTextAction())
+        rule.onNode(hasText(VOLUME) and hasSetTextAction()).performScrollTo().performTextInput("4000")
+        waitFor(hasText("4000"))
+
+        recreate()
+
+        waitFor(hasText("4000"))
+        rule.onNode(hasText(VOLUME) and hasSetTextAction()).assertTextContains("4000")
+        // Le temps de lire le stockage après la recréation : une seconde base, ouverte à ce moment-là, a alors
+        // déjà lu « aucune ferme », et ne verra pas l'écriture de la première.
+        settle()
+        rule.onNode(hasText(SUBMIT)).performScrollTo().performClick()
+        waitFor(title(TODAY))
+        // Le bac montré est celui de la base, pas un exemple (R8).
+        waitFor(hasText(TANK_NAME))
+        waitFor(hasText(TANK_VOLUME, substring = true))
+    }
+
+    @Test
+    fun `la Recherche rouverte repart d'un champ vide`() {
+        openSearch()
+        rule.onNode(searchField()).performTextInput("zzzz")
+        waitFor(hasText("zzzz") and hasSetTextAction())
+        rule.onNode(hasContentDescription(BACK)).performClick()
+        waitUntil("la recherche reste ouverte") { count(title(SEARCH)) == 0 }
+        openSearch()
+        assertEquals("La saisie d'avant est restée", 0, count(hasText("zzzz") and hasSetTextAction()))
+    }
+
+    private fun openAppearance() {
+        openSearch()
+        rule.onNode(searchField()).performTextInput("sombre")
+        waitFor(hasText(THEME_RESULT))
+        rule.onNode(hasText(THEME_RESULT)).performClick()
+        waitFor(title(APPEARANCE))
+    }
+
+    private fun openSearch() {
+        waitFor(title(WELCOME))
+        rule.onNode(hasContentDescription(SEARCH) and hasClickAction()).performClick()
+        waitFor(searchField())
+    }
+
+    private fun searchField(): SemanticsMatcher = hasSetTextAction() and hasText(SEARCH)
+
+    private fun recreate() = rule.activityRule.scenario.recreate()
+
+    /** L'ouverture joue en temps réel ; un toucher la raccourcit. */
+    private fun passOpening() {
+        waitFor(hasContentDescription(OPENING))
+        rule.onNode(hasContentDescription(OPENING)).performClick()
+        waitUntil("l'ouverture reste à l'écran") { count(hasContentDescription(OPENING)) == 0 }
+    }
+
+    private fun waitFor(matcher: SemanticsMatcher) = waitUntil("absent : ${matcher.description}") { count(matcher) > 0 }
+
+    private fun waitUntil(
+        failure: String,
+        condition: () -> Boolean,
+    ) {
+        val end = System.currentTimeMillis() + TIMEOUT
+        while (!condition()) {
+            check(System.currentTimeMillis() < end) { "$failure ; à l'écran : ${visible()}" }
+            pump()
+        }
+    }
+
+    private fun settle() {
+        val end = System.currentTimeMillis() + SETTLE_MILLIS
+        while (System.currentTimeMillis() < end) pump()
+    }
+
+    /** Les textes à l'écran, pour qu'un échec dise où l'app en était. */
+    private fun visible(): List<String> =
+        rule
+            .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text))
+            .fetchSemanticsNodes(atLeastOneRootRequired = false)
+            .flatMap { node -> node.config[SemanticsProperties.Text].map { it.text } }
+
+    /** Une image, puis ce que la base et le DataStore ont remis au fil principal. */
+    private fun pump() {
+        rule.mainClock.advanceTimeByFrame()
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(FRAME_MILLIS)
+    }
+
+    private fun count(matcher: SemanticsMatcher): Int = rule.onAllNodes(matcher).fetchSemanticsNodes(atLeastOneRootRequired = false).size
+
+    private fun title(text: String): SemanticsMatcher = isHeading() and hasText(text)
+
+    private companion object {
+        const val TIMEOUT = 15_000L
+        const val FRAME_MILLIS = 5L
+        const val FRAMES = 60
+        const val SETTLE_MILLIS = 2_000L
+        const val OPENING = "Pisca"
+        const val SEARCH = "Recherche"
+        const val THEME_RESULT = "Thème clair ou sombre"
+        const val APPEARANCE = "Apparence"
+        const val DARK = "Sombre"
+        const val WELCOME = "Bienvenue"
+        const val ADD_TANK = "Ajouter un bac"
+        const val KNOWN_VOLUME = "Je connais le volume"
+        const val VOLUME = "Volume (litres)"
+        const val SUBMIT = "Commencer"
+        const val TODAY = "Aujourd’hui"
+        const val TANK_NAME = "Bac 1"
+        const val TANK_VOLUME = "4,0 m³"
+        const val BACK = "Retour"
+    }
+}

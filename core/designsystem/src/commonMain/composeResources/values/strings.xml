@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pisca</string>
-    <string name="bonjour">Bonjour, Pisca</string>
-    <plurals name="poissons">
-        <item quantity="one">%1$d poisson</item>
-        <item quantity="other">%1$d poissons</item>
-    </plurals>
 </resources>

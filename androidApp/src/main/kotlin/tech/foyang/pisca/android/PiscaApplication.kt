@@ -2,7 +2,7 @@ package tech.foyang.pisca.android
 
 import android.app.Application
 import android.util.Log
-import tech.foyang.pisca.app.AppStorage
+import tech.foyang.pisca.app.AppGraph
 import tech.foyang.pisca.app.CrashRecorder
 import tech.foyang.pisca.app.appStorage
 import tech.foyang.pisca.app.crashRecorder
@@ -15,8 +15,11 @@ class PiscaApplication : Application() {
     var crashRecorder: CrashRecorder? = null
         private set
 
-    /** Les données de l'app ; la base ne s'ouvre qu'à la première demande. */
-    val storage: AppStorage by lazy { appStorage(this) }
+    /**
+     * Le graphe de l'app, un seul pour tout le processus : chaque activité recréée reprend celui-ci. Il se crée
+     * à la première demande, donc après l'installation du journal de plantage.
+     */
+    val graph: AppGraph by lazy { AppGraph(appStorage(this)) }
 
     override fun onCreate() {
         super.onCreate()

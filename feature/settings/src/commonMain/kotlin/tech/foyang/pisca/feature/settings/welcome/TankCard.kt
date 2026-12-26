@@ -26,7 +26,7 @@ import tech.foyang.pisca.core.domain.tank.TankRules
 import tech.foyang.pisca.core.model.FeedingMode
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
-import tech.foyang.pisca.core.ui.format.PiscaNumbers
+import tech.foyang.pisca.core.ui.format.waterVolume
 import tech.foyang.pisca.feature.settings.resources.Res
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_depth
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_diameter
@@ -39,7 +39,6 @@ import tech.foyang.pisca.feature.settings.resources.welcome_tank_shape_known
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_shape_rectangular
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_shape_round
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_type
-import tech.foyang.pisca.feature.settings.resources.welcome_tank_volume
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_volume_liters
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_width
 
@@ -194,10 +193,4 @@ internal fun <T> Chips(
 
 /** « 12,0 m³ · 12 000 L d'eau » : le dixième de m³ est arrondi au plus proche (CA-02.1). */
 @Composable
-private fun volume(shape: TankShape): String {
-    val liters = TankRules.liters(shape)
-    val tenthsOfCubicMeter = (liters + LITERS_PER_TENTH / 2) / LITERS_PER_TENTH
-    return stringResource(Res.string.welcome_tank_volume, PiscaNumbers.decimal(tenthsOfCubicMeter, 1), PiscaNumbers.group(liters))
-}
-
-private const val LITERS_PER_TENTH = 100L
+private fun volume(shape: TankShape): String = waterVolume(TankRules.liters(shape))

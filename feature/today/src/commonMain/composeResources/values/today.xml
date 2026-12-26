@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="today_title">Aujourd’hui</string>
+    <string name="today_tanks">Tes bacs</string>
+    <string name="today_next">Pour l’instant, Pisca garde ta ferme et tes bacs. Les repas et les tâches du jour s’afficheront ici dans une prochaine version.</string>
 </resources>

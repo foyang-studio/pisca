@@ -144,6 +144,18 @@ Les résultats du spike lui-même (réussites, replis) sont consignés dans `doc
 
 Preuves : `docs/04-journal/m1-qualite.md`.
 
+## 9. Avenant du 2026-12-26 : test de recréation de l'activité
+
+Bibliothèques de test ajoutées pour `RecreationTest` (`androidApp`), qui recrée vraiment l'activité sur la JVM. Versions stables relevées à la source le 2026-12-25 :
+
+| Élément | Version | Source | Pourquoi |
+|---|---|---|---|
+| Robolectric | **4.18.1** | MC `org.robolectric:robolectric` | Exécute l'activité Android sur la JVM. Il télécharge aussi son image d'Android 16 (`android-all-instrumented`, environ 220 Mo) au premier test |
+| AndroidX Test Core | **1.7.0** | GM `androidx.test:core` | `ActivityScenario.recreate()` |
+| Compose UI Test (Android) | **1.13.0** | GM `androidx.compose.ui:ui-test-junit4` et `ui-test-manifest` | Lit et touche les écrans. La 1.13.1 existe ; on garde la version de Compose UI que tire Compose Multiplatform 1.13.0 |
+
+**API 36, pas 37.** Robolectric tourne ici sur l'image de l'API 36, alors que l'app vise l'API 37 : ce qui est propre à l'API 37 n'est pas couvert par ce test.
+
 ## Annexe — relevé des versions
 
 Script exécuté le 2026-12-09 (bash) : pour chaque artefact, lecture de `maven-metadata.xml`, filtrage des versions `alpha`, `beta`, `rc`, `dev`, `eap` et `snapshot` (à relancer en filtrant aussi `next` : pour Vico, `latest` et `release` pointent sur `3.4.0-next.2`, constaté le 2026-12-15), tri par version, et relevé de `lastUpdated`. Préversions vues au même moment, non retenues : AGP 9.6.0-alpha08, Room 3.1.0-alpha04, sqlite 2.8.0-alpha04, Koin 4.3.0-Beta1, Material3 Adaptive 1.4.0-alpha01, Hot Reload 1.4.0-alpha01, Vico 3.4.0-next.2.

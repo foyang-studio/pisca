@@ -78,6 +78,9 @@ abstract class VersionsAgainstAdrTask : DefaultTask() {
             "detekt" to "detekt",
             "konsist" to "Konsist",
             "activity-compose" to "Activity Compose",
+            "robolectric" to "Robolectric",
+            "androidx-test-core" to "AndroidX Test Core",
+            "androidx-compose-ui-test" to "Compose UI Test (Android)",
             "junit4" to "JUnit 4",
         )
     }
