@@ -3,6 +3,7 @@ package tech.foyang.pisca.app
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -75,24 +76,30 @@ public fun crashRecorder(
  * est tenu à jour pour le journal de plantage.
  *
  * [graph] vient du point d'entrée : l'activité peut se recréer, le graphe non.
+ *
+ * @param onDarkTheme reçoit le thème de l'app à chaque changement : l'heure et la batterie s'affichent par-dessus elle, et
+ *   doivent rester lisibles quand l'app est en sombre sur un téléphone en clair.
  */
 @Composable
 public fun App(
     graph: AppGraph,
     crashRecorder: CrashRecorder? = null,
+    onDarkTheme: (Boolean) -> Unit = {},
 ) {
     KoinIsolatedContext(graph.koin) {
         val appearance by koinInject<AppearanceStore>().appearance.collectAsStateWithLifecycle(null)
         val look = appearance?.toUiState()
+        val dark =
+            when (look?.theme) {
+                ThemeMode.Light -> false
+                ThemeMode.Dark -> true
+                ThemeMode.System, null -> isSystemInDarkTheme()
+            }
+        LaunchedEffect(dark) { onDarkTheme(dark) }
         PiscaTheme(
             palette = look?.palette ?: PiscaPalette.Default,
             typePairing = look?.typePairing ?: PiscaTypePairing.Default,
-            darkTheme =
-                when (look?.theme) {
-                    ThemeMode.Light -> false
-                    ThemeMode.Dark -> true
-                    ThemeMode.System, null -> isSystemInDarkTheme()
-                },
+            darkTheme = dark,
             textScale = (look?.textScalePercent ?: Appearance.DEFAULT_TEXT_SCALE_PERCENT) / PERCENT,
         ) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -112,7 +119,9 @@ private fun AppContent(crashRecorder: CrashRecorder?) {
     LaunchedEffect(stack.top) { crashRecorder?.screen = stack.top?.toString() }
     Box {
         if (stack.top != null) {
-            Screens(stack, crashRecorder)
+            // La seule marge du système de toute l'app : barres, encoche et clavier. Les écrans n'en ajoutent aucune.
+            // L'ouverture, elle, couvre tout l'écran.
+            Box(Modifier.safeDrawingPadding()) { Screens(stack, crashRecorder) }
         }
         Opening(
             version = OpeningVersion.Long,
