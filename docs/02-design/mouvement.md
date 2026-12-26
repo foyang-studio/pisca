@@ -108,7 +108,7 @@ Règles : au plus un retour haptique par geste confirmé, et aucun pour la simpl
 
 | # | Parcours | Métriques | Couvre |
 |---|---|---|---|
-| P1 | Ouverture froide → Aujourd'hui utilisable : version longue (`pm clear` puis données de démonstration chargées), courte, statique (échelle d'animation à 0) | `StartupTimingMetric` (≤ 1 500 ms, ENF-3.1), `FrameTimingMetric` | splash (§5 de l'identité) |
+| P1 | Ouverture froide → Aujourd'hui utilisable : version longue (`pm clear` puis données de démonstration chargées), courte, statique (échelle d'animation à 0) | `StartupTimingMetric` (ENF-3.1 ; l’ouverture dure 3 200 ms ou 2 000 ms depuis le relais, `identite.md` §5.2), `FrameTimingMetric` | splash (§5 de l'identité) |
 | P2 | Ouverture depuis la notification « Nourri » | `StartupTimingMetric` | splash sauté |
 | P3 | Aujourd'hui → fiche du bac → retour | `FrameTimingMetric` | M7, M9 |
 | P4 | « Nourri » sur le premier bac, puis Annuler | `FrameTimingMetric`, plus une trace : retour visuel ≤ 100 ms après le toucher (ENF-3.2) | M1, M13 |

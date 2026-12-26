@@ -1,0 +1,158 @@
+package tech.foyang.pisca.android
+
+import android.os.Looper
+import android.view.ViewGroup
+import android.view.WindowManager
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+
+/**
+ * Les barres du système, l'encoche et le clavier ne recouvrent jamais l'app, et leur place n'est comptée qu'une fois.
+ * Les images de la CI ont des marges nulles et ne peuvent pas le voir : les marges sont données ici, celles du téléphone
+ * où le défaut est apparu (heure : 117 px).
+ */
+@RunWith(RobolectricTestRunner::class)
+class SystemMarginsTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    /** L'ouverture redessine à chaque image : le test avance l'horloge lui-même, le temps de la passer. */
+    @Before
+    fun passOpening() {
+        rule.mainClock.autoAdvance = false
+        waitUntil { count(hasContentDescription(OPENING)) == 1 }
+        rule.onNode(hasContentDescription(OPENING)).performClick()
+        waitUntil { count(hasContentDescription(OPENING)) == 0 && count(isHeading() and hasText(WELCOME)) == 1 }
+        rule.mainClock.autoAdvance = true
+        system()
+    }
+
+    @Test
+    fun `l'en-tete descend sous l'heure et la batterie, d'une seule fois leur hauteur`() {
+        val before = bounds(searchIcon)
+        system(status = Insets.of(0, STATUS, 0, 0))
+        assertEquals(before.top + STATUS, bounds(searchIcon).top, ROUNDING)
+    }
+
+    @Test
+    fun `l'encoche en paysage decale l'ecran, a gauche comme a droite`() {
+        val title = bounds(isHeading() and hasText(WELCOME)).left
+        val icon = bounds(helpIcon).right
+        system(cutout = Insets.of(CUTOUT, 0, CUTOUT, 0))
+        assertEquals(title + CUTOUT, bounds(isHeading() and hasText(WELCOME)).left, ROUNDING)
+        assertEquals(icon - CUTOUT, bounds(helpIcon).right, ROUNDING)
+    }
+
+    @Test
+    fun `le dernier bouton s'arrete au-dessus de la barre de navigation, puis du clavier, sans les additionner`() {
+        system(navigation = Insets.of(0, 0, 0, NAVIGATION))
+        assertEquals(screenHeight() - NAVIGATION, submitBottom(), ROUNDING)
+        system(navigation = Insets.of(0, 0, 0, NAVIGATION), keyboard = Insets.of(0, 0, 0, KEYBOARD))
+        assertEquals(screenHeight() - KEYBOARD, submitBottom(), ROUNDING)
+    }
+
+    @Test
+    fun `clavier ouvert sur le dernier champ, l'en-tete reste en place et le champ reste visible`() {
+        // Sans ce mode, Android fait glisser toute la fenêtre : le titre passe sous l'heure. La JVM ne joue pas ce
+        // glissement, on vérifie donc le mode lui-même.
+        val adjust = rule.activity.window.attributes.softInputMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST
+        assertEquals(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE, adjust)
+
+        system(status = Insets.of(0, STATUS, 0, 0))
+        val header = bounds(searchIcon)
+        rule.onNode(isToggleable()).performScrollTo().performClick()
+        val field = hasText("Une boîte pleine pèse (g)") and hasSetTextAction()
+        rule.onNode(field).performScrollTo().performClick()
+        system(status = Insets.of(0, STATUS, 0, 0), keyboard = Insets.of(0, 0, 0, SMALL_KEYBOARD))
+        assertEquals(header, bounds(searchIcon))
+        val visible = bounds(field)
+        assertTrue("le champ $visible passe sous le clavier", visible.bottom <= screenHeight() - SMALL_KEYBOARD + ROUNDING)
+        assertTrue("le champ $visible passe sous l'en-tête", visible.top >= header.bottom)
+    }
+
+    private val searchIcon = hasContentDescription("Recherche") and hasClickAction()
+    private val helpIcon = hasContentDescription("Aide sur cet écran") and hasClickAction()
+
+    /** Ce que le système dit occuper, donné à l'app comme il le ferait. */
+    private fun system(
+        status: Insets = NONE,
+        navigation: Insets = NONE,
+        cutout: Insets = NONE,
+        keyboard: Insets = NONE,
+    ) {
+        rule.runOnUiThread {
+            val app = rule.activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+            val insets =
+                WindowInsetsCompat
+                    .Builder()
+                    .setInsets(WindowInsetsCompat.Type.statusBars(), status)
+                    .setInsets(WindowInsetsCompat.Type.navigationBars(), navigation)
+                    .setInsets(WindowInsetsCompat.Type.displayCutout(), cutout)
+                    .setInsets(WindowInsetsCompat.Type.ime(), keyboard)
+                    .build()
+            ViewCompat.dispatchApplyWindowInsets(app, insets)
+        }
+        rule.waitForIdle()
+    }
+
+    private fun submitBottom(): Float {
+        rule.onNode(hasText("Commencer")).performScrollTo()
+        return bounds(hasText("Commencer")).bottom
+    }
+
+    private fun screenHeight() =
+        rule
+            .onRoot()
+            .fetchSemanticsNode()
+            .size.height
+            .toFloat()
+
+    private fun bounds(matcher: SemanticsMatcher): Rect = rule.onNode(matcher).fetchSemanticsNode().boundsInRoot
+
+    private fun count(matcher: SemanticsMatcher) = rule.onAllNodes(matcher).fetchSemanticsNodes(atLeastOneRootRequired = false).size
+
+    private fun waitUntil(condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + TIMEOUT
+        while (!condition()) {
+            check(System.currentTimeMillis() < end) { "l'ouverture n'a pas laissé place à l'accueil" }
+            rule.mainClock.advanceTimeByFrame()
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(FRAME_MILLIS)
+        }
+    }
+
+    private companion object {
+        val NONE: Insets = Insets.NONE
+        const val STATUS = 117
+        const val NAVIGATION = 60
+        const val CUTOUT = 90
+        const val KEYBOARD = 300
+        const val SMALL_KEYBOARD = 180
+        const val ROUNDING = 1f
+        const val TIMEOUT = 15_000L
+        const val FRAME_MILLIS = 5L
+        const val OPENING = "Pisca"
+        const val WELCOME = "Bienvenue"
+    }
+}

@@ -72,12 +72,5 @@ public class DataStoreAppearance(
             scope: CoroutineScope,
         ): DataStore<Preferences> =
             PreferenceDataStoreFactory.createWithPath(scope = scope, produceFile = { "$directory/$FILE_NAME".toPath() })
-
-        /** L'apparence de l'appareil dans [directory] : à créer une fois, comme [store]. */
-        public fun inDirectory(
-            directory: String,
-            scope: CoroutineScope,
-            clock: FarmClock,
-        ): DataStoreAppearance = DataStoreAppearance(store(directory, scope), clock)
     }
 }
