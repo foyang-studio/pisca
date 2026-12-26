@@ -6,7 +6,7 @@ Relevé du 2026-12-26, sur la tête `c1278a8` (M1e, PR #37). Il dit ce qui est m
 
 | Point | État | Relevé |
 |---|---|---|
-| Accueil en moins de 2 minutes, sans réseau | **À faire sur un appareil** | Sans réseau : l'APK release ne demande aucune permission `INTERNET`, il ne peut donc pas joindre le réseau. La durée ne se mesure qu'avec une personne et un téléphone |
+| Accueil en moins de 2 minutes, sans réseau | **Non prouvé** | Sans réseau : tenu, parcours réussi en mode avion, et l'APK release ne demande pas la permission `INTERNET`. Durée : environ 5 min 45 s au premier essai réel. Voir §7 |
 | Démarrage mesuré (non bloquant) | **Mesuré** | Médiane 428,5 ms, maximum 492 ms, jusqu'à la première image. Voir §7 |
 | Taille de l'APK (alerte) | **Tenu** | 7,28 Mo pour les quatre architectures (CI, run 51935314768). Environ 3,65 Mo pour arm64 seul, calculé en retirant les trois autres. Cible : 15 Mo |
 | Contrastes à 0 échec | **Tenu** | 4 784 paires vérifiées par `tokens.py`, 0 échec |
@@ -92,7 +92,15 @@ Xiaomi 2607DRA18G, Android 16, 8 Go de mémoire, écran 1280 × 2772, police du 
 
 **Limites.** Mesuré sur l'accueil d'une base vide, pas sur Aujourd'hui avec une ferme. `TotalTime` s'arrête à la première image, pas à l'écran prêt à servir ; Q1 demande l'écran utilisable. Le téléphone d'Audrey peut être plus lent.
 
-**Pas encore fait :** le parcours, la première configuration chronométrée, TalkBack.
+**Première configuration réelle**, par le fondateur, en mode avion. Premier affichage à 15:25:32, Aujourd'hui à 15:31:17 : **environ 5 min 45 s**, pauses comprises, à 3 s près (captures d'écran régulières). Aucun plantage.
+- **Les 2 minutes de l'US-01 ne sont pas prouvées.** Rien n'est retiré du total.
+- Ce n'était pas le scénario prévu : deux bacs au lieu d'un, l'un par son volume (1 000 L), l'autre rond (80 × 100 cm, 503 L).
+- Deux longs arrêts pendant la saisie du bac rond, d'environ 1 min et 1 min 15 s. Leur cause n'est pas connue.
+- L'essai a montré quatre défauts de l'accueil : l'app glissait sous l'heure à l'ouverture du clavier, un champ vide était traité comme une faute, une boîte sans poids était refusée, et un petit volume s'affichait « 0,0 m³ ».
+
+**Ce téléphone porte une vraie ferme**, dans la version 1 de la base. Tout changement de table demande désormais une migration éprouvée.
+
+**Pas encore fait :** une configuration chronométrée au scénario prévu, le parcours complet, TalkBack.
 
 ## Non vérifié à ce stade
 - Tout ce qui demande un appareil, listé au §5.
