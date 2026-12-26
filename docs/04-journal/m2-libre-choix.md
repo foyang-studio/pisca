@@ -34,6 +34,7 @@ Trois sont des décisions de la Coordination (2026-12-26) ; les autres restent �
 | Jour complet en unités | Il se partage en demi-unités ; un jour qui mêle deux unités, ou unités et grammes, n'a pas de total | Aucun poids inventé |
 | De « Ration calculée » à « À satiété » | Les quantités données servent d'habitude : de 2 à 4 repas, elles se partagent | C'est ce qui a été réellement donné |
 | Poids d'unité | Le dernier par date d'effet, puis par ordre d'enregistrement ; celui de l'aliment avant le poids général | L'ADR-006 dit « avec sa date d'effet », sans départager |
+| Remplissage automatique des heures | Un intervalle d'une heure au moins, `meals.minIntervalMinutes`, HYPOTHÈSE réglable (SpeciesPack 2.6.0). Chaque heure reste libre ensuite. **Décision de la Coordination** | Ni la spec ni les sources ne donnent de borne |
 | Sans poids moyen et sans heures choisies | Les heures du préréglage du pack | `nb_repas(W)` ne se calcule pas |
 
 ## 3. Pour la suite

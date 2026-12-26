@@ -26,7 +26,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.minutes
 
 class FreeChoiceTest {
     private val bowl = "bol"
@@ -276,9 +276,10 @@ class FreeChoiceTest {
         assertFailsWith<IllegalArgumentException> { bowls(-1) }
         assertFailsWith<IllegalArgumentException> { FedMeal(today, six, MealSlot(1, 1), bowls(0), FeedingMode.Satiety) }
         assertFailsWith<IllegalArgumentException> { UnitWeight(bowl, 0, noon) }
-        assertFailsWith<IllegalArgumentException> { MealTimes.every(six, 59.seconds, noon.time) }
-        assertFailsWith<IllegalArgumentException> { MealTimes.every(noon.time, 1.hours, six) }
-        assertEquals(listOf(six), MealTimes.every(six, 1.hours, six))
+        assertFailsWith<IllegalArgumentException> { MealTimes(species.meals).every(six, 59.minutes, noon.time) }
+        assertFailsWith<IllegalArgumentException> { MealTimes(species.meals).every(noon.time, 1.hours, six) }
+        assertEquals(listOf(six), MealTimes(species.meals).every(six, 1.hours, six))
+        assertEquals(7, MealTimes(species.meals).every(six, 60.minutes, noon.time).size)
         assertFailsWith<IllegalArgumentException> { Reading.Unknown(emptySet()) }
         assertFailsWith<IllegalArgumentException> { evaluate(emptyList(), OverReferenceSettings(consecutiveDays = 0)) }
         assertNull(Reading.unknown(Missing.UnitWeight).valueOrNull)

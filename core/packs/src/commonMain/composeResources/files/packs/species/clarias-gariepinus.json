@@ -1,7 +1,7 @@
 {
   "packType": "SpeciesPack",
   "id": "clarias-gariepinus",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "schemaVersion": 2,
   "updated": "2026-12-26",
   "status": "complete",
@@ -646,6 +646,15 @@
       "confidence": "low",
       "editable": true,
       "note": "CA-20b.3 : au-delà, la quantité d'un repas n'est plus une habitude. Choix de produit, à confronter à la pratique d'Audrey"
+    },
+    "minIntervalMinutes": {
+      "value": 60,
+      "unit": "minute",
+      "source": "prd",
+      "status": "HYPOTHESIS",
+      "confidence": "low",
+      "editable": true,
+      "note": "CA-29.2 : plus petit intervalle du remplissage automatique des heures. Chaque heure se corrige ensuite librement. Décision de la coordination du 2026-12-26, à revoir par le fondateur"
     },
     "satietyAdjustStepBoxes": {
       "value": 0.5,

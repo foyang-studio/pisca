@@ -53,9 +53,9 @@ class FreeChoiceGoldenTest {
     @Test
     fun `G12_18 - première heure, intervalle et dernière heure remplissent la journée`() {
         val seven = LocalTime(7, 0)
-        assertEquals(hours(7, 11, 15, 19), MealTimes.every(seven, 4.hours, LocalTime(19, 0)))
-        assertEquals(hours(7, 11, 15), MealTimes.every(seven, 4.hours, LocalTime(18, 0)))
-        assertEquals(hours(7, 11, 15, 19, 23), MealTimes.every(seven, 4.hours, LocalTime(23, 0)))
+        assertEquals(hours(7, 11, 15, 19), MealTimes(species.meals).every(seven, 4.hours, LocalTime(19, 0)))
+        assertEquals(hours(7, 11, 15), MealTimes(species.meals).every(seven, 4.hours, LocalTime(18, 0)))
+        assertEquals(hours(7, 11, 15, 19, 23), MealTimes(species.meals).every(seven, 4.hours, LocalTime(23, 0)))
     }
 
     @Test
