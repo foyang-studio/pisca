@@ -6,12 +6,13 @@ Rien n'est branché sur un écran ni sur la base. Les moteurs sont dans `core:do
 
 | Partie | Contenu |
 |---|---|
-| Poids moyen (ADR-006 §5, CA-12.2, CA-10.3) | `WeightEstimator` : pesée prolongée par le SGR de la courbe, recalée ; ± (dispersion + dérive × jours) ; ± 25 % sans pesée ; poids tenu au bout de la courbe, avec `WeightSignal.BeyondCurve` |
+| Poids moyen (ADR-006 §5, CA-12.2, CA-10.3) | `WeightEstimator` : pesée prolongée par le SGR de la courbe, recalée ; ± (dispersion + dérive × jours) ; ± 25 % sans pesée ; `WeightSignal.StaleWeighing` à `sampling.reminderDays` jours (R10) |
+| Courbe tenue | `HeldCurve` → `WeightReading` : le poids lu au même endroit par le jumeau et le plan d'aliment. Tenu au dernier point au-delà de la courbe (`BeyondCurve`) ; sous le premier point, le SGR du premier segment jusqu'à la courbe (`BelowCurveStart`) ; jamais d'exception |
 | Biomasse et valeur (CA-12.3) | `StandingStock` : produit des bornes ; valeur en unités mineures, un seul arrondi, demi vers le haut ; `MoneyEstimate` |
 | Calendrier (CA-12.3) | `CycleCalendar` : jour du cycle (jour 0 à la mise en charge), date au poids cible au jour le plus proche |
 | Courbe (CA-12.4) | `GrowthTracker` → `GrowthTrack` : courbe prévue et sa bande, pesées triées, écart en %, pesée à vérifier : ×3 ou ÷3 en 7 jours (PRD §4, la chute en extension) |
 | Coût engagé (CA-10.1) | `EngagedCost` : alevins + aliment + autres dépenses, exact |
-| Aliment (G6, CA-61.1, CA-61.2) | `FeedPlanner` (méthode 1, A §0.6) ; `FeedNeedEstimator` (méthode 2 : production × `fcr.target`) → `FeedNeed` : les deux besoins, leur fourchette, l'indice implicite de la méthode 1 et `FeedNeedSignal.ImpliedFcrAboveBad` au-delà de `fcr.bad` ; `FeedForecaster`, qui reçoit « reste à servir aujourd'hui » : besoin, manque, sacs, rupture, date limite, « commande aujourd'hui », sur la méthode 1 |
+| Aliment (G6, CA-61.1, CA-61.2) | `FeedPlanner` (méthode 1, A §0.6), sur `HeldCurve` : un lot hors de la courbe a son plan, chaque jour porte le signal du poids ; `FeedNeedEstimator` (méthode 2 : production × `fcr.target`) → `FeedNeed` : les deux besoins, leur fourchette, l'indice implicite de la méthode 1 et `FeedNeedSignal.ImpliedFcrAboveBad` au-delà de `fcr.bad` ; `FeedForecaster`, qui reçoit « reste à servir aujourd'hui » : besoin, manque, sacs, rupture, date limite, « commande aujourd'hui », sur la méthode 1 |
 | Packs | SpeciesPack **2.3.0** : `weighing.defaultSpreadPct`, `weighing.sampleConfidenceZ`, `growth.driftPctPerDay`, `growth.curveOnlySpreadPct`, `weighing.implausibleGrowthFactor`, `weighing.implausibleWithinDays`. R2 (délai, marge) lue par `OrderTimingReader` |
 | Revue de la #27 | survie à 1,5 refusée, 1 acceptée (test) ; taux non déclaré borné à 9 décimales au chargement ; `ExactDecimal` sans débordement possible (plafond coupé en deux, comparaison de fractions par fraction continue) |
 
@@ -34,6 +35,18 @@ Aliment du plan et production sur les jours de chaque granulé, poissons au déb
 | Cycle | 0 à 167 | 6 → 883,3 g | 825 753 g | 425 430 g | **1,94** (> `fcr.bad` 1,6) |
 
 L'écart naît au granulé de 6 mm : la ration du pack nourrit à un taux que la courbe terrain ne transforme plus en poids. Sous 200 g, l'indice implicite reste sous `fcr.good`. Ni la table de ration ni l'ADR-012 ne changent pour G6.1.
+
+## 2bis. Revue de la #28 (tête 7e9ad04), décisions de la coordination
+
+| Point de la revue | Fait |
+|---|---|
+| Plan d'aliment d'un lot sorti de la courbe : exception | Le plan tient le poids du dernier point, avec le signal du jumeau ; ration, rupture et commande calculées. Testé sur les deux sondes de la revue (600 g au jour 142, plan au jour 190 ; 800 g au jour 100, plan au jour 150) et sur un plan qui traverse le jour 168. Le test qui figeait le refus est remplacé |
+| Pesée sous le premier point : poids figé | Prolongée au SGR du premier segment, golden G4bis.7 : 4 g au jour 0 → 180,56 g au jour 60 |
+| Fourchette loin d'une pesée | Signal « pesée trop ancienne » au délai de R10 (`sampling.reminderDays` = 10, SOURCED), sans nouvelle clé. Fourchette inchangée |
+| Porte de M2 | L'écart G6.1 porte aussi sur la ration quotidienne au granulé de 6 mm (jalons.md) |
+| Forme | ADR-006 §5 : sept jours compris ; date au poids cible dite « vers le … » |
+
+Preuves par violation : rétablir le refus d'un départ hors de la courbe fait échouer les deux sondes ; figer le poids sous la courbe, ou ne jamais la rejoindre, fait échouer G4bis.7 ; compter la pesée trop ancienne au-delà de 10 jours au lieu de 10 compris fait échouer son test.
 
 ## 3. Lectures tranchées par la coordination le 2026-12-26, en l'absence du fondateur, à revoir par lui
 

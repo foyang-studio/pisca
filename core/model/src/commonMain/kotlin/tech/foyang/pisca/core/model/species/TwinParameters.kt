@@ -4,7 +4,7 @@ import tech.foyang.pisca.core.model.pack.PackValue
 
 /**
  * Ce que le jumeau du bac lit dans le pack pour estimer le poids moyen (ADR-006 §5, SpeciesPack 2.3.0) : les
- * fourchettes, la pesée incohérente (PRD §4) et le poids de vente visé (`harvest.defaultTargetWeightG`).
+ * fourchettes, la pesée incohérente (PRD §4), la pesée trop ancienne et le poids de vente visé (`harvest.defaultTargetWeightG`).
  */
 public data class TwinParameters(
     /** `weighing.defaultSpreadPct` : demi-largeur sans les poids individuels, en %. */
@@ -19,6 +19,8 @@ public data class TwinParameters(
     val implausibleGrowthFactor: PackValue<Double>,
     /** `weighing.implausibleWithinDays` : en combien de jours ce facteur est suspect. */
     val implausibleWithinDays: PackValue<Double>,
+    /** `sampling.reminderDays` : au-delà, la pesée est trop ancienne (le délai de la règle R10, « Pesée oubliée »). */
+    val weighingReminderDays: PackValue<Double>,
     /** `harvest.defaultTargetWeightG` : le poids de vente visé par défaut (CA-11.1). */
     val targetWeightG: PackValue<Double>,
 ) {
@@ -30,6 +32,7 @@ public data class TwinParameters(
         require(implausibleGrowthFactor.value > 1 && implausibleWithinDays.value > 0) {
             "weighing : facteur > 1 et durée positive attendus pour la pesée incohérente"
         }
+        require(weighingReminderDays.value > 0) { "sampling.reminderDays positif attendu : ${weighingReminderDays.value}" }
         require(targetWeightG.value > 0) { "harvest.defaultTargetWeightG positif attendu : ${targetWeightG.value}" }
     }
 }

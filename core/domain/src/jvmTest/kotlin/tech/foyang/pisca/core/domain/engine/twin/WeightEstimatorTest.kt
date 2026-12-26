@@ -17,10 +17,11 @@ class WeightEstimatorTest {
         low: Double,
         high: Double,
         estimate: WeightEstimate,
+        tolerance: Double = 1e-9,
     ) {
-        assertEquals(central, estimate.centralG, 1e-9)
-        assertEquals(low, estimate.lowG, 1e-9)
-        assertEquals(high, estimate.highG, 1e-9)
+        assertEquals(central, estimate.centralG, tolerance)
+        assertEquals(low, estimate.lowG, tolerance)
+        assertEquals(high, estimate.highG, tolerance)
     }
 
     @Test
@@ -68,7 +69,9 @@ class WeightEstimatorTest {
     fun `une pesée hors des poids de la courbe est tenue telle quelle, signalée`() {
         val estimate = estimator.estimate(160, Weighing(150, 900.0))
         assertBand(900.0, 720.0, 1_080.0, estimate)
-        assertEquals(setOf(WeightSignal.BeyondCurve), estimate.signals)
+        // Dix jours après la pesée : elle est aussi trop ancienne (sampling.reminderDays, R10).
+        assertEquals(setOf(WeightSignal.BeyondCurve, WeightSignal.StaleWeighing), estimate.signals)
+        assertEquals(setOf(WeightSignal.BeyondCurve), estimator.estimate(150, Weighing(150, 900.0)).signals)
     }
 
     @Test
@@ -77,7 +80,35 @@ class WeightEstimatorTest {
         assertEquals(895.0, estimator.estimate(168, weighing).centralG, 1e-9)
         val beyond = estimator.estimate(170, weighing)
         assertEquals(895.0, beyond.centralG, 1e-9)
-        assertEquals(setOf(WeightSignal.BeyondCurve), beyond.signals)
+        assertEquals(setOf(WeightSignal.BeyondCurve, WeightSignal.StaleWeighing), beyond.signals)
+    }
+
+    @Test
+    fun `golden - alevins de 4 g au jour 0, sous la courbe, la rejoignent au taux du premier segment`() {
+        // Calcul à la main : SGR du premier segment ln(22 / 6) / 14 = 9,2806 %/j ; 4 → 6 g en ln(1,5) / 0,092806
+        // = 4,369 jours ; le jour 60 est le jour 55,631 de la courbe, entre (42 ; 90) et (56 ; 184) :
+        // 90 × exp(ln(184 / 90) × 13,631 / 14) = 180,56 g. Fourchette : ± (10 + 60 × 1) %.
+        val fry = Weighing(0, 4.0)
+        val day60 = estimator.estimate(60, fry)
+        assertBand(180.5647, 54.1694, 306.9600, day60, tolerance = 1e-3)
+        assertEquals(setOf(WeightSignal.StaleWeighing), day60.signals)
+        // Sous 6 g, hors de la courbe : 4 × exp(0,092806 × 4) = 5,80 g au jour 4, signalé.
+        val day4 = estimator.estimate(4, fry)
+        assertEquals(5.7980, day4.centralG, 1e-3)
+        assertEquals(setOf(WeightSignal.BelowCurveStart), day4.signals)
+        assertEquals(setOf(WeightSignal.BelowCurveStart), estimator.estimate(0, fry).signals)
+        // Au jour 5, la courbe est rejointe depuis 0,631 jour : 6 × exp(0,092806 × 0,631) = 6,36 g.
+        assertEquals(6.3616, estimator.estimate(5, fry).centralG, 1e-3)
+        assertEquals(emptySet(), estimator.estimate(5, fry).signals)
+    }
+
+    @Test
+    fun `une pesée de moins de 10 jours n'est pas trop ancienne, à 10 jours elle l'est, et la fourchette ne change pas`() {
+        val weighing = Weighing(28, 55.0)
+        assertEquals(emptySet(), estimator.estimate(37, weighing).signals)
+        val stale = estimator.estimate(38, weighing)
+        assertEquals(setOf(WeightSignal.StaleWeighing), stale.signals)
+        assertEquals(20.0, (stale.highG / stale.centralG - 1) * 100, 1e-9)
     }
 
     @Test

@@ -36,6 +36,7 @@ class TwinParametersReaderTest {
             assertEquals(3.0, twin.implausibleGrowthFactor.value)
             assertEquals(7.0, twin.implausibleWithinDays.value)
             assertEquals(800.0, twin.targetWeightG.value)
+            assertEquals(10.0, twin.weighingReminderDays.value)
             assertTrue(twin.driftPctPerDay.editable)
         }
 
@@ -53,6 +54,7 @@ class TwinParametersReaderTest {
         assertTrue(refusal(content.with("weighing.implausibleGrowthFactor.value", JsonPrimitive(1))).startsWith("weighing : facteur"))
         assertTrue(refusal(content.with("weighing.implausibleWithinDays.value", JsonPrimitive(0))).startsWith("weighing : facteur"))
         assertTrue(refusal(content.with("harvest.defaultTargetWeightG.value", JsonPrimitive(0))).startsWith("harvest.defaultTargetWeightG"))
+        assertTrue(refusal(content.with("sampling.reminderDays.value", JsonPrimitive(0))).startsWith("sampling.reminderDays"))
     }
 
     @Test

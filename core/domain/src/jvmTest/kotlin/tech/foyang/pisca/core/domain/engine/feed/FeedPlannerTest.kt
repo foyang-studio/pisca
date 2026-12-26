@@ -1,9 +1,14 @@
 package tech.foyang.pisca.core.domain.engine.feed
 
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 import tech.foyang.pisca.core.domain.engine.RealSpeciesPack
-import tech.foyang.pisca.core.domain.engine.growth.GrowthModel
 import tech.foyang.pisca.core.domain.engine.ration.RationEngine
+import tech.foyang.pisca.core.domain.engine.twin.HeldCurve
+import tech.foyang.pisca.core.domain.engine.twin.Weighing
+import tech.foyang.pisca.core.domain.engine.twin.WeightSignal
+import tech.foyang.pisca.core.model.feed.OrderTiming
 import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -18,7 +23,7 @@ import kotlin.test.assertTrue
 class FeedPlannerTest {
     private val species = RealSpeciesPack.parameters
     private val planner = FeedPlanner(RationEngine(species.ration, species.packVersion), temperatureC = 28.0)
-    private val curve = GrowthModel(species.growth.defaultCurve)
+    private val curve = HeldCurve(species.growth.defaultCurve)
     private val stocked = LocalDate(2026, 6, 1)
 
     @Test
@@ -60,7 +65,7 @@ class FeedPlannerTest {
     }
 
     @Test
-    fun `sans production, ni indice implicite, ni méthode 2, ni signal - et un départ hors de la courbe est refusé`() {
+    fun `sans production, ni indice implicite, ni méthode 2, ni signal`() {
         val oneDay = needs.need(stocked, 50..50, 10.0, 0.0, curve)
         assertEquals(0, oneDay.productionG)
         assertNull(oneDay.impliedFcr)
@@ -69,7 +74,6 @@ class FeedPlannerTest {
         val noFish = needs.need(stocked, 0..10, 0.0, 0.0, curve)
         assertEquals(0, noFish.byRationG)
         assertNull(noFish.impliedFcr)
-        assertFailsWith<IllegalStateException> { needs.need(stocked, 200..201, 1.0, 0.0, curve) }
     }
 
     @Test
@@ -85,6 +89,65 @@ class FeedPlannerTest {
     fun `au-delà de la courbe, le poids est tenu et la production n'augmente plus`() {
         val toEnd = needs.need(stocked, 0..168, 100.0, 0.0, curve).productionG
         assertEquals(toEnd, needs.need(stocked, 0..180, 100.0, 0.0, curve).productionG)
+    }
+
+    @Test
+    fun `lot en retard - 600 g au jour 142, pas vendu au jour 190 - le plan tient 895 g, signalé, et garde sa date de commande`() {
+        val late = HeldCurve(species.growth.defaultCurve, Weighing(142, 600.0))
+        val plan = planner.plan(stocked, 190..192, 238.0, 0.0, late)
+        assertEquals(3, plan.size)
+        assertTrue(plan.all { it.signals == setOf(WeightSignal.BeyondCurve) && it.pelletMm == "6" })
+        assertEquals(1, plan.map { it.grams }.distinct().size)
+        assertEquals(planner.plan(stocked, 168..168, 238.0, 0.0, curve).single().grams, plan.first().grams)
+        val today = plan.first().date
+        val forecast =
+            FeedForecaster(OrderTiming(2, 1)).forecast(
+                today,
+                plan,
+                mapOf("6" to 0L),
+                mapOf("6" to plan[1].grams),
+                mapOf("6" to 15_000L),
+            )
+        assertEquals(plan[2].date, forecast.single().ruptureOn)
+        assertEquals(plan[2].date.minus(3, DateTimeUnit.DAY), forecast.single().orderBy)
+        assertTrue(needs.need(stocked, 190..192, 238.0, 0.0, late).byRationG > 0)
+    }
+
+    @Test
+    fun `lot en avance - 800 g au jour 100 - au jour 150 le plan tient le dernier poids de la courbe, signalé`() {
+        val early = HeldCurve(species.growth.defaultCurve, Weighing(100, 800.0))
+        val plan = planner.plan(stocked, 150..152, 100.0, 0.0, early)
+        assertTrue(plan.all { it.signals == setOf(WeightSignal.BeyondCurve) })
+        assertEquals(planner.plan(stocked, 168..168, 100.0, 0.0, curve).single().grams, plan.first().grams)
+    }
+
+    @Test
+    fun `un plan qui traverse la fin de la courbe - sans signal jusqu'au jour 168, tenu et signalé après`() {
+        val plan = planner.plan(stocked, 160..175, 100.0, 0.0, curve)
+        assertEquals(16, plan.size)
+        assertTrue(plan.take(9).all { it.signals.isEmpty() })
+        assertTrue(plan.drop(9).all { it.signals == setOf(WeightSignal.BeyondCurve) })
+        assertEquals(
+            1,
+            plan
+                .drop(8)
+                .map { it.grams }
+                .distinct()
+                .size,
+        )
+        assertTrue(
+            plan
+                .take(9)
+                .map { it.grams }
+                .distinct()
+                .size > 1,
+        )
+    }
+
+    @Test
+    fun `un plan qui commence avant la dernière pesée est refusé`() {
+        val anchored = HeldCurve(species.growth.defaultCurve, Weighing(142, 600.0))
+        assertFailsWith<IllegalArgumentException> { planner.plan(stocked, 100..101, 1.0, 0.0, anchored) }
     }
 
     @Test
@@ -104,7 +167,6 @@ class FeedPlannerTest {
         assertFailsWith<IllegalArgumentException> { planner.plan(stocked, 0..4, -1.0, 0.0, curve) }
         assertFailsWith<IllegalArgumentException> { planner.plan(stocked, 0..4, 1.0, 1.5, curve) }
         assertFailsWith<IllegalArgumentException> { planner.plan(stocked, 0..4, 1.0, -0.1, curve) }
-        assertFailsWith<IllegalStateException> { planner.plan(stocked, 200..201, 1.0, 0.0, curve) }
     }
 
     private val needs = FeedNeedEstimator(planner, species.fcr)

@@ -108,6 +108,7 @@ public object SpeciesPackReader {
             curveOnlySpreadPct = fields.doubleValue("growth.curveOnlySpreadPct"),
             implausibleGrowthFactor = fields.doubleValue("weighing.implausibleGrowthFactor"),
             implausibleWithinDays = fields.doubleValue("weighing.implausibleWithinDays"),
+            weighingReminderDays = fields.doubleValue("sampling.reminderDays"),
             targetWeightG = fields.doubleValue("harvest.defaultTargetWeightG"),
         )
 

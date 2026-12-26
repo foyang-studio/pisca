@@ -76,6 +76,7 @@ Date du jour injectée **2026-12-09** (celle de G6.2) ; jour 142 du cycle depuis
 | G4bis.3 | Biomasse, produit des bornes | **142 800 g** (« environ 143 kg »), de 119 340 à 157 080 g |
 | G4bis.4 | Valeur sur pied à 2 300 F/kg, un seul arrondi | **328 440 F**, de 274 482 à 361 284 F |
 | G4bis.6 | Date prévue à 800 g (`harvest.defaultTargetWeightG`) | 600 g au jour 142, soit 16,7 jours de retard sur la courbe ; 800 g au jour 176,2 → **12 janvier 2027** |
+| G4bis.7 | Alevins pesés à **4 g au jour 0**, sous le premier point de la courbe (6 g), sans poids individuels | Calcul à la main : SGR du premier segment ln(22 / 6) / 14 = 9,2806 %/j ; 6 g rejoints en ln(1,5) / 0,092806 = 4,369 jours ; jour 60 = jour 55,631 de la courbe, entre (42 ; 90) et (56 ; 184) : 90 × exp(ln(184 / 90) × 13,631 / 14) = **180,56 g**, de 54,17 à 306,96 g (± 70 %), signal « trop ancienne ». Au jour 4 : 5,80 g, signal « sous la courbe » |
 
 05 §8 annonce « environ 329 000 F » : 143 kg × 2 300, sur une biomasse déjà arrondie. La règle d'un seul arrondi (ADR-006 §4) donne 328 440 F, retenu par la coordination en l'absence du fondateur.
 

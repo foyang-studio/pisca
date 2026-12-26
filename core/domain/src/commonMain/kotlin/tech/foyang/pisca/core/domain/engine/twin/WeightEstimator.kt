@@ -1,6 +1,5 @@
 package tech.foyang.pisca.core.domain.engine.twin
 
-import tech.foyang.pisca.core.domain.engine.growth.GrowthModel
 import tech.foyang.pisca.core.model.EstimateBasis
 import tech.foyang.pisca.core.model.species.GrowthCurve
 import tech.foyang.pisca.core.model.species.TwinParameters
@@ -13,6 +12,9 @@ import kotlin.math.sqrt
  *   sinon `weighing.defaultSpreadPct`) plus `growth.driftPctPerDay` par jour écoulé depuis la pesée ;
  * - sans pesée : la courbe du pack au jour du cycle, à ± `growth.curveOnlySpreadPct`.
  *
+ * Le poids central se lit sur [HeldCurve], comme le plan d'aliment : tenu au bout de la courbe, prolongé sous son
+ * premier point. Une pesée de `sampling.reminderDays` jours ou plus porte [WeightSignal.StaleWeighing].
+ *
  * Les deux sources de la fourchette s'additionnent : c'est la lecture prudente de l'ADR, qui ne dit pas comment
  * les combiner. La borne basse ne descend pas sous zéro.
  */
@@ -20,8 +22,6 @@ public class WeightEstimator(
     private val curve: GrowthCurve,
     private val parameters: TwinParameters,
 ) {
-    private val planned = GrowthModel(curve)
-
     public fun estimate(
         day: Int,
         last: Weighing?,
@@ -32,29 +32,22 @@ public class WeightEstimator(
     }
 
     private fun fromCurve(day: Int): WeightEstimate {
-        val onCurve = planned.weightAt(day.toDouble())
-        return band(
-            centralG = onCurve ?: curve.points.last().grams,
-            spreadPct = parameters.curveOnlySpreadPct.value,
-            basis = EstimateBasis.Curve,
-            beyond = onCurve == null,
-        )
+        val reading = HeldCurve(curve).weightAt(day)
+        return band(reading.grams, parameters.curveOnlySpreadPct.value, EstimateBasis.Curve, reading.signals)
     }
 
     private fun fromWeighing(
         day: Int,
         last: Weighing,
     ): WeightEstimate {
-        // Le jour même, la pesée telle quelle : le recalage aller-retour y ajouterait une erreur d'arrondi.
-        val recalibrated = planned.recalibrate(last.day.toDouble(), last.meanG)
-        val projected = if (day == last.day) last.meanG else recalibrated?.weightAt(day.toDouble())
-        val drift = parameters.driftPctPerDay.value * (day - last.day)
+        val reading = HeldCurve(curve, last).weightAt(day)
+        val elapsed = day - last.day
+        val stale = if (elapsed >= parameters.weighingReminderDays.value) setOf(WeightSignal.StaleWeighing) else emptySet()
         return band(
-            // Recalée mais au bout de la courbe : son dernier poids ; pesée hors de la courbe : la pesée.
-            centralG = projected ?: if (recalibrated != null) curve.points.last().grams else last.meanG,
-            spreadPct = dispersionPct(last) + drift,
+            centralG = reading.grams,
+            spreadPct = dispersionPct(last) + parameters.driftPctPerDay.value * elapsed,
             basis = EstimateBasis.Weighing,
-            beyond = projected == null,
+            signals = reading.signals + stale,
         )
     }
 
@@ -70,14 +63,14 @@ public class WeightEstimator(
         centralG: Double,
         spreadPct: Double,
         basis: EstimateBasis,
-        beyond: Boolean,
+        signals: Set<WeightSignal>,
     ): WeightEstimate =
         WeightEstimate(
             centralG = centralG,
             lowG = (centralG * (1 - spreadPct / PERCENT)).coerceAtLeast(0.0),
             highG = centralG * (1 + spreadPct / PERCENT),
             basis = basis,
-            signals = if (beyond) setOf(WeightSignal.BeyondCurve) else emptySet(),
+            signals = signals,
         )
 
     private companion object {

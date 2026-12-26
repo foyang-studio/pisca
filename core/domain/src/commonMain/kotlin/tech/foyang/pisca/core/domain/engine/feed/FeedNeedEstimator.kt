@@ -1,7 +1,7 @@
 package tech.foyang.pisca.core.domain.engine.feed
 
 import kotlinx.datetime.LocalDate
-import tech.foyang.pisca.core.domain.engine.growth.GrowthModel
+import tech.foyang.pisca.core.domain.engine.twin.HeldCurve
 import tech.foyang.pisca.core.model.species.FcrThresholds
 import kotlin.math.pow
 import kotlin.math.roundToLong
@@ -10,8 +10,8 @@ import kotlin.math.roundToLong
  * Les deux méthodes d'A §0.6 sur la même période (décision de la coordination sur G6.1, en l'absence du fondateur).
  *
  * La production se compte comme l'indice de consommation (G2) : biomasse du dernier jour, moins celle du premier,
- * plus celle des morts. Les poissons morts entre le jour d et le jour d + 1 sortent au poids du jour d + 1. Au-delà
- * de la courbe, le poids est tenu au dernier connu, comme dans [FeedPlanner]. La production s'arrondit au gramme,
+ * plus celle des morts. Les poissons morts entre le jour d et le jour d + 1 sortent au poids du jour d + 1. Le
+ * poids se lit sur [HeldCurve], comme dans [FeedPlanner]. La production s'arrondit au gramme,
  * une fois ; la méthode 2 en est le produit par `fcr.target`, arrondi au gramme supérieur.
  */
 public class FeedNeedEstimator(
@@ -24,15 +24,15 @@ public class FeedNeedEstimator(
         days: IntRange,
         fishAtStart: Double,
         dailyMortality: Double,
-        growth: GrowthModel,
+        growth: HeldCurve,
     ): FeedNeed {
         val byRation = planner.plan(stockedOn, days, fishAtStart, dailyMortality, growth).sumOf { it.grams }
-        var weight = growth.weightAt(days.first.toDouble()) ?: error("jour ${days.first} hors de la courbe")
+        var weight = growth.weightAt(days.first).grams
         val startBiomass = fishAtStart * weight
         var fish = fishAtStart
         var dead = 0.0
         for (day in days.drop(1)) {
-            weight = growth.weightAt(day.toDouble()) ?: weight
+            weight = growth.weightAt(day).grams
             val next = fishAtStart * (1 - dailyMortality).pow(day - days.first)
             dead += (fish - next) * weight
             fish = next
