@@ -3,5 +3,6 @@
     <!-- En-tête de chaque écran (composants.md §9 et §10). -->
     <string name="screen_back">Retour</string>
     <string name="screen_search">Recherche</string>
+    <string name="screen_settings">Paramètres</string>
     <string name="screen_help">Aide sur cet écran</string>
 </resources>

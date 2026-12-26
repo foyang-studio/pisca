@@ -29,11 +29,12 @@ Trois sont des décisions de la Coordination (2026-12-26) ; les autres restent �
 | Table de terrain seule | Elle sert aussi de référence aux autres méthodes, si l'éleveur la choisit | Une seule référence par bac |
 | A11 et jours inconnus | Inconnue si aujourd'hui ou l'un des derniers jours comptés l'est, sauf si les autres suffisent à déclencher la carte | « Jamais tout va bien », sans taire une carte certaine |
 | Écart d'A11 sur 7 jours | Un jour inconnu en sort, comme un jour sans saisie | Compter zéro fausserait l'écart et l'enjeu |
-| Le nombre de repas change « À satiété » | Le total du dernier jour complet se partage à parts égales, « à ajuster » ; le reste va aux premiers repas. Sans jour complet, la référence, ou un champ vide sans effectif. **Décision de la Coordination** (G12.27 à G12.30) | L'habitude compte plus qu'une référence dont G6.1 doute, et cela marche sans effectif |
+| Le nombre de repas change « À satiété » | Le total du dernier jour complet se partage à parts égales, « à ajuster » ; le reste va aux premiers repas. Sans jour complet, ou si la part est nulle (3 g pour 4 repas), la référence, ou un champ vide sans effectif. **Décision de la Coordination** (G12.27 à G12.30) | L'habitude compte plus qu'une référence dont G6.1 doute, et cela marche sans effectif |
 | Reprise du rythme après un changement | Le plus récent l'emporte, du repas de même rang ou du jour complet | Un jour à deux repas hier compte plus qu'un jour à quatre la semaine passée |
 | Jour complet en unités | Il se partage en demi-unités ; un jour qui mêle deux unités, ou unités et grammes, n'a pas de total | Aucun poids inventé |
 | De « Ration calculée » à « À satiété » | Les quantités données servent d'habitude : de 2 à 4 repas, elles se partagent | C'est ce qui a été réellement donné |
 | Poids d'unité | Le dernier par date d'effet, puis par ordre d'enregistrement ; celui de l'aliment avant le poids général | L'ADR-006 dit « avec sa date d'effet », sans départager |
+| Remplissage automatique des heures | Un intervalle d'une heure au moins, `meals.minIntervalMinutes`, HYPOTHÈSE réglable (SpeciesPack 2.6.0). Chaque heure reste libre ensuite. **Décision de la Coordination** | Ni la spec ni les sources ne donnent de borne |
 | Sans poids moyen et sans heures choisies | Les heures du préréglage du pack | `nb_repas(W)` ne se calcule pas |
 
 ## 3. Pour la suite
@@ -47,3 +48,5 @@ Trois sont des décisions de la Coordination (2026-12-26) ; les autres restent �
 ## 4. Les tests mordent
 
 Trente-six mutations, chacune refusée par un test nommé : table, heures, appétit et refus du plan de repas ; date, aliment et arrondi du poids d'unité ; seuil, fenêtre et « inconnu » d'A11 ; bornes, preuves, signaux et base de l'effectif ; repas du jour, jour complet, partage et reste de l'habitude.
+
+Revue de la #38 : trois mutations avaient survécu (signal d'effectif sans les poissons comptés en partie, moitié d'une demi-unité, carte coupée un jour inconnu). Chacune a maintenant son test, comme la part nulle.

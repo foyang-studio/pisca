@@ -13,7 +13,7 @@ class PackWelcomeCatalogTest {
     @Test
     fun `le Cameroun regle la devise, la langue et le fuseau (CA-01_2)`() =
         runTest {
-            assertEquals(listOf(CountryChoice("CM", "XAF", "fr", "Africa/Douala")), catalog.countries())
+            assertEquals(listOf(CountryChoice("CM", "XAF", "fr", "Africa/Douala", "IGS")), catalog.countries())
         }
 
     @Test

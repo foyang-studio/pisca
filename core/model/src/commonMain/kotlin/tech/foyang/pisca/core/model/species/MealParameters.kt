@@ -15,6 +15,8 @@ public data class MealParameters(
     val defaultPresetId: String,
     /** `meals.habitLookbackDays` : jusqu'où remonter pour la quantité habituelle d'un repas (CA-20b.3). */
     val habitLookbackDays: PackValue<Int>,
+    /** `meals.minIntervalMinutes` : le plus petit intervalle du remplissage automatique des heures (CA-29.2). */
+    val minIntervalMinutes: PackValue<Int>,
     /** `meals.satietyAdjustStepBoxes` : le pas de correction, en boîtes (CA-20b.3). */
     val adjustStepBoxes: PackValue<ExactDecimal>,
     /** `water.defaultTempC`. */
@@ -26,6 +28,7 @@ public data class MealParameters(
         }
         require(satietyPresets.any { it.id == defaultPresetId }) { "meals.satietySchedulePresets.default inconnu : $defaultPresetId" }
         require(habitLookbackDays.value > 0) { "meals.habitLookbackDays positif attendu" }
+        require(minIntervalMinutes.value > 0) { "meals.minIntervalMinutes positif attendu" }
         require(adjustStepBoxes.value > ExactDecimal.ZERO) { "meals.satietyAdjustStepBoxes positif attendu" }
     }
 

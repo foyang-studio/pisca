@@ -9,4 +9,10 @@ public enum class SettingKey {
     Palette,
     TypePairing,
     TextSize,
+    FarmName,
+    Country,
+    Species,
+    Cycle,
+    Tanks,
+    MeasuringBox,
 }

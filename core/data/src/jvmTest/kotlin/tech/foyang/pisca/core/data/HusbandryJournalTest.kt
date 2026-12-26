@@ -24,11 +24,13 @@ import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
 import tech.foyang.pisca.core.domain.husbandry.MealReference
 import tech.foyang.pisca.core.domain.husbandry.WeighingSample
 import tech.foyang.pisca.core.domain.tank.TankDraft
+import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.model.BatchId
 import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.Money
 import tech.foyang.pisca.core.model.PiscaId
 import tech.foyang.pisca.core.model.RecordSource
+import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
@@ -243,6 +245,31 @@ class HusbandryJournalTest {
                         kotlin.time.Instant.parse("2027-01-10T23:30:00Z"),
                     )
                 assertEquals(TODAY, late.date)
+            }
+        }
+
+    @Test
+    fun `un bac qui porte un lot ne se retire pas de la ferme, un bac vide si`() =
+        runTest {
+            with(HusbandryFixture.create()) {
+                val batch = start()
+                val empty = base.tanks.add(farm.id, TankDraft("Bac 2", TankType.Tarp, TankShape.Known(4_000)))
+
+                fun keeping(kept: Tank) =
+                    FarmDraft(
+                        farm.name,
+                        farm.countryCode,
+                        farm.timeZone,
+                        speciesId = "clarias-gariepinus",
+                        cycleStarted = false,
+                        measuringBoxGrams = null,
+                        tanks = listOf(TankDraft(kept.name, kept.type, kept.shape, kept.feedingMode, kept.id)),
+                    )
+                assertRefused(HusbandryRefusal.TankOccupied) { base.correction.correct(farm.id, keeping(empty)) }
+                assertEquals(listOf(tank, empty), base.tanks.tanks(farm.id))
+                base.correction.correct(farm.id, keeping(tank))
+                assertEquals(listOf(tank), base.tanks.tanks(farm.id))
+                assertEquals(300, batch.fish())
             }
         }
 

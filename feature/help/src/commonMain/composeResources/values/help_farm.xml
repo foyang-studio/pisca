@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_farm_title">Corriger ta ferme</string>
+    <string name="help_farm_keywords">paramètres corriger modifier changer ferme nom pays espèce cycle bac boîte settings edit change farm</string>
+    <string name="help_farm_brief">Tout ce que tu as dit à l’accueil se corrige, quand tu veux.</string>
+    <string name="help_farm_step1">Sur Aujourd’hui, touche l’icône Paramètres en haut, puis Ferme.</string>
+    <string name="help_farm_step2">Change ce que tu veux : le nom, le pays, l’espèce, le cycle, les bacs ou la boîte de mesure.</string>
+    <string name="help_farm_step3">Touche « Enregistrer ». Tant que tu ne l’as pas fait, rien ne change.</string>
+    <string name="help_farm_tip">Avant de changer de pays, Pisca te dit ce qui change : la monnaie, la langue, la fiscalité et l’heure.</string>
+</resources>

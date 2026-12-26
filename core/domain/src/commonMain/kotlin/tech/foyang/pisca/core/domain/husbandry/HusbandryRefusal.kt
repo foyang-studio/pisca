@@ -16,7 +16,7 @@ public sealed interface HusbandryRefusal {
     /** L'événement visé n'existe pas dans ce lot, ou il est déjà annulé. */
     public data object UnknownEvent : HusbandryRefusal
 
-    /** Le bac a déjà un lot actif (CA-11.2). */
+    /** Le bac a un lot actif : il n'en reçoit pas un second (CA-11.2), et ne se retire pas (ADR-006 §1). */
     public data object TankOccupied : HusbandryRefusal
 
     /** Une date après maintenant. */

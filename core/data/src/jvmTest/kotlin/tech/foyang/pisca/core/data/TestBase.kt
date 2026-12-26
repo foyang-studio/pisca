@@ -5,6 +5,7 @@ import androidx.room3.useReaderConnection
 import androidx.room3.useWriterConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import tech.foyang.pisca.core.data.repository.RoomBatchRepository
+import tech.foyang.pisca.core.data.repository.RoomFarmCorrection
 import tech.foyang.pisca.core.data.repository.RoomFarmPurge
 import tech.foyang.pisca.core.data.repository.RoomFarmRepository
 import tech.foyang.pisca.core.data.repository.RoomFarmSetup
@@ -33,6 +34,7 @@ class TestBase {
     val journal = RoomHusbandryJournal(db, writer)
     val units = RoomFeedingUnits(db, writer)
     val projections = RoomProjections(writer)
+    val correction = RoomFarmCorrection(writer)
     val purge = RoomFarmPurge(db)
 
     /** Exécute un ordre SQL brut, pour préparer une panne dans un test. */

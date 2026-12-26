@@ -2,11 +2,13 @@ package tech.foyang.pisca.feature.settings.welcome
 
 import tech.foyang.pisca.core.domain.tank.TankDraft
 
-/** Ce que l'accueil demande au ViewModel, ou à la navigation. Une preview n'en fait rien. */
+/** Ce que le formulaire de la ferme demande au ViewModel, ou à la navigation. Une preview n'en fait rien. */
 internal interface WelcomeActions {
     fun farmName(name: String) {}
 
     fun country(code: String) {}
+
+    fun answerCountry(accepted: Boolean) {}
 
     fun species(id: String) {}
 
@@ -14,14 +16,7 @@ internal interface WelcomeActions {
 
     fun measuringBox(grams: Int?) {}
 
-    fun addTank(tank: TankDraft) {}
-
-    fun changeTank(
-        index: Int,
-        tank: TankDraft,
-    ) {}
-
-    fun removeTank(index: Int) {}
+    fun changeTanks(change: (List<TankDraft>) -> List<TankDraft>) {}
 
     fun submit() {}
 
@@ -32,7 +27,7 @@ internal interface WelcomeActions {
 
 /** Les réponses vont au ViewModel, la recherche et l'aide à la navigation de l'app. */
 internal class ViewModelWelcomeActions(
-    private val viewModel: WelcomeViewModel,
+    private val viewModel: FarmFormViewModel,
     private val onSearch: () -> Unit,
     private val onHelp: () -> Unit,
 ) : WelcomeActions {
@@ -40,20 +35,15 @@ internal class ViewModelWelcomeActions(
 
     override fun country(code: String) = viewModel.selectCountry(code)
 
+    override fun answerCountry(accepted: Boolean) = viewModel.answerCountry(accepted)
+
     override fun species(id: String) = viewModel.selectSpecies(id)
 
     override fun cycleStarted(started: Boolean) = viewModel.setCycleStarted(started)
 
     override fun measuringBox(grams: Int?) = viewModel.setMeasuringBox(grams)
 
-    override fun addTank(tank: TankDraft) = viewModel.addTank(tank)
-
-    override fun changeTank(
-        index: Int,
-        tank: TankDraft,
-    ) = viewModel.replaceTank(index, tank)
-
-    override fun removeTank(index: Int) = viewModel.removeTank(index)
+    override fun changeTanks(change: (List<TankDraft>) -> List<TankDraft>) = viewModel.changeTanks(change)
 
     override fun submit() = viewModel.submit()
 

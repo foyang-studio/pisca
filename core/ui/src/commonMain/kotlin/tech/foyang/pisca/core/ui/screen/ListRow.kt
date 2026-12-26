@@ -1,4 +1,4 @@
-package tech.foyang.pisca.feature.help.screen
+package tech.foyang.pisca.core.ui.screen
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +20,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 
 /** Une ligne qui ouvre quelque chose : un résultat, un article, un réglage lié. Toute la ligne se touche. */
 @Composable
-internal fun ListRow(
+public fun ListRow(
     title: String,
     detail: String?,
     onClick: () -> Unit,

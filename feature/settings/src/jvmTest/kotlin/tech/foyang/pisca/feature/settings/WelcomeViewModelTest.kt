@@ -19,6 +19,9 @@ import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.feature.settings.welcome.WelcomeViewModel
+import tech.foyang.pisca.feature.settings.welcome.addTank
+import tech.foyang.pisca.feature.settings.welcome.removeTank
+import tech.foyang.pisca.feature.settings.welcome.replaceTank
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -33,7 +36,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WelcomeViewModelTest {
-    private val cameroon = CountryChoice("CM", "XAF", "fr", "Africa/Douala")
+    private val cameroon = CountryChoice("CM", "XAF", "fr", "Africa/Douala", "IGS")
     private val clarias = SpeciesChoice("clarias-gariepinus", mapOf("fr" to "Silure africain (Clarias)"), provisional = false)
     private val hybrid = SpeciesChoice("hybride", mapOf("fr" to "Hybride"), provisional = true)
     private val catalog =

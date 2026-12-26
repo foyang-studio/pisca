@@ -1,5 +1,6 @@
 package tech.foyang.pisca.core.domain.tank
 
+import kotlinx.coroutines.flow.Flow
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.Tank
 
@@ -13,4 +14,7 @@ public interface TankRepository {
 
     /** Les bacs de la ferme, dans l'ordre de leur création. */
     public suspend fun tanks(farmId: FarmId): List<Tank>
+
+    /** Les mêmes, relus à chaque bac ajouté, corrigé ou retiré. */
+    public fun observe(farmId: FarmId): Flow<List<Tank>>
 }

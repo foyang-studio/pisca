@@ -17,7 +17,7 @@ import tech.foyang.pisca.core.model.TankType
 /** L'accueil d'une première ouverture : un bac décrit, l'espèce provisoire du pack. */
 internal val welcomePreviewState =
     WelcomeUiState(
-        countries = listOf(CountryChoice("CM", "XAF", "fr", "Africa/Douala")),
+        countries = listOf(CountryChoice("CM", "XAF", "fr", "Africa/Douala", "IGS")),
         species = listOf(SpeciesChoice("clarias-gariepinus", mapOf("fr" to "Silure africain (Clarias)"), provisional = true)),
         countryCode = "CM",
         speciesId = "clarias-gariepinus",

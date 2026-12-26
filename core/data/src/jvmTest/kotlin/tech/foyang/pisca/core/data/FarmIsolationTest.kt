@@ -1,5 +1,6 @@
 package tech.foyang.pisca.core.data
 
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -95,6 +96,22 @@ class FarmIsolationTest {
                 base.db
                     .tankDao()
                     .tanks(a)
+                    .map { it.id },
+            )
+            assertEquals(
+                a,
+                base.db
+                    .farmDao()
+                    .observeFarm(a)
+                    .first()!!
+                    .farmId,
+            )
+            assertEquals(
+                listOf(f.tankA.id.value),
+                base.db
+                    .tankDao()
+                    .observeTanks(a)
+                    .first()
                     .map { it.id },
             )
             assertEquals(

@@ -33,6 +33,7 @@ Celles sans mention sont à confirmer.
 | Appétit d'un repas annulé | Il ne compte plus, même si le repas est marqué de nouveau. **Décision de la Coordination** | Il parlait d'un repas qui n'a pas eu lieu |
 | Geste daté après maintenant, ou avant l'empoissonnement | Refusé | Le moteur ne sait pas lire un événement hors de la période du lot |
 | Horloge qui recule ensuite | L'effectif se lit au jour du dernier événement | Un recul d'horloge ne doit pas empêcher de lire (PRD §4) |
+| Retirer un bac dans les paramètres de la ferme (#37) | Refusé si le bac porte un lot, et rien n'est modifié. L'écran devra le dire, avec un message | ADR-006 §1 : un bac ne s'efface que si rien n'y renvoie |
 | Argent d'une vente | Accepté seulement en `source = reprise` | L'argent des ventes est en M3 |
 
 ### À trancher avant l'écran de vente : la vente du jour au kilo, sans nombre
