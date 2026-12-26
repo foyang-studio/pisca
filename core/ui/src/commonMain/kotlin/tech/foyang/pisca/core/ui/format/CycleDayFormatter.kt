@@ -9,8 +9,11 @@ public object CycleDayFormatter {
     public fun short(
         day: Int,
         symbol: String,
-    ): String = symbol + day.toString()
+    ): String = symbol + spokenNumber(day)
 
-    /** Le nombre seul, que le modèle lu (« jour %1$s ») entoure. */
-    public fun spokenNumber(day: Int): String = day.toString()
+    /** Le nombre seul, que le modèle lu (« jour %1$s ») entoure. Un jour de cycle n'est jamais négatif. */
+    public fun spokenNumber(day: Int): String {
+        require(day >= 0) { "jour de cycle négatif : $day" }
+        return day.toString()
+    }
 }

@@ -8,10 +8,9 @@ class WeightFormatterTest {
         WeightNotation(
             gramSymbol = "g",
             kilogramSymbol = "kg",
-            gramOne = "gramme",
-            gramMany = "grammes",
-            kilogramOne = "kilogramme",
-            kilogramMany = "kilogrammes",
+            gram = SpokenUnit("gramme", "grammes"),
+            kilogram = SpokenUnit("kilogramme", "kilogrammes"),
+            minusWord = "moins",
         )
 
     @Test
@@ -53,6 +52,24 @@ class WeightFormatterTest {
     }
 
     @Test
+    fun `un écart négatif se dit par le mot moins, au-dessus comme au-dessous du kilo`() {
+        assertEquals("moins 1 gramme", WeightFormatter.spoken(-1, notation))
+        assertEquals("moins 12 grammes", WeightFormatter.spoken(-12, notation))
+        assertEquals("moins 1,5 kilogramme", WeightFormatter.spoken(-1_500, notation))
+        assertEquals("moins 2 kilogrammes", WeightFormatter.spoken(-1_995, notation))
+        assertEquals("0 gramme", WeightFormatter.spoken(0, notation))
+    }
+
+    @Test
+    fun `le pluriel se décide sur la valeur arrondie que TalkBack lit`() {
+        assertEquals("1,99 kilogramme", WeightFormatter.spoken(1_994, notation))
+        assertEquals("2 kilogrammes", WeightFormatter.spoken(1_995, notation))
+        assertEquals("2 kilogrammes", WeightFormatter.spoken(1_999, notation))
+        assertEquals("2 kilogrammes", WeightFormatter.spoken(2_000, notation))
+        assertEquals("2\u00A0kg", WeightFormatter.format(1_995, notation))
+    }
+
+    @Test
     fun `un pourcentage prend l'espace insécable avant le signe`() {
         assertEquals("8\u00A0%", PiscaNumbers.percent(8))
         assertEquals("\u22123\u00A0%", PiscaNumbers.percent(-3))
@@ -62,5 +79,8 @@ class WeightFormatterTest {
     fun `le jour du cycle s'écrit avec son symbole collé`() {
         assertEquals("J12", CycleDayFormatter.short(12, "J"))
         assertEquals("120", CycleDayFormatter.spokenNumber(120))
+        assertEquals("0", CycleDayFormatter.spokenNumber(0))
+        kotlin.test.assertFailsWith<IllegalArgumentException> { CycleDayFormatter.spokenNumber(-1) }
+        kotlin.test.assertFailsWith<IllegalArgumentException> { CycleDayFormatter.short(-1, "J") }
     }
 }

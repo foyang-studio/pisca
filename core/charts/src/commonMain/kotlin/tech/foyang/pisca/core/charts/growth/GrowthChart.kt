@@ -80,11 +80,16 @@ private fun GrowthContent(
     var asTable by rememberSaveable { mutableStateOf(initiallyAsTable) }
     val summary = growthSummary(series)
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2)) {
+        val spokenTitle = growthTitle(series, spoken = true)
         Text(
             growthTitle(series),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.semantics { heading() },
+            modifier =
+                Modifier.semantics {
+                    heading()
+                    contentDescription = spokenTitle
+                },
         )
         if (series.weighings.size == 1) {
             Text(

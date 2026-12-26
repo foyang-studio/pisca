@@ -3,6 +3,7 @@ package tech.foyang.pisca.core.ui.weight
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.ui.format.CycleDayFormatter
+import tech.foyang.pisca.core.ui.format.SpokenUnit
 import tech.foyang.pisca.core.ui.format.WeightFormatter
 import tech.foyang.pisca.core.ui.format.WeightNotation
 import tech.foyang.pisca.core.ui.resources.Res
@@ -14,6 +15,7 @@ import tech.foyang.pisca.core.ui.resources.weight_gram_symbol
 import tech.foyang.pisca.core.ui.resources.weight_kilogram_many
 import tech.foyang.pisca.core.ui.resources.weight_kilogram_one
 import tech.foyang.pisca.core.ui.resources.weight_kilogram_symbol
+import tech.foyang.pisca.core.ui.resources.weight_spoken_minus
 
 /** L'écriture des poids, tirée des ressources : à passer aux formateurs hors composition (axes d'un graphique). */
 @Composable
@@ -21,10 +23,9 @@ public fun rememberWeightNotation(): WeightNotation =
     WeightNotation(
         gramSymbol = stringResource(Res.string.weight_gram_symbol),
         kilogramSymbol = stringResource(Res.string.weight_kilogram_symbol),
-        gramOne = stringResource(Res.string.weight_gram_one),
-        gramMany = stringResource(Res.string.weight_gram_many),
-        kilogramOne = stringResource(Res.string.weight_kilogram_one),
-        kilogramMany = stringResource(Res.string.weight_kilogram_many),
+        gram = SpokenUnit(stringResource(Res.string.weight_gram_one), stringResource(Res.string.weight_gram_many)),
+        kilogram = SpokenUnit(stringResource(Res.string.weight_kilogram_one), stringResource(Res.string.weight_kilogram_many)),
+        minusWord = stringResource(Res.string.weight_spoken_minus),
     )
 
 /** Un poids écrit : « 235 g », « 1,24 kg ». */

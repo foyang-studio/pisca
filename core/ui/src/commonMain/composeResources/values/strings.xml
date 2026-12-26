@@ -34,6 +34,8 @@
     <string name="weight_gram_many">grammes</string>
     <string name="weight_kilogram_one">kilogramme</string>
     <string name="weight_kilogram_many">kilogrammes</string>
+    <!-- Un écart négatif se dit par un mot, au-dessus comme au-dessous du kilo : « moins 12 grammes ». -->
+    <string name="weight_spoken_minus">moins</string>
     <!-- Jour du cycle d'un lot : « J12 » écrit, « jour 12 » lu. -->
     <string name="cycle_day_symbol">J</string>
     <string name="cycle_day_spoken">jour %1$s</string>

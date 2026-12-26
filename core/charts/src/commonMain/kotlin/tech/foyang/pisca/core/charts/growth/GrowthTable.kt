@@ -38,16 +38,14 @@ import tech.foyang.pisca.core.ui.weight.spokenWeight
 
 /**
  * « Voir en tableau » (ENF-5.7) : les mêmes données que la courbe, une ligne par jour qui a une valeur prévue ou une
- * pesée. C'est la voie complète, à toutes les tailles de texte ; chaque ligne se lit d'un trait avec TalkBack.
+ * pesée, et une par pesée quand un jour en a plusieurs, dans l'ordre de saisie. C'est la voie complète, à toutes les
+ * tailles de texte ; chaque ligne se lit d'un trait avec TalkBack, la valeur prévue du jour comprise.
  */
 @Composable
 internal fun GrowthTable(
     series: GrowthSeries,
     modifier: Modifier = Modifier,
 ) {
-    val forecastByDay = series.forecast.associateBy { it.day }
-    val weighingByDay = series.weighings.associateBy { it.day }
-    val days = (forecastByDay.keys + weighingByDay.keys).sorted()
     val limit = series.beyondTableLimit()
     Column(modifier = modifier.fillMaxWidth()) {
         TableRow(
@@ -58,11 +56,34 @@ internal fun GrowthTable(
             modifier = Modifier.semantics { heading() },
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        days.forEach { day ->
-            val forecast = forecastByDay[day]
-            val weighing = weighingByDay[day]
+        series.tableLines().forEach { line ->
+            val forecast = line.forecast
             val beyond = forecast != null && limit != null && forecast.grams.value > limit
-            DayRow(day, forecast, weighing, beyond)
+            DayRow(line.day, forecast, line.weighing, beyond)
+        }
+    }
+}
+
+/** Une ligne du tableau : un jour, sa valeur prévue s'il en a une, et une de ses pesées. */
+internal data class GrowthTableLine(
+    val day: Int,
+    val forecast: ForecastPoint?,
+    val weighing: WeighingPoint?,
+)
+
+/**
+ * Les lignes du tableau, par jour croissant. Un jour qui a deux pesées en donne deux lignes, dans l'ordre de la
+ * liste (l'ordre de saisie) : aucune pesée n'en cache une autre.
+ */
+internal fun GrowthSeries.tableLines(): List<GrowthTableLine> {
+    val forecastByDay = forecast.associateBy { it.day }
+    val weighingsByDay = weighings.groupBy { it.day }
+    return (forecastByDay.keys + weighingsByDay.keys).sorted().flatMap { day ->
+        val ofDay = weighingsByDay[day]
+        if (ofDay == null) {
+            listOf(GrowthTableLine(day, forecastByDay[day], null))
+        } else {
+            ofDay.map { GrowthTableLine(day, forecastByDay[day], it) }
         }
     }
 }

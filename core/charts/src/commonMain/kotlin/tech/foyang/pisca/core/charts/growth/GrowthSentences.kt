@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.charts.resources.Res
+import tech.foyang.pisca.core.charts.resources.growth_note_single
 import tech.foyang.pisca.core.charts.resources.growth_summary_beyond
 import tech.foyang.pisca.core.charts.resources.growth_summary_forecast
 import tech.foyang.pisca.core.charts.resources.growth_summary_single
@@ -12,26 +13,57 @@ import tech.foyang.pisca.core.charts.resources.growth_summary_weighings
 import tech.foyang.pisca.core.charts.resources.growth_title_faster
 import tech.foyang.pisca.core.charts.resources.growth_title_forecast_only
 import tech.foyang.pisca.core.charts.resources.growth_title_on_track
+import tech.foyang.pisca.core.charts.resources.growth_title_single
 import tech.foyang.pisca.core.charts.resources.growth_title_slower
 import tech.foyang.pisca.core.charts.resources.growth_title_weighings_only
 import tech.foyang.pisca.core.ui.format.PiscaNumbers
+import tech.foyang.pisca.core.ui.weight.formattedCycleDay
+import tech.foyang.pisca.core.ui.weight.formattedWeight
 import tech.foyang.pisca.core.ui.weight.spokenCycleDay
 import tech.foyang.pisca.core.ui.weight.spokenWeight
 import kotlin.math.absoluteValue
 
 /**
  * La phrase-titre : elle dit la conclusion que la courbe montre (« Ton lot grossit 8 % moins vite que prévu »).
- * L'écart vient de core:domain (CA-12.4) ; sans écart, la phrase dit ce qui manque.
+ * L'écart vient de core:domain (CA-12.4) ; sans écart, la phrase dit ce qui manque. Une seule pesée ne donne pas
+ * de vitesse : le titre dit alors le poids mesuré et le jour (« Première pesée : 228 g, J12 »), écrits ou, si
+ * [spoken], lus par TalkBack.
  */
 @Composable
-internal fun growthTitle(series: GrowthSeries): String {
+internal fun growthTitle(
+    series: GrowthSeries,
+    spoken: Boolean = false,
+): String {
     val gap = series.gapPercent
+    val single = series.weighings.singleOrNull()
     return when {
-        series.weighings.isEmpty() -> stringResource(Res.string.growth_title_forecast_only)
-        series.forecast.isEmpty() || gap == null -> stringResource(Res.string.growth_title_weighings_only)
-        gap < 0 -> stringResource(Res.string.growth_title_slower, PiscaNumbers.percent(gap.absoluteValue.toLong()))
-        gap > 0 -> stringResource(Res.string.growth_title_faster, PiscaNumbers.percent(gap.toLong()))
-        else -> stringResource(Res.string.growth_title_on_track)
+        series.weighings.isEmpty() -> {
+            stringResource(Res.string.growth_title_forecast_only)
+        }
+
+        single != null && spoken -> {
+            stringResource(Res.string.growth_title_single, spokenWeight(single.grams), spokenCycleDay(single.day))
+        }
+
+        single != null -> {
+            stringResource(Res.string.growth_title_single, formattedWeight(single.grams), formattedCycleDay(single.day))
+        }
+
+        series.forecast.isEmpty() || gap == null -> {
+            stringResource(Res.string.growth_title_weighings_only)
+        }
+
+        gap < 0 -> {
+            stringResource(Res.string.growth_title_slower, PiscaNumbers.percent(gap.absoluteValue.toLong()))
+        }
+
+        gap > 0 -> {
+            stringResource(Res.string.growth_title_faster, PiscaNumbers.percent(gap.toLong()))
+        }
+
+        else -> {
+            stringResource(Res.string.growth_title_on_track)
+        }
     }
 }
 
@@ -42,7 +74,7 @@ internal fun growthTitle(series: GrowthSeries): String {
  */
 @Composable
 internal fun growthSummary(series: GrowthSeries): String {
-    val title = growthTitle(series)
+    val title = growthTitle(series, spoken = true)
     val weighings = series.weighings
     val main =
         when {
@@ -63,8 +95,7 @@ internal fun growthSummary(series: GrowthSeries): String {
             }
 
             weighings.size == 1 -> {
-                val only = weighings.single()
-                stringResource(Res.string.growth_summary_single, title, spokenWeight(only.grams), spokenCycleDay(only.day))
+                stringResource(Res.string.growth_summary_single, title, stringResource(Res.string.growth_note_single))
             }
 
             else -> {

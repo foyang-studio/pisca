@@ -19,6 +19,18 @@
 - Sans pesée, la couche de pesées n'existe pas et l'espacement des points valait zéro : le zoom « tout le contenu » divisait par zéro et le test d'image tombait en manque de mémoire. L'espacement vaut maintenant la taille d'un point.
 - Les images de référence viennent du workflow `roborazzi-record` sous Ubuntu ; celles enregistrées sous Windows pendant le travail ne sont pas versionnées.
 
+## 2 bis. Reprise après la revue
+
+| Point de la revue | Correction | Preuve |
+|---|---|---|
+| Barre oblique devant l'apostrophe | Apostrophe typographique « ’ » dans les textes de `core:charts`. Garde `ResourceRulesTest` : aucun `\'` dans un `strings.xml` de `composeResources` | La garde a d'abord refusé les deux lignes fautives ; aucun autre module touché (la #20 vérifiée aussi : rien) |
+| Signe perdu sous le kilo | La lecture dit le mot « moins », tiré des ressources (`weight_spoken_minus`), au-dessus comme au-dessous du kilo. Montants : déjà « moins » (`money_spoken_negative`) ; jours de cycle : refus d'un jour négatif | `WeightFormatterTest`, `WeightTextTest` (ressources réelles) ; mutation « signe retiré » refusée |
+| « 2 kilogramme » | Pluriel décidé sur la valeur arrondie lue : 1 994 g « 1,99 kilogramme » ; 1 995, 1 999 et 2 000 g « 2 kilogrammes » | Mutation « pluriel sur les grammes bruts » refusée |
+| Deux pesées le même jour | Le tableau en donne deux lignes, dans l'ordre de saisie, la valeur prévue du jour sur chacune ; l'anneau suit la pesée, pas le jour | `tableLines`, `flaggedWeighings`, lecture des deux lignes ; mutations « une ligne par jour » et « anneau par jour » refusées |
+| Une seule pesée | Le titre donne le poids et le jour (« Première pesée : 228 g, J12 »), lu « 228 grammes, jour 12 » ; plus de vitesse annoncée | `oneWeighingTitleGivesTheWeightAndTheDayNotASpeed` |
+
+`WeightNotation` regroupe les noms lus par unité (`SpokenUnit`) : avec le mot « moins », le constructeur dépassait la limite de paramètres de detekt.
+
 ## 3. Non vérifié
 
 - Le repère au toucher et le tracé progressif sur un vrai téléphone ; la lecture du résumé par TalkBack lui-même (le test vérifie le texte, pas la voix).

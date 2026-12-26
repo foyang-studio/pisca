@@ -18,40 +18,50 @@ public object WeightFormatter {
         }
 
     /**
-     * La lecture TalkBack : « 235 grammes », « 1,24 kilogramme », « 2 kilogrammes ». Les chiffres, sans
-     * séparateur de milliers, sont dits en toutes lettres par la synthèse vocale. En français, le pluriel
-     * commence à 2.
+     * La lecture TalkBack : « 235 grammes », « 1,24 kilogramme », « 2 kilogrammes », « moins 12 grammes ». Les
+     * chiffres, sans séparateur de milliers, sont dits en toutes lettres par la synthèse vocale ; le signe est
+     * dit par un mot, au-dessus comme au-dessous du kilo, car la synthèse ne lit pas toujours « − ». En
+     * français, le pluriel commence à 2 : il se décide sur le nombre lu, donc après l'arrondi (1 995 g se lit
+     * « 2 kilogrammes »).
      */
     public fun spoken(
         grams: Long,
         notation: WeightNotation,
     ): String {
+        val sign = if (grams < 0) notation.minusWord + " " else ""
         if (isGrams(grams)) {
-            val name = if (grams.magnitude() < PLURAL_FROM) notation.gramOne else notation.gramMany
-            return PiscaNumbers.spoken(grams, decimals = 0) + " " + name
+            val name = if (grams.magnitude() < PLURAL_FROM) notation.gram.one else notation.gram.many
+            return sign + PiscaNumbers.spoken(grams, decimals = 0) + " " + name
         }
-        val name = if (grams.magnitude() < PLURAL_FROM * GRAMS_PER_KILOGRAM) notation.kilogramOne else notation.kilogramMany
-        return kilograms(grams, PiscaNumbers.DECIMAL_SEPARATOR, grouped = false) + " " + name
+        val centi = centikilograms(grams)
+        val name = if (centi < PLURAL_FROM * CENTI_PER_KILOGRAM) notation.kilogram.one else notation.kilogram.many
+        return sign + trimmed(PiscaNumbers.spoken(centi, CENTI_DECIMALS)) + " " + name
     }
 
     private fun isGrams(grams: Long): Boolean = grams.magnitude() < GRAMS_PER_KILOGRAM
 
-    /** Le poids en kilos, arrondi au centième le plus proche (moitié vers le haut), sans zéro final. */
+    /** Le poids écrit en kilos, arrondi au centième le plus proche (moitié vers le haut), sans zéro final. */
     private fun kilograms(
         grams: Long,
         separator: Char,
-        grouped: Boolean = true,
     ): String {
-        val centi = (grams.magnitude() + HALF_CENTI) / GRAMS_PER_CENTI
-        val text = if (grouped) PiscaNumbers.decimal(centi, CENTI_DECIMALS) else PiscaNumbers.spoken(centi, CENTI_DECIMALS)
-        val trimmed = text.trimEnd('0').trimEnd(separator)
-        return if (grams < 0) PiscaNumbers.MINUS + trimmed else trimmed
+        val text = trimmed(PiscaNumbers.decimal(centikilograms(grams), CENTI_DECIMALS), separator)
+        return if (grams < 0) PiscaNumbers.MINUS + text else text
     }
+
+    /** La valeur absolue en centièmes de kilo, arrondie au plus proche, la moitié vers le haut. */
+    private fun centikilograms(grams: Long): Long = (grams.magnitude() + HALF_CENTI) / GRAMS_PER_CENTI
+
+    private fun trimmed(
+        text: String,
+        separator: Char = PiscaNumbers.DECIMAL_SEPARATOR,
+    ): String = text.trimEnd('0').trimEnd(separator)
 
     private fun Long.magnitude(): Long = if (this < 0) -this else this
 
     private const val GRAMS_PER_KILOGRAM = 1_000L
     private const val GRAMS_PER_CENTI = 10L
+    private const val CENTI_PER_KILOGRAM = 100L
     private const val HALF_CENTI = 5L
     private const val CENTI_DECIMALS = 2
     private const val PLURAL_FROM = 2L

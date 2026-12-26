@@ -2,6 +2,7 @@ package tech.foyang.pisca.core.charts
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -12,6 +13,8 @@ import tech.foyang.pisca.core.charts.growth.GrowthChartState
 import tech.foyang.pisca.core.charts.growth.GrowthSeries
 import tech.foyang.pisca.core.charts.growth.WeighingPoint
 import tech.foyang.pisca.core.charts.growth.daySpacing
+import tech.foyang.pisca.core.charts.growth.flaggedWeighings
+import tech.foyang.pisca.core.charts.growth.tableLines
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.model.Estimate
 import kotlin.test.Test
@@ -52,6 +55,57 @@ class GrowthChartSemanticsTest {
                 .assertIsDisplayed()
             onNodeWithContentDescription(
                 "jour 28, prévu environ 45 grammes, entre 41 grammes et 50 grammes, pesé 1,24 kilogramme, pesée à vérifier",
+            ).assertIsDisplayed()
+        }
+
+    private val sameDay =
+        series.copy(weighings = listOf(WeighingPoint(14, 17), WeighingPoint(14, 19, toCheck = true), WeighingPoint(28, 44)))
+
+    @Test
+    fun twoWeighingsOnOneDayBothShowInEntryOrder() =
+        runDesktopComposeUiTest {
+            setContent { PiscaTheme(reducedMotion = true) { GrowthChart(GrowthChartState.Shown(sameDay)) } }
+            onNodeWithText("Voir en tableau").performClick()
+            val rows = onAllNodes(hasContentDescription("jour 14, ", substring = true)).fetchSemanticsNodes()
+            assertEquals(
+                listOf(
+                    "jour 14, prévu environ 18 grammes, entre 16 grammes et 20 grammes, pesé 17 grammes",
+                    "jour 14, prévu environ 18 grammes, entre 16 grammes et 20 grammes, pesé 19 grammes, pesée à vérifier",
+                ),
+                rows.map { it.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].single() },
+            )
+        }
+
+    @Test
+    fun tableLinesKeepEveryWeighingOfADay() {
+        val lines = sameDay.tableLines()
+        assertEquals(listOf(0, 14, 14, 28), lines.map { it.day })
+        assertEquals(listOf(null, 17L, 19L, 44L), lines.map { it.weighing?.grams })
+        assertEquals(listOf(5L, 18L, 18L, 45L), lines.map { it.forecast?.grams?.value })
+        val reversed = sameDay.copy(weighings = listOf(WeighingPoint(14, 19), WeighingPoint(14, 17)))
+        assertEquals(listOf(19L, 17L), reversed.tableLines().mapNotNull { it.weighing?.grams })
+        assertEquals(
+            listOf(null, null),
+            GrowthSeries(emptyList(), listOf(WeighingPoint(3, 7), WeighingPoint(3, 8))).tableLines().map {
+                it.forecast
+            },
+        )
+    }
+
+    @Test
+    fun onlyTheFlaggedWeighingOfADayTakesTheRing() {
+        assertEquals(setOf(14.0 to 19.0), sameDay.flaggedWeighings())
+    }
+
+    @Test
+    fun oneWeighingTitleGivesTheWeightAndTheDayNotASpeed() =
+        runDesktopComposeUiTest {
+            val single = series.copy(weighings = listOf(WeighingPoint(14, 17)), gapPercent = -6)
+            setContent { PiscaTheme(reducedMotion = true) { GrowthChart(GrowthChartState.Shown(single)) } }
+            onNodeWithText("Première pesée : 17\u00A0g, J14").assertIsDisplayed()
+            onNodeWithContentDescription("Première pesée : 17 grammes, jour 14").assertIsDisplayed()
+            onNodeWithContentDescription(
+                "Première pesée : 17 grammes, jour 14. Une seule pesée pour l’instant : la tendance viendra avec la suivante.",
             ).assertIsDisplayed()
         }
 

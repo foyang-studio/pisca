@@ -147,20 +147,24 @@ private fun rememberWeighingPoints(series: GrowthSeries): LineCartesianLayer.Poi
             strokeFill = Fill(attention),
             strokeThickness = GrowthChart.flaggedRing,
         )
-    val toCheck =
-        remember(series) {
-            series.weighings
-                .filter { it.toCheck }
-                .map { it.day.toDouble() }
-                .toSet()
-        }
+    val toCheck = remember(series) { series.flaggedWeighings() }
     return remember(dot, ring, toCheck) { WeighingPoints(dot, ring, toCheck) }
 }
+
+/**
+ * Les pesées à vérifier, repérées par leur jour et leur poids : la pesée, pas le jour, porte l'anneau. Deux pesées
+ * du même jour ne le prennent pas toutes les deux parce que l'une est signalée.
+ */
+internal fun GrowthSeries.flaggedWeighings(): Set<Pair<Double, Double>> =
+    weighings
+        .filter { it.toCheck }
+        .map { it.day.toDouble() to it.grams.toDouble() }
+        .toSet()
 
 private class WeighingPoints(
     dot: ShapeComponent,
     ring: ShapeComponent,
-    private val toCheck: Set<Double>,
+    private val toCheck: Set<Pair<Double, Double>>,
 ) : LineCartesianLayer.PointProvider {
     private val plain = LineCartesianLayer.Point(dot, GrowthChart.point)
     private val flagged = LineCartesianLayer.Point(ring, GrowthChart.flaggedPoint)
@@ -168,7 +172,7 @@ private class WeighingPoints(
     override fun getPoint(
         entry: LineCartesianLayerModel.Entry,
         extraStore: ExtraStore,
-    ): LineCartesianLayer.Point = if (entry.x in toCheck) flagged else plain
+    ): LineCartesianLayer.Point = if (entry.x to entry.y in toCheck) flagged else plain
 
     override fun getLargestPoint(extraStore: ExtraStore): LineCartesianLayer.Point = flagged
 }
