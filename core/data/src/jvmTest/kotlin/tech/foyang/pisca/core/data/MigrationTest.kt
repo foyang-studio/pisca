@@ -3,12 +3,6 @@ package tech.foyang.pisca.core.data
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
-import java.io.File
-import kotlin.io.path.createTempDirectory
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -27,6 +21,12 @@ import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.PiscaId
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.testing.FixedClock
+import java.io.File
+import kotlin.io.path.createTempDirectory
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Le schéma 1 est figé : des téléphones portent une vraie ferme. `core/testing/fixtures/base-schema-1.sql` est une base

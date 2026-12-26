@@ -46,7 +46,11 @@ Celles sans mention sont à confirmer.
 
 ## 3. Migration
 
-L'artefact de test de migration de Room n'est pas une dépendance du projet, et l'ajouter demande un accord. `MigrationTest` crée une base avec le schéma versionné `1.json`, la remplit, puis l'ouvre comme l'app : Room joue la migration et valide lui-même chaque table. La copie d'avant migration (ADR-015 §5) reste prévue pour M3.
+Le schéma 1 est figé : un téléphone porte une vraie ferme. `1.json` ne change pas, et aucune migration ne détruit de données.
+
+`core/testing/fixtures/base-schema-1.sql` est une base écrite par le code de M1, vidée en SQL : une ferme nommée, sa boîte de 180 g, un bac de 1 000 L, un bac rond de 80 × 100 cm et leurs trois lignes d'outbox. Elle ne se régénère pas. Deux tests l'ouvrent comme l'app et la relisent par les dépôts réels : `MigrationTest` sur JVM, `SchemaOneMigrationTest` par le contexte et le dossier des bases d'Android (Robolectric, pas un téléphone). La migration retirée, les deux échouent.
+
+L'artefact de test de migration de Room n'est pas une dépendance du projet : l'ouverture réelle fait le même contrôle des tables. La copie d'avant migration (ADR-015 §5) reste prévue pour M3.
 
 ## 4. Dehors, pour la suite
 
