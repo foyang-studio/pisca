@@ -33,7 +33,7 @@ import kotlin.test.assertTrue
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WelcomeViewModelTest {
-    private val cameroon = CountryChoice("CM", "XAF", "fr", "Africa/Douala")
+    private val cameroon = CountryChoice("CM", "XAF", "fr", "Africa/Douala", "IGS")
     private val clarias = SpeciesChoice("clarias-gariepinus", mapOf("fr" to "Silure africain (Clarias)"), provisional = false)
     private val hybrid = SpeciesChoice("hybride", mapOf("fr" to "Hybride"), provisional = true)
     private val catalog =

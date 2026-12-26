@@ -18,17 +18,14 @@ public class PackWelcomeCatalog(
 ) : WelcomeCatalog {
     override suspend fun countries(): List<CountryChoice> =
         countryPacks.map { path ->
-            val locale =
-                loader
-                    .load(path)
-                    .content
-                    .getValue("locale")
-                    .jsonObject
+            val content = loader.load(path).content
+            val locale = content.getValue("locale").jsonObject
             CountryChoice(
                 code = locale.text("country"),
                 currencyCode = locale.getValue("currency").jsonObject.text("code"),
                 defaultLanguage = locale.text("defaultLanguage"),
                 timeZone = locale.text("timeZone"),
+                taxRegime = content.getValue("tax").jsonObject.text("regime"),
             )
         }
 

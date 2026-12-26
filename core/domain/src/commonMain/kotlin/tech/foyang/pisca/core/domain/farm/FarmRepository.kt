@@ -1,5 +1,6 @@
 package tech.foyang.pisca.core.domain.farm
 
+import kotlinx.coroutines.flow.Flow
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
 
@@ -13,6 +14,9 @@ public interface FarmRepository {
     ): Farm
 
     public suspend fun farm(farmId: FarmId): Farm?
+
+    /** La ferme, relue à chaque correction ; `null` si elle n'existe pas ou plus. */
+    public fun observe(farmId: FarmId): Flow<Farm?>
 
     /** Toutes les fermes, pour le sélecteur : seule lecture qui traverse les fermes. */
     public suspend fun farms(): List<Farm>

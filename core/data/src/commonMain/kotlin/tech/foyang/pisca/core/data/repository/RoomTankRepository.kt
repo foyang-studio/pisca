@@ -1,5 +1,7 @@
 package tech.foyang.pisca.core.data.repository
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import tech.foyang.pisca.core.data.PiscaDatabase
@@ -30,6 +32,8 @@ public class RoomTankRepository(
 
     override suspend fun tanks(farmId: FarmId): List<Tank> = db.tankDao().tanks(farmId.value).map { it.toTank() }
 
+    override fun observe(farmId: FarmId): Flow<List<Tank>> = db.tankDao().observeTanks(farmId.value).map { rows -> rows.map { it.toTank() } }
+
     private fun TankEntity.toTank(): Tank {
         val shape =
             when (shape) {
@@ -58,32 +62,22 @@ internal suspend fun WriteScope.insertTank(
     farmId: FarmId,
     draft: TankDraft,
 ): Tank {
-    val shape = draft.shape
-    val problems = TankRules.problems(draft.name, shape)
+    val problems = TankRules.problems(draft.name, draft.shape)
     if (problems.isNotEmpty()) throw InvalidTankException(problems)
-    val tank = Tank(TankId.new(), farmId, draft.name.trim(), draft.type, shape, TankRules.liters(shape), draft.feedingMode)
-    val shapeCode =
-        when (shape) {
-            is TankShape.Rectangular -> RECTANGULAR
-            is TankShape.Round -> ROUND
-            is TankShape.Known -> KNOWN
-        }
-    val lengthCm = (shape as? TankShape.Rectangular)?.lengthCm
-    val widthCm = (shape as? TankShape.Rectangular)?.widthCm
-    val diameterCm = (shape as? TankShape.Round)?.diameterCm
-    val waterDepthCm = (shape as? TankShape.Rectangular)?.waterDepthCm ?: (shape as? TankShape.Round)?.waterDepthCm
+    val tank =
+        Tank(TankId.new(), farmId, draft.name.trim(), draft.type, draft.shape, TankRules.liters(draft.shape), draft.feedingMode)
     val stamp = stamp()
-    tankWrites.insert(
+    val entity =
         TankEntity(
             id = tank.id.value,
             farmId = farmId.value,
             name = tank.name,
             type = tank.type.code,
-            shape = shapeCode,
-            lengthCm = lengthCm,
-            widthCm = widthCm,
-            diameterCm = diameterCm,
-            waterDepthCm = waterDepthCm,
+            shape = KNOWN,
+            lengthCm = null,
+            widthCm = null,
+            diameterCm = null,
+            waterDepthCm = null,
             volumeLiters = tank.volumeLiters,
             feedingMode = tank.feedingMode.packId,
             recordedAt = stamp.recordedAt,
@@ -92,28 +86,62 @@ internal suspend fun WriteScope.insertTank(
             source = stamp.source.code,
             importBatchId = null,
             deletedAt = null,
-        ),
+        ).withShape(draft.shape)
+    tankWrites.insert(entity)
+    tankOutbox(entity)
+    return tank
+}
+
+/** Le bac [tank] décrit par [draft]. Son identifiant, son rang et sa date de création ne changent pas. */
+internal fun corrected(
+    tank: TankEntity,
+    draft: TankDraft,
+): TankEntity {
+    val problems = TankRules.problems(draft.name, draft.shape)
+    if (problems.isNotEmpty()) throw InvalidTankException(problems)
+    return tank
+        .copy(name = draft.name.trim(), type = draft.type.code, feedingMode = draft.feedingMode.packId)
+        .withShape(draft.shape)
+}
+
+/** Les colonnes de la forme, et le volume qu'elle donne. */
+private fun TankEntity.withShape(shape: TankShape): TankEntity =
+    copy(
+        shape =
+            when (shape) {
+                is TankShape.Rectangular -> RECTANGULAR
+                is TankShape.Round -> ROUND
+                is TankShape.Known -> KNOWN
+            },
+        lengthCm = (shape as? TankShape.Rectangular)?.lengthCm,
+        widthCm = (shape as? TankShape.Rectangular)?.widthCm,
+        diameterCm = (shape as? TankShape.Round)?.diameterCm,
+        waterDepthCm = (shape as? TankShape.Rectangular)?.waterDepthCm ?: (shape as? TankShape.Round)?.waterDepthCm,
+        volumeLiters = TankRules.liters(shape),
     )
+
+/** Le bac tel qu'il est dans la base, pour le serveur ; `deletedAt` n'y figure que s'il est retiré. */
+internal suspend fun WriteScope.tankOutbox(tank: TankEntity) {
     outbox(
-        scope = OutboxScope.Farm(farmId),
+        scope = OutboxScope.Farm(FarmId.of(tank.farmId)),
         entityType = TANK_ENTITY,
-        entityId = tank.id.value,
+        entityId = tank.id,
         kind = OutboxKind.UpsertEntity,
         payload =
             buildJsonObject {
                 put("v", TANK_PAYLOAD_VERSION)
-                put("farmId", farmId.value)
+                put("farmId", tank.farmId)
                 put("name", tank.name)
-                put("type", tank.type.code)
-                put("shape", shapeCode)
-                put("lengthCm", lengthCm)
-                put("widthCm", widthCm)
-                put("diameterCm", diameterCm)
-                put("waterDepthCm", waterDepthCm)
+                put("type", tank.type)
+                put("shape", tank.shape)
+                put("lengthCm", tank.lengthCm)
+                put("widthCm", tank.widthCm)
+                put("diameterCm", tank.diameterCm)
+                put("waterDepthCm", tank.waterDepthCm)
                 put("volumeLiters", tank.volumeLiters)
-                put("feedingMode", tank.feedingMode.packId)
-                put("seq", stamp.seq)
+                put("feedingMode", tank.feedingMode)
+                put("seq", tank.seq)
+                tank.deletedAt?.let { put("deletedAt", it) }
             },
     )
-    return tank
 }

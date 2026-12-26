@@ -1,5 +1,6 @@
 package tech.foyang.pisca.core.data
 
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.model.Farm
@@ -81,6 +82,22 @@ class FarmIsolationTest {
                 base.db
                     .tankDao()
                     .tanks(a)
+                    .map { it.id },
+            )
+            assertEquals(
+                a,
+                base.db
+                    .farmDao()
+                    .observeFarm(a)
+                    .first()!!
+                    .farmId,
+            )
+            assertEquals(
+                listOf(f.tankA.id.value),
+                base.db
+                    .tankDao()
+                    .observeTanks(a)
+                    .first()
                     .map { it.id },
             )
             assertEquals(
