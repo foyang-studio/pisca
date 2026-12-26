@@ -25,10 +25,11 @@ Date : 2026-12-26. Aucun écran. L'écran « Nourri » en dépend. Le schéma Ro
 
 ## 3. Dehors, pour la suite
 
+- `changedFields` dans les lignes d'outbox des entités (ADR-009 §1) : après la fusion du lot de Dev.
 - Message de l'écran des paramètres quand une méthode n'est pas réglée. Il ne propose aujourd'hui que « À satiété » et « Ration calculée », qui passent toujours.
 - Rappels coupés par bac (CA-25.2), avec les notifications.
 - Le plan du jour monté d'un bout à l'autre (effectif, poids, réglages, historique) en un cas d'usage, et le branchement dans `AppModule` : avec l'écran « Nourri ».
 
 ## 4. Les tests mordent
 
-@@MUT@@
+Dix-sept mutations, chacune refusée par un test nommé : repas passés changés par une correction de la boîte, poids daté avant le précédent, ferme non alignée sur l'unité, poids propre à un aliment pris pour celui de la boîte, boîte retirée qui revient, qui garde son poids sur la ferme, qui ne se retire pas ou qui n'est pas reprise, ancienne ferme sans boîte, méthode non réglée acceptée par le bac ou par les paramètres, unité inconnue acceptée, méthode du bac non écrite, bac avec lot retiré, lecture sans filtre de ferme, purge incomplète, heures du pack ignorées. La base passe de 1 à 3 sur une vraie ferme de M1, et de 2 à 3 avec une unité pesée.
