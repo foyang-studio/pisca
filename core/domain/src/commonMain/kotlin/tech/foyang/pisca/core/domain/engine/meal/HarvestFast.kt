@@ -33,8 +33,7 @@ public class HarvestFast(
         val start = LocalDateTime(harvest.date, harvest.time ?: START_OF_DAY)
         // Des heures d'horloge murale : la même zone des deux côtés, sans saut d'heure.
         val hours = (start.toInstant(TimeZone.UTC) - at.toInstant(TimeZone.UTC)).toDouble(DurationUnit.HOURS)
-        val over = if (harvest.time == null) at.date > harvest.date else at > start
-        return !over && hours < parameters.minHours.value
+        return !harvest.isOver(at) && hours < parameters.minHours.value
     }
 
     private companion object {

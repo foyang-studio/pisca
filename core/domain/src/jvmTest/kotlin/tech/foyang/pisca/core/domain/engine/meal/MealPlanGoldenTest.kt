@@ -19,7 +19,7 @@ import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** G12.1 à G12.9 de `golden-tests.md`, sur le SpeciesPack réel. */
+/** G12.1 à G12.9, puis G12.12 à G12.16 de `golden-tests.md`, sur le SpeciesPack réel. */
 class MealPlanGoldenTest {
     private val morning = LocalTime(8, 0)
     private val evening = LocalTime(17, 30)
@@ -93,13 +93,13 @@ class MealPlanGoldenTest {
         assertEquals(setOf(MealPlanSignal.ReducedAfterRefusal), nextDay.signals)
         assertEquals(listOf(2_093L, 2_093L), planner.plan(request(calculated, refused, date = day(1))).grams())
 
-        val satiety = satietyDay(day(-1), refusedAtHour = 15)
+        val satiety = satietyDay(day(-2)) + satietyDay(day(-1), refusedAtHour = 15)
         assertEquals(1_035, planner.plan(request(audrey, satiety)).grams().first())
         // Le jour réduit a été donné tel quel ; le surlendemain repart du dernier jour plein.
         val halved = satietyDay(today, quantities = listOf(7 to 1_035L, 11 to 990L, 15 to 1_080L, 19 to 945L))
         val after = planner.plan(request(audrey, satiety + halved, date = day(1)))
         assertEquals(listOf(2_070L, 1_980L, 2_160L, 1_890L), after.grams())
-        assertEquals(MealBasis.SameMeal(day(-1)), after.meals.first().basis)
+        assertEquals(MealBasis.SameMeal(day(-2)), after.meals.first().basis)
     }
 
     @Test
@@ -130,5 +130,48 @@ class MealPlanGoldenTest {
         assertEquals(listOf(0L, 0L), meals(2, someTime))
         assertEquals(listOf(0L, 0L), meals(3, someTime))
         assertEquals(listOf(2_093L, 2_093L), meals(4, someTime))
+    }
+
+    private val habit = listOf(2_070L, 1_980L, 2_160L, 1_890L)
+
+    @Test
+    fun `G12_12 - un jour ou un repas non saisi, l'habitude vient du dernier jour où ce repas a été donné`() {
+        val blankDay = planner.plan(request(audrey, satietyDay(day(-2))))
+        assertEquals(habit, blankDay.grams())
+        assertEquals(MealBasis.SameMeal(day(-2)), blankDay.meals.first().basis)
+
+        val withoutMorning = satietyDay(day(-1), quantities = listOf(11 to 2_000L, 15 to 2_100L, 19 to 1_900L))
+        val plan = planner.plan(request(audrey, satietyDay(day(-2)) + withoutMorning))
+        assertEquals(listOf(2_070L, 2_000L, 2_100L, 1_900L), plan.grams())
+        assertEquals(listOf(-2, -1, -1, -1).map { MealBasis.SameMeal(day(it)) }, plan.meals.map { it.basis })
+    }
+
+    @Test
+    fun `G12_13 - un horaire déplacé garde l'habitude du repas de même rang`() {
+        val moved = audrey.copy(satietyTimes = listOf(LocalTime(7, 30)) + audrey.satietyTimes.drop(1))
+        assertEquals(habit, planner.plan(request(moved, satietyDay(day(-1)))).grams())
+    }
+
+    @Test
+    fun `G12_14 - refus au premier repas puis plus rien, la moitié de l'avant-veille et retour au plein`() {
+        val refused = satietyDay(day(-2)) + satietyDay(day(-1), refusedAtHour = 7, quantities = listOf(7 to 500L))
+        val halved = planner.plan(request(audrey, refused)).grams()
+        assertEquals(listOf(1_035L, 990L, 1_080L, 945L), halved)
+        val given = satietyDay(today, quantities = listOf(7, 11, 15, 19).zip(halved))
+        assertEquals(habit, planner.plan(request(audrey, refused + given, date = day(1))).grams())
+    }
+
+    @Test
+    fun `G12_15 - sept jours en arrière, encore l'habitude, huit jours, la référence`() {
+        assertEquals(habit, planner.plan(request(audrey, satietyDay(day(-7)))).grams())
+        val tooOld = planner.plan(request(audrey, satietyDay(day(-8))))
+        assertEquals(List(4) { PlannedMeal(audrey.satietyTimes[it], 1_046, 1_046, MealBasis.ReferenceToAdjust) }, tooOld.meals)
+    }
+
+    @Test
+    fun `G12_16 - une pêche prévue efface l'habitude d'avant elle`() {
+        val plan = planner.plan(request(audrey, satietyDay(day(-2)), listOf(PlannedHarvest(day(-1)))))
+        assertEquals(List(4) { 1_046L }, plan.grams())
+        assertEquals(MealBasis.ReferenceToAdjust, plan.meals.first().basis)
     }
 }

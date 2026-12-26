@@ -6,6 +6,9 @@ import kotlinx.datetime.LocalDate
  * Ce qu'il faut pour le plan de repas d'un bac le [date] : l'effectif et le poids estimés, l'eau relevée ce jour
  * (`null` sans relevé), la température par défaut de la ferme si elle en a une, les réglages du bac, les repas déjà
  * donnés au lot, et les pêches prévues.
+ *
+ * [harvests] garde les pêches passées des derniers jours : la quantité d'avant une pêche n'est plus une habitude. Une
+ * vente courante n'y entre pas (CA-20b.3).
  */
 public data class MealPlanRequest(
     val date: LocalDate,

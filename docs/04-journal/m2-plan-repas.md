@@ -7,7 +7,7 @@ Rien n'est branché sur un écran, une table ni une notification. Les moteurs so
 | Partie | Contenu |
 |---|---|
 | Repas du jour (US-20, CA-20.1, CA-20.4, CA-20.5) | `MealPlanner` → `MealPlan` : heures, grammes entiers, granulé, référence, alertes de la ration ; température relevée, sinon celle de la ferme, sinon celle du pack, avec un signal |
-| « À satiété » (US-20b) | Horaires de l'éleveuse, quantité du même repas la veille (`SameMeal`), sinon la référence « à ajuster » ; `SatietyAdjustment` : ± une demi-boîte |
+| « À satiété » (US-20b) | Horaires de l'éleveuse, quantité du dernier jour où ce repas a été donné (`SameMeal`, voir §5), sinon la référence « à ajuster » ; `SatietyAdjustment` : ± une demi-boîte |
 | Appétit (US-22) | `AppetiteEngine` : `k` entre `kMin` et `kMax`, borné à chaque pas ; la moitié le lendemain d'un refus |
 | Économie (US-23) | `EconomySaving` : grammes et argent par semaine |
 | Jeûne avant une pêche (US-24) | `HarvestFast` ; le repas à zéro porte la pêche qui l'arrête |
@@ -27,7 +27,7 @@ Acceptées toutes par la Coordination le 2026-12-26.
 | « Tout mangé vite » en économie | Ne fait pas monter `k` | Le bac est servi sous sa faim : il mange toujours vite, et l'appétit annulerait le mode |
 | « Deux repas de suite » | Un pas tous les deux repas ; un repas non noté coupe la suite | Sinon le troisième repas compterait deux fois |
 | Appétit « À satiété » | `k` n'apprend pas de ces repas ; un refus réduit quand même le lendemain de moitié | La quantité ne vient pas de `k` ; CA-22.3 parle d'eau et de santé, dans les deux modes |
-| Lendemain d'un refus « À satiété » | Le surlendemain repart du dernier jour plein | Reprendre « la veille » figerait la moitié pour toujours |
+| Lendemain d'un refus « À satiété » | Le surlendemain repart du dernier jour plein ; le jour du refus n'en est pas un (§5) | Reprendre « la veille » figerait la moitié pour toujours |
 | Référence d'A11 | Ration calculée sans appétit, économie ni jeûne | Sinon un refus la diviserait par deux et la carte se tromperait de cause |
 | A11 aujourd'hui | Le jour en cours ne compte que s'il dépasse déjà le seuil | Le premier repas du matin ne doit pas éteindre la carte |
 
@@ -42,3 +42,15 @@ A11 compare à la ration calculée, celle dont G6.1 doute au granulé de 6 mm. �
 Treize mutations, chacune refusée par un test nommé : pas compté à chaque repas vite mangé, économie qui monte, hausse non bornée, jeûne à 48 h, 24 h pile à zéro, surlendemain reparti du jour réduit, appétit du soir appliqué au matin, heures choisies ignorées, quantité négative, économie d'un seul jour, 25 % pile déclenché, matin qui éteint la carte, jour en ration calculée compté.
 
 Couverture de `core:domain` : seuil de 100 % des moteurs vert (Kover).
+
+## 5. Correction : la quantité habituelle
+
+Trouvé par la Revue sur la PR #32. La première version ne regardait que la veille : un repas non saisi ramenait la proposition à la référence, 1 046 g au lieu de 2 070 g environ, et un tap sur « Nourri » l'aurait enregistrée. Même chute au lendemain d'un refus si l'éleveuse avait cessé de nourrir.
+
+`MealHabit` applique CA-20b.3 : le dernier jour où ce repas a été donné, 7 jours en arrière au plus (`meals.habitLookbackDays`, SpeciesPack 2.4.0). Un jour de refus, son lendemain réduit et tout ce qui précède une pêche prévue ne comptent pas. Goldens **G12.12 à G12.16**.
+
+- **À enregistrer avec chaque repas** : son rang et le nombre de repas prévus ce jour-là (`MealSlot`). Sans eux, le « même rang » ne se retrouve pas un jour où un repas manque.
+- **Le nombre de repas a changé** : une heure conservée garde sa quantité, une heure nouvelle prend la référence. CA-20b.3 ne le dit pas : lecture à confirmer.
+- **G12.7** garde ses valeurs. Son test part désormais d'une habitude de l'avant-veille, puisque le jour du refus ne compte plus.
+- **Trous de test de la #32 comblés** : la référence par repas ne bouge pas au lendemain d'un refus ; l'économie se compte aussi avec un appétit différent de 1.
+- **Neuf mutations**, chacune refusée par un test nommé : veille seule, huitième jour accepté, rang ignoré, jour de refus repris, lendemain réduit repris, pêche à venir comptée, pêche passée ignorée, référence réduite par le refus, économie à k = 1.

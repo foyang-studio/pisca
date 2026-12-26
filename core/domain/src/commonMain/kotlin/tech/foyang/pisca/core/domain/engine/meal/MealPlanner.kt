@@ -1,10 +1,7 @@
 package tech.foyang.pisca.core.domain.engine.meal
 
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.minus
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
 import tech.foyang.pisca.core.domain.engine.ration.Ration
 import tech.foyang.pisca.core.domain.engine.ration.RationEngine
@@ -26,6 +23,7 @@ public class MealPlanner(
     private val ration = RationEngine(species.ration, species.packVersion)
     private val appetite = AppetiteEngine(species.ration, species.appetite)
     private val fast = HarvestFast(species.harvestFast)
+    private val habit = MealHabit(species.meals)
 
     public fun plan(request: MealPlanRequest): MealPlan {
         val waterC = request.measuredWaterTempC ?: request.farmWaterTempC ?: species.meals.defaultWaterTempC.value
@@ -56,14 +54,14 @@ public class MealPlanner(
         times: List<LocalTime>,
     ): List<PlannedMeal> {
         val perMealG = reference.dailyG / times.size
-        val factor = if (refusedOn(request, dayBefore(request.date))) species.appetite.refusalNextDay.value else 1.0
-        return times.map { time ->
+        val factor = if (habit.followsRefusal(request, request.date)) species.appetite.refusalNextDay.value else 1.0
+        return times.mapIndexed { index, time ->
             val harvest = fast.holding(LocalDateTime(request.date, time), request.harvests)
             val (grams, basis) =
                 when {
                     harvest != null -> 0.0 to MealBasis.Fasting(harvest)
                     request.feeding.mode == FeedingMode.Calculated -> calculated(request, reference, time) to MealBasis.CalculatedRation
-                    else -> proposed(request, perMealG, time)
+                    else -> proposed(request, perMealG, time, MealSlot(index + 1, times.size))
                 }
             PlannedMeal(time, (grams * factor).roundToLong(), perMealG.roundToLong(), basis)
         }
@@ -83,24 +81,16 @@ public class MealPlanner(
         request: MealPlanRequest,
         referenceG: Double,
         time: LocalTime,
+        slot: MealSlot,
     ): Pair<Double, MealBasis> {
-        var day = dayBefore(request.date)
-        while (refusedOn(request, dayBefore(day))) day = dayBefore(day)
-        val meal = request.history.firstOrNull { it.date == day && it.time == time }
-        return if (meal == null) referenceG to MealBasis.ReferenceToAdjust else meal.grams.toDouble() to MealBasis.SameMeal(day)
+        val meal = habit.of(request, LocalDateTime(request.date, time), slot)
+        return if (meal == null) referenceG to MealBasis.ReferenceToAdjust else meal.grams.toDouble() to MealBasis.SameMeal(meal.date)
     }
 
     private fun signals(request: MealPlanRequest): Set<MealPlanSignal> =
         buildSet {
             if (request.measuredWaterTempC == null) add(MealPlanSignal.AssumedTemperature)
-            if (refusedOn(request, request.date)) add(MealPlanSignal.RefusedToday)
-            if (refusedOn(request, dayBefore(request.date))) add(MealPlanSignal.ReducedAfterRefusal)
+            if (habit.refused(request, request.date)) add(MealPlanSignal.RefusedToday)
+            if (habit.followsRefusal(request, request.date)) add(MealPlanSignal.ReducedAfterRefusal)
         }
-
-    private fun refusedOn(
-        request: MealPlanRequest,
-        day: LocalDate,
-    ): Boolean = request.history.any { it.date == day && it.appetite == Appetite.Refused }
-
-    private fun dayBefore(day: LocalDate): LocalDate = day.minus(1, DateTimeUnit.DAY)
 }
