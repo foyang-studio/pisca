@@ -3,7 +3,7 @@
     <application
         android:name=".android.PiscaApplication"
         android:allowBackup="false"
-        android:label="Pisca"
+        android:label="${appLabel}"
         android:theme="@style/Theme.Pisca">
         <activity
             android:name=".android.MainActivity"

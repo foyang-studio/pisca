@@ -211,4 +211,13 @@ class MealPlannerTest {
         offset: Int,
         time: LocalTime,
     ) = kotlinx.datetime.LocalDateTime(day(offset), time)
+
+    @Test
+    fun `un repas noté après l'heure du plan, ou un autre jour plus tard, ne change pas l'appétit d'avant`() {
+        val refusedLater =
+            listOf(today to LocalTime(23, 0), day(1) to LocalTime(8, 0)).map { (date, time) ->
+                calculatedMeals(Appetite.Refused).single().copy(date = date, time = time)
+            }
+        assertEquals(planner.plan(request(calculated)).grams(), planner.plan(request(calculated, history = refusedLater)).grams())
+    }
 }

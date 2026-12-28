@@ -13,9 +13,12 @@ dependencies {
 }
 
 tasks.withType<Test>().configureEach {
-    // Konsist lit les sources du dépôt : le résultat dépend de tous les fichiers .kt.
+    // Les gardes lisent le dépôt lui-même : tout fichier qu'elles lisent est une entrée, sinon Gradle rend l'ancien résultat
+    // sans les rejouer (un marqueur ajouté seul dans ci.yml passait ainsi).
     inputs.files(rootProject.fileTree(rootProject.projectDir) {
-        include("**/src/**/*.kt")
-        exclude("**/build/**", "build-logic/**")
-    }).withPropertyName("sources")
+        include("**/*.kt", "**/*.kts", "**/*.yml", "**/*.py", "**/*.sh", "**/src/**/*.xml")
+        exclude("**/build/**", "**/node_modules/**", "**/.*/**")
+    }).withPropertyName("sources").withPathSensitivity(PathSensitivity.RELATIVE)
+    // Un dossier caché appartient à un outil, sauf celui de la CI.
+    inputs.dir(rootProject.layout.projectDirectory.dir(".github")).withPropertyName("ci").withPathSensitivity(PathSensitivity.RELATIVE)
 }

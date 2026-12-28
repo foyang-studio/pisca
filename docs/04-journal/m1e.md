@@ -42,9 +42,15 @@ Le choix d'un autre pays montre ce qu'il change (monnaie, langue, fiscalité, he
 - **La condition `key !in stack` d'`EntryViewModelStores`** n'était gardée par aucun test. Retirée, les quatre scénarios de `RecreationTest` passent encore, dont celui qui relit après la recréation une saisie que seul le ViewModel porte. Navigation 3 1.2.0 n'annonce donc pas la fin des écrans à la recréation. La condition reste, comme précaution, et le code le dit.
 - **Messages d'erreur d'un bac et de la boîte** : ils s'affichent sous leur champ, plus en bas de la carte. Un volume hors bornes se dit sous les dimensions.
 
+## 7. Points de la Revue sur la #37, corrigés avant la porte de M1
+- **Saisie perdue depuis la recherche.** La pile retient l'écran qui a une correction en attente (`RouteStack.hold`). Tout ce qui le fermerait (le retour, ou une route ouverte par-dessus lui) y ramène et pose la question. C'est enregistré avec la pile, donc vrai aussi après une recréation.
+- **Bac neuf créé deux fois.** L'enregistrement rend les réponses telles qu'enregistrées, identifiants compris, depuis sa propre transaction. Le formulaire ne relit plus la base : une relecture en panne ne peut plus faire passer pour perdu ce qui est enregistré.
+- **« Quitter »** est joué sur la vraie activité, par le retour et depuis la recherche.
+- **`changedFields`** : chaque ligne d’outbox d’une entité dit les champs qu’elle change (ADR-009 §1), par `upsertOutbox`. Les noms sont les clés du JSON ; le `payload` passe à la version 2.
+- **Gardes éprouvées** : une seule rubrique Ferme dans la pile, la saisie figée et le second appui pendant l'enregistrement, le nom trop long et le bac impossible refusés par le dépôt lui-même.
+
 ## Non vérifié à ce stade
 - **Un vrai changement de pays ou d'espèce :** un seul pack pays (Cameroun) et un seul pack espèce (Clarias) sont embarqués. Le changement est éprouvé avec un catalogue de test. Le second pays des images est un exemple, montré par son code.
 - **Aucun appareil réel.** Robolectric tourne sur l'image de l'API 36 ; l'app vise l'API 37.
 - **La question « Quitter sans enregistrer ? »** est jouée par `RecreationTest`, mais n'a pas d'image. Le geste de retour n'est pas joué, seulement le bouton.
-- **Une correction en attente se perd sans question** si, depuis la recherche ouverte par-dessus la rubrique Ferme, on ouvre l'écran Paramètres : la pile y revient et ferme la rubrique.
 - **Bas des écrans à 200 %** : l'image de la rubrique Ferme s'arrête avant la fin du formulaire.
