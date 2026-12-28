@@ -7,7 +7,8 @@ import tech.foyang.pisca.core.model.species.RationParameters
 /**
  * Le moteur de ration (G1). Toutes les valeurs viennent du SpeciesPack ; le moteur n'en porte aucune (R10).
  *
- * Taux : table FAO en interpolation bilinéaire (poids, température), raccordée à la table de terrain de 550 à
+ * [RationTable.Field], la proposition : la table de terrain à tous les poids, `α = 1` dans la formule qui suit.
+ * [RationTable.Blended] : table FAO en interpolation bilinéaire (poids, température), raccordée à la table de terrain de 550 à
  * 900 g (ADR-012, option 1) :
  * `pct = (1 − α)·FAO(W, T) + α·Terrain(W)·FAO(fromG, T) / FAO(fromG, fieldReferenceC)`,
  * avec `α = clamp((W − fromG) / (toG − fromG), 0, 1)` et `Terrain` interpolé entre les milieux de classe.
@@ -24,7 +25,7 @@ public class RationEngine(
     public fun rate(
         weightG: Double,
         temperatureC: Double,
-        table: RationTable = RationTable.Blended,
+        table: RationTable = RationTable.Proposed,
     ): RationRate {
         // Un lot sans poids connu n'a pas de ration : l'appelant ne la demande pas (revue de la #27).
         require(weightG > 0) { "poids moyen positif attendu : $weightG" }
@@ -69,7 +70,7 @@ public class RationEngine(
         weightG: Double,
         temperatureC: Double,
         pace: FeedingPace,
-        table: RationTable = RationTable.Blended,
+        table: RationTable = RationTable.Proposed,
     ): Ration {
         require(fishCount >= 0) { "effectif négatif : $fishCount" }
         val rate = rate(weightG, temperatureC, table)

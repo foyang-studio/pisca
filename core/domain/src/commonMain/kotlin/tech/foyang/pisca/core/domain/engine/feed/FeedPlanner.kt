@@ -5,6 +5,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
 import tech.foyang.pisca.core.domain.engine.ration.RationEngine
+import tech.foyang.pisca.core.domain.engine.ration.RationTable
 import tech.foyang.pisca.core.domain.engine.twin.HeldCurve
 import kotlin.math.pow
 import kotlin.math.roundToLong
@@ -22,6 +23,7 @@ public class FeedPlanner(
     private val ration: RationEngine,
     private val temperatureC: Double,
     private val pace: FeedingPace = FeedingPace.Normal,
+    private val table: RationTable = RationTable.Proposed,
 ) {
     /** Du jour [days].first au jour [days].last du cycle, compris ; [fishAtStart] poissons au premier. */
     public fun plan(
@@ -37,7 +39,7 @@ public class FeedPlanner(
         return days.map { day ->
             val weight = growth.weightAt(day)
             val fish = fishAtStart * (1 - dailyMortality).pow(day - fromDay)
-            val perFish = ration.recommend(1, weight.grams, temperatureC, pace)
+            val perFish = ration.recommend(1, weight.grams, temperatureC, pace, table)
             PlannedFeed(stockedOn.plus(day, DateTimeUnit.DAY), perFish.pelletMm, (perFish.dailyG * fish).roundToLong(), weight.signals)
         }
     }

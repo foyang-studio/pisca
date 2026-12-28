@@ -10,14 +10,14 @@ import tech.foyang.pisca.core.model.species.FeedingMode
  * il en change, pour les retrouver en revenant.
  *
  * [times] sont ses heures de repas, en nombre libre ; vide, l'app les propose d'après le poids (`nb_repas(W)`,
- * CA-20.5). [pace] ne vaut qu'en « Ration calculée ». [table] est la table de la ration calculée, donc aussi de la
- * référence des autres méthodes.
+ * CA-20.5). [pace] ne vaut qu'en « Ration calculée ». [table] est la table de la ration calculée ; à satiété, elle
+ * donne aussi la première proposition. La référence de la carte, elle, n'en dépend pas ([MealPlan.referenceG]).
  */
 public data class TankFeeding(
     val mode: FeedingMode,
     val times: List<LocalTime> = emptyList(),
     val pace: FeedingPace = FeedingPace.Normal,
-    val table: RationTable = RationTable.Blended,
+    val table: RationTable = RationTable.Proposed,
     /** « Mon pourcentage » : le % du poids total du bac, par jour. */
     val ownPct: Double? = null,
     /** « Mes quantités » : une par heure de [times], dans l'ordre. */

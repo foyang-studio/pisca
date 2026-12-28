@@ -22,7 +22,8 @@ import tech.foyang.pisca.core.model.species.FeedingMode
  * Un jour nourri dont la quantité ou la référence est inconnue rend la règle inconnue s'il est aujourd'hui ou l'un des
  * `consecutiveDays` derniers jours, sauf si les autres suffisent à la déclencher. Plus ancien, il sort de l'écart.
  *
- * La référence est elle-même en doute au granulé de 6 mm (écart G6.1 ouvert) : peut-être trop forte, elle ferait
+ * La référence reste sur la table mélangée, même si l'app propose la table de terrain : sur celle-ci, une éleveuse à
+ * satiété verrait la carte sans cesse. Peut-être trop forte au granulé de 6 mm (écart G6.1 ouvert), elle peut faire
  * parler la règle trop tard.
  */
 public class OverReferenceRule(
