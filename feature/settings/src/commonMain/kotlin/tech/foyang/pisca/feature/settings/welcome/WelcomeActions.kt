@@ -25,6 +25,20 @@ internal interface WelcomeActions {
     fun help() {}
 }
 
+/** Ce qui change d'écran dans l'accueil. Une preview n'en fait rien. */
+internal interface WelcomeMoves {
+    /** Vers la suite ; le premier bac s'appelle [tankName] tant qu'on ne le renomme pas. */
+    fun next(tankName: String) {}
+
+    fun back() {}
+
+    fun openTank(index: Int) {}
+
+    fun newTank(name: String) {}
+
+    fun removeTank() {}
+}
+
 /** Les réponses vont au ViewModel, la recherche et l'aide à la navigation de l'app. */
 internal class ViewModelWelcomeActions(
     private val viewModel: FarmFormViewModel,

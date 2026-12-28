@@ -9,7 +9,32 @@ public class WelcomeViewModel(
     catalog: WelcomeCatalog,
     completeWelcome: CompleteWelcome,
     onSaveFailure: (Throwable) -> Unit = {},
-) : FarmFormViewModel(catalog, WelcomeSource(completeWelcome), onSaveFailure)
+) : FarmFormViewModel(catalog, WelcomeSource(completeWelcome), onSaveFailure) {
+    /** La question suivante, ou ce qu'il faut corriger sur celle-ci. */
+    public fun next(tankName: String): Unit = move { forward(it, tankName) }
+
+    public fun back(): Unit = move { backward() }
+
+    public fun openTank(index: Int): Unit = move { opened(index) }
+
+    public fun newTank(name: String): Unit = move { withNewTank(name) }
+
+    public fun removeOpenTank(): Unit = move { withoutOpenTank() }
+}
+
+internal class ViewModelWelcomeMoves(
+    private val viewModel: WelcomeViewModel,
+) : WelcomeMoves {
+    override fun next(tankName: String) = viewModel.next(tankName)
+
+    override fun back() = viewModel.back()
+
+    override fun openTank(index: Int) = viewModel.openTank(index)
+
+    override fun newTank(name: String) = viewModel.newTank(name)
+
+    override fun removeTank() = viewModel.removeOpenTank()
+}
 
 private class WelcomeSource(
     private val completeWelcome: CompleteWelcome,

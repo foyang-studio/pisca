@@ -2,10 +2,10 @@
 <resources>
     <string name="help_welcome_title">Configurer ta ferme</string>
     <string name="help_welcome_keywords">accueil ferme nom pays espèce cycle démarrer setup farm name country species start</string>
-    <string name="help_welcome_brief">Trois questions, et Pisca parle ta langue, ta monnaie et connaît tes poissons. Moins de deux minutes, sans réseau.</string>
-    <string name="help_welcome_step1">Choisis ton pays : la monnaie, la langue, la fiscalité et les moyens de paiement se règlent tout seuls.</string>
-    <string name="help_welcome_step2">Choisis l’espèce que tu élèves. Une espèce marquée « données provisoires » a des chiffres encore à confirmer.</string>
-    <string name="help_welcome_step3">Dis si ton cycle a déjà commencé, puis décris au moins un bac.</string>
-    <string name="help_welcome_step4">Donne le nom de ta ferme si tu veux : il s’affiche à l’ouverture de Pisca. Tu peux le laisser vide.</string>
-    <string name="help_welcome_tip">Chaque question a une réponse par défaut, le nom peut rester vide, et tout se corrige plus tard dans les paramètres.</string>
+    <string name="help_welcome_brief">Une question par écran, un bac, et ta ferme est prête, même sans réseau.</string>
+    <string name="help_welcome_step1">Donne le nom de ta ferme si tu veux : il s’affiche à l’ouverture de Pisca. Tu peux le laisser vide.</string>
+    <string name="help_welcome_step2">Le pays règle la monnaie, la langue, la fiscalité et les moyens de paiement. Une espèce marquée « données provisoires » a des chiffres encore à confirmer. Quand un seul choix existe, Pisca le prend pour toi.</string>
+    <string name="help_welcome_step3">Dis si ton cycle a déjà commencé, puis décris ton premier bac : écris ses dimensions, ou fais glisser les curseurs. Il prend forme en haut de l’écran.</string>
+    <string name="help_welcome_step4">Vérifie tes bacs, ajoute les autres si tu veux, et touche Commencer.</string>
+    <string name="help_welcome_tip">La flèche de retour revient à la question d’avant sans rien effacer, et tout se corrige plus tard dans les paramètres.</string>
 </resources>

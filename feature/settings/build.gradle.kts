@@ -12,6 +12,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:domain"))
+            // Le retour du téléphone, d'une question de l'accueil à la précédente.
+            implementation(libs.navigationevent.compose)
         }
         jvmTest.dependencies {
             implementation(project(":core:testing"))
