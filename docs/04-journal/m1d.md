@@ -268,7 +268,7 @@ Les 30 images de référence des écrans viennent du workflow `roborazzi-record`
 ## Non vérifié à ce stade
 - **Bas des écrans à 200 % :** les images d'Accueil et d'Apparence à 200 % s'arrêtent avant le bas de l'écran. La suite, dont les messages d'erreur de l'accueil, n'est pas vue à cette taille.
 - **Aucune exécution réelle** : ni appareil Android, ni bureau, ni web. La recréation est jouée par Robolectric sur l'image de l'API 36 ; l'app vise l'API 37.
-- **Splash :** il joue toujours sa version longue. La dernière version vue n'est pas encore enregistrée.
+- **Splash :** il jouait toujours sa version longue, jamais la courte ; la dernière version vue n'était pas enregistrée. Corrigé le 2026-12-26 (`m1-marges.md`).
 - **Mort du processus :** la pile des écrans est enregistrée pour y survivre, mais seule la recréation est jouée. Une saisie d'accueil en cours, elle, est perdue si le système tue l'app.
 - **Promesses en avance :** l'accueil dit que tout se corrige « plus tard dans les paramètres » (CA-01.1), et la recherche situe un réglage dans « Paramètres · Apparence ». Aucun écran Paramètres n'existe en M1.
 - **Reportés :** glossaire, retour d'avis, illustrations de l'aide, et le poids de police propre à chaque paire.

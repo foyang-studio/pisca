@@ -25,7 +25,6 @@ Date : 2026-12-26. Aucun écran. L'écran « Nourri » en dépend. Le schéma Ro
 
 ## 3. Dehors, pour la suite
 
-- `changedFields` dans les lignes d'outbox des entités (ADR-009 §1) : après la fusion du lot de Dev.
 - Message de l'écran des paramètres quand une méthode n'est pas réglée. Il ne propose aujourd'hui que « À satiété » et « Ration calculée », qui passent toujours.
 - Rappels coupés par bac (CA-25.2), avec les notifications.
 - Le plan du jour monté d'un bout à l'autre (effectif, poids, réglages, historique) en un cas d'usage, et le branchement dans `AppModule` : avec l'écran « Nourri ».

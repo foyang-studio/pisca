@@ -35,6 +35,8 @@ import tech.foyang.pisca.core.ui.resources.opening_wordmark
  * @param versionName la version de l'application (« 0.1.0 »).
  * @param clock les millisecondes écoulées depuis le lancement du processus. L'app passe celle de
  *   `core:platform` (R7), les tests celle de Compose.
+ * @param onSeen appelé une fois, quand l'ouverture s'est terminée ou qu'un toucher l'a abrégée. Jamais pour
+ *   [OpeningVersion.None], qui ne montre rien.
  */
 @Composable
 public fun Opening(
@@ -44,6 +46,7 @@ public fun Opening(
     versionName: String,
     modifier: Modifier = Modifier,
     clock: () -> Long,
+    onSeen: () -> Unit = {},
 ) {
     // L'état survit à la recréation de l'activité (rotation, passage clair/sombre) : l'ouverture reprend où
     // elle en était, et ne rejoue jamais une fois finie. Après la mort du processus, l'horloge repart de 0 :
@@ -69,7 +72,10 @@ public fun Opening(
     // Seule la fin se lit en composition ; chaque image ne fait que redessiner l'écran d'ouverture.
     val finished by remember(timeline) { derivedStateOf { timeline.frameAt(now, readyAt, tapAt).isDone } }
     if (finished) {
-        SideEffect { done = true }
+        SideEffect {
+            done = true
+            if (version != OpeningVersion.None) onSeen()
+        }
         return
     }
     LaunchedEffect(timeline) {

@@ -27,6 +27,11 @@ import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.core.ui.format.waterVolume
 import tech.foyang.pisca.feature.settings.resources.Res
+import tech.foyang.pisca.feature.settings.resources.welcome_empty_depth
+import tech.foyang.pisca.feature.settings.resources.welcome_empty_diameter
+import tech.foyang.pisca.feature.settings.resources.welcome_empty_length
+import tech.foyang.pisca.feature.settings.resources.welcome_empty_volume
+import tech.foyang.pisca.feature.settings.resources.welcome_empty_width
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_depth
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_diameter
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_feeding
@@ -136,22 +141,39 @@ private fun Dimensions(
                     shape.lengthCm,
                     Res.string.welcome_tank_length,
                     problems.message(TankProblem.LengthNotPositive),
+                    Res.string.welcome_empty_length,
                 ) { onChange(shape.copy(lengthCm = it)) }
                 Field(
                     shape.widthCm,
                     Res.string.welcome_tank_width,
                     problems.message(TankProblem.WidthNotPositive),
+                    Res.string.welcome_empty_width,
                 ) { onChange(shape.copy(widthCm = it)) }
-                Field(shape.waterDepthCm, Res.string.welcome_tank_depth, problems.message(TankProblem.WaterDepthNotPositive)) {
+                Field(
+                    shape.waterDepthCm,
+                    Res.string.welcome_tank_depth,
+                    problems.message(TankProblem.WaterDepthNotPositive),
+                    Res.string.welcome_empty_depth,
+                ) {
                     onChange(shape.copy(waterDepthCm = it))
                 }
             }
 
             is TankShape.Round -> {
-                Field(shape.diameterCm, Res.string.welcome_tank_diameter, problems.message(TankProblem.DiameterNotPositive)) {
+                Field(
+                    shape.diameterCm,
+                    Res.string.welcome_tank_diameter,
+                    problems.message(TankProblem.DiameterNotPositive),
+                    Res.string.welcome_empty_diameter,
+                ) {
                     onChange(shape.copy(diameterCm = it))
                 }
-                Field(shape.waterDepthCm, Res.string.welcome_tank_depth, problems.message(TankProblem.WaterDepthNotPositive)) {
+                Field(
+                    shape.waterDepthCm,
+                    Res.string.welcome_tank_depth,
+                    problems.message(TankProblem.WaterDepthNotPositive),
+                    Res.string.welcome_empty_depth,
+                ) {
                     onChange(shape.copy(waterDepthCm = it))
                 }
             }
@@ -163,6 +185,7 @@ private fun Dimensions(
                     problems.firstOrNull { it.isVolume() }?.let { problem ->
                         stringResource(problem.message())
                     },
+                    Res.string.welcome_empty_volume,
                 ) {
                     onChange(TankShape.Known(it.toLong()))
                 }
@@ -176,9 +199,10 @@ private fun Field(
     value: Int,
     label: StringResource,
     error: String?,
+    whenEmpty: StringResource,
     onChange: (Int) -> Unit,
 ) {
-    NumberField(value, onChange, stringResource(label), error, Modifier.fillMaxWidth())
+    NumberField(value, onChange, stringResource(label), error, stringResource(whenEmpty), Modifier.fillMaxWidth())
 }
 
 @Composable

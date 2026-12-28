@@ -13,10 +13,11 @@ import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
 import tech.foyang.pisca.core.data.PiscaDatabase
 import tech.foyang.pisca.core.data.entity.TankFeedingEntity
+import tech.foyang.pisca.core.data.write.ENTITY_PAYLOAD_VERSION
 import tech.foyang.pisca.core.data.write.LocalWriter
-import tech.foyang.pisca.core.data.write.OutboxKind
 import tech.foyang.pisca.core.data.write.OutboxScope
 import tech.foyang.pisca.core.data.write.WriteScope
+import tech.foyang.pisca.core.data.write.upsertOutbox
 import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import tech.foyang.pisca.core.domain.engine.meal.OverReferenceSettings
 import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
@@ -52,14 +53,13 @@ public class RoomTankFeedingSettings(
             if (tank.feedingMode != mode.packId) {
                 val changed = tank.copy(feedingMode = mode.packId)
                 tankWrites.update(changed)
-                tankOutbox(changed)
+                tankOutbox(tank, changed)
             }
         }
     }
 }
 
 private const val FEEDING_ENTITY = "tank_feeding"
-private const val FEEDING_PAYLOAD_VERSION = 1
 private const val GRAMS = "g"
 private const val HALF_UNITS = "halfUnits"
 private const val UNIT = "unitId"
@@ -74,6 +74,7 @@ private suspend fun WriteScope.saveChoices(
     tankId: String,
     choices: FeedingChoices,
 ) {
+    val before = db.tankDao().feeding(farmId.value, tankId)
     val stamp = stamp()
     val times = JsonArray(choices.times.map { JsonPrimitive(it.toString()) })
     val quantities = JsonArray(choices.ownQuantities.map { it.toJson() })
@@ -97,22 +98,23 @@ private suspend fun WriteScope.saveChoices(
             deletedAt = null,
         )
     tankWrites.save(entity)
-    val payload =
-        buildJsonObject {
-            put("v", FEEDING_PAYLOAD_VERSION)
-            put("farmId", entity.farmId)
-            put("times", times)
-            put("pace", entity.pace)
-            put("rationTable", entity.rationTable)
-            put("ownPct", entity.ownPct)
-            put("ownQuantities", quantities)
-            put("overReferenceEnabled", entity.overReferenceEnabled)
-            put("overReferencePct", entity.overReferencePct)
-            put("overReferenceDays", entity.overReferenceDays)
-            put("seq", entity.seq)
-        }
-    outbox(OutboxScope.Farm(farmId), FEEDING_ENTITY, tankId, OutboxKind.UpsertEntity, payload)
+    upsertOutbox(OutboxScope.Farm(farmId), FEEDING_ENTITY, tankId, before?.payload(), entity.payload())
 }
+
+private fun TankFeedingEntity.payload(): JsonObject =
+    buildJsonObject {
+        put("v", ENTITY_PAYLOAD_VERSION)
+        put("farmId", farmId)
+        put("times", Json.parseToJsonElement(times))
+        put("pace", pace)
+        put("rationTable", rationTable)
+        put("ownPct", ownPct)
+        put("ownQuantities", Json.parseToJsonElement(ownQuantities))
+        put("overReferenceEnabled", overReferenceEnabled)
+        put("overReferencePct", overReferencePct)
+        put("overReferenceDays", overReferenceDays)
+        put("seq", seq)
+    }
 
 private fun TankFeedingEntity.toChoices(): FeedingChoices =
     FeedingChoices(

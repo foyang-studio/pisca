@@ -3,7 +3,6 @@ package tech.foyang.pisca.feature.settings.welcome
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
-import tech.foyang.pisca.core.model.FarmId
 
 /** L'accueil de configuration (E1) : le formulaire vide, avec ses réponses par défaut, qui crée la ferme. */
 public class WelcomeViewModel(
@@ -21,5 +20,5 @@ private class WelcomeSource(
 
     override fun problems(draft: FarmDraft) = completeWelcome.problems(draft)
 
-    override suspend fun save(draft: FarmDraft): FarmId = completeWelcome(draft).id
+    override suspend fun save(draft: FarmDraft) = FarmFormSource.Saved(created = completeWelcome(draft).id)
 }
