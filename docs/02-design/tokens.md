@@ -152,7 +152,7 @@ Mappage ton par ton (schéma à conteneurs de surface). Deux écarts assumés av
 
 ### 2.3 Contrastes vérifiés par calcul
 
-**92 paires, 0 échec**, en clair et en sombre (tableau complet : [`contrastes.md`](contrastes.md)). Ratio WCAG 2.x calculé sur les hexadécimaux livrés. Seuils :
+**164 paires par palette, 0 échec**, en clair et en sombre (tableau complet : [`contrastes.md`](contrastes.md)). Ratio WCAG 2.x calculé sur les hexadécimaux livrés. Seuils :
 - **7:1** pour `onSurface` sur toutes les surfaces (chiffres critiques), et pour le texte sur conteneur coloré (`onPrimaryContainer`…), sauf l'erreur (4,5:1) ;
 - **4,5:1** pour le texte secondaire et le texte coloré ;
 - **3:1** pour les bordures interactives (`outline`) et les objets graphiques (eau du jumeau), WCAG 1.4.11.
@@ -208,7 +208,7 @@ Justification : un `sys` complet par palette (couleurs **et** domaine) aurait re
 
 **Dynamique (Material You, Android 12 et plus).**
 - **Mécanisme.** Pisca n'applique pas tel quel le schéma dynamique du système. Il lit la teinte et la chroma des rampes système (`system_accent1_*` pour `primary` et `secondary`, `system_neutral1_*` pour les neutres) et **régénère les tons avec le même générateur** (porté en Kotlin dans `core:designsystem` en M1), avec la même table de rôles.
-- **Ce que cela garantit.** Le contraste WCAG ne dépend que de la luminance, donc du ton. Les contrastes de la Dynamique sont donc ceux des palettes statiques, quelle que soit la teinte du fond d'écran. Le script le prouve en balayant **24 teintes × 2 chromas** : 4 416 paires, 0 échec, avec une marge minimale de 7,06 pour un seuil de 7.
+- **Ce que cela garantit.** Le contraste WCAG ne dépend que de la luminance, donc du ton. Les contrastes de la Dynamique sont donc ceux des palettes statiques, quelle que soit la teinte du fond d'écran. Le script le prouve en balayant **24 teintes × 2 chromas** : 7 872 paires, 0 échec, avec une marge minimale de 7,06 pour un seuil de 7.
 - **Ce qu'il ne garantit pas : la séparation.** Un fond d'écran vert rapproche la primaire du succès. C'est accepté parce que la couleur ne porte jamais seule l'information (icône + mot, ENF-5.6).
 - **Repli.**
   - Android 11 et moins, desktop (Windows) et web : la pastille « Dynamique » est grisée, avec l'explication « les couleurs du fond d'écran existent sur Android 12 et plus ». La palette appliquée est la palette par défaut, Eau profonde.
