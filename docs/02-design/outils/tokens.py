@@ -286,6 +286,9 @@ LIGHT = {
     'outline': ('neutralVariant', 50), 'outlineVariant': ('neutralVariant', 80),
     'inverseSurface': ('neutral', 20), 'inverseOnSurface': ('neutral', 95),
     'inversePrimary': ('primary', 80), 'scrim': ('neutral', 0), 'shadow': ('neutral', 0),
+    # Le fond d'un écran est sa surface : un seul blanc, celui de la palette.
+    'background': ('neutral', 98), 'onBackground': ('neutral', 10),
+    'surfaceVariant': ('neutralVariant', 90), 'surfaceTint': ('primary', 40),
 }
 # Sombre « pensé pour la nuit » : fond laqué au ton 6 teinté d'eau, texte au ton 90 et non au
 # blanc pur (le blanc pur éblouit dans le noir), conteneurs étagés de 4 à 22.
@@ -306,7 +309,17 @@ DARK = {
     'outline': ('neutralVariant', 60), 'outlineVariant': ('neutralVariant', 30),
     'inverseSurface': ('neutral', 90), 'inverseOnSurface': ('neutral', 20),
     'inversePrimary': ('primary', 40), 'scrim': ('neutral', 0), 'shadow': ('neutral', 0),
+    'background': ('neutral', 6), 'onBackground': ('neutral', 90),
+    'surfaceVariant': ('neutralVariant', 30), 'surfaceTint': ('primary', 80),
 }
+# Les couleurs « fixes » de Material 3 : les mêmes en clair et en sombre. Tout rôle non rempli garderait le violet de
+# Material (garde ColorSchemeRolesTest).
+for _base in ('primary', 'secondary', 'tertiary'):
+    _cap = _base.capitalize()
+    _fixed = {f'{_base}Fixed': (_base, 90), f'{_base}FixedDim': (_base, 80),
+              f'on{_cap}Fixed': (_base, 10), f'on{_cap}FixedVariant': (_base, 30)}
+    LIGHT.update(_fixed)
+    DARK.update(_fixed)
 
 # Tokens de domaine : même structure pour les deux modes.
 # « money » (or de palme) : en clair, le texte d'argent coloré prend le ton 35 (or bruni) pour
@@ -346,6 +359,13 @@ def checks(scheme, domain):
     for s in SURFACES:
         c.append(('onSurface', s, AAA, 'texte et chiffres critiques'))
         c.append(('onSurfaceVariant', s, AA_TEXT, 'texte secondaire'))
+    c.append(('onBackground', 'background', AAA, 'texte sur le fond de l\'écran'))
+    c.append(('onSurfaceVariant', 'surfaceVariant', AA_TEXT, 'texte secondaire'))
+    for base in ('primary', 'secondary', 'tertiary'):
+        cap = base.capitalize()
+        for fond in (f'{base}Fixed', f'{base}FixedDim'):
+            c.append((f'on{cap}Fixed', fond, AA_TEXT, 'texte sur couleur fixe'))
+            c.append((f'on{cap}FixedVariant', fond, AA_TEXT, 'texte secondaire sur couleur fixe'))
     for fg in ('primary', 'tertiary', 'error'):
         for s in ('surface', 'surfaceContainerHighest'):
             c.append((fg, s, AA_TEXT, 'texte ou icône coloré'))

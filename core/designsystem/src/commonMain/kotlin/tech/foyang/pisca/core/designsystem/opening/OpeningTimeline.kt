@@ -4,8 +4,9 @@ import androidx.compose.runtime.Immutable
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens
 
 /**
- * Le déroulé de l'écran d'ouverture (ADR-004, identite.md §5.2), sur une seule horloge : celle du processus,
- * `t = 0` au lancement. Un appareil lent, qui rend la main tard, voit une animation comprimée, jamais décalée.
+ * Le déroulé de l'écran d'ouverture (ADR-004, identite.md §5.2). Il dure le même temps sur tous les appareils, compté
+ * depuis le relais du splash système : le démarrage, rapide ou lent, ne lui prend rien (décision du fondateur du
+ * 2026-12-26). Un toucher l'abrège. Les instants se lisent sur l'horloge du processus.
  *
  * @param version la version jouée.
  * @param relayMillis l'instant où l'écran Compose prend le relais du splash système.
@@ -15,19 +16,20 @@ public class OpeningTimeline(
     public val version: OpeningVersion,
     public val relayMillis: Long,
 ) {
-    private val ceiling: Long =
+    private val duration: Long =
         when (version) {
             OpeningVersion.Long -> MotionTokens.Splash.LONG_MAX_MS.toLong()
             else -> MotionTokens.Splash.SHORT_MAX_MS.toLong()
         }
 
-    /** Fin de l'animation : le plafond de la version moins la durée du dévoilement. */
-    public val showEndMillis: Long = ceiling - HANDOFF
+    /** L'animation, sans le dévoilement qui la suit. */
+    internal val span: Long = duration - HANDOFF
 
-    internal val span: Long = (showEndMillis - relayMillis).coerceAtLeast(0)
+    /** Fin de l'animation. */
+    public val showEndMillis: Long = relayMillis + span
 
     /**
-     * L'instant du dévoilement : `max(plafond − dévoilement, données prêtes)`. Un toucher ne peut que
+     * L'instant du dévoilement : `max(fin de l'animation, données prêtes)`. Un toucher ne peut que
      * l'avancer, jamais avant les données ni le relais. Nul tant que les données ne sont pas prêtes.
      */
     public fun revealAt(
@@ -36,7 +38,7 @@ public class OpeningTimeline(
     ): Long? {
         if (dataReadyAt == null) return null
         val played = version == OpeningVersion.Long || version == OpeningVersion.Short
-        val natural = if (played) maxOf(showEndMillis, dataReadyAt, relayMillis) else maxOf(relayMillis, dataReadyAt)
+        val natural = if (played) maxOf(showEndMillis, dataReadyAt) else maxOf(relayMillis, dataReadyAt)
         return if (tapAt == null || !played) natural else minOf(natural, maxOf(tapAt, dataReadyAt, relayMillis))
     }
 
@@ -54,8 +56,7 @@ public class OpeningTimeline(
                 version == OpeningVersion.Static -> OpeningScene.Static
                 else -> OpeningScene.Animated
             }
-        // S'il reste moins que la durée du dévoilement, on passe à la composition finale sans animer.
-        val progress = if (span == 0L) 1f else ((now - relayMillis).toFloat() / span).coerceIn(0f, 1f)
+        val progress = ((now - relayMillis).toFloat() / span).coerceIn(0f, 1f)
         // Le sonar dit « j'attends les données » : il se tait dès que le dévoilement commence.
         val holding = scene == OpeningScene.Animated && now >= showEndMillis && (reveal == null || now < reveal)
         return OpeningFrame(

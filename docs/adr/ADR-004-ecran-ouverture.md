@@ -24,8 +24,10 @@ Le fondateur veut une ouverture « futuriste, waouh », signée de l'éditeur, q
 
 **Option 3.**
 - La première image Compose reproduit le splash système : même fond `sys.brand.deepWater`, même monogramme au même centre et au même diamètre (160 dp). La vue système est retirée sans animation de sortie.
-- Les échéances se lisent sur l'horloge du processus (`Process.getStartUptimeMillis()`). Le concept est joué en entier dans le temps qui reste avant le plafond : version longue 1 400 ms, courte 700 ms, dévoilement compris. Un appareil lent voit une animation comprimée, jamais une animation décalée.
-- Le dévoilement part à `max(plafond − 220 ms, données prêtes)`, ou au toucher. Aujourd'hui, composé dessous dès le départ, est **interactif dès le début du dévoilement**.
+- **Durée comptée depuis le relais** (décision du fondateur du 2026-12-26, après le premier essai sur téléphone) : version longue 3 200 ms, courte 2 000 ms, dévoilement compris. Un toucher l'abrège toujours. Ces durées sont des tokens, à ajuster à l'œil.
+  - *Avant :* 1 400 et 700 ms depuis le lancement du processus, pour ne jamais allonger le démarrage. Avec un démarrage mesuré à 430 ms, il restait environ 1 s, puis moins de 0,3 s : « beaucoup trop rapide ».
+  - *Ce que cela coûte :* l'ouverture allonge désormais le démarrage, ce que l'option 3 évitait. L'option garde son relais invisible et son horloge ; elle ne garde pas sa promesse de durée. CA-00.2 et ENF-3.1 changent en conséquence.
+- Le dévoilement part à `max(relais + durée − 220 ms, données prêtes)`, ou au toucher. Aujourd'hui, composé dessous dès le départ, est **interactif dès le début du dévoilement**.
 - Si les données sont en retard, l'écran tient sa composition finale avec une attente vivante (un sonar), sans ajouter de séquence.
 - Ouverture depuis une notification, un raccourci ou un lien profond : pas d'écran d'ouverture. Le splash système reste jusqu'aux données (`setKeepOnScreenCondition`).
 - Réduction des animations : composition statique d'un coup, puis un fondu.
@@ -37,6 +39,10 @@ Le fondateur veut une ouverture « futuriste, waouh », signée de l'éditeur, q
 ## Conséquences
 
 - Un composant `OpeningScreen` dans `:core:designsystem`, piloté par un état `OpeningState(relaisMs, donneesPretes, situation, reduit)` et testé sur la JVM avec une horloge injectée (R7). Ses captures Roborazzi : image système, mi-parcours, composition finale et version statique.
-- La version longue est jouée **une fois** par `versionCode`. Le dernier `versionCode` vu est rangé dans DataStore.
+- La version longue est jouée **une fois** par `versionCode`. Le dernier `versionCode` vu est rangé dans DataStore, avec l'apparence.
+  - Elle compte comme vue quand elle s'est terminée, ou qu'un toucher l'a abrégée ; pas quand elle commence. Une ouverture sans écran (notification, raccourci) n'y touche pas.
+  - Clé absente ou fichier illisible : version longue.
+  - Si la lecture n'est pas finie au relais, l'image du splash système reste, sans rien choisir au hasard. Les quelques millisecondes de lecture sont prises sur l'animation : sa fin ne recule pas.
+  - *Fait le 2026-12-26 seulement.* Jusque-là, l'app jouait la version longue à chaque ouverture, et la courte n'avait été vue que dans les tests.
 - Mesures obligatoires (ENF-3.6), dans `mouvement.md` §6 : `StartupTimingMetric` et `FrameTimingMetric` sur l'ouverture froide, en version longue, courte et statique.
 - Ce qui n'est pas vérifié est écrit dans `identite.md` §5.7 : le rendu sur matériel, l'image de marque sur Android 12 à 16, et l'identité au pixel entre la dernière image système et la première image Compose.

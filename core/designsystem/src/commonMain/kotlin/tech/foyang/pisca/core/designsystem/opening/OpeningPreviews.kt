@@ -32,22 +32,22 @@ internal enum class OpeningMoment(
     SystemFrame(OpeningVersion.Long, RELAY, READY, RELAY - 1, firstLaunch = true),
 
     /** Les ondes partent, l'icône s'élève, le logotype monte. */
-    Rising(OpeningVersion.Long, RELAY, READY, 800, firstLaunch = true),
+    Rising(OpeningVersion.Long, RELAY, READY, 1_966, firstLaunch = true),
 
     /** La goutte tombe vers le i. */
-    Falling(OpeningVersion.Long, RELAY, READY, 1_000, firstLaunch = true),
+    Falling(OpeningVersion.Long, RELAY, READY, 2_684, firstLaunch = true),
 
     /** L'impact : les lettres voisines accusent le coup, une onde elliptique s'étale. */
-    Impact(OpeningVersion.Long, RELAY, READY, 1_100, firstLaunch = true),
+    Impact(OpeningVersion.Long, RELAY, READY, 3_043, firstLaunch = true),
 
     /** La composition finale ; les données tardent : le sonar d'attente. */
-    Holding(OpeningVersion.Long, RELAY, null, 1_600, firstLaunch = false),
+    Holding(OpeningVersion.Long, RELAY, null, 3_750, firstLaunch = false),
 
     /** Le dévoilement d'Aujourd'hui, en cercle parti du point du i. */
-    Revealing(OpeningVersion.Long, RELAY, READY, 1_290, firstLaunch = false),
+    Revealing(OpeningVersion.Long, RELAY, READY, 3_440, firstLaunch = false),
 
     /** La version courte, à mi-course. */
-    ShortMidway(OpeningVersion.Short, RELAY_SHORT, READY, 400, firstLaunch = false),
+    ShortMidway(OpeningVersion.Short, RELAY_SHORT, READY, 1_471, firstLaunch = false),
 
     /** Mouvement réduit : la composition finale, d'un coup. */
     Still(OpeningVersion.Static, RELAY_SHORT, null, 400, firstLaunch = false),
