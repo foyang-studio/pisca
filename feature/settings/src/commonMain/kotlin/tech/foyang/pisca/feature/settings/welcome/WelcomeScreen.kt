@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -35,7 +36,8 @@ import tech.foyang.pisca.feature.settings.resources.welcome_tank_done
 /**
  * L'accueil de configuration E1 (US-01 à US-03), une question par écran (ADR-016 §5) : la ferme, le cycle, un bac qui prend
  * forme pendant la saisie, puis la fin. Tout fonctionne sans réseau (CA-01.3). Une fois la ferme créée, la porte
- * de l'app ouvre Aujourd'hui d'elle-même : l'écran n'a pas à naviguer.
+ * de l'app ouvre Aujourd'hui d'elle-même : l'écran n'a pas à naviguer. [onRead] est appelé quand on sait où il s'était
+ * arrêté : avant, l'écran est vide.
  */
 @Composable
 public fun WelcomeScreen(
@@ -43,8 +45,10 @@ public fun WelcomeScreen(
     onSearch: () -> Unit,
     onHelp: () -> Unit,
     modifier: Modifier = Modifier,
+    onRead: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.loaded) { if (state.loaded) onRead() }
     // Le temps de lire où l'accueil s'était arrêté : pas de première question qui passe en un éclair.
     if (!state.loaded) return
     WelcomeContent(

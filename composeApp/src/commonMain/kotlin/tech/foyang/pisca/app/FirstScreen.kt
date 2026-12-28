@@ -12,20 +12,26 @@ import tech.foyang.pisca.core.designsystem.opening.OpeningTimeline
 import tech.foyang.pisca.core.model.Route
 
 /**
- * L'écran que l'ouverture va découvrir. Aujourd'hui se lit sous elle : tant que la ferme n'est pas lue, l'ouverture
- * reste, au lieu de découvrir un écran vide. Jamais plus de [OpeningTimeline.FIRST_SCREEN_MAX] après son
- * arrivée : une lecture en panne ne bloque pas l'app.
+ * L'écran que l'ouverture va découvrir. Il se lit sous elle : Aujourd'hui sa ferme, l'accueil l'endroit où il avait été
+ * laissé. Tant que ce n'est pas lu, l'ouverture reste, au lieu de découvrir un écran vide. Jamais plus de
+ * [OpeningTimeline.FIRST_SCREEN_MAX] après son arrivée : une lecture en panne ne bloque pas l'app.
  */
 @Stable
 internal class FirstScreen {
     private var top by mutableStateOf<Route?>(null)
-    private var todayRead by mutableStateOf(false)
+    private var read by mutableStateOf(false)
     private var waitedEnough by mutableStateOf(false)
 
-    val ready: Boolean get() = top != null && (top != Route.Today || todayRead || waitedEnough)
+    val ready: Boolean
+        get() =
+            when (top) {
+                null -> false
+                Route.Today, Route.Welcome -> read || waitedEnough
+                else -> true
+            }
 
     fun read() {
-        todayRead = true
+        read = true
     }
 
     suspend fun arrive(route: Route) {

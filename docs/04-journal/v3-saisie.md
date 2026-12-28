@@ -34,8 +34,9 @@ Le défaut existe : `LateStateTest` perd des lettres avec les anciens champs dè
 | Un volume tardif ne défait pas la forme | Forme écrasée | Le bac rond redevient « volume connu » |
 | Pas de question avant la lecture | Première question affichée | `WelcomeLockTest` échoue |
 | Le bac rouvert ramène à la fin | Retour oublié | L'accueil revient au cycle |
+| L'ouverture attend l'accueil lu | Lecture non annoncée ; accueil jamais attendu | `SlowStorageTest` échoue |
 
-Les neuf dernières lignes viennent de la relecture. La première était un vrai défaut, corrigé ; les autres étaient justes, sans test.
+Les neuf lignes avant la dernière viennent de la relecture. La première d'entre elles était un vrai défaut, corrigé ; les autres étaient justes, sans test.
 
 Au premier passage, deux de ces violations semblaient refusées, mais c'était un autre test, faux, qui échouait. Le test corrigé, elles le sont pour la bonne raison.
 

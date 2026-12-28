@@ -159,13 +159,13 @@ private fun AppContent(
 private fun Screens(
     stack: RouteStack,
     crashRecorder: CrashRecorder?,
-    onTodayRead: () -> Unit,
+    onFirstRead: () -> Unit,
 ) {
     NavDisplay(
         backStack = stack.routes,
         onBack = stack::back,
         entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberEntryViewModels(stack)),
-        entryProvider = { route -> NavEntry(route, contentKey = route.screenKey()) { Screen(it, stack, crashRecorder, onTodayRead) } },
+        entryProvider = { route -> NavEntry(route, contentKey = route.screenKey()) { Screen(it, stack, crashRecorder, onFirstRead) } },
     )
 }
 
@@ -174,7 +174,7 @@ private fun Screen(
     route: Route,
     stack: RouteStack,
     crashRecorder: CrashRecorder?,
-    onTodayRead: () -> Unit,
+    onFirstRead: () -> Unit,
 ) {
     val search: () -> Unit = { stack.open(Route.Search) }
     // L'aide ouvre l'article de l'écran courant, ou le sommaire si l'écran n'en a pas.
@@ -191,7 +191,7 @@ private fun Screen(
                 onSearch = search,
                 onHelp = help,
                 onSettings = { stack.open(Route.Settings) },
-                onRead = onTodayRead,
+                onRead = onFirstRead,
             )
         }
 
@@ -200,7 +200,7 @@ private fun Screen(
             val complete = koinInject<CompleteWelcome>()
             val memory = koinInject<WelcomeMemory>()
             val viewModel = viewModel { WelcomeViewModel(catalog, complete, memory, onSaveFailure = { crashRecorder?.record(it) }) }
-            WelcomeScreen(viewModel, onSearch = search, onHelp = help)
+            WelcomeScreen(viewModel, onSearch = search, onHelp = help, onRead = onFirstRead)
         }
 
         Route.Settings -> {
