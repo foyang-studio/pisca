@@ -126,6 +126,49 @@ internal object MotionTokens {
         const val DIP_DEPTH: Float = 0.3f
     }
 
+    object Silures {
+        const val CLOCK_START_MS: Int = 350
+        const val CLOCK_START_SHORT_MS: Int = 1650
+        const val STILL_MS: Int = 2400
+        const val ENTER: Float = 0.18f
+        const val ENTER_SHORT: Float = 0.2f
+        const val SCATTER_START: Float = 0.74f
+        const val SCATTER_START_SHORT: Float = 0.75f
+        const val SCATTER_SHORT: Float = 0.6f
+        const val SPINE_STEPS: Int = 26
+        const val WAVE_LAG: Float = 5.2f
+        const val WAVE_RATE: Float = 7.0f
+        const val WAVE_PHASE: Float = 3.0f
+        const val WAVE_BASE: Float = 0.012f
+        const val WAVE_TAIL: Float = 0.1f
+        const val DRIFT: Float = 0.16f
+        const val DRIFT_RATE: Float = 0.9f
+        const val SCATTER_REACH: Float = 0.42f
+        const val SCATTER_TURN: Float = 1.1f
+        const val SCATTER_WAVE: Float = 16.0f
+        const val SCATTER_BEAT: Float = 1.1f
+        const val SCATTER_FADE: Float = 0.4f
+        const val ALPHA_FAR: Float = 0.55f
+        const val ALPHA_NEAR: Float = 0.95f
+        const val TAIL_LENGTH: Float = 0.13f
+        const val TAIL_SHOULDER: Float = 0.1f
+        const val TAIL_WIDTH: Float = 0.03f
+        const val SNOUT: Float = 0.035f
+        const val SHADOW_X: Float = 0.05f
+        const val SHADOW_Y: Float = 0.09f
+        const val SHADOW_ALPHA: Float = 0.35f
+        const val DORSAL_WIDTH: Float = 0.012f
+        const val BARBEL_WIDTH: Float = 0.007f
+        const val BARBEL_ALPHA: Float = 0.4f
+        const val EYE_ALPHA: Float = 0.8f
+        const val EYE_SIZE: Float = 0.009f
+        const val EYE_X: Float = 0.055f
+        const val EYE_Y: Float = 0.068f
+        const val FIN_BEAT: Float = 0.02f
+        const val FIN_RATE: Float = 0.6f
+        const val BARBEL_RATE: Float = 0.5f
+    }
+
     object Haptics {
         val confirm: HapticKind = HapticKind.CONFIRM
         val reject: HapticKind = HapticKind.REJECT

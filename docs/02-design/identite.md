@@ -209,11 +209,13 @@ Chaque concept part de l'image du splash système et finit sur la même composit
 
 - **Compose Canvas** (`drawWithCache`). Les pinceaux (halo radial, dégradés) sont créés une fois par taille d'écran, jamais à chaque image. Aucun dégradé plein écran n'est recalculé à chaque image.
 - **Caustiques** : un `RuntimeShader` AGSL sur Android 13+. Ailleurs, le repli dessiné de la maquette : une grille au quart de la résolution, agrandie avec lissage. Si l'appareil perd des images, les caustiques s'éteignent, et les anneaux et le logotype suffisent au récit.
+- **Silures** (ADR-016) : cinq poissons vus du dessus, entre les caustiques et les bulles, sous l'icône et les textes. Ils entrent par les bords et fuient quand la goutte touche l'eau. L'échine, les tracés et le dégradé sont gardés d'une image à l'autre. Leur nombre est un décor : TalkBack ne l'annonce pas.
+- **Barbillons** : opacité 0,4, contre 0,8 dans la maquette. À 0,8, un barbillon passant sous la signature descendait à 2,5:1 ; il en laisse 4,9:1 (ENF-5).
 - **Mesure, pas jugé** (CA-00.5) : `StartupTimingMetric` et `FrameTimingMetric` sur le parcours « ouverture froide → Aujourd'hui », dans les variantes longue, courte et statique (voir `mouvement.md` §6).
 
 ### 5.6 Réduction des animations
 
-Avec « Supprimer les animations » ou une échelle d'animation à 0, la composition finale s'affiche **d'un coup** sur fond uni : monogramme, logotype, nom, signature, version. Aucun mouvement, aucune caustique. Elle cède la place à Aujourd'hui par un fondu de `handoffMs`, un changement d'opacité qui ne déplace rien.
+Avec « Supprimer les animations » ou une échelle d'animation à 0, la composition finale s'affiche **d'un coup** sur fond uni : monogramme, logotype, nom, signature, version, et les silures immobiles, avant leur fuite. Aucun mouvement, aucune caustique. Elle cède la place à Aujourd'hui par un fondu de `handoffMs`, un changement d'opacité qui ne déplace rien.
 
 ### 5.7 Non vérifié à ce stade
 

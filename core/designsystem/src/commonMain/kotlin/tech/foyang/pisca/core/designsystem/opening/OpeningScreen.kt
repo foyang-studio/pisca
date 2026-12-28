@@ -132,7 +132,12 @@ public fun OpeningScreen(
                     } else if (beat.scene == OpeningScene.Static) {
                         still(anchors)
                     } else {
-                        play(choreography, anchors.lifted(beat.letterLift(dotIndex)), beat.u, timeMillis(), frame().holdMillis)
+                        play(
+                            choreography,
+                            anchors.lifted(beat.letterLift(dotIndex)),
+                            beat.u,
+                            GoutteTime(timeMillis(), timeMillis() - timeline.relayMillis, frame().holdMillis),
+                        )
                     }
                 }
             },

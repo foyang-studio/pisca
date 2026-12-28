@@ -693,6 +693,11 @@
   --brand-deep-water: #113834;
   --brand-water: #208883;
   --brand-foam: #B4F0F0;
+  --brand-fish-shadow: #04110F;
+  --brand-fish-fin: #0B2521;
+  --brand-fish-edge: #0F302D;
+  --brand-fish-back: #1B6C67;
+  --brand-fish-barbel: #5ABEBC;
   --ch-stagger-ms: 30ms;
   --ch-stagger-max-items: 6;
   --ch-rise-dp: 16px;

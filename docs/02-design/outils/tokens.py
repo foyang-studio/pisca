@@ -503,7 +503,10 @@ def main():
             # Couleurs du monogramme et du logotype : fixes (rampes communes), identiques dans toutes
             # les palettes et les deux modes. C'est la marque, pas l'habillage de l'interface.
             'brand': {'mark': shared['tertiary'][40], 'onMark': shared['money'][98], 'gold': shared['money'][80],
-                      'deepWater': shared['water'][20], 'water': shared['water'][50], 'foam': shared['water'][90]},
+                      'deepWater': shared['water'][20], 'water': shared['water'][50], 'foam': shared['water'][90],
+                      # Les silures de l'ouverture (ADR-016), dans la même eau.
+                      'fishShadow': shared['water'][4], 'fishFin': shared['water'][12], 'fishEdge': shared['water'][17],
+                      'fishBack': shared['water'][40], 'fishBarbel': shared['water'][70]},
             'roleMapping': {'light': {k: f'{r}{t}' for k, (r, t) in LIGHT.items()},
                             'dark': {k: f'{r}{t}' for k, (r, t) in DARK.items()}},
             **base['sys']},
