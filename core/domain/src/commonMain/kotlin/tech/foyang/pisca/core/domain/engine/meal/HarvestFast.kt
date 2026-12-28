@@ -35,8 +35,6 @@ public class HarvestFast(
         val hours = (start.toInstant(TimeZone.UTC) - at.toInstant(TimeZone.UTC)).toDouble(DurationUnit.HOURS)
         return !harvest.isOver(at) && hours < parameters.minHours.value
     }
-
-    private companion object {
-        val START_OF_DAY = LocalTime(0, 0)
-    }
 }
+
+private val START_OF_DAY = LocalTime(0, 0)

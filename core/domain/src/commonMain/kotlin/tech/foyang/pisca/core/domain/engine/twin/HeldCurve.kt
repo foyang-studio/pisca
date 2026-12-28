@@ -29,13 +29,18 @@ public class HeldCurve(
             .first()
             .let { (a, b) -> ln(b.grams / a.grams) / (b.day - a.day) }
 
+    // Une pesée au-dessus du dernier point : la courbe ne la contient pas, elle est tenue telle quelle.
+    private val beyond: Weighing? = anchor?.takeIf { it.meanG > last.grams }
+
     // Le modèle recalé ; pour une pesée sous la courbe, recalé sur le jour où elle rejoint le premier point.
-    private val model: GrowthModel? =
-        when {
-            anchor == null -> GrowthModel(curve)
-            anchor.meanG < first.grams -> GrowthModel(curve).recalibrate(anchor.day + joinDays(anchor.meanG), first.grams)
-            else -> GrowthModel(curve).recalibrate(anchor.day.toDouble(), anchor.meanG)
-        }
+    private val model: GrowthModel =
+        anchor?.let {
+            if (it.meanG < first.grams) {
+                GrowthModel(curve).recalibrate(it.day + joinDays(it.meanG), first.grams)
+            } else {
+                GrowthModel(curve).recalibrate(it.day.toDouble(), it.meanG)
+            }
+        } ?: GrowthModel(curve)
 
     public fun weightAt(day: Int): WeightReading {
         require(day >= 0 && (anchor == null || day >= anchor.day)) { "jour $day négatif ou avant la pesée" }
@@ -48,8 +53,8 @@ public class HeldCurve(
                 WeightReading(anchor.meanG * exp(firstSgr * (day - anchor.day)), setOf(WeightSignal.BelowCurveStart))
             }
 
-            model == null -> {
-                WeightReading(anchor?.meanG ?: last.grams, setOf(WeightSignal.BeyondCurve))
+            beyond != null -> {
+                WeightReading(beyond.meanG, setOf(WeightSignal.BeyondCurve))
             }
 
             // Le jour d'une pesée sur la courbe est sur la courbe ; après lui, seul le bout de la courbe peut manquer.
@@ -69,7 +74,7 @@ public class HeldCurve(
         require(targetG > 0) { "poids visé positif attendu : $targetG" }
         return when {
             anchor != null && anchor.meanG < first.grams && targetG < first.grams -> anchor.day + ln(targetG / anchor.meanG) / firstSgr
-            model == null -> anchor?.takeIf { targetG <= it.meanG }?.day?.toDouble()
+            beyond != null -> beyond.day.toDouble().takeIf { targetG <= beyond.meanG }
             else -> model.dayFor(targetG)
         }
     }

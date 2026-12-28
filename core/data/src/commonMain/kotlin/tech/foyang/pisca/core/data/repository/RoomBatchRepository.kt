@@ -3,14 +3,16 @@ package tech.foyang.pisca.core.data.repository
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import tech.foyang.pisca.core.data.PiscaDatabase
 import tech.foyang.pisca.core.data.entity.BatchEntity
+import tech.foyang.pisca.core.data.write.ENTITY_PAYLOAD_VERSION
 import tech.foyang.pisca.core.data.write.LocalWriter
-import tech.foyang.pisca.core.data.write.OutboxKind
 import tech.foyang.pisca.core.data.write.OutboxScope
 import tech.foyang.pisca.core.data.write.WriteScope
+import tech.foyang.pisca.core.data.write.upsertOutbox
 import tech.foyang.pisca.core.domain.engine.stock.TakeoverRefusal
 import tech.foyang.pisca.core.domain.husbandry.Batch
 import tech.foyang.pisca.core.domain.husbandry.BatchDraft
@@ -110,7 +112,6 @@ public class RoomBatchRepository(
 }
 
 private const val BATCH_ENTITY = "batch"
-private const val BATCH_PAYLOAD_VERSION = 1
 
 internal fun refuse(refusal: HusbandryRefusal): Nothing = throw HusbandryRefusedException(refusal)
 
@@ -145,7 +146,7 @@ private suspend fun WriteScope.insertBatch(
     if (draft.stockedOn > localDate(now, zoneOf(farmId))) refuse(HusbandryRefusal.InTheFuture)
     val batch = Batch(BatchId.new(), farmId, draft)
     val stamp = stamp(source)
-    batchWrites.insert(
+    val entity =
         BatchEntity(
             id = batch.id.value,
             farmId = farmId.value,
@@ -162,31 +163,27 @@ private suspend fun WriteScope.insertBatch(
             source = stamp.source.code,
             importBatchId = null,
             deletedAt = null,
-        ),
-    )
+        )
+    batchWrites.insert(entity)
     saveTotals(BatchTotals().toEntity(batch))
-    outbox(
-        scope = OutboxScope.Farm(farmId),
-        entityType = BATCH_ENTITY,
-        entityId = batch.id.value,
-        kind = OutboxKind.UpsertEntity,
-        payload =
-            buildJsonObject {
-                put("v", BATCH_PAYLOAD_VERSION)
-                put("farmId", farmId.value)
-                put("tankId", tankId)
-                put("stockedOn", draft.stockedOn.toString())
-                put("stockedCount", draft.stockedCount)
-                put("stockedWeightG", draft.stockedWeightG)
-                put("fingerlingPriceMinor", draft.fingerlingPrice?.minor)
-                put("currency", draft.fingerlingPrice?.currency?.code)
-                put("targetWeightG", draft.targetWeightG)
-                put("source", stamp.source.code)
-                put("seq", stamp.seq)
-            },
-    )
+    upsertOutbox(OutboxScope.Farm(farmId), BATCH_ENTITY, entity.id, before = null, after = entity.payload())
     return batch
 }
+
+private fun BatchEntity.payload(): JsonObject =
+    buildJsonObject {
+        put("v", ENTITY_PAYLOAD_VERSION)
+        put("farmId", farmId)
+        put("tankId", tankId)
+        put("stockedOn", stockedOn)
+        put("stockedCount", stockedCount)
+        put("stockedWeightG", stockedWeightG)
+        put("fingerlingPriceMinor", fingerlingPriceMinor)
+        put("currency", currency)
+        put("targetWeightG", targetWeightG)
+        put("source", source)
+        put("seq", seq)
+    }
 
 internal fun BatchEntity.toBatch(): Batch =
     Batch(

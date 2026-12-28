@@ -4,7 +4,6 @@ import tech.foyang.pisca.core.domain.farm.CorrectFarm
 import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
-import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.feature.settings.welcome.FarmFormSource
 import tech.foyang.pisca.feature.settings.welcome.FarmFormViewModel
 
@@ -26,8 +25,5 @@ private class CorrectionSource(
 
     override fun problems(draft: FarmDraft) = correctFarm.problems(draft)
 
-    override suspend fun save(draft: FarmDraft): FarmId? {
-        correctFarm(draft)
-        return null
-    }
+    override suspend fun save(draft: FarmDraft) = FarmFormSource.Saved(stored = correctFarm(draft))
 }

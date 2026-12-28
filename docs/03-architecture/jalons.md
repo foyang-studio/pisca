@@ -65,7 +65,7 @@ Ce qui la fait varier : le design system complet (5 palettes, 4 accords typograp
 - **Design system :**
   - tokens générés depuis `tokens.json` ;
   - 5 palettes, dont la dynamique ;
-  - 4 accords typographiques réduits aux caractères utiles ; poids mesuré, **retrait de l'accord Net au-delà de 1 Mo** (décision du 2026-12-10) ;
+  - 4 accords typographiques réduits aux caractères utiles ; poids mesuré, **retrait de l'accord Net au-delà de 1,1 Mo** de fichiers embarqués (décision du fondateur du 2026-12-15, qui remplace celle du 2026-12-10 ; `m1a.md` §2 et §6) ;
   - taille du texte ;
   - mouvement (`PiscaMotion`) ;
   - composants de `composants.md` avec previews et tests d'image.

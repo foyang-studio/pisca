@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -28,6 +29,9 @@ import kotlin.time.Instant
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
 class SchemaOneMigrationTest {
+    @get:Rule
+    val reset = MainThreadWatchReset()
+
     @Test
     fun `une vraie ferme de M1 migre sans rien perdre`() =
         runBlocking {
@@ -37,7 +41,7 @@ class SchemaOneMigrationTest {
             File("../core/testing/fixtures/base-schema-1.sql").readLines().filter { it.isNotBlank() }.forEach { connection.execSQL(it) }
             connection.close()
 
-            val db = piscaDatabase(context, Dispatchers.IO)
+            val db = piscaDatabase(context, Dispatchers.IO)()
             try {
                 val writer = LocalWriter(db, FarmClock { Instant.fromEpochSeconds(1_800_000_000) })
                 val farm = RoomFarmRepository(db, writer).farms().single()

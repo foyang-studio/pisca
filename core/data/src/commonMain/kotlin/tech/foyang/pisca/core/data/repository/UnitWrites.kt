@@ -2,13 +2,15 @@ package tech.foyang.pisca.core.data.repository
 
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import tech.foyang.pisca.core.data.entity.FeedingUnitEntity
 import tech.foyang.pisca.core.data.entity.UnitWeightEventEntity
-import tech.foyang.pisca.core.data.write.OutboxKind
+import tech.foyang.pisca.core.data.write.ENTITY_PAYLOAD_VERSION
 import tech.foyang.pisca.core.data.write.OutboxScope
 import tech.foyang.pisca.core.data.write.WriteScope
+import tech.foyang.pisca.core.data.write.upsertOutbox
 import tech.foyang.pisca.core.domain.engine.meal.UnitWeight
 import tech.foyang.pisca.core.domain.husbandry.FeedingUnit
 import tech.foyang.pisca.core.model.FarmId
@@ -17,7 +19,6 @@ import tech.foyang.pisca.core.model.RecordSource
 
 private const val UNIT_ENTITY = "feeding_unit"
 private const val UNIT_WEIGHT_EVENT = "unit_weight_event"
-private const val UNIT_PAYLOAD_VERSION = 1
 
 internal suspend fun WriteScope.insertUnit(
     farmId: FarmId,
@@ -39,7 +40,7 @@ internal suspend fun WriteScope.insertUnit(
             deletedAt = null,
         )
     batchWrites.insert(entity)
-    unitOutbox(farmId, entity)
+    unitOutbox(farmId, before = null, after = entity)
     return entity
 }
 
@@ -51,24 +52,26 @@ internal suspend fun WriteScope.updateUnit(
 ) {
     if (unit == before) return
     batchWrites.update(unit)
-    unitOutbox(farmId, unit)
+    unitOutbox(farmId, before, unit)
 }
 
 private suspend fun WriteScope.unitOutbox(
     farmId: FarmId,
-    unit: FeedingUnitEntity,
+    before: FeedingUnitEntity?,
+    after: FeedingUnitEntity,
 ) {
-    val payload =
-        buildJsonObject {
-            put("v", UNIT_PAYLOAD_VERSION)
-            put("farmId", unit.farmId)
-            put("name", unit.name)
-            put("measuringBox", unit.measuringBox)
-            put("inUse", unit.inUse)
-            put("seq", unit.seq)
-        }
-    outbox(OutboxScope.Farm(farmId), UNIT_ENTITY, unit.id, OutboxKind.UpsertEntity, payload)
+    upsertOutbox(OutboxScope.Farm(farmId), UNIT_ENTITY, after.id, before?.payload(), after.payload())
 }
+
+private fun FeedingUnitEntity.payload(): JsonObject =
+    buildJsonObject {
+        put("v", ENTITY_PAYLOAD_VERSION)
+        put("farmId", farmId)
+        put("name", name)
+        put("measuringBox", measuringBox)
+        put("inUse", inUse)
+        put("seq", seq)
+    }
 
 /** Le poids, puis les totaux des lots : les grammes de repas déjà donnés peuvent en dépendre. */
 internal suspend fun WriteScope.insertWeight(
@@ -133,7 +136,7 @@ internal suspend fun WriteScope.alignFarmBox(
     val aligned = farm.copy(measuringBoxGrams = if (box.inUse) latestWeight(farmId, unitId)?.fullG?.toInt() else null)
     if (aligned == farm) return
     farmWrites.update(aligned)
-    farmOutbox(aligned)
+    farmOutbox(farm, aligned)
 }
 
 /** Le poids général de l'unité, sans aliment particulier : le dernier par date d'effet, comme le lit `UnitWeights`. */

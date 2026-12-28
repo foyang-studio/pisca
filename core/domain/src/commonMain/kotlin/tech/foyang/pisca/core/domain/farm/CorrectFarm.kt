@@ -15,10 +15,13 @@ public class CorrectFarm(
 ) {
     public fun problems(draft: FarmDraft): List<WelcomeProblem> = FarmDraftRules.problems(draft)
 
-    /** @throws InvalidWelcomeException si [problems] n'est pas vide. */
-    public suspend operator fun invoke(draft: FarmDraft) {
+    /**
+     * @return les réponses telles qu'enregistrées ; un bac neuf y a son identifiant, et ne sera pas créé deux fois.
+     * @throws InvalidWelcomeException si [problems] n'est pas vide.
+     */
+    public suspend operator fun invoke(draft: FarmDraft): FarmDraft {
         val problems = problems(draft)
         if (problems.isNotEmpty()) throw InvalidWelcomeException(problems)
-        correction.correct(checkNotNull(activeFarm.current()) { "Aucune ferme à corriger" }, draft)
+        return correction.correct(checkNotNull(activeFarm.current()) { "Aucune ferme à corriger" }, draft)
     }
 }
