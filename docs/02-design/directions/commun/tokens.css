@@ -823,6 +823,12 @@
   --comp-water-header-fish-share: 0.42;
   --comp-water-header-fish: 132px;
   --comp-water-header-fish-opacity: 0.5;
+  --comp-welcome-compact-below: 720px;
+  --comp-welcome-keyboard-below: 520px;
+  --comp-welcome-pinned-from: 320px;
+  --comp-welcome-picture: 208px;
+  --comp-welcome-picture-compact: 120px;
+  --comp-welcome-picture-card: 88px;
   --comp-day-drop-size: 40px;
   --comp-day-drop-icon: 20px;
   --comp-day-drop-outline: 2px;

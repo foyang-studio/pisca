@@ -108,6 +108,15 @@ public object PiscaComponentTokens {
         public const val FISH_OPACITY: Float = 0.5f
     }
 
+    public object Welcome {
+        public val compactBelow: Dp = 720.dp
+        public val keyboardBelow: Dp = 520.dp
+        public val pinnedFrom: Dp = 320.dp
+        public val picture: Dp = 208.dp
+        public val pictureCompact: Dp = 120.dp
+        public val pictureCard: Dp = 88.dp
+    }
+
     public object DayDrop {
         public val size: Dp = 40.dp
         public val icon: Dp = 20.dp
