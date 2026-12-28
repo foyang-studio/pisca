@@ -1,9 +1,14 @@
 package tech.foyang.pisca.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -83,8 +88,8 @@ public fun crashRecorder(
  * [graph] vient du point d'entrée : l'activité peut se recréer, le graphe non.
  *
  * @param build ce qui distingue une version de l'app de la précédente (le `versionCode` sur Android).
- * @param onDarkTheme reçoit le thème de l'app à chaque changement : l'heure et la batterie s'affichent par-dessus elle, et
- *   doivent rester lisibles quand l'app est en sombre sur un téléphone en clair.
+ * @param onDarkTheme reçoit le thème de l'app à chaque changement : la barre de navigation s'affiche par-dessus elle, et doit
+ *   rester lisible quand l'app est en sombre sur un téléphone en clair.
  */
 @Composable
 public fun App(
@@ -135,7 +140,14 @@ private fun AppContent(
     Box {
         if (stack.top != null) {
             // La seule marge du système de toute l'app : barres, encoche et clavier. Les écrans n'en ajoutent aucune.
-            // L'ouverture, elle, couvre tout l'écran.
+            // L'ouverture, elle, couvre tout l'écran. Derrière l'heure et la batterie, toujours claires, il y a toujours de
+            // l'eau profonde, même quand l'en-tête a défilé.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsTopHeight(WindowInsets.safeDrawing)
+                    .background(PiscaTheme.domain.water.headerTop),
+            )
             Box(Modifier.safeDrawingPadding()) { Screens(stack, crashRecorder) }
         }
         Opening(

@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Le thème de démarrage a servi de splash système ; l'écran Compose prend le relais (ADR-004).
         setTheme(R.style.Theme_Pisca)
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Retirée sans animation de sortie : la première image Compose est la même.
@@ -27,9 +27,9 @@ class MainActivity : ComponentActivity() {
 
     private fun versionCode(): Long = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
 
-    /** L'heure, la batterie et la barre de navigation, claires sur l'app en sombre et sombres sur l'app en clair. */
+    /** L'heure et la batterie, toujours claires : elles sont sur l'eau. La barre de navigation suit le thème de l'app. */
     private fun showBarsOn(dark: Boolean) {
         val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
-        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT), navigationBarStyle = style)
     }
 }

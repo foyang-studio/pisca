@@ -42,8 +42,11 @@ class WaterTest {
     fun `le texte de l'en-tête reste lisible partout sur l'eau`() =
         runDesktopComposeUiTest {
             for (dark in listOf(false, true)) {
-                val worst = TURNS.minOf { turn -> worstContrast(dark, turn) }
-                assertTrue(worst >= TEXT, "$worst:1 (sombre : $dark), attendu $TEXT:1")
+                // L'en-tête d'un titre seul, puis un grand : les silures passent sous le texte dans les deux.
+                for (size in listOf(Size(360f, 100f), header)) {
+                    val worst = TURNS.minOf { turn -> worstContrast(size, dark, turn) }
+                    assertTrue(worst >= TEXT, "$worst:1 ($size, sombre : $dark), attendu $TEXT:1")
+                }
             }
         }
 
@@ -97,6 +100,7 @@ class WaterTest {
     )
 
     private fun worstContrast(
+        header: Size,
         dark: Boolean,
         turn: Float,
     ): Float {
