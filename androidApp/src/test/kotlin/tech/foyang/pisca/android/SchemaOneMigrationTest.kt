@@ -47,6 +47,7 @@ class SchemaOneMigrationTest {
                 val lines = db.outboxDao().forScope("farm:${farm.id.value}")
                 assertEquals(listOf(farm.id.value) + tanks.map { it.id.value }, lines.map { it.entityId })
                 assertEquals(0, db.batchDao().batches(farm.id.value).size)
+                assertEquals(0, db.husbandryDao().closures(farm.id.value).size)
             } finally {
                 db.close()
             }

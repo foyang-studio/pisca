@@ -66,13 +66,12 @@ public class RoomFarmCorrection(
         }
         val changed = drafts.mapNotNull { draft -> draft.id?.let { corrected(before.getValue(it.value), draft) } }
         // ADR-006 §1 : un bac ne s'efface que si rien n'y renvoie.
-        val occupied =
-            db
-                .batchDao()
-                .batches(farmId.value)
-                .map { it.tankId }
-                .toSet()
-        if ((before.keys - kept).any { it in occupied }) refuse(HusbandryRefusal.TankOccupied)
+        val lots = db.batchesOf(farmId).filter { it.details.tankId.value in before.keys - kept }
+        if (lots.isNotEmpty()) {
+            refuse(
+                if (lots.any { it.closedOn == null }) HusbandryRefusal.TankOccupied else HusbandryRefusal.TankHasHistory,
+            )
+        }
         val removed = (before - kept).values.map { it.copy(deletedAt = writtenAt) }
         (changed + removed).filter { it != before[it.id] }.forEach { tank ->
             tankWrites.update(tank)

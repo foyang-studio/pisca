@@ -93,12 +93,15 @@ class MigrationTest {
                 val batches = RoomBatchRepository(db, writer)
                 val batch = batches.start(farm.id, BatchDraft(tanks.first().id, HusbandryFixture.STOCKED_ON, 300))
                 assertEquals(listOf(batch), batches.batches(farm.id))
+                assertEquals(HusbandryFixture.TODAY, batches.close(farm.id, batch.id).closedOn)
+                assertEquals(batch, batches.reopen(farm.id, batch.id))
                 // La boîte de l'accueil, enregistrée avant les unités, devient une unité avec son poids, une seule fois.
                 val units = RoomFeedingUnits(db, writer)
                 assertEquals(listOf(true to null), units.units(farm.id).map { it.measuringBox to it.name })
                 assertEquals(units.units(farm.id).map { it.id.value to 180L }, units.weights(farm.id).map { it.unitId to it.fullG })
-                // Le compteur de l'appareil continue après la migration : ferme, deux bacs, le lot, la boîte et son poids.
-                assertEquals(6, db.deviceDao().sequence("history"))
+                // Le compteur de l'appareil continue après la migration : ferme, deux bacs, le lot, sa clôture, sa
+                // réouverture, la boîte et son poids.
+                assertEquals(8, db.deviceDao().sequence("history"))
             } finally {
                 db.close()
             }

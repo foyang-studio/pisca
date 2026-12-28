@@ -30,13 +30,14 @@ public class ReadDayPlan(
     private val stock = StockEstimator(species.mortality)
     private val weight = WeightEstimator(species.growth.defaultCurve, species.twin)
 
-    /** [today] est le jour à l'heure de la ferme. */
+    /** [today] est le jour à l'heure de la ferme. Un lot clôturé n'a plus de journée à nourrir. */
     public suspend operator fun invoke(
         tank: Tank,
         batch: Batch,
         today: LocalDate,
     ): DayPlan {
         require(batch.farmId == tank.farmId && batch.details.tankId == tank.id) { "un lot et son bac attendus" }
+        require(batch.closedOn == null) { "un lot actif attendu" }
         val events = journal.events(batch.farmId, batch.id)
         val fish = stock.read(batch, events, today)
         val mean = meanWeight(batch, events, today)

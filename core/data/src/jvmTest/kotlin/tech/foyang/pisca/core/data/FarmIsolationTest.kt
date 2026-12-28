@@ -238,14 +238,21 @@ class FarmIsolationTest {
             HusbandryFixture.assertRefused(HusbandryRefusal.UnknownUnit) {
                 base.journal.record(f.a.id, batchA.id, HusbandryFixture.meal(FeedQuantity.Units(2, unitB), rank = 2))
             }
+
+            HusbandryFixture.assertRefused(HusbandryRefusal.UnknownBatch) { base.batches.close(f.a.id, batchB.id) }
+            base.batches.close(f.b.id, batchB.id)
+            assertEquals(emptyList(), base.db.husbandryDao().closures(a))
+            HusbandryFixture.assertRefused(HusbandryRefusal.UnknownBatch) { base.batches.reopen(f.a.id, batchB.id) }
         }
 
     @Test
     fun `purger la ferme A efface tout son élevage et laisse celui de la ferme B`() =
         runTest {
             val f = twoFarms()
-            husbandry(f.a, f.tankA)
+            val batchA = husbandry(f.a, f.tankA)
             val batchB = husbandry(f.b, f.tankB)
+            base.batches.close(f.a.id, batchA.id)
+            base.batches.close(f.b.id, batchB.id)
             val totalsB = base.batches.totals(f.b.id, batchB.id)
             base.purge.purge(f.a.id)
             // La table entière est comptée : une ligne oubliée de la ferme A se verrait.

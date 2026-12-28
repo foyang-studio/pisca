@@ -19,6 +19,15 @@ public sealed interface HusbandryRefusal {
     /** Le bac a un lot actif : il n'en reçoit pas un second (CA-11.2), et ne se retire pas (ADR-006 §1). */
     public data object TankOccupied : HusbandryRefusal
 
+    /** Un lot clôturé a vécu dans ce bac : il ne se retire pas, son histoire y renvoie (ADR-006 §1). */
+    public data object TankHasHistory : HusbandryRefusal
+
+    /** Le lot est clôturé : il se consulte, et se rouvre avant toute écriture (CA-13.2). */
+    public data object BatchClosed : HusbandryRefusal
+
+    /** Rien à rouvrir : le lot est actif. */
+    public data object BatchNotClosed : HusbandryRefusal
+
     /** Une date après maintenant. */
     public data object InTheFuture : HusbandryRefusal
 

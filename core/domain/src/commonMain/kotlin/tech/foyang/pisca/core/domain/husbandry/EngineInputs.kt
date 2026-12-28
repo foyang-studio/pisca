@@ -29,7 +29,9 @@ public fun List<HusbandryEvent>.stockEvents(): List<StockEvent> =
                 entry.range?.let { StockEvent.Declared(event.date, it.first, it.last) } ?: StockEvent.DeclaredUnknown(event.date)
             }
 
-            is HusbandryEntry.Meal, is HusbandryEntry.Appetite, is HusbandryEntry.Weighing, is HusbandryEntry.OpeningCosts -> {
+            is HusbandryEntry.Meal, is HusbandryEntry.Appetite, is HusbandryEntry.Weighing, is HusbandryEntry.OpeningCosts,
+            is HusbandryEntry.Closure,
+            -> {
                 null
             }
         }

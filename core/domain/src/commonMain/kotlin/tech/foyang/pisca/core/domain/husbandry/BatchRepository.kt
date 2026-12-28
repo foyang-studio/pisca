@@ -17,12 +17,28 @@ public interface BatchRepository {
         takeover: Takeover,
     ): Batch
 
+    /**
+     * Clôture un lot (US-13), quel que soit son effectif : l'éleveur décide. Le bac est libre, le lot reste consultable et
+     * n'accepte plus d'écriture (CA-13.2).
+     */
+    public suspend fun close(
+        farmId: FarmId,
+        batchId: BatchId,
+        remainder: BatchRemainder? = null,
+    ): Batch
+
+    /** Rouvre un lot clôturé, par un événement inverse : la clôture reste écrite. Refusé si le bac a un autre lot actif. */
+    public suspend fun reopen(
+        farmId: FarmId,
+        batchId: BatchId,
+    ): Batch
+
     public suspend fun batch(
         farmId: FarmId,
         batchId: BatchId,
     ): Batch?
 
-    /** Les lots de la ferme, dans l'ordre de leur création. */
+    /** Les lots de la ferme, clôturés compris, dans l'ordre de leur création. */
     public suspend fun batches(farmId: FarmId): List<Batch>
 
     public suspend fun totals(

@@ -30,8 +30,9 @@ public class RoomHusbandryJournal(
         require(!opening || source == RecordSource.Takeover) { "de l'argent hors de la reprise : il arrive en M3" }
         // À trancher avant l'écran de vente : ce que devient l'effectif après une vente du jour au kilo, sans nombre.
         require(entry !is HusbandryEntry.Sale || entry.count != null || source == RecordSource.Takeover) { "vente du jour sans nombre" }
+        require(entry !is HusbandryEntry.Closure) { "la clôture passe par BatchRepository" }
         return writer.write {
-            val batch = batchOf(farmId, batchId)
+            val batch = openBatch(farmId, batchId)
             val occurredAt = at ?: now
             checkDate(batch, entry, occurredAt)
             checkEntry(batch, entry)
@@ -45,7 +46,7 @@ public class RoomHusbandryJournal(
         event: HusbandryEvent,
     ) {
         writer.write {
-            val batch = batchOf(farmId, batchId)
+            val batch = openBatch(farmId, batchId)
             // Relu en base : la correction répète ce qui a été enregistré, pas ce que l'appelant en a gardé.
             val stored = standing(batch, event.entry.kind).find { it.id == event.id } ?: refuse(HusbandryRefusal.UnknownEvent)
             insertEvent(batch, stored.entry, EventOrigin(now, RecordSource.Entry, reversesId = stored.id.value))
@@ -57,11 +58,6 @@ public class RoomHusbandryJournal(
         batchId: BatchId,
         kinds: Set<EntryKind>,
     ): List<HusbandryEvent> = db.husbandryDao().events(farmId.value, batchId.value, kinds)
-
-    private suspend fun WriteScope.batchOf(
-        farmId: FarmId,
-        batchId: BatchId,
-    ): Batch = db.batchDao().batch(farmId.value, batchId.value)?.toBatch() ?: refuse(HusbandryRefusal.UnknownBatch)
 
     private suspend fun WriteScope.standing(
         batch: Batch,

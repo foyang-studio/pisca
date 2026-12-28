@@ -19,7 +19,7 @@ public class ReadBatchStock(
     }
 }
 
-/** L'effectif du lot au jour [today], ou au jour du dernier événement s'il est plus tard. */
+/** L'effectif du lot au jour [today], ou au jour du dernier événement s'il est plus tard. Clôturé, il s'arrête à sa clôture. */
 internal fun StockEstimator.read(
     batch: Batch,
     events: List<HusbandryEvent>,
@@ -27,6 +27,6 @@ internal fun StockEstimator.read(
 ): StockReading {
     val stock = events.stockEvents()
     val details = batch.details
-    val day = (stock.map { it.date } + details.stockedOn + today).max()
+    val day = (stock.map { it.date } + details.stockedOn + minOf(today, batch.closedOn ?: today)).max()
     return read(details.stockedOn, details.stockedCount, stock, day)
 }

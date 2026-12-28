@@ -111,6 +111,8 @@ Ce qui la fait varier :
     - carte A11 au-delà de +25 % trois jours de suite. Cette carte est complète pour son critère ; le fil des autres cartes arrive avec le moteur, en M5 ;
   - **méthode d'alimentation au choix (US-29) et effectif approximatif ou inconnu (CA-10.6)**, décision du fondateur du 2026-12-26. Poste non chiffré : il entre dans le recalage des dates à la fin de M1 ;
   - morts, pesées, comptages ;
+  - **clôture d'un lot et réouverture explicite, tracée (US-13)**, sans bilan : le bilan de fin de cycle (US-64) arrive en M4. Décision de la Coordination du 2026-12-28, **à revoir par le fondateur** : sans clôture, un bac dont le lot est vendu ne peut pas en recevoir un nouveau (CA-11.2). Côté données d'abord ; poste non chiffré.
+    - **Question ouverte : le transfert d'un lot vers un autre bac.** CA-11.2 le cite, aucun critère ne le décrit. Deux cas à trancher avant de l'écrire : le bac d'arrivée porte déjà un lot ; une partie seulement des poissons change de bac ;
   - sauvegarde, restauration (chiffrée en option, ADR-014) et export CSV ;
   - **plusieurs fermes, partie données (E11)** : le modèle, l'isolation et la sauvegarde multi-fermes. Rien n'est visible tant que l'écran de création d'une autre ferme n'est pas livré (M3) ;
   - **sauvegarde automatique Android (US-44)** et détection d'une restauration sur un autre appareil (ADR-015 §4).

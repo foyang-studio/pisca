@@ -43,7 +43,7 @@ import kotlin.time.Duration.Companion.hours
 
 /** Le journal d'un lot : ajout seul, événements inverses, totaux, refus (ADR-006 §1 et §4). */
 class HusbandryJournalTest {
-    /** Un exemplaire de chaque nature d'événement ; [EntryKind.entries] garantit qu'aucune n'est oubliée. */
+    /** Un exemplaire de chaque nature d'événement ; [EntryKind.entries] garantit qu'aucune n'est oubliée. La clôture a ses tests. */
     private suspend fun HusbandryFixture.oneOfEach(batch: Batch): List<HusbandryEntry> {
         val fedId = batch.record(meal(FeedQuantity.Grams(700), rank = 4)).id
         val rich = meal(FeedQuantity.Grams(500))
@@ -61,7 +61,7 @@ class HusbandryJournalTest {
             HusbandryEntry.StockDeclared(150L..200L),
             HusbandryEntry.StockDeclared(null),
             HusbandryEntry.OpeningCosts(9, money, Money(63_500, CurrencyCode.XAF)),
-        ).also { entries -> assertEquals(EntryKind.entries.toSet(), entries.map { it.kind }.toSet()) }
+        ).also { entries -> assertEquals(EntryKind.entries.toSet() - EntryKind.Closure, entries.map { it.kind }.toSet()) }
     }
 
     @Test
@@ -266,6 +266,8 @@ class HusbandryJournalTest {
                         tanks = listOf(TankDraft(kept.name, kept.type, kept.shape, kept.feedingMode, kept.id)),
                     )
                 assertRefused(HusbandryRefusal.TankOccupied) { base.correction.correct(farm.id, keeping(empty)) }
+                base.batches.close(farm.id, batch.id)
+                assertRefused(HusbandryRefusal.TankHasHistory) { base.correction.correct(farm.id, keeping(empty)) }
                 assertEquals(listOf(tank, empty), base.tanks.tanks(farm.id))
                 base.correction.correct(farm.id, keeping(tank))
                 assertEquals(listOf(tank), base.tanks.tanks(farm.id))

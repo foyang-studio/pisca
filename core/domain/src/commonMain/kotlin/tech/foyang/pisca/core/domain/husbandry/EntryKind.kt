@@ -12,6 +12,7 @@ public enum class EntryKind(
     Count("count_event"),
     StockDeclaration("stock_declaration_event"),
     OpeningCosts("opening_cost_event"),
+    Closure("closure_event"),
     ;
 
     public companion object {
