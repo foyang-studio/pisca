@@ -45,6 +45,8 @@ public fun WelcomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Le temps de lire où l'accueil s'était arrêté : pas de première question qui passe en un éclair.
+    if (!state.loaded) return
     WelcomeContent(
         state = state,
         actions = remember(viewModel, onSearch, onHelp) { ViewModelWelcomeActions(viewModel, onSearch, onHelp) },

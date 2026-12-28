@@ -4,13 +4,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import tech.foyang.pisca.core.ui.input.rememberTyping
 
 /**
  * Un champ d'entier positif : chiffres seuls. Un champ vide vaut 0 pour le reste de l'app, mais l'écran garde ce qui est
@@ -30,13 +27,13 @@ internal fun NumberField(
     whenEmpty: String,
     modifier: Modifier = Modifier,
 ) {
-    var typed by rememberSaveable { mutableStateOf(written(value)) }
-    // La valeur a changé sans passer par ce champ (un autre bac, une relecture) : elle fait foi.
-    val text = if (typed.number() == value) typed else written(value)
+    val typing = rememberTyping(value, read = String::number, write = ::written)
+    val text = typing.text
     OutlinedTextField(
         value = text,
         onValueChange = { input ->
-            typed = input.filter(Char::isDigit).take(MAX_DIGITS)
+            val typed = input.filter(Char::isDigit).take(MAX_DIGITS)
+            typing.type(typed, typed.number())
             onValueChange(typed.number())
         },
         label = { Text(label) },

@@ -37,6 +37,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.search.SearchGroup
 import tech.foyang.pisca.core.model.Route
+import tech.foyang.pisca.core.ui.input.rememberTyping
 import tech.foyang.pisca.core.ui.screen.ListRow
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.feature.help.resources.Res
@@ -81,12 +82,17 @@ internal fun SearchContent(
     focusField: Boolean = false,
 ) {
     val focus = remember { FocusRequester() }
+    val typing = rememberTyping(state.query)
+    val type: (String) -> Unit = {
+        typing.type(it, it)
+        onQueryChange(it)
+    }
     if (focusField) LaunchedEffect(Unit) { focus.requestFocus() }
     Column(modifier.fillMaxSize()) {
         ScreenHeader(stringResource(Res.string.search_title), onBack = onBack, onHelp = onHelp)
         OutlinedTextField(
-            value = state.query,
-            onValueChange = onQueryChange,
+            value = typing.text,
+            onValueChange = type,
             modifier =
                 Modifier
                     .fillMaxWidth()
@@ -96,8 +102,8 @@ internal fun SearchContent(
             placeholder = { Text(stringResource(Res.string.search_placeholder)) },
             leadingIcon = { Icon(PiscaIcons.Search, contentDescription = null) },
             trailingIcon = {
-                if (state.query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
+                if (typing.text.isNotEmpty()) {
+                    IconButton(onClick = { type("") }) {
                         Icon(PiscaIcons.Close, contentDescription = stringResource(Res.string.search_clear))
                     }
                 }

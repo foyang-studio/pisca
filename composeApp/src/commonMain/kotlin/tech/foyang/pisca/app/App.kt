@@ -42,6 +42,7 @@ import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.StartDestination
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
+import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
 import tech.foyang.pisca.core.model.Appearance
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.ThemeMode
@@ -189,7 +190,8 @@ private fun Screen(
         Route.Welcome -> {
             val catalog = koinInject<WelcomeCatalog>()
             val complete = koinInject<CompleteWelcome>()
-            val viewModel = viewModel { WelcomeViewModel(catalog, complete, onSaveFailure = { crashRecorder?.record(it) }) }
+            val memory = koinInject<WelcomeMemory>()
+            val viewModel = viewModel { WelcomeViewModel(catalog, complete, memory, onSaveFailure = { crashRecorder?.record(it) }) }
             WelcomeScreen(viewModel, onSearch = search, onHelp = help)
         }
 
