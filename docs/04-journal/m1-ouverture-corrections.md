@@ -12,7 +12,9 @@
 Non. L'ouverture attendait de savoir **quel écran** ouvrir, pas que cet écran ait lu ses données. Et la phrase « Pisca garde ta ferme et tes bacs » s'affichait avant la lecture. Sur un téléphone rapide, la lecture finit pendant l'animation et personne ne le voit. Un toucher qui abrège, ou un stockage lent, suffisait à le montrer.
 
 ## L'ouverture savait-elle renoncer ?
-À moitié. Il n'y a pas de shader : les caustiques sont une petite image calculée, puis agrandie. Elles s'éteignaient déjà après trois images trop longues. Les silures, eux, ne partaient jamais. De plus, à 2 ou 5 s par image, compter trois images prenait plus que toute l'ouverture : une image figée (700 ms ou plus) fait donc passer à l'étape suivante à elle seule.
+À moitié. Il n'y a pas de shader : les caustiques sont une petite image calculée, puis agrandie. Elles s'éteignaient déjà après trois images trop longues. Les silures, eux, ne partaient jamais. De plus, à 2 ou 5 s par image, compter trois images prenait plus que toute l'ouverture : une image figée (700 ms ou plus) compte donc pour toute une étape.
+
+**Un à-coup ne retire jamais les silures**, que le fondateur a choisis. La première image ne compte pas (412 à 492 ms à froid sur son téléphone). Une fois les caustiques éteintes, il faut que la lenteur continue sans une seule image à l'heure. Les silures partent alors en fondu de 400 ms.
 
 ## Gardes, éprouvées par violation
 
@@ -24,7 +26,10 @@ Non. L'ouverture attendait de savoir **quel écran** ouvrir, pas que cet écran 
 | Barres claires sur l'ouverture | Barres selon le thème | `OpeningBarsTest` : « l'heure est sombre sur l'ouverture » |
 | Pas de voile | Retour à `auto` | « le système voile la barre de navigation » |
 | Les silures partent | Compteur remis à zéro | `FrameWatchTest` échoue |
-| Une image figée suffit | Image figée ignorée | `FrameWatchTest` échoue |
+| Une image figée suffit pour les caustiques | Image figée ignorée | `FrameWatchTest` échoue |
+| La première image ne compte pas | Première image comptée | `FrameWatchTest` échoue |
+| Un à-coup garde les silures | Un seul à-coup les retire | `FrameWatchTest` échoue |
+| Des à-coups séparés aussi | Pas de remise à zéro | `FrameWatchTest` échoue |
 
 `SlowStorageTest` joue l'app entière sur une vraie base, dont la lecture des bacs est retenue.
 

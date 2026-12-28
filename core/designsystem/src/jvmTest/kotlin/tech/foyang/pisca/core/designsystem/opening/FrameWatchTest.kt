@@ -19,10 +19,14 @@ class FrameWatchTest {
         watch.watch(now)
     }
 
-    private fun start() = watch.watch(now)
+    /** La première image, à froid : 492 ms sur le téléphone du fondateur, ici bien plus. */
+    private fun start() {
+        watch.watch(now)
+        play(1, FROZEN)
+    }
 
     @Test
-    fun `des images régulières gardent tout`() {
+    fun `une première image très lente, puis une cadence normale, gardent tout`() {
         start()
         play(200, SMOOTH)
         assertFalse(watch.causticsDropped)
@@ -52,12 +56,35 @@ class FrameWatchTest {
     }
 
     @Test
-    fun `à deux secondes par image, la troisième image est déjà sans caustiques ni silures à venir`() {
+    fun `un seul à-coup éteint les caustiques, et garde les silures`() {
+        start()
+        play(20, SMOOTH)
+        play(1, FROZEN)
+        play(100, SMOOTH)
+        assertTrue(watch.causticsDropped)
+        assertEquals(1f, watch.siluresPresence(now + FROZEN))
+    }
+
+    @Test
+    fun `des à-coups séparés par des images à l'heure gardent les silures`() {
+        start()
+        repeat(10) {
+            play(1, FROZEN)
+            play(1, SMOOTH)
+            play(Goutte.SILURES_DROPPED_FRAMES - 1, SLOW)
+            play(1, SMOOTH)
+        }
+        assertEquals(1f, watch.siluresPresence(now + FROZEN))
+    }
+
+    @Test
+    fun `à deux secondes par image, les silures partent dès la deuxième image comptée`() {
         start()
         play(1, FROZEN)
         assertTrue(watch.causticsDropped)
-        assertEquals(1f, watch.siluresPresence(now))
+        assertEquals(1f, watch.siluresPresence(now + FROZEN))
         play(1, FROZEN)
+        assertEquals(1f, watch.siluresPresence(now), "ils partent en fondu, pas d'un coup")
         assertEquals(0f, watch.siluresPresence(now + FROZEN))
     }
 
