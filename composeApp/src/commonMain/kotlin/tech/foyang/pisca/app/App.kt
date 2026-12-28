@@ -23,6 +23,7 @@ import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.compose.KoinIsolatedContext
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.opening.OpeningVersion
@@ -39,7 +40,6 @@ import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
-import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.StartDestination
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
 import tech.foyang.pisca.core.model.Appearance
@@ -47,6 +47,7 @@ import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.ThemeMode
 import tech.foyang.pisca.core.platform.SystemClocks
 import tech.foyang.pisca.core.ui.opening.Opening
+import tech.foyang.pisca.core.ui.start.NewerDataScreen
 import tech.foyang.pisca.feature.help.HelpArticles
 import tech.foyang.pisca.feature.help.screen.HelpArticleScreen
 import tech.foyang.pisca.feature.help.screen.HelpScreen
@@ -76,8 +77,8 @@ public fun crashRecorder(
  * Assemblage : injection, thème de l'apparence enregistrée, navigation typée (Navigation 3), et l'écran
  * d'ouverture (ADR-004, second étage) posé par-dessus le premier écran, qu'il découvre.
  *
- * La porte ([ResolveStart]) choisit le premier écran : l'accueil tant qu'il n'y a ni ferme ni bac,
- * Aujourd'hui ensuite. Pendant la lecture du stockage, l'ouverture attend, sans dévoiler. L'écran ouvert
+ * La porte ([StartGate], puis `ResolveStart`) choisit le premier écran : l'accueil tant qu'il n'y a ni ferme ni bac,
+ * Aujourd'hui ensuite, ou le refus d'une base plus récente que l'app. Pendant la lecture du stockage, l'ouverture attend, sans dévoiler. L'écran ouvert
  * est tenu à jour pour le journal de plantage.
  *
  * [graph] vient du point d'entrée : l'activité peut se recréer, le graphe non.
@@ -121,9 +122,12 @@ private fun AppContent(
     crashRecorder: CrashRecorder?,
     build: String,
 ) {
-    val destination by koinInject<ResolveStart>().destination.collectAsStateWithLifecycle(StartDestination.Loading)
-    val readFarmName = koinInject<ReadFarmName>()
-    val farmName by produceState("", destination) { value = readFarmName().orEmpty() }
+    val destination by koinInject<StartGate>().destination.collectAsStateWithLifecycle(StartDestination.Loading)
+    // Le nom se lit dans la base : seulement quand la porte l'a ouverte.
+    val koin = getKoin()
+    val farmName by produceState("", destination) {
+        if (destination is StartDestination.Today) value = koin.get<ReadFarmName>()().orEmpty()
+    }
     val stack = rememberSaveable(saver = RouteStack.Saver) { RouteStack() }
     LaunchedEffect(destination) { destination.root()?.let(stack::resetTo) }
     LaunchedEffect(stack.top) { crashRecorder?.screen = stack.top?.toString() }
@@ -193,6 +197,11 @@ private fun Screen(
             WelcomeScreen(viewModel, onSearch = search, onHelp = help)
         }
 
+        // Ni recherche ni aide : elles mènent à des écrans qui ouvriraient la base.
+        Route.NewerData -> {
+            NewerDataScreen()
+        }
+
         Route.Settings -> {
             SettingsScreen(onOpen = stack::open, onBack = stack::back, onSearch = search, onHelp = help)
         }
@@ -246,6 +255,7 @@ private fun StartDestination.root(): Route? =
     when (this) {
         StartDestination.Loading -> null
         StartDestination.Welcome -> Route.Welcome
+        StartDestination.NewerData -> Route.NewerData
         is StartDestination.Today -> Route.Today
     }
 

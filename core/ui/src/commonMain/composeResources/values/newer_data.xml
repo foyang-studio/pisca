@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- La base vient d'une version plus récente de Pisca (tests.md §2.5) : rien ne s'ouvre, rien ne se perd. -->
+    <string name="newer_data_title">Mets Pisca à jour</string>
+    <string name="newer_data_safe">Ta ferme est toujours là. Rien n’a été effacé ni modifié.</string>
+    <string name="newer_data_why">Elle a été enregistrée avec une version plus récente de Pisca, que celle-ci ne sait pas lire.</string>
+    <string name="newer_data_what">Installe la dernière version, puis rouvre Pisca. Ne désinstalle pas l’app : cela effacerait ta ferme de cet appareil.</string>
+</resources>

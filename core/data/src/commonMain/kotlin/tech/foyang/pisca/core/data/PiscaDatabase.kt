@@ -36,7 +36,7 @@ import tech.foyang.pisca.core.data.entity.TankEntity
         LocalSequenceEntity::class,
         InstallationEntity::class,
     ],
-    version = 1,
+    version = PISCA_SCHEMA_VERSION,
     exportSchema = true,
 )
 @ConstructedBy(PiscaDatabaseConstructor::class)
