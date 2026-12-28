@@ -9,7 +9,7 @@ Relevé du 2026-12-26, sur la tête `c1278a8` (M1e, PR #37). Il dit ce qui est m
 | Accueil en moins de 2 minutes, sans réseau | **Non prouvé** | Sans réseau : tenu, parcours réussi en mode avion, et l'APK release ne demande pas la permission `INTERNET`. Durée : environ 5 min 45 s au premier essai réel. Voir §7 |
 | Démarrage mesuré (non bloquant) | **Mesuré** | Médiane 428,5 ms, maximum 492 ms, jusqu'à la première image. Voir §7 |
 | Taille de l'APK (alerte) | **Tenu** | 7,28 Mo pour les quatre architectures (CI, run 51935314768). Environ 3,65 Mo pour arm64 seul, calculé en retirant les trois autres. Cible : 15 Mo |
-| Contrastes à 0 échec | **Tenu** | 4 784 paires vérifiées par `tokens.py`, 0 échec |
+| Contrastes à 0 échec | **Tenu** | 6 240 paires vérifiées par `tokens.py`, 0 échec |
 | Vitesse réelle consignée, calendrier recalculé | **À décider** | Voir §4 |
 
 ## 2. Les cibles de `qualite.md` bloquantes dès M1
@@ -66,11 +66,16 @@ Les §1 et §2 décrivent l'état d'avant ce lot. Depuis :
 | Garde | Où | Violation refusée |
 |---|---|---|
 | Moteurs à 100 %, lignes et branches | `koverVerify` de `core:domain` | Un test de moteur retiré : « branches covered percentage is 99.706700, but expected minimum is 100 » |
-| `core:domain` et `core:data` réunis à 80 %, sans le code de Room | `koverVerify` de la racine | Seuil porté à 99 pour l'essai : « lines covered percentage is 98.452600, but expected minimum is 99 ». Mesure : 98 % des lignes, 95 % des branches |
+| `core:domain` et `core:data` réunis à 80 %, sans le code de Room | `koverVerify` de la racine | Seuils portés à 99 pour l'essai, l'un après l'autre : « lines covered percentage is 98.452600, but expected minimum is 99 », puis « branches covered percentage is 96.161600, but expected minimum is 99 » |
 | Fil principal surveillé en débogage | `watchMainThread`, `MainThreadWatchTest` | Surveillance retirée : « expected RuntimeException to be thrown, but nothing was thrown » |
 | Un DAO est `suspend` ou rend un `Flow` | `DataRulesTest` | « fonctions de DAO bloquantes : [TankDao.tanksNow] » |
 | Cibles de 48 dp qui ne se recouvrent pas, à 100 % et à 200 % | `TouchTargetTest` de chaque feature | Ligne de choix deux fois plus basse : « se recouvrent : Pas encore et Oui, il a commencé » |
-| Aucun `TODO` | `TodoRulesTest` | « travail en attente dans le code : […/TodayUiState.kt:1] » |
+| Aucun `TODO` | `TodoRulesTest` | « travail en attente dans le code : […/TodayUiState.kt:1] », et le même marqueur ajouté seul dans `ci.yml` |
+| Un test qui lance l'app retire ensuite la surveillance du fil principal | `MainThreadWatchRulesTest` | Règle retirée de `SystemMarginsTest`, puis placée à l'intérieur de l'autre : « tests sans MainThreadWatchReset […] [SystemMarginsTest] » |
+
+**Une garde que Gradle ne rejouait pas.** Les tests de `konsist` ne déclaraient comme entrées que les fichiers `.kt` des dossiers `src`. Un marqueur ajouté seul dans `ci.yml` rendait donc l'ancien résultat, vert. Tout ce que les gardes lisent est maintenant une entrée.
+
+**Mesure des branches corrigée** : une première version de ce journal disait 95 %, sans l'avoir éprouvé. La mesure est 96,16 %.
 
 **La recherche** se calcule maintenant hors du fil principal. StrictMode ne l'aurait pas vue : il signale le disque et le réseau, pas un calcul long. `SearchViewModelTest` le garde (violation refusée).
 

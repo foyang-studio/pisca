@@ -34,7 +34,10 @@ import org.robolectric.Shadows.shadowOf
  */
 @RunWith(RobolectricTestRunner::class)
 class SystemMarginsTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val reset = MainThreadWatchReset()
+
+    @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
 
     /** L'ouverture redessine à chaque image : le test avance l'horloge lui-même, le temps de la passer. */

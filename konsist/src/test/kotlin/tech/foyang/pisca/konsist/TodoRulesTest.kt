@@ -12,7 +12,7 @@ class TodoRulesTest {
         val files =
             root
                 .walkTopDown()
-                .onEnter { it.name !in SKIPPED_DIRECTORIES }
+                .onEnter { it.name !in SKIPPED_DIRECTORIES && (it == root || !it.name.startsWith(".") || it.name == WORKFLOWS) }
                 .filter { it.extension in EXTENSIONS }
                 .toList()
         assertTrue(files.any { it.extension == "yml" } && files.any { it.extension == "kts" }, "la garde ne lit plus tout le code")
@@ -33,6 +33,9 @@ class TodoRulesTest {
         // Écrits en deux morceaux : la garde se lit aussi elle-même.
         val MARKER = Regex("\\b(TO" + "DO|FIX" + "ME)\\b")
         val EXTENSIONS = setOf("kt", "kts", "yml", "py", "sh")
-        val SKIPPED_DIRECTORIES = setOf("build", ".gradle", ".git", ".claude", "node_modules", ".kotlin")
+        val SKIPPED_DIRECTORIES = setOf("build", "node_modules")
+
+        /** Un dossier caché appartient à un outil, sauf celui de la CI. */
+        const val WORKFLOWS = ".github"
     }
 }
