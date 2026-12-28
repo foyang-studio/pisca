@@ -77,14 +77,14 @@
       "reducedMotion": "Les ressorts spatiaux passent au schéma standard (sans rebond) et les animations décoratives sont coupées ; les fondus restent.",
       "splash": {
         "$comment": "Écran d'ouverture (identite.md §5, ADR-004). Durées comptées depuis le relais Compose, dévoilement compris (décision du fondateur du 2026-12-26). Un toucher les abrège. À ajuster à l'œil.",
-        "longMaxMs": 3200, "shortMaxMs": 2000, "handoffMs": 220, "signatureDelayMs": 380,
+        "longMaxMs": 3200, "shortMaxMs": 2000, "handoffMs": 220, "firstScreenMaxMs": 5000, "signatureDelayMs": 380,
         "letterStaggerMs": 40, "riseDp": 24, "iconDp": 160, "wordmarkSp": 56, "wordmarkSpLarge": 72, "markDp": 96, "holdPulseMs": 1200, "signatureTrackingSp": 3, "wordmarkTracking": -0.035
       },
       "goutte": {
         "$comment": "Concept A « Goutte » (ADR-004, identite.md §5.3) : repères en parts du temps joué (u ∈ [0, 1]), intensités en parts de 1, tailles en unités du décor (l'icône du splash en compte 80) ou en parts du corps du logotype. Transcription de identite/splash.js.",
         "glowEnd": 0.5, "glowHeight": 0.85, "glowAlpha": 0.45, "glowReach": 0.55,
         "causticsLong": 0.26, "causticsShort": 0.35, "causticsEnd": 0.45, "causticCellUnits": 2.5, "causticStep": 0.2, "causticSharpness": 3.5,
-        "causticsFrameBudgetMs": 34, "causticsDroppedFrames": 3,
+        "causticsFrameBudgetMs": 34, "causticsDroppedFrames": 3, "siluresDroppedFrames": 6, "siluresLeaveMs": 400, "frozenFrameMs": 700,
         "bubblesStart": 0.1, "bubblesEnd": 0.5, "bubbleDensity": 0.32, "bubbleRadiusRange": 3.0, "bubbleSpeedMin": 0.02, "bubbleSpeedRange": 0.05, "bubbleDepthMin": 0.4,
         "bubbleSwayMs": 600, "bubbleSway": 3.0, "bubbleAlpha": 0.55, "bubbleStroke": 0.35, "bubbleShine": 0.6, "bubbleShineSize": 0.25, "bubbleShineShift": 0.3,
         "ringCount": 3, "ringStagger": 0.1, "ringLength": 0.6, "ringReach": 0.6, "ringAlpha": 0.55, "ringStroke": 0.5, "ringInner": 0.9, "ringInnerAlpha": 0.45, "ringInnerStroke": 0.2,

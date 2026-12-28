@@ -19,9 +19,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Les caustiques du concept A : une texture basse résolution, étirée sur l'écran. Elles s'éteignent si
- * l'appareil perd des images (identite.md §5.5) : quelques images au-delà du budget, et elles ne reviennent
- * plus. Pendant l'attente des données, leur texture ne se recalcule pas.
+ * Les caustiques du concept A : une texture basse résolution, étirée sur l'écran. [FrameWatch]
+ * les éteint si l'appareil perd des images (identite.md §5.5). Pendant l'attente des données, leur texture ne se recalcule pas.
  *
  * @param unit l'unité du décor, en pixels.
  */
@@ -36,29 +35,14 @@ internal class Caustics(
         )
     private val image by lazy { ImageBitmap(cells.width, cells.height) }
     private val scope = CanvasDrawScope()
-    private var lastFrameMillis: Long? = null
-    private var slowFrames = 0
-    private var off = false
     private var ready = false
-
-    /** Elles se sont éteintes : l'appareil a perdu des images. */
-    val dropped: Boolean get() = off
-
-    /** Compte les images perdues ; l'écart entre deux images au-delà du budget en est une. */
-    fun watch(timeMillis: Long) {
-        val last = lastFrameMillis
-        lastFrameMillis = timeMillis
-        if (last == null || off) return
-        if (timeMillis - last > Goutte.CAUSTICS_FRAME_BUDGET_MS) slowFrames++
-        if (slowFrames >= Goutte.CAUSTICS_DROPPED_FRAMES) off = true
-    }
 
     fun DrawScope.draw(
         timeMillis: Long,
         strength: Float,
         frozen: Boolean,
     ) {
-        if (off || strength <= Goutte.MIN_STRENGTH) return
+        if (strength <= Goutte.MIN_STRENGTH) return
         if (!(frozen && ready)) renderCaustics(timeMillis, strength)
         drawImage(
             image,

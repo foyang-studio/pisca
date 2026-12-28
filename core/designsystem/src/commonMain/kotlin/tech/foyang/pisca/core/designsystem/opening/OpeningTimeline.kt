@@ -71,5 +71,8 @@ public class OpeningTimeline(
     public companion object {
         /** Durée du dévoilement d'Aujourd'hui. */
         public val HANDOFF: Long = MotionTokens.Splash.HANDOFF_MS.toLong()
+
+        /** Le plus long temps laissé au premier écran pour se lire, compté depuis son arrivée sous l'ouverture. */
+        public val FIRST_SCREEN_MAX: Long = MotionTokens.Splash.FIRST_SCREEN_MAX_MS.toLong()
     }
 }

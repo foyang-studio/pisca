@@ -44,6 +44,7 @@ internal object MotionTokens {
         const val LONG_MAX_MS: Int = 3200
         const val SHORT_MAX_MS: Int = 2000
         const val HANDOFF_MS: Int = 220
+        const val FIRST_SCREEN_MAX_MS: Int = 5000
         const val SIGNATURE_DELAY_MS: Int = 380
         const val LETTER_STAGGER_MS: Int = 40
         val rise: Dp = 24.dp
@@ -69,6 +70,9 @@ internal object MotionTokens {
         const val CAUSTIC_SHARPNESS: Float = 3.5f
         const val CAUSTICS_FRAME_BUDGET_MS: Int = 34
         const val CAUSTICS_DROPPED_FRAMES: Int = 3
+        const val SILURES_DROPPED_FRAMES: Int = 6
+        const val SILURES_LEAVE_MS: Int = 400
+        const val FROZEN_FRAME_MS: Int = 700
         const val BUBBLES_START: Float = 0.1f
         const val BUBBLES_END: Float = 0.5f
         const val BUBBLE_DENSITY: Float = 0.32f
