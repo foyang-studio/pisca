@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
+import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
 
 /**
  * Le formulaire de la ferme, commun à l'accueil (E1) et aux paramètres (ENF-8.4). Il ne calcule rien : les
@@ -25,7 +26,6 @@ public open class FarmFormViewModel internal constructor(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(WelcomeUiState())
     public val state: StateFlow<WelcomeUiState> = mutableState.asStateFlow()
-    private var attempted = false
 
     init {
         viewModelScope.launch {
@@ -89,13 +89,12 @@ public open class FarmFormViewModel internal constructor(
     public fun submit() {
         val current = mutableState.value
         val draft = current.toDraft() ?: return
-        attempted = true
         val problems = source.problems(draft)
         if (problems.isNotEmpty() || current.saving) {
-            mutableState.update { it.copy(problems = problems) }
+            mutableState.update { it.copy(problems = problems, attempted = true) }
             return
         }
-        mutableState.update { it.copy(problems = emptyList(), saving = true, saveFailed = false) }
+        mutableState.update { it.copy(problems = emptyList(), attempted = true, saving = true, saveFailed = false) }
         viewModelScope.launch {
             val done = attempt(onSaveFailure) { finish(draft) }
             if (!done) mutableState.update { it.copy(saving = false, saveFailed = true) }
@@ -108,19 +107,22 @@ public open class FarmFormViewModel internal constructor(
      */
     private suspend fun finish(draft: FarmDraft) {
         val (created, stored) = source.save(draft)
-        attempted = false
         mutableState.update {
-            val saved = it.copy(saving = false, completed = created, saved = stored != null)
+            val saved = it.copy(saving = false, attempted = false, completed = created, saved = stored != null)
             if (stored == null) saved else saved.showing(stored)
         }
     }
+
+    /** Change d'écran, sans toucher aux réponses ; [change] reçoit tout ce qu'il reste à corriger. */
+    internal fun move(change: WelcomeUiState.(List<WelcomeProblem>) -> WelcomeUiState): Unit =
+        mutableState.update { if (it.saving) it else it.change(it.toDraft()?.let(source::problems).orEmpty()) }
 
     /** Pendant l'enregistrement, le formulaire ne bouge pas : le résultat effacerait la saisie. */
     private fun edit(change: (WelcomeUiState) -> WelcomeUiState) {
         mutableState.update { state ->
             if (state.saving) return@update state
             val next = change(state).copy(saved = false)
-            if (attempted) next.copy(problems = next.toDraft()?.let(source::problems).orEmpty()) else next
+            if (next.attempted) next.copy(problems = next.toDraft()?.let(source::problems).orEmpty()) else next
         }
     }
 }

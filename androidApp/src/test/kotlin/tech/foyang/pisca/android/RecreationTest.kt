@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -66,16 +67,31 @@ class RecreationTest {
 
         recreate()
 
+        // L'étape et la saisie sont là toutes les deux.
         waitFor(hasText("4000"))
         rule.onNode(hasText(VOLUME) and hasSetTextAction()).assertTextContains("4000")
         // Le temps de lire le stockage après la recréation : une seconde base, ouverte à ce moment-là, a alors
         // déjà lu « aucune ferme », et ne verra pas l'écriture de la première.
         settle()
-        rule.onNode(hasText(SUBMIT)).performScrollTo().performClick()
+        submit()
         waitFor(title(TODAY))
         // Le bac montré est celui de la base, pas un exemple (R8).
         waitFor(hasText(TANK_NAME))
         waitFor(hasText(TANK_VOLUME, substring = true))
+    }
+
+    @Test
+    fun `le retour du telephone remonte les questions de l'accueil sans rien perdre`() {
+        describeTank()
+        back()
+        waitFor(hasText("Pas encore"))
+        back()
+        waitFor(title(WELCOME))
+        assertFalse("L'app s'est fermée", rule.activity.isFinishing)
+        WelcomeWalk.tap(rule, NEXT)
+        waitFor(hasText("Pas encore"))
+        WelcomeWalk.tap(rule, "Pas encore")
+        waitFor(hasText("4000"))
     }
 
     @Test
@@ -92,7 +108,7 @@ class RecreationTest {
     @Test
     fun `une correction dans Parametres se lit sur Aujourd'hui, et survit a la recreation`() {
         describeTank()
-        rule.onNode(hasText(SUBMIT)).performScrollTo().performClick()
+        submit()
         waitFor(title(TODAY))
         rule.onNode(hasContentDescription(SETTINGS)).performClick()
         waitFor(title(SETTINGS))
@@ -124,7 +140,7 @@ class RecreationTest {
     @Test
     fun `quitter sans enregistrer sort de l'ecran, et la recherche ne perd plus la saisie sans demander`() {
         describeTank()
-        rule.onNode(hasText(SUBMIT)).performScrollTo().performClick()
+        submit()
         waitFor(title(TODAY))
         editFarmName("Nom abandonné")
 
@@ -174,13 +190,24 @@ class RecreationTest {
     /** Un bac de 4 000 L sur l'accueil, pas encore enregistré. */
     private fun describeTank() {
         waitFor(title(WELCOME))
-        rule.onNode(hasText(ADD_TANK)).performScrollTo().performClick()
+        waitFor(hasText(NEXT))
+        WelcomeWalk.toTank(rule)
         waitFor(hasText(KNOWN_VOLUME))
         rule.onNode(hasText(KNOWN_VOLUME)).performScrollTo().performClick()
         waitFor(hasText(VOLUME) and hasSetTextAction())
         rule.onNode(hasText(VOLUME) and hasSetTextAction()).performScrollTo().performTextInput("4000")
         waitFor(hasText("4000"))
     }
+
+    /** Le bac est gardé, puis la ferme créée. */
+    private fun submit() {
+        WelcomeWalk.tap(rule, WelcomeWalk.DONE)
+        waitFor(title(WelcomeWalk.READY))
+        rule.onNode(hasText(SUBMIT)).performClick()
+    }
+
+    /** Le bouton ou le geste de retour d'Android. */
+    private fun back() = rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
 
     private fun openAppearance() {
         openSearch()
@@ -254,7 +281,7 @@ class RecreationTest {
         const val APPEARANCE = "Apparence"
         const val DARK = "Sombre"
         const val WELCOME = "Bienvenue"
-        const val ADD_TANK = "Ajouter un bac"
+        const val NEXT = "Continuer"
         const val KNOWN_VOLUME = "Je connais le volume"
         const val VOLUME = "Volume (litres)"
         const val SUBMIT = "Commencer"

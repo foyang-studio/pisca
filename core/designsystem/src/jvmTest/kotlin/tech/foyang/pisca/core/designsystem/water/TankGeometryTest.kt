@@ -36,7 +36,15 @@ class TankGeometryTest {
 
     @Test
     fun `une dimension manquante laisse la forme inconnue`() {
-        for (missing in listOf(TankOutline.Round(0, 100), TankOutline.Round(80, 0), TankOutline.Rectangular(150, 0, 100))) {
+        val incomplete =
+            listOf(
+                TankOutline.Round(0, 100),
+                TankOutline.Round(80, 0),
+                TankOutline.Rectangular(0, 70, 100),
+                TankOutline.Rectangular(150, 0, 100),
+                TankOutline.Rectangular(150, 70, 0),
+            )
+        for (missing in incomplete) {
             assertEquals(TankOutline.Unknown, missing.known, "$missing")
             assertEquals(of(TankOutline.Unknown).water, of(missing).water, "$missing")
         }

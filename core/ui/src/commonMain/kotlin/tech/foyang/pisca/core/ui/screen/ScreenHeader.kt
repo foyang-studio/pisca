@@ -31,11 +31,11 @@ import tech.foyang.pisca.core.ui.resources.screen_settings
  * recherche unique et le « ? » de l'aide contextuelle, CA-04.1, CA-05.1), et le titre dessous, sur
  * toute la largeur. Un titre long passe ainsi à la ligne entre deux mots. Quand le texte est très grossi, le
  * titre prend un cran de moins : « Aujourd'hui » à 200 % se couperait au milieu du mot. Un rappel nul cache
- * son bouton.
+ * son bouton. Sans [title], la rangée d'icônes reste seule : l'écran dit alors son nom à TalkBack par `paneTitle`.
  */
 @Composable
 public fun ScreenHeader(
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
@@ -67,6 +67,7 @@ public fun ScreenHeader(
                 IconButton(onClick = onHelp) { Icon(PiscaIcons.Help, contentDescription = stringResource(Res.string.screen_help)) }
             }
         }
+        if (title == null) return@Column
         Text(
             title,
             style = if (PiscaTheme.enlarged) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,

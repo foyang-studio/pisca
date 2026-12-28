@@ -27,13 +27,8 @@ import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.components.PiscaIcons
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
-import tech.foyang.pisca.core.domain.tank.TankDraft
-import tech.foyang.pisca.core.domain.welcome.CountryChoice
-import tech.foyang.pisca.core.domain.welcome.SpeciesChoice
 import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
 import tech.foyang.pisca.core.model.SettingKey
-import tech.foyang.pisca.core.model.TankShape
-import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.feature.settings.farm.CountryChangeCard
 import tech.foyang.pisca.feature.settings.resources.Res
 import tech.foyang.pisca.feature.settings.resources.farm_name_help
@@ -43,8 +38,6 @@ import tech.foyang.pisca.feature.settings.resources.welcome_box_grams
 import tech.foyang.pisca.feature.settings.resources.welcome_box_optional
 import tech.foyang.pisca.feature.settings.resources.welcome_box_use
 import tech.foyang.pisca.feature.settings.resources.welcome_country
-import tech.foyang.pisca.feature.settings.resources.welcome_country_cm
-import tech.foyang.pisca.feature.settings.resources.welcome_country_cm_detail
 import tech.foyang.pisca.feature.settings.resources.welcome_cycle
 import tech.foyang.pisca.feature.settings.resources.welcome_cycle_no
 import tech.foyang.pisca.feature.settings.resources.welcome_cycle_yes
@@ -59,7 +52,6 @@ import tech.foyang.pisca.feature.settings.resources.welcome_save_failed
 import tech.foyang.pisca.feature.settings.resources.welcome_save_retry
 import tech.foyang.pisca.feature.settings.resources.welcome_saving
 import tech.foyang.pisca.feature.settings.resources.welcome_species
-import tech.foyang.pisca.feature.settings.resources.welcome_species_provisional
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_add
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_default_name
 import tech.foyang.pisca.feature.settings.resources.welcome_tanks
@@ -77,20 +69,11 @@ internal fun FarmForm(
 ) {
     Highlighted(highlight == SettingKey.FarmName) { FarmName(state, actions::farmName) }
     Question(Res.string.welcome_country, highlight == SettingKey.Country) {
-        state.countries.forEach { country ->
-            ChoiceRow(country.title(), country.detail(), country.code == state.countryCode, { actions.country(country.code) })
-        }
+        CountryChoices(state, actions)
         CountryChangeCard(state, actions)
     }
     Question(Res.string.welcome_species, highlight == SettingKey.Species) {
-        state.species.forEach { species ->
-            ChoiceRow(
-                title = species.displayName(),
-                detail = if (species.provisional) stringResource(Res.string.welcome_species_provisional) else null,
-                selected = species.id == state.speciesId,
-                onSelect = { actions.species(species.id) },
-            )
-        }
+        SpeciesChoices(state, actions)
     }
     Question(Res.string.welcome_cycle, highlight == SettingKey.Cycle) {
         listOf(false, true).forEach { started ->
@@ -115,7 +98,7 @@ private fun Highlighted(
 }
 
 @Composable
-private fun FarmName(
+internal fun FarmName(
     state: WelcomeUiState,
     onChange: (String) -> Unit,
 ) {
@@ -187,7 +170,7 @@ private fun Tanks(
 }
 
 @Composable
-private fun MeasuringBox(
+internal fun MeasuringBox(
     state: WelcomeUiState,
     onChange: (Int?) -> Unit,
 ) {
@@ -280,18 +263,3 @@ private fun Question(
         content()
     }
 }
-
-/** Un bac neuf : une bâche rectangulaire à mesurer, repas à satiété (le défaut du pack). */
-private fun newTank(name: String): TankDraft = TankDraft(name = name, type = TankType.Tarp, shape = TankShape.Rectangular(0, 0, 0))
-
-/** Le nom du pays dans la langue de l'app ; un pays sans traduction garde son code. */
-@Composable
-internal fun CountryChoice.title(): String = if (code == CAMEROON) stringResource(Res.string.welcome_country_cm) else code
-
-@Composable
-private fun CountryChoice.detail(): String? = if (code == CAMEROON) stringResource(Res.string.welcome_country_cm_detail) else null
-
-/** Le nom français de l'espèce, puis l'anglais, puis le latin, puis son identifiant. */
-private fun SpeciesChoice.displayName(): String = names["fr"] ?: names["en"] ?: names["latin"] ?: id
-
-private const val CAMEROON = "CM"
