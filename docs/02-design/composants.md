@@ -218,6 +218,30 @@ Règles communes :
 - **États joués :** courbe complète, une seule pesée (note sous le titre), courbe prévue seule, sortie de table avec pesée à vérifier, aucune donnée, erreur avec « Réessayer », vue en tableau. Chacun en clair, sombre et 200 %.
 - **Statique :** ni défilement ni zoom, tout le cycle tient dans la largeur ; les étiquettes de jour tombent sur des semaines entières.
 
+## 14. Bac dessiné (`DrawnTank`)
+
+Ajouté au lot V2 (ADR-016). Une page le dessine par `TankPicture` (`core:ui`), qui traduit la forme et le type enregistrés.
+
+- **Forme :** ronde ou rectangulaire, aux proportions saisies. Un petit bac paraît petit : l'échelle est commune jusqu'à 150 × 100 cm, puis le bac est réduit pour tenir. Un bac très plat ou très étroit garde une épaisseur minimale (26 et 44 dp), sinon on ne le verrait plus.
+- **Forme inconnue :** un bac saisi par son volume, ou dont une dimension manque, reçoit un dessin neutre en pointillés, toujours le même.
+- **Bord :** 10 dp au-dessus de l'eau, identiques pour tous. La hauteur du bac n'est pas connue : aucun champ ne la demande, aucun chiffre ne l'affiche.
+- **Matière :** la couleur **et** un signe. Bâche : plis. Béton : blocs. Plastique : cannelures. Étang : berge et herbe. Cage : filet et flotteurs.
+- **Silures :** toujours deux, vus de côté. C'est un décor, jamais un compte. TalkBack ignore le dessin.
+- **Sur l'eau :** `onWater` prend des bords clairs, à 3:1 au moins sur l'en-tête.
+- **Tokens :** `comp.tankTwin`, `domain.tank`, `domain.tankOnWater`.
+
+## 15. En-tête d'eau (`WaterHeader`)
+
+Une eau profonde, quatre rais de lumière, deux silures et une vague en bas. Il grandit avec son contenu, écrit en `water.onHeader`.
+
+- **Lisibilité :** 4,5:1 au moins, mesuré point par point sur l'image, rais et silures compris.
+- **À partir de 150 % de texte :** les silures disparaissent. Le dessin cède sa place au texte.
+- **Tokens :** `comp.waterHeader`, `domain.water.header*`.
+
+## 16. Journée en gouttes (`DayDrops`)
+
+Une goutte par moment, dans l'ordre. L'état se lit à la forme et à l'icône autant qu'à la couleur : pleine et cochée (fait), pleine avec un bol (maintenant), pleine avec une horloge (en retard), vide (plus tard), vide avec un trait (sauté). Les gouttes passent à la ligne quand la place manque. **Aucun écran ne l'emploie avant M2** : il n'y a pas encore de repas à montrer.
+
 ## Non vérifié à ce stade
 
 - Disponibilité dans Material3 1.5.0 (Compose Multiplatform 1.13) de `FloatingToolbar`, `FloatingActionButtonMenu`, `ButtonGroup` et `MaterialShapes` : **à vérifier au spike M1**. S'il en manque, ils s'écrivent dans `core:designsystem` d'après cette spécification.

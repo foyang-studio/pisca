@@ -67,6 +67,52 @@ public object PiscaComponentTokens {
     public object TankTwin {
         public val shape: PiscaShapeToken = PiscaShapeToken.ExtraLarge
         public const val ASPECT: Float = 1.6f
+        public val rim: Dp = 10.dp
+        public val margin: Dp = 4.dp
+        public val minWidth: Dp = 44.dp
+        public val minWater: Dp = 26.dp
+        public const val REFERENCE_WIDTH_CM: Int = 150
+        public const val REFERENCE_DEPTH_CM: Int = 100
+        public val wallThin: Dp = 4.dp
+        public val wallThick: Dp = 9.dp
+        public val bank: Dp = 12.dp
+        public val net: Dp = 2.dp
+        public val detail: Dp = 1.dp
+        public val mesh: Dp = 10.dp
+        public val maxPerspective: Dp = 18.dp
+        public const val PERSPECTIVE: Float = 0.3f
+        public const val ROUNDNESS: Float = 0.13f
+        public const val INNER_WALL_OPACITY: Float = 0.4f
+        public val maxFish: Dp = 84.dp
+        public const val MAX_PERSPECTIVE_SHARE: Float = 0.08f
+        public const val UNKNOWN_SHARE: Float = 0.72f
+        public const val FISH_WIDTH_SHARE: Float = 0.64f
+        public const val FISH_HEIGHT_SHARE: Float = 0.42f
+        public const val FISH_FIN_OPACITY: Float = 0.65f
+        public const val NET_OPACITY: Float = 0.45f
+        public const val RIM_SHARE: Float = 0.6f
+        public const val GLINT_LENGTH: Float = 0.09f
+    }
+
+    public object WaterHeader {
+        public val wave: Dp = 12.dp
+        public const val RAYS: Int = 4
+        public val rayWidth: Dp = 56.dp
+        public const val RAY_OPACITY: Float = 0.14f
+        public const val RAY_DIMMEST: Float = 0.35f
+        public const val RAY_REACH: Float = 0.85f
+        public const val RAY_TILT: Float = 16.0f
+        public const val WAVES: Int = 2
+        public const val FISH_SHARE: Float = 0.42f
+        public val fish: Dp = 132.dp
+        public const val FISH_OPACITY: Float = 0.5f
+    }
+
+    public object DayDrop {
+        public val size: Dp = 40.dp
+        public val icon: Dp = 20.dp
+        public val outline: Dp = 2.dp
+        public val minWidth: Dp = 56.dp
     }
 
     public object PaletteSwatch {
