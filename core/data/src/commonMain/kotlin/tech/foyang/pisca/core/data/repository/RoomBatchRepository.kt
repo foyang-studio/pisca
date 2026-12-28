@@ -81,6 +81,7 @@ public class RoomBatchRepository(
                     .events(farmId.value, batchId.value, setOf(EntryKind.Closure))
                     .find { !it.reversed } ?: refuse(HusbandryRefusal.BatchNotClosed)
             if (occupied(farmId, batch.details.tankId.value)) refuse(HusbandryRefusal.TankOccupied)
+            activeTank(farmId, batch.details.tankId.value)
             insertEvent(batch, closure.entry, EventOrigin(now, RecordSource.Entry, reversesId = closure.id.value))
             batch.copy(closedOn = null)
         }
@@ -130,7 +131,8 @@ internal suspend fun WriteScope.openBatch(
     batchId: BatchId,
 ): Batch = anyBatch(farmId, batchId).also { if (it.closedOn != null) refuse(HusbandryRefusal.BatchClosed) }
 
-private suspend fun WriteScope.occupied(
+/** Le bac a un lot actif. */
+internal suspend fun WriteScope.occupied(
     farmId: FarmId,
     tankId: String,
 ): Boolean = db.batchesOf(farmId).any { it.details.tankId.value == tankId && it.closedOn == null }
@@ -141,7 +143,7 @@ private suspend fun WriteScope.insertBatch(
     source: RecordSource,
 ): Batch {
     val tankId = draft.tankId.value
-    if (db.tankDao().tanks(farmId.value).none { it.id == tankId }) refuse(HusbandryRefusal.UnknownTank)
+    activeTank(farmId, tankId)
     if (occupied(farmId, tankId)) refuse(HusbandryRefusal.TankOccupied)
     if (draft.stockedOn > localDate(now, zoneOf(farmId))) refuse(HusbandryRefusal.InTheFuture)
     val batch = Batch(BatchId.new(), farmId, draft)

@@ -72,7 +72,7 @@ import tech.foyang.pisca.core.data.entity.WeighingEventEntity
     ],
     version = 3,
     // 2 : lots et événements d'élevage (M2). Des tables ajoutées, rien de modifié dans celles de M1.
-    // 3 : réglages d'alimentation du bac ; la boîte de l'accueil devient une unité ; clôture d'un lot.
+    // 3 : réglages d'alimentation du bac ; la boîte de l'accueil devient une unité ; clôture d'un lot, archivage d'un bac.
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
     exportSchema = true,
 )

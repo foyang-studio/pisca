@@ -40,7 +40,7 @@ Pisca tient une comptabilité : ventes, reçus, caisses, dettes. Elle tient auss
 | `packVersion` | texte | Version du pack ayant servi à un calcul figé (ration conseillée, prix plancher) |
 | `deletedAt` | instant, nullable | Entités seulement |
 
-Un **journal d'audit** (`audit_log`) trace les actions sensibles : réouverture d'un lot, modification d'un réglage fiscal, restauration, surcharge d'un pack, activation de licence. Il est en ajout seul, inclus dans la sauvegarde, et visible en M6 (domaine M).
+Un **journal d'audit** (`audit_log`) tracera les actions sensibles : réouverture d'un lot, modification d'un réglage fiscal, restauration, surcharge d'un pack, activation de licence. **En M2, la table n'existe pas encore : la réouverture d'un lot est tracée par l'événement inverse de sa clôture** (`closure_event`), en ajout seul, avec son heure et son appareil (décision de la Coordination, 2026-12-28). Il est en ajout seul, inclus dans la sauvegarde, et visible en M6 (domaine M).
 
 ### 3. Argent
 

@@ -1,4 +1,4 @@
-# M2, données, quatrième partie : clôture et réouverture d'un lot
+# M2, données, quatrième partie : clôture d'un lot, archivage d'un bac
 
 Date : 2026-12-28. Aucun écran. Ni bilan (M4), ni transfert (question ouverte dans `jalons.md`).
 
@@ -8,24 +8,29 @@ Date : 2026-12-28. Aucun écran. Ni bilan (M4), ni transfert (question ouverte d
 - **Le bac est libre** : il reçoit un nouveau lot (CA-11.2). Le lot clôturé reste consultable, avec ses événements et ses totaux.
 - **Toute écriture sur un lot clôturé est refusée** avec `BatchClosed`, corrections comprises (CA-13.2).
 - **`BatchRepository.reopen`** rouvre le lot. Refusée avec `TankOccupied` si le bac porte déjà un autre lot.
-- **Un bac dont tous les lots sont clôturés ne se retire toujours pas** : son histoire y renvoie (ADR-006 §1). Le refus s'appelle `TankHasHistory`, pour que l'écran ne demande pas de clôturer un lot qui l'est déjà. Il se lèvera avec l'archivage des bacs.
+- **Un bac dont tous les lots sont clôturés ne se retire toujours pas** : son histoire y renvoie (ADR-006 §1). Le refus s'appelle `TankHasHistory` : l'écran proposera de l'archiver.
+- **`TankArchive`** archive un bac et le remet en service (exigé par `jalons.md` avant le gel du schéma). Un bac archivé sort des listes ; ses lots restent consultables. Il ne reçoit ni lot, ni réouverture, ni réglage (`TankArchived`).
+- **L'archivage est refusé** si un lot est ouvert (`TankOccupied`) ou si c'est le dernier bac en service (`LastTank`) : sans bac, l'app rouvrirait l'accueil et créerait une seconde ferme (CA-01.5).
+- **Corriger la ferme ne touche pas aux bacs archivés**, que l'écran des Paramètres ne montre plus.
 
 ## 2. Comment c'est enregistré
 
 La clôture est un événement du journal, table `closure_event`. La réouverture est son événement inverse. Rien n'est modifié ni effacé : chaque clôture et chaque réouverture garde son heure et son appareil, et part dans l'outbox.
 
+L'archivage est une date sur le bac, `tank.archivedAt`. Le bac est une entité : sa ligne d'outbox cite `archivedAt` dans `changedFields`. Remis en service, le champ est cité et absent, donc vidé (ADR-009 §1).
+
 ## 3. Lectures à confirmer
 
 | Point | Lecture retenue | Pourquoi |
 |---|---|---|
-| Trace de la réouverture | L'événement inverse. La table `audit_log` de l'ADR-006 n'existe pas encore | La trace est complète et en ajout seul ; `audit_log` pourra la reprendre |
-| Reste « perdu » ou « tout vendu » | Noté tel quel, sans écrire de morts ni de vente | L'app n'invente pas de nombre ; le bilan (M4) s'en servira |
+| Trace de la réouverture | L'événement inverse suffit en M2 (décision de la Coordination, écrite dans l'ADR-006) | La trace est complète et en ajout seul |
+| Reste « perdu » ou « tout vendu » | Noté tel quel, sans écrire de morts ni de vente | Décision de la Coordination. L'écran doit dire que l'étiquette ne crée ni mort ni vente |
 | Effectif d'un lot clôturé | Lu au jour de la clôture | Il ne vieillit plus, sinon la mortalité estimée continuerait |
 | Date de la clôture | Celle du geste | Pas de clôture antidatée : aucun critère ne la demande |
 
 ## 4. Dehors, pour la suite
 
-- Écran de clôture, messages de `BatchClosed`, `BatchNotClosed` et `TankHasHistory`.
+- Écran de clôture, écran des bacs archivés, et messages de `BatchClosed`, `BatchNotClosed`, `TankHasHistory`, `TankArchived` et `LastTank`.
 - « Gérante » seule autorisée à rouvrir (PRD, tableau des retours) : les rôles arrivent en M6.
 
 ## 5. Les tests mordent

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "5651dc46a306e979a24417a7262b821b",
+    "identityHash": "7adc48b3e39bb42b77306bfb79db3379",
     "entities": [
       {
         "tableName": "farm",
@@ -90,7 +90,7 @@
       },
       {
         "tableName": "tank",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `farmId` TEXT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, `shape` TEXT NOT NULL, `lengthCm` INTEGER, `widthCm` INTEGER, `diameterCm` INTEGER, `waterDepthCm` INTEGER, `volumeLiters` INTEGER NOT NULL, `feedingMode` TEXT NOT NULL, `recordedAt` INTEGER NOT NULL, `seq` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `source` TEXT NOT NULL, `importBatchId` TEXT, `deletedAt` INTEGER, PRIMARY KEY(`id`), FOREIGN KEY(`farmId`) REFERENCES `farm`(`farmId`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `farmId` TEXT NOT NULL, `name` TEXT NOT NULL, `type` TEXT NOT NULL, `shape` TEXT NOT NULL, `lengthCm` INTEGER, `widthCm` INTEGER, `diameterCm` INTEGER, `waterDepthCm` INTEGER, `volumeLiters` INTEGER NOT NULL, `feedingMode` TEXT NOT NULL, `recordedAt` INTEGER NOT NULL, `seq` INTEGER NOT NULL, `deviceId` TEXT NOT NULL, `source` TEXT NOT NULL, `importBatchId` TEXT, `deletedAt` INTEGER, `archivedAt` INTEGER, PRIMARY KEY(`id`), FOREIGN KEY(`farmId`) REFERENCES `farm`(`farmId`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
         "fields": [
           {
             "fieldPath": "id",
@@ -186,6 +186,11 @@
           {
             "fieldPath": "deletedAt",
             "columnName": "deletedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "archivedAt",
+            "columnName": "archivedAt",
             "affinity": "INTEGER"
           }
         ],
@@ -2393,7 +2398,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5651dc46a306e979a24417a7262b821b')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7adc48b3e39bb42b77306bfb79db3379')"
     ]
   }
 }

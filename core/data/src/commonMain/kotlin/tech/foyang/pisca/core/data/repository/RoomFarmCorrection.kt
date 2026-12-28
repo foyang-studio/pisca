@@ -55,8 +55,8 @@ public class RoomFarmCorrection(
         farmId: FarmId,
         drafts: List<TankDraft>,
     ): List<TankDraft> {
-        // Lus par la ferme : un brouillon ne peut pas toucher au bac d'une autre.
-        val before = db.tankDao().tanks(farmId.value).associateBy { it.id }
+        // Lus par la ferme : un brouillon ne peut pas toucher au bac d'une autre. Un bac archivé n'y figure pas, et reste.
+        val before = db.activeTanks(farmId).associateBy { it.id }
         val kept = drafts.mapNotNull { it.id?.value }.toSet()
         require(before.keys.containsAll(kept)) { "Bac inconnu dans cette ferme : ${kept - before.keys}" }
         // Une méthode ne s'active que réglée : sans son pourcentage ou ses quantités, le plan de repas ne se lirait plus.
