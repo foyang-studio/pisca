@@ -148,7 +148,7 @@ Mappage ton par ton (schéma à conteneurs de surface). Deux écarts assumés av
 
 `money.color` en clair est au **ton 35** (or bruni), pas 40 : au ton 40 l'or donne 6,2:1 sur la surface ; au ton 35 il atteint 7,5:1, ce qui permet de l'employer pour un montant secondaire. **Les grands montants s'écrivent en `onSurface`** (≥ 13:1) ; l'or marque l'argent (pastille, conteneur, soulignement, flèche de variation), il ne porte pas seul le chiffre critique.
 
-`attention` **est** la latérite (pas de teinte propre, voir `identite.md` §2). `water.*` sert au jumeau vivant : `color` l'eau, `band` la fourchette, `deep` sa limite.
+`attention` **est** la latérite (pas de teinte propre, voir `identite.md` §2). `water.*` sert au jumeau vivant : `color` l'eau, `band` la fourchette, `deep` sa limite ; `header*` et `onHeader` colorent l'en-tête d'eau. `tank.*` colore les bacs dessinés (bord par matière, eau, silures) et `tankOnWater.*` les mêmes bacs posés sur l'en-tête (ADR-016). Leurs matières viennent de trois rampes communes : `tarp`, `concrete`, `earth`.
 
 ### 2.3 Contrastes vérifiés par calcul
 
@@ -328,4 +328,4 @@ Le catalogue (M1 à M22), avec le déclencheur, la chorégraphie, les tokens et 
 
 ## 8. Tokens de composants
 
-Dans `tokens.json` → `comp` : `feedButton` (56 dp, pilule, pressé `medium`, fait `extraLarge`), `quickEntry` (bouton 80 dp, entrées 56 dp), `advisorCard`, `taskRow` (72 dp), `costGauge` (12 dp), `figureRange` (bande à 28 % d'opacité), `floatingToolbar` (64 dp, à 16 dp du bas), `dayRibbon` (108 dp, deux couloirs pour les événements à moins de 70 min), `tankTwin`, `paletteSwatch` (52 dp, anneau de 3 dp, carré arrondi `large` une fois choisie), `growthChart` (240 dp de haut, pesées en points de 8 dp, pesée à vérifier en anneau de 12 dp, bande de fourchette à 45 % d'opacité). Détail dans [`composants.md`](composants.md).
+Dans `tokens.json` → `comp` : `feedButton` (56 dp, pilule, pressé `medium`, fait `extraLarge`), `quickEntry` (bouton 80 dp, entrées 56 dp), `advisorCard`, `taskRow` (72 dp), `costGauge` (12 dp), `figureRange` (bande à 28 % d'opacité), `floatingToolbar` (64 dp, à 16 dp du bas), `dayRibbon` (108 dp, deux couloirs pour les événements à moins de 70 min), `tankTwin` (bord de 10 dp, référence de 150 × 100 cm), `waterHeader`, `dayDrop`, `paletteSwatch` (52 dp, anneau de 3 dp, carré arrondi `large` une fois choisie), `growthChart` (240 dp de haut, pesées en points de 8 dp, pesée à vérifier en anneau de 12 dp, bande de fourchette à 45 % d'opacité). Détail dans [`composants.md`](composants.md).

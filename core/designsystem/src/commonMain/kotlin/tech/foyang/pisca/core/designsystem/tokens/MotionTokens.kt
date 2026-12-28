@@ -169,6 +169,18 @@ internal object MotionTokens {
         const val BARBEL_RATE: Float = 0.5f
     }
 
+    object Vivier {
+        const val TAIL_BEATS: Int = 14
+        const val TAIL_SQUEEZE: Float = 0.4f
+        const val GLINTS: Int = 2
+        const val WAVE_TURNS: Int = 2
+        const val RAY_BEATS: Int = 2
+        const val TURN_SHARPNESS: Float = 4.0f
+        const val BOB: Float = 0.03f
+        const val REACH: Float = 0.85f
+        const val GLINT_SWAY: Float = 0.08f
+    }
+
     object Haptics {
         val confirm: HapticKind = HapticKind.CONFIRM
         val reject: HapticKind = HapticKind.REJECT

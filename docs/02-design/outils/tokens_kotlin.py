@@ -20,7 +20,10 @@ CHEMIN = 'core/designsystem/src/{}/kotlin/tech/foyang/pisca/core/designsystem/to
 ENTETE = '// GÉNÉRÉ par docs/02-design/outils/tokens.py depuis tokens.json : ne pas modifier à la main.\n'
 
 # Clés de composants qui ne sont pas des dimensions.
-COMP_INT = {'lanes', 'laneGapMinutes', 'axisLabels', 'axisLabelsLarge'}
+COMP_INT = {'lanes', 'laneGapMinutes', 'axisLabels', 'axisLabelsLarge', 'referenceWidthCm', 'referenceDepthCm', 'rays', 'waves'}
+
+# Les tokens de domaine qui ne sont pas un rôle (couleur, conteneur et leurs textes) : leur classe Kotlin.
+DOMAINE_A_PART = {'water': 'PiscaWaterColors', 'tank': 'PiscaTankColors', 'tankOnWater': 'PiscaTankColors'}
 
 
 def pascal(n):
@@ -109,8 +112,8 @@ def domaine(tokens):
     for mode, dom in tokens['sys']['domain'].items():
         corps += f'internal val domain{pascal(mode)}: PiscaDomainColors =\n    PiscaDomainColors(\n'
         for d, spec in dom.items():
-            if d == 'water':
-                corps += f'        water =\n            PiscaWaterColors(\n'
+            if d in DOMAINE_A_PART:
+                corps += f'        {d} =\n            {DOMAINE_A_PART[d]}(\n'
                 corps += ''.join(f'                {k} = {color(v)},\n' for k, v in spec.items())
                 corps += '            ),\n'
             else:
@@ -125,6 +128,7 @@ def domaine(tokens):
     corps += '}\n'
     imports = ['androidx.compose.ui.graphics.Color', 'tech.foyang.pisca.core.designsystem.color.PiscaDomainColors',
                'tech.foyang.pisca.core.designsystem.color.PiscaDomainRole',
+               'tech.foyang.pisca.core.designsystem.color.PiscaTankColors',
                'tech.foyang.pisca.core.designsystem.color.PiscaWaterColors']
     return fichier('commonMain', 'DomainColorTokens', imports, corps)
 
@@ -312,7 +316,7 @@ def mouvement(tokens):
         corps += ''.join(f'        val {k}: SpringToken = SpringToken(dampingRatio = {num(v["damping"])}, stiffness = {num(v["stiffness"])})\n'
                          for k, v in mo[groupe].items())
         corps += '    }\n\n'
-    for groupe, nom in (('choreography', 'Choreography'), ('splash', 'Splash'), ('goutte', 'Goutte'), ('silures', 'Silures')):
+    for groupe, nom in (('choreography', 'Choreography'), ('splash', 'Splash'), ('goutte', 'Goutte'), ('silures', 'Silures'), ('vivier', 'Vivier')):
         corps += f'    object {nom} {{\n'
         for k, v in mo[groupe].items():
             if k.startswith('$'):
