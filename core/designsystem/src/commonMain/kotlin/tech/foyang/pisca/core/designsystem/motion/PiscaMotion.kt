@@ -1,9 +1,7 @@
 package tech.foyang.pisca.core.designsystem.motion
 
-import androidx.compose.animation.core.EaseInOutSine
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -48,13 +46,6 @@ public class PiscaMotion internal constructor(
 
     /** Ambiance et célébration : coupées en mouvement réduit, remplacées par leur état final. */
     public val decorative: Boolean get() = !reduced
-
-    /**
-     * L'animation d'ambiance, pour la part [part] qui reste à jouer : `ambientLoops` boucles en tout, puis l'arrêt. À ne lancer
-     * que si [decorative] est vrai.
-     */
-    internal fun ambient(part: Float): FiniteAnimationSpec<Float> =
-        tween((MotionTokens.Choreography.AMBIENT_LOOPS * MotionTokens.Choreography.AMBIENT_LOOP_MS * part).toInt(), easing = EaseInOutSine)
 
     /** Montée d'un élément qui entre ; nulle en mouvement réduit. */
     public val rise: Dp get() = if (reduced) PiscaSpacing.space0 else MotionTokens.Choreography.rise

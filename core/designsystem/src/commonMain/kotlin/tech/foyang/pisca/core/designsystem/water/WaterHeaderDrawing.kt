@@ -18,8 +18,8 @@ import kotlin.math.cos
 
 /** Le dessin de l'en-tête d'eau, gardé tant que sa taille et ses couleurs ne changent pas. */
 internal class WaterHeaderDrawing(
-    private val colors: PiscaWaterColors,
-    private val light: Color,
+    colors: PiscaWaterColors,
+    light: Color,
     private val silure: SideSilure,
     private val silures: Boolean,
     private val size: Size,
@@ -27,7 +27,13 @@ internal class WaterHeaderDrawing(
 ) {
     private val wave = with(density) { WaterHeader.wave.toPx() }
     private val rayWidth = with(density) { WaterHeader.rayWidth.toPx() }
-    private val fishLength = minOf(with(density) { WaterHeader.fish.toPx() }, size.width * WaterHeader.FISH_SHARE)
+    private val look =
+        SideSilure.Look(
+            length = minOf(with(density) { WaterHeader.fish.toPx() }, size.width * WaterHeader.FISH_SHARE),
+            color = colors.headerFish,
+            eye = colors.headerBottom,
+            alpha = WaterHeader.FISH_OPACITY,
+        )
     private val waveLength = size.width / WaterHeader.WAVES
     private val body = bodyPath()
     private val gradient = Brush.verticalGradient(listOf(colors.headerTop, colors.headerBottom), endY = size.height)
@@ -53,7 +59,7 @@ internal class WaterHeaderDrawing(
             if (silures) {
                 for (place in SideSilure.Place.entries) {
                     with(silure) {
-                        swim(place, turn, deep, fishLength * place.size, colors.headerFish, colors.headerBottom, WaterHeader.FISH_OPACITY)
+                        swim(place, turn, deep, look)
                     }
                 }
             }

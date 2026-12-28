@@ -8,6 +8,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalWindowInfo
 import tech.foyang.pisca.core.designsystem.PiscaTheme
+import tech.foyang.pisca.core.designsystem.motion.ambientMotion
 
 /** Le temps de l'eau d'un écran. Un écran n'en a qu'un, partagé par son en-tête et ses bacs. */
 @Stable
@@ -25,13 +26,12 @@ public class WaterClock internal constructor(
 @Composable
 public fun rememberWaterClock(): WaterClock {
     val turn = remember { Animatable(0f) }
-    val motion = PiscaTheme.motion
-    val alive = motion.decorative && LocalWindowInfo.current.isWindowFocused
+    val alive = PiscaTheme.motion.decorative && LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(alive) {
         if (!alive) return@LaunchedEffect
         // Un tour interrompu reprend où il en était : les silures ne sautent pas.
         if (turn.value >= 1f) turn.snapTo(0f)
-        turn.animateTo(1f, motion.ambient(1f - turn.value))
+        turn.animateTo(1f, ambientMotion(1f - turn.value))
     }
     return remember(turn) { WaterClock(turn.asState()) }
 }

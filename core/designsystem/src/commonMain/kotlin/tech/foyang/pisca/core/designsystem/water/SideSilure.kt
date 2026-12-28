@@ -31,17 +31,16 @@ internal class SideSilure {
      * Le silure à sa place au tour [turn], dans [water].
      *
      * @param place son rang parmi les silures du décor : sa hauteur, sa phase et sa taille en dépendent.
-     * @param length sa longueur, moustaches comprises, en pixels.
      */
     fun DrawScope.swim(
         place: Place,
         turn: Float,
         water: Rect,
-        length: Float,
-        color: Color,
-        eye: Color,
-        alpha: Float = 1f,
+        look: Look,
     ) {
+        val length = look.length * place.size
+        val color = look.color
+        val alpha = look.alpha
         val angle = TAU * (turn + place.phase)
         val reach = ((water.width - length) / 2f).coerceAtLeast(0f) * Vivier.REACH
         val at =
@@ -63,9 +62,17 @@ internal class SideSilure {
             drawPath(body, color, alpha)
             drawPath(pectoral, color, alpha)
             drawPath(barbels, color, alpha, barbelStroke)
-            drawCircle(eye, EYE_RADIUS, Offset(EYE_X, EYE_Y), alpha)
+            drawCircle(look.eye, EYE_RADIUS, Offset(EYE_X, EYE_Y), alpha)
         }
     }
+
+    /** L'allure des silures d'un dessin ; [length] est celle du plus grand, moustaches comprises, en pixels. */
+    class Look(
+        val length: Float,
+        val color: Color,
+        val eye: Color,
+        val alpha: Float = 1f,
+    )
 
     /** Une place du décor. Le nombre de places est constant : il ne dit rien d'un effectif. */
     enum class Place(

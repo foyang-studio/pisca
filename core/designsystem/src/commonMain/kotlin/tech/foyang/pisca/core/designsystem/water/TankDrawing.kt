@@ -43,11 +43,16 @@ internal class TankDrawing(
 
     /** Où ils nagent : sous l'ellipse de la surface, qui passe devant l'eau d'un bac rond. */
     private val swim = if (shape is TankOutline.Round) Rect(water.left, water.top + lip, water.right, water.bottom + lip) else water
-    private val fishLength =
-        minOf(
-            water.width * TankTwin.FISH_WIDTH_SHARE,
-            water.height * TankTwin.FISH_HEIGHT_SHARE / SideSilure.ASPECT,
-            with(density) { TankTwin.maxFish.toPx() },
+    private val look =
+        SideSilure.Look(
+            length =
+                minOf(
+                    water.width * TankTwin.FISH_WIDTH_SHARE,
+                    water.height * TankTwin.FISH_HEIGHT_SHARE / SideSilure.ASPECT,
+                    with(density) { TankTwin.maxFish.toPx() },
+                ),
+            color = colors.fish,
+            eye = colors.shine,
         )
 
     private val face = facePath(water)
@@ -58,7 +63,6 @@ internal class TankDrawing(
     private val gradient = Brush.verticalGradient(listOf(colors.shallow, colors.depth), startY = water.top, endY = water.bottom + lip)
     private val sideStroke = sideStroke()
     private val rimStroke = Stroke(minOf(wall, with(density) { TankTwin.wallThin.toPx() }) * TankTwin.RIM_SHARE, join = StrokeJoin.Round)
-    private val line = Stroke(detail, cap = StrokeCap.Round)
 
     fun DrawScope.draw(turn: Float) {
         drawPath(inner, wallColor, TankTwin.INNER_WALL_OPACITY)
@@ -71,7 +75,7 @@ internal class TankDrawing(
         }
         clipPath(face) {
             for (place in SideSilure.Place.entries) {
-                with(silure) { swim(place, turn, swim, fishLength * place.size, colors.fish, colors.shine) }
+                with(silure) { swim(place, turn, swim, look) }
             }
             if (material == TankMaterial.Cage && shape != TankOutline.Unknown) net()
         }
@@ -103,7 +107,7 @@ internal class TankDrawing(
         }
     }
 
-    /** Ce qui dit la matière en plus de la couleur (ENF-5.6) : plis, cannelure, herbe ou flotteurs. Les joints du béton sont dans son trait. */
+    /** Ce qui dit la matière en plus de la couleur (ENF-5.6) : plis, cannelures, herbe, flotteurs. Le béton l'a dans son trait. */
     private fun DrawScope.texture() {
         when (material) {
             TankMaterial.Tarp -> {
