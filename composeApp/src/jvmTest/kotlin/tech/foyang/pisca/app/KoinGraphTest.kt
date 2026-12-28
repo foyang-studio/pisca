@@ -5,6 +5,7 @@ import kotlinx.coroutines.runBlocking
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
+import tech.foyang.pisca.core.domain.settings.OpeningMemory
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.StartDestination
@@ -12,6 +13,7 @@ import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class KoinGraphTest {
     /**
@@ -29,6 +31,7 @@ class KoinGraphTest {
             koin.get<CompleteWelcome>()
             koin.get<ReadFarmName>()
             koin.get<AppearanceStore>()
+            assertNull(runBlocking { koin.get<OpeningMemory>().lastSeen() })
             assertEquals(2, koin.get<List<SearchContributor>>().size)
             val start = runBlocking { koin.get<ResolveStart>().destination.first { it != StartDestination.Loading } }
             assertEquals(StartDestination.Welcome, start)

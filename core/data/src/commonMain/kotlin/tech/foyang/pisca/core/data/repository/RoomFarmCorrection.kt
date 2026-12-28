@@ -20,12 +20,12 @@ public class RoomFarmCorrection(
     override suspend fun correct(
         farmId: FarmId,
         draft: FarmDraft,
-    ) {
+    ): FarmDraft {
         require(draft.tanks.isNotEmpty()) { "Une ferme sans bac (CA-01.5)" }
         require(FarmRules.nameFits(draft.name)) { "Nom de ferme trop long (CA-01.1)" }
-        writer.write {
+        return writer.write {
             correctFarm(farmId, draft)
-            correctTanks(farmId, draft.tanks)
+            draft.copy(name = FarmRules.name(draft.name), tanks = correctTanks(farmId, draft.tanks))
         }
     }
 
@@ -45,7 +45,7 @@ public class RoomFarmCorrection(
             )
         if (after == before) return
         farmWrites.update(after)
-        farmOutbox(after)
+        farmOutbox(before, after)
         val grams = after.measuringBoxGrams
         if (grams == before.measuringBoxGrams) return
         if (grams == null) retireMeasuringBox(farmId) else weighMeasuringBox(farmId, grams)
@@ -54,7 +54,7 @@ public class RoomFarmCorrection(
     private suspend fun WriteScope.correctTanks(
         farmId: FarmId,
         drafts: List<TankDraft>,
-    ) {
+    ): List<TankDraft> {
         // Lus par la ferme : un brouillon ne peut pas toucher au bac d'une autre.
         val before = db.tankDao().tanks(farmId.value).associateBy { it.id }
         val kept = drafts.mapNotNull { it.id?.value }.toSet()
@@ -76,8 +76,8 @@ public class RoomFarmCorrection(
         val removed = (before - kept).values.map { it.copy(deletedAt = writtenAt) }
         (changed + removed).filter { it != before[it.id] }.forEach { tank ->
             tankWrites.update(tank)
-            tankOutbox(tank)
+            tankOutbox(before.getValue(tank.id), tank)
         }
-        drafts.filter { it.id == null }.forEach { insertTank(farmId, it) }
+        return drafts.map { draft -> draft.copy(name = draft.name.trim(), id = draft.id ?: insertTank(farmId, draft).id) }
     }
 }

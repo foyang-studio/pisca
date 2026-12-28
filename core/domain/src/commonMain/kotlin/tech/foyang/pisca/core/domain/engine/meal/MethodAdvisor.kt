@@ -20,7 +20,7 @@ public class MethodAdvisor(
 
     private fun propose(because: AdviceQuestion?): AdviceStep.Propose {
         // Après trois « non », la seule méthode qui ne demande ni nombre ni quantité connue.
-        val method = because?.method ?: FeedingMode.Satiety
+        val method = if (because == null) FeedingMode.Satiety else because.method
         return AdviceStep.Propose(method, because, if (method == FeedingMode.Calculated) emptyList() else meals.defaultPreset.times)
     }
 }

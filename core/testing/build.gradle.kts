@@ -8,5 +8,9 @@ kotlin {
         commonMain.dependencies {
             api(project(":core:domain"))
         }
+        // Les tests d'écran tournent sur la JVM.
+        jvmMain.dependencies {
+            api(libs.compose.ui.test)
+        }
     }
 }
