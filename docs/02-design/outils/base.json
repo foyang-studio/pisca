@@ -76,8 +76,8 @@
       },
       "reducedMotion": "Les ressorts spatiaux passent au schéma standard (sans rebond) et les animations décoratives sont coupées ; les fondus restent.",
       "splash": {
-        "$comment": "Écran d'ouverture (identite.md §5, ADR-004). Plafonds durs : l'animation est coupée dès que les données sont prêtes, jamais allongée. long ≤ ENF-3.1 (1 500 ms jusqu'à Aujourd'hui).",
-        "longMaxMs": 1400, "shortMaxMs": 700, "handoffMs": 220, "signatureDelayMs": 380,
+        "$comment": "Écran d'ouverture (identite.md §5, ADR-004). Durées comptées depuis le relais Compose, dévoilement compris (décision du fondateur du 2026-12-26). Un toucher les abrège. À ajuster à l'œil.",
+        "longMaxMs": 3200, "shortMaxMs": 2000, "handoffMs": 220, "signatureDelayMs": 380,
         "letterStaggerMs": 40, "riseDp": 24, "iconDp": 160, "wordmarkSp": 56, "wordmarkSpLarge": 72, "markDp": 96, "holdPulseMs": 1200, "signatureTrackingSp": 3, "wordmarkTracking": -0.035
       },
       "goutte": {

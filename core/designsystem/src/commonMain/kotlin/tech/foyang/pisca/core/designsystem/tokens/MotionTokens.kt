@@ -41,8 +41,8 @@ internal object MotionTokens {
     }
 
     object Splash {
-        const val LONG_MAX_MS: Int = 1400
-        const val SHORT_MAX_MS: Int = 700
+        const val LONG_MAX_MS: Int = 3200
+        const val SHORT_MAX_MS: Int = 2000
         const val HANDOFF_MS: Int = 220
         const val SIGNATURE_DELAY_MS: Int = 380
         const val LETTER_STAGGER_MS: Int = 40
