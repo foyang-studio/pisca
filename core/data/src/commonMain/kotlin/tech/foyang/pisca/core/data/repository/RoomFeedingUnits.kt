@@ -1,14 +1,16 @@
 package tech.foyang.pisca.core.data.repository
 
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import tech.foyang.pisca.core.data.PiscaDatabase
 import tech.foyang.pisca.core.data.entity.FeedingUnitEntity
 import tech.foyang.pisca.core.data.entity.UnitWeightEventEntity
+import tech.foyang.pisca.core.data.write.ENTITY_PAYLOAD_VERSION
 import tech.foyang.pisca.core.data.write.LocalWriter
-import tech.foyang.pisca.core.data.write.OutboxKind
 import tech.foyang.pisca.core.data.write.OutboxScope
 import tech.foyang.pisca.core.data.write.WriteScope
+import tech.foyang.pisca.core.data.write.upsertOutbox
 import tech.foyang.pisca.core.domain.engine.meal.UnitWeight
 import tech.foyang.pisca.core.domain.husbandry.FeedingUnit
 import tech.foyang.pisca.core.domain.husbandry.FeedingUnits
@@ -60,7 +62,7 @@ public class RoomFeedingUnits(
         unit: FeedingUnit,
     ) {
         val stamp = stamp()
-        batchWrites.insert(
+        val entity =
             FeedingUnitEntity(
                 id = unit.id.value,
                 farmId = farmId.value,
@@ -71,17 +73,18 @@ public class RoomFeedingUnits(
                 source = stamp.source.code,
                 importBatchId = null,
                 deletedAt = null,
-            ),
-        )
-        val payload =
-            buildJsonObject {
-                put("v", UNIT_PAYLOAD_VERSION)
-                put("farmId", farmId.value)
-                put("name", unit.name)
-                put("seq", stamp.seq)
-            }
-        outbox(OutboxScope.Farm(farmId), UNIT_ENTITY, unit.id.value, OutboxKind.UpsertEntity, payload)
+            )
+        batchWrites.insert(entity)
+        upsertOutbox(OutboxScope.Farm(farmId), UNIT_ENTITY, entity.id, before = null, after = entity.payload())
     }
+
+    private fun FeedingUnitEntity.payload(): JsonObject =
+        buildJsonObject {
+            put("v", ENTITY_PAYLOAD_VERSION)
+            put("farmId", farmId)
+            put("name", name)
+            put("seq", seq)
+        }
 
     /** Le poids, puis les totaux des lots : les grammes de repas déjà donnés peuvent en dépendre. */
     private suspend fun WriteScope.insertWeight(
@@ -109,6 +112,5 @@ public class RoomFeedingUnits(
     private companion object {
         const val UNIT_ENTITY = "feeding_unit"
         const val UNIT_WEIGHT_EVENT = "unit_weight_event"
-        const val UNIT_PAYLOAD_VERSION = 1
     }
 }
