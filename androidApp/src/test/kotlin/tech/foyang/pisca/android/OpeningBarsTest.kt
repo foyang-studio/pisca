@@ -1,18 +1,23 @@
 package tech.foyang.pisca.android
 
+import android.graphics.Color
 import android.os.Looper
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import tech.foyang.pisca.R
 
 /**
  * L'heure, la batterie et les boutons de navigation, sur un téléphone en clair : clairs pendant toute l'ouverture, qui est
@@ -25,6 +30,30 @@ class OpeningBarsTest {
 
     @get:Rule(order = 1)
     val rule = createAndroidComposeRule<MainActivity>()
+
+    /** Avant même la première image de l'app : le splash du système est déjà sombre. */
+    @Test
+    fun `des la creation de l'activite, les barres sont claires`() {
+        val created = Robolectric.buildActivity(MainActivity::class.java).create()
+        val window = created.get().window
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        assertFalse(bars.isAppearanceLightStatusBars)
+        assertFalse(bars.isAppearanceLightNavigationBars)
+        created.close()
+    }
+
+    /** Android 7 ne sait pas assombrir les boutons : c'est leur fond qui le fait, sur l'app en clair seulement. */
+    @Test
+    @Config(sdk = [24])
+    @Suppress("DEPRECATION")
+    fun `sur Android 7, une teinte garde les boutons blancs lisibles sur l'app en clair`() {
+        rule.mainClock.autoAdvance = false
+        waitUntil { opened() }
+        assertEquals(Color.TRANSPARENT, rule.activity.window.navigationBarColor)
+        rule.onNode(hasContentDescription(OPENING)).performClick()
+        waitUntil { !opened() }
+        waitUntil { rule.activity.window.navigationBarColor == rule.activity.getColor(R.color.navigation_scrim) }
+    }
 
     @Test
     fun `les barres restent claires jusqu'au bout de l'ouverture, puis suivent l'app`() {

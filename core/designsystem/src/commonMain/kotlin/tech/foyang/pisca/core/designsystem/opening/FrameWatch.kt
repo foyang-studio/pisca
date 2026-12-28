@@ -7,17 +7,18 @@ import tech.foyang.pisca.core.designsystem.tokens.MotionTokens.Goutte
  * coûtent le plus, puis les silures. Rien ne revient ensuite.
  *
  * Une image est perdue quand elle arrive au-delà du budget. La première ne compte pas : au démarrage à froid, un bon
- * téléphone y passe près d'une demi-seconde. Une image figée ([Goutte.FROZEN_FRAME_MS]) suffit pour les caustiques. Les
- * silures, eux, ne partent que si la lenteur continue sans une seule image à l'heure : un à-coup ne les retire jamais.
+ * téléphone y passe près d'une demi-seconde. Une image figée ([Goutte.FROZEN_FRAME_MS]) suffit pour les caustiques.
+ *
+ * Les silures ne partent que si la lenteur continue après elles : [Goutte.SILURES_FROZEN_FRAMES] images figées de suite, ou
+ * [Goutte.SILURES_DROPPED_FRAMES] images lentes de suite, une image figée ne comptant là que pour une. Une image à l'heure
+ * remet les deux comptes à zéro, et celle qui éteint les caustiques ne compte pas : un à-coup ne les retire jamais.
  */
 internal class FrameWatch {
     private var lastFrameMillis: Long? = null
     private var firstFrameDrawn = false
     private var slowFrames = 0
+    private var frozenFrames = 0
     private var siluresLeaveAt: Long? = null
-
-    /** L'image comptée juste avant était déjà trop lente. */
-    private var previousSlow = false
 
     /** Les caustiques sont éteintes. */
     var causticsDropped: Boolean = false
@@ -40,22 +41,15 @@ internal class FrameWatch {
     ) {
         val slow = gap > Goutte.CAUSTICS_FRAME_BUDGET_MS
         val frozen = gap >= Goutte.FROZEN_FRAME_MS
-        if (slow) slowFrames++
         if (!causticsDropped) {
-            if (frozen || slowFrames >= Goutte.CAUSTICS_DROPPED_FRAMES) {
-                causticsDropped = true
-                slowFrames = 0
-                previousSlow = true
-            }
+            if (slow) slowFrames++
+            causticsDropped = frozen || slowFrames >= Goutte.CAUSTICS_DROPPED_FRAMES
+            if (causticsDropped) slowFrames = 0
             return
         }
-        // Une image à l'heure : la lenteur ne continue pas, tout se recompte.
-        if (!slow) {
-            slowFrames = 0
-        } else if ((frozen && previousSlow) || slowFrames >= Goutte.SILURES_DROPPED_FRAMES) {
-            siluresLeaveAt = timeMillis
-        }
-        previousSlow = slow
+        slowFrames = if (slow) slowFrames + 1 else 0
+        frozenFrames = if (frozen) frozenFrames + 1 else 0
+        if (frozenFrames >= Goutte.SILURES_FROZEN_FRAMES || slowFrames >= Goutte.SILURES_DROPPED_FRAMES) siluresLeaveAt = timeMillis
     }
 
     /** La part de présence laissée aux silures à [timeMillis] : 1 tant que l'appareil suit, puis un fondu jusqu'à 0. */

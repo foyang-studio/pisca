@@ -14,7 +14,7 @@ Non. L'ouverture attendait de savoir **quel écran** ouvrir, pas que cet écran 
 ## L'ouverture savait-elle renoncer ?
 À moitié. Il n'y a pas de shader : les caustiques sont une petite image calculée, puis agrandie. Elles s'éteignaient déjà après trois images trop longues. Les silures, eux, ne partaient jamais. De plus, à 2 ou 5 s par image, compter trois images prenait plus que toute l'ouverture : une image figée (700 ms ou plus) compte donc pour toute une étape.
 
-**Un à-coup ne retire jamais les silures**, que le fondateur a choisis. La première image ne compte pas (412 à 492 ms à froid sur son téléphone). Une fois les caustiques éteintes, il faut que la lenteur continue sans une seule image à l'heure. Les silures partent alors en fondu de 400 ms.
+**Un à-coup ne retire jamais les silures**, que le fondateur a choisis. La première image ne compte pas (412 à 492 ms à froid sur son téléphone). Une fois les caustiques éteintes, il faut 2 images figées de suite, ou 6 images lentes de suite, une image figée ne comptant là que pour une. Une image à l'heure remet les deux comptes à zéro. Les silures partent alors en fondu de 400 ms, et ne reviennent pas.
 
 ## Gardes, éprouvées par violation
 
@@ -30,10 +30,18 @@ Non. L'ouverture attendait de savoir **quel écran** ouvrir, pas que cet écran 
 | La première image ne compte pas | Première image comptée | `FrameWatchTest` échoue |
 | Un à-coup garde les silures | Un seul à-coup les retire | `FrameWatchTest` échoue |
 | Des à-coups séparés aussi | Pas de remise à zéro | `FrameWatchTest` échoue |
+| Les silures ne reviennent pas | Fondu relancé par une nouvelle lenteur | `FrameWatchTest` échoue |
+| Le repli atteint le dessin | Compte débranché ; caustiques ou silures dessinés quand même | `SlowDrawingTest` échoue |
+| L'accueil n'attend jamais | Accueil retenu comme Aujourd'hui | `SlowStorageTest` : « l'accueil attend une ferme qui n'existe pas » |
+| Barres claires dès la création | Réglage par défaut d'Android | `OpeningBarsTest` échoue |
+| Teinte sur Android 7 | Teinte retirée | `OpeningBarsTest` échoue (SDK 24 simulé) |
+| Pas de nom sans ses bacs | Nom affiché avant la lecture | `UnreadFarmTest` échoue |
+
+Les six dernières lignes viennent de la relecture : ces violations passaient.
 
 `SlowStorageTest` joue l'app entière sur une vraie base, dont la lecture des bacs est retenue.
 
 ## Non vérifié à ce stade
 - **À l'écran** : ni l'émulateur ni le téléphone n'ont été utilisés. Les barres sont vérifiées par ce que l'app demande au système, pas par une image.
 - **Le gain sur un appareil lent** : la règle est testée sur une horloge simulée. Rien ne dit encore que retirer les caustiques et les silures suffit à rendre l'ouverture fluide sur l'émulateur : si le fond, les bulles et le dévoilement sont eux-mêmes lents, elle sautera encore.
-- **Android 7** : la teinte derrière les boutons n'a été vue nulle part.
+- **Android 7** : la teinte derrière les boutons est vérifiée par sa valeur, sur un Android 7 simulé, jamais vue.

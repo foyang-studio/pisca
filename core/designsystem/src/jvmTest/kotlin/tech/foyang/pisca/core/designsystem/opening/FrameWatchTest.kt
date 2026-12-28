@@ -53,6 +53,11 @@ class FrameWatchTest {
         assertEquals(0.5f, watch.siluresPresence(now + Goutte.SILURES_LEAVE_MS / 2), 0.01f)
         play(60, SMOOTH)
         assertEquals(0f, watch.siluresPresence(now))
+        // La lenteur reprend, ou dure : ils sont partis, leur fondu ne repart pas.
+        play(3, FROZEN)
+        assertEquals(0f, watch.siluresPresence(now))
+        play(20, SLOW)
+        assertEquals(0f, watch.siluresPresence(now))
     }
 
     @Test
@@ -78,19 +83,54 @@ class FrameWatchTest {
     }
 
     @Test
-    fun `à deux secondes par image, les silures partent dès la deuxième image comptée`() {
+    fun `un à-coup annoncé par une image à peine lente garde les silures`() {
         start()
-        play(1, FROZEN)
+        play(1, HITCH)
+        play(60, SMOOTH)
+        play(1, BARELY_SLOW)
+        play(1, HITCH)
         assertTrue(watch.causticsDropped)
         assertEquals(1f, watch.siluresPresence(now + FROZEN))
+    }
+
+    @Test
+    fun `trois images à peine lentes, puis un à-coup, gardent les silures`() {
+        start()
+        play(3, BARELY_SLOW)
+        assertTrue(watch.causticsDropped)
+        play(1, HITCH)
+        assertEquals(1f, watch.siluresPresence(now + FROZEN))
+    }
+
+    @Test
+    fun `parmi six images lentes, une image figée ne compte que pour une`() {
+        start()
+        play(Goutte.CAUSTICS_DROPPED_FRAMES, SLOW)
+        play(2, SLOW)
+        play(1, HITCH)
+        play(2, SLOW)
+        assertEquals(1f, watch.siluresPresence(now + FROZEN))
+        play(1, SLOW)
+        assertEquals(0f, watch.siluresPresence(now + FROZEN))
+    }
+
+    @Test
+    fun `à deux secondes par image, deux images de plus que les caustiques suffisent, en fondu`() {
+        start()
+        play(2, FROZEN)
+        assertTrue(watch.causticsDropped)
+        assertEquals(1f, watch.siluresPresence(now + FROZEN), "l'image qui éteint les caustiques ne compte pas")
         play(1, FROZEN)
         assertEquals(1f, watch.siluresPresence(now), "ils partent en fondu, pas d'un coup")
-        assertEquals(0f, watch.siluresPresence(now + FROZEN))
+        play(1, FROZEN)
+        assertEquals(0f, watch.siluresPresence(now), "la lenteur qui dure ne relance pas leur fondu")
     }
 
     private companion object {
         const val SMOOTH = 16L
         const val SLOW = Goutte.CAUSTICS_FRAME_BUDGET_MS + 1L
+        const val BARELY_SLOW = 40L
+        const val HITCH = 800L
         const val FROZEN = 2_000L
     }
 }

@@ -70,18 +70,32 @@ class SlowStorageTest {
             assertEquals(0, count(nextText))
         }
 
+    /** Premier lancement : l'accueil n'a rien à lire dans la base, il n'attend jamais la borne. */
+    @Test
+    fun `sans ferme, un toucher decouvre l'accueil tout de suite`() =
+        slowApp(farm = false) { _ ->
+            tapUntilStill()
+            assertEquals(0, count(opening), "l'accueil attend une ferme qui n'existe pas")
+            assertEquals(1, count(hasText(WELCOME)))
+        }
+
     private val opening = hasContentDescription("Pisca")
     private val nextText = hasText("Les repas", substring = true)
 
-    private fun slowApp(play: ComposeUiTest.(CompletableDeferred<Unit>) -> Unit) {
+    private fun slowApp(
+        farm: Boolean = true,
+        play: ComposeUiTest.(CompletableDeferred<Unit>) -> Unit,
+    ) {
         val directory = Files.createTempDirectory("pisca")
         val graph = AppGraph(appStorage(directory.toString()))
         val koin = graph.koin.koin
         val gate = CompletableDeferred<Unit>()
-        runBlocking {
-            val farm = koin.get<FarmRepository>().create(null, "CM", "Africa/Douala")
-            koin.get<TankRepository>().add(farm.id, TankDraft(TANK, TankType.Tarp, TankShape.Known(4_000)))
-            koin.get<ActiveFarm>().select(farm.id)
+        if (farm) {
+            runBlocking {
+                val created = koin.get<FarmRepository>().create(null, "CM", "Africa/Douala")
+                koin.get<TankRepository>().add(created.id, TankDraft(TANK, TankType.Tarp, TankShape.Known(4_000)))
+                koin.get<ActiveFarm>().select(created.id)
+            }
         }
         val tanks = koin.get<TankRepository>()
         graph.koin.modules(module { single<TankRepository> { SlowTanks(tanks, gate) } })
@@ -89,7 +103,7 @@ class SlowStorageTest {
             runDesktopComposeUiTest {
                 mainClock.autoAdvance = false
                 setContent { App(graph) }
-                passes("l'app ne démarre pas") { count(opening) == 1 && count(hasText(TODAY)) == 1 }
+                passes("l'app ne démarre pas") { count(opening) == 1 && count(hasText(if (farm) TODAY else WELCOME)) == 1 }
                 play(gate)
             }
         } finally {
@@ -138,6 +152,7 @@ class SlowStorageTest {
     private companion object {
         const val TANK = "Bac du puits"
         const val TODAY = "Aujourd’hui"
+        const val WELCOME = "Bienvenue"
         const val BOUND = 5_000L
         const val TIMEOUT = 20_000L
         const val FRAMES = 60

@@ -71,6 +71,7 @@ internal object MotionTokens {
         const val CAUSTICS_FRAME_BUDGET_MS: Int = 34
         const val CAUSTICS_DROPPED_FRAMES: Int = 3
         const val SILURES_DROPPED_FRAMES: Int = 6
+        const val SILURES_FROZEN_FRAMES: Int = 2
         const val SILURES_LEAVE_MS: Int = 400
         const val FROZEN_FRAME_MS: Int = 700
         const val BUBBLES_START: Float = 0.1f
