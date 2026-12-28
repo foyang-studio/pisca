@@ -84,15 +84,15 @@ public fun crashRecorder(
  * [graph] vient du point d'entrée : l'activité peut se recréer, le graphe non.
  *
  * @param build ce qui distingue une version de l'app de la précédente (le `versionCode` sur Android).
- * @param onDarkTheme reçoit le thème de l'app à chaque changement : l'heure et la batterie s'affichent par-dessus elle, et
- *   doivent rester lisibles quand l'app est en sombre sur un téléphone en clair.
+ * @param onDarkBackdrop dit, à chaque changement, si ce qui est sous l'heure, la batterie et les boutons du système est
+ *   sombre : toujours pendant l'ouverture, puis selon le thème de l'app, qui peut différer de celui du téléphone.
  */
 @Composable
 public fun App(
     graph: AppGraph,
     crashRecorder: CrashRecorder? = null,
     build: String = BuildInfo.VERSION_NAME,
-    onDarkTheme: (Boolean) -> Unit = {},
+    onDarkBackdrop: (Boolean) -> Unit = {},
 ) {
     KoinIsolatedContext(graph.koin) {
         val appearance by koinInject<AppearanceStore>().appearance.collectAsStateWithLifecycle(null)
@@ -103,7 +103,9 @@ public fun App(
                 ThemeMode.Dark -> true
                 ThemeMode.System, null -> isSystemInDarkTheme()
             }
-        LaunchedEffect(dark) { onDarkTheme(dark) }
+        var openingGone by rememberSaveable { mutableStateOf(false) }
+        val darkBackdrop = dark || !openingGone
+        LaunchedEffect(darkBackdrop) { onDarkBackdrop(darkBackdrop) }
         PiscaTheme(
             palette = look?.palette ?: PiscaPalette.Default,
             typePairing = look?.typePairing ?: PiscaTypePairing.Default,
@@ -111,7 +113,7 @@ public fun App(
             textScale = (look?.textScalePercent ?: Appearance.DEFAULT_TEXT_SCALE_PERCENT) / PERCENT,
         ) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                AppContent(crashRecorder, build)
+                AppContent(crashRecorder, build, onOpeningGone = { openingGone = true })
             }
         }
     }
@@ -121,6 +123,7 @@ public fun App(
 private fun AppContent(
     crashRecorder: CrashRecorder?,
     build: String,
+    onOpeningGone: () -> Unit,
 ) {
     val destination by koinInject<ResolveStart>().destination.collectAsStateWithLifecycle(StartDestination.Loading)
     val readFarmName = koinInject<ReadFarmName>()
@@ -133,19 +136,21 @@ private fun AppContent(
     val appScope = koinInject<CoroutineScope>()
     var opening by rememberSaveable { mutableStateOf<OpeningVersion?>(null) }
     LaunchedEffect(memory) { if (opening == null) opening = openingFor(build, memory.lastSeen()) }
+    val firstScreen = rememberFirstScreen(stack.top)
     Box {
         if (stack.top != null) {
             // La seule marge du système de toute l'app : barres, encoche et clavier. Les écrans n'en ajoutent aucune.
             // L'ouverture, elle, couvre tout l'écran.
-            Box(Modifier.safeDrawingPadding()) { Screens(stack, crashRecorder) }
+            Box(Modifier.safeDrawingPadding()) { Screens(stack, crashRecorder, firstScreen::read) }
         }
         Opening(
             version = opening ?: OpeningVersion.None,
-            dataReady = opening != null && destination != StartDestination.Loading,
+            dataReady = opening != null && destination != StartDestination.Loading && firstScreen.ready,
             farmName = farmName,
             versionName = BuildInfo.VERSION_NAME,
             clock = SystemClocks::processUptimeMillis,
             onSeen = { appScope.launch { memory.markSeen(build) } },
+            onGone = onOpeningGone,
         )
     }
 }
@@ -154,12 +159,13 @@ private fun AppContent(
 private fun Screens(
     stack: RouteStack,
     crashRecorder: CrashRecorder?,
+    onTodayRead: () -> Unit,
 ) {
     NavDisplay(
         backStack = stack.routes,
         onBack = stack::back,
         entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberEntryViewModels(stack)),
-        entryProvider = { route -> NavEntry(route, contentKey = route.screenKey()) { Screen(it, stack, crashRecorder) } },
+        entryProvider = { route -> NavEntry(route, contentKey = route.screenKey()) { Screen(it, stack, crashRecorder, onTodayRead) } },
     )
 }
 
@@ -168,6 +174,7 @@ private fun Screen(
     route: Route,
     stack: RouteStack,
     crashRecorder: CrashRecorder?,
+    onTodayRead: () -> Unit,
 ) {
     val search: () -> Unit = { stack.open(Route.Search) }
     // L'aide ouvre l'article de l'écran courant, ou le sommaire si l'écran n'en a pas.
@@ -184,6 +191,7 @@ private fun Screen(
                 onSearch = search,
                 onHelp = help,
                 onSettings = { stack.open(Route.Settings) },
+                onRead = onTodayRead,
             )
         }
 
