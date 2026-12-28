@@ -148,6 +148,12 @@ Sauf mention contraire, tout se passe le même jour. Chaque ligne est un golden 
 
 Les clés de pack nommées ci-dessus sont **créées** dans le SpeciesPack 2.3.0 (lot du jumeau, M2).
 
+### 6. Schémas de la base
+
+**Un schéma est figé dès qu'il entre dans `main`. Tout changement prend le numéro suivant, avec sa migration** (décision de la Coordination, 2026-12-28). Être absent des APK remis ne suffit pas : l'app de bureau et tout APK construit depuis `main` laissent des bases à ce numéro, et Room refuse d'ouvrir une base dont le schéma a changé sans changer de numéro.
+
+Une garde de la CI le vérifie à chaque PR (`verifier-schemas-figes.sh`) : un fichier de `core/data/schemas` déjà dans `main` ne change plus et ne disparaît plus. Deux PR empilées ne partagent pas un numéro : la garde ne le voit qu'une fois la première fusionnée.
+
 ## Options écartées
 
 - **CRUD avec historique en colonnes** (`updatedAt`, `previousValue`). Un reçu modifié ne se prouve pas, et une correction efface la trace. Contraire à ENF-2.1.

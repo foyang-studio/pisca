@@ -19,6 +19,8 @@ La clôture est un événement du journal, table `closure_event`. La réouvertur
 
 L'archivage est une date sur le bac, `tank.archivedAt`. Le bac est une entité : sa ligne d'outbox cite `archivedAt` dans `changedFields`. Remis en service, le champ est cité et absent, donc vidé (ADR-009 §1).
 
+Les deux forment le **schéma 4**, avec une migration automatique depuis le 3. Un premier état de cette PR les ajoutait au schéma 3, créé par la PR #45 : la Revue a montré qu'une base ouverte entre les deux fusions ne s'ouvrait plus. D'où la règle de l'ADR-006 §6 et sa garde en CI.
+
 ## 3. Lectures à confirmer
 
 | Point | Lecture retenue | Pourquoi |
@@ -35,8 +37,11 @@ L'archivage est une date sur le bac, `tank.archivedAt`. Le bac est une entité :
 
 ## 5. Les tests mordent
 
-- **La base du téléphone** (schéma 1, réelle) passe à 3 par les étapes 1 vers 2 puis 2 vers 3 : ferme, deux bacs et outbox gardés, un lot s'y crée, se clôture et se rouvre. Même contrôle par l'ouverture d'Android, sans le lot.
+- **La base du téléphone** (schéma 1, réelle) passe à 4 par toutes les étapes : ferme, deux bacs et outbox gardés, un lot s'y crée, se clôture et se rouvre, un bac s'y archive. Même contrôle par l'ouverture d'Android, sans le lot.
+- **Une base du schéma 3** avec un lot ouvert et des réglages de bac passe à 4 sans rien perdre ; le lot s'y clôture et le bac s'archive.
+- **Garde des schémas** : elle refuse le premier état de cette PR (`3.json` modifié en place), un schéma retiré et un schéma renommé ; elle accepte un schéma ajouté.
 - **Même heure** : quatre clôtures et trois réouvertures au même instant donnent l'état du dernier geste. Il ne se lit pas sur l'heure : une clôture vaut tant qu'aucun événement inverse ne la cite.
 - **Totaux** : faussés à la main puis recalculés depuis le journal, ils reviennent à l'identique.
 - **Outbox en panne** : ni la clôture ni la réouverture ne s'enregistrent.
-- **Quatorze mutations**, chacune refusée par un test nommé. Deux ont d'abord survécu (deuxième réouverture, clôture écrite par le journal) : elles ont maintenant leur test.
+- **Archivage et `changedFields`** : quinze mutations, chacune refusée par un test nommé.
+- **Clôture : quatorze mutations**, chacune refusée par un test nommé. Deux ont d'abord survécu (deuxième réouverture, clôture écrite par le journal) : elles ont maintenant leur test.
