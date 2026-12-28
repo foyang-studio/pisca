@@ -16,7 +16,6 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.designsystem.water.WaterClock
 import tech.foyang.pisca.core.designsystem.water.WaterHeader
-import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankRules
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
@@ -59,8 +58,8 @@ internal fun WelcomeHeader(
     actions: WelcomeActions,
     moves: WelcomeMoves,
     room: HeaderRoom,
+    clock: WaterClock,
 ) {
-    val clock = rememberWaterClock()
     // Clavier ouvert, le bac et son volume passent avant le titre, déjà lu.
     val tankOnly = room == HeaderRoom.Keyboard && state.step == WelcomeStep.Tank
     WaterHeader(clock = clock) {

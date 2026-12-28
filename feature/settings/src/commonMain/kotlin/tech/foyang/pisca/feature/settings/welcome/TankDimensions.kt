@@ -93,15 +93,7 @@ internal fun Dimensions(
                     problems.message(TankProblem.WidthNotPositive),
                     Res.string.welcome_empty_width,
                 ) { onChange(shape.copy(widthCm = it)) }
-                Field(
-                    shape.waterDepthCm,
-                    Res.string.welcome_tank_depth,
-                    DEPTH_MAX_CM.takeIf { sliders },
-                    problems.message(TankProblem.WaterDepthNotPositive),
-                    Res.string.welcome_empty_depth,
-                ) {
-                    onChange(shape.copy(waterDepthCm = it))
-                }
+                DepthField(shape.waterDepthCm, problems, sliders) { onChange(shape.copy(waterDepthCm = it)) }
             }
 
             is TankShape.Round -> {
@@ -114,15 +106,7 @@ internal fun Dimensions(
                 ) {
                     onChange(shape.copy(diameterCm = it))
                 }
-                Field(
-                    shape.waterDepthCm,
-                    Res.string.welcome_tank_depth,
-                    DEPTH_MAX_CM.takeIf { sliders },
-                    problems.message(TankProblem.WaterDepthNotPositive),
-                    Res.string.welcome_empty_depth,
-                ) {
-                    onChange(shape.copy(waterDepthCm = it))
-                }
+                DepthField(shape.waterDepthCm, problems, sliders) { onChange(shape.copy(waterDepthCm = it)) }
             }
 
             is TankShape.Known -> {
@@ -141,6 +125,21 @@ internal fun Dimensions(
         }
     }
 }
+
+@Composable
+private fun DepthField(
+    depthCm: Int,
+    problems: List<TankProblem>,
+    sliders: Boolean,
+    onChange: (Int) -> Unit,
+) = Field(
+    depthCm,
+    Res.string.welcome_tank_depth,
+    DEPTH_MAX_CM.takeIf { sliders },
+    problems.message(TankProblem.WaterDepthNotPositive),
+    Res.string.welcome_empty_depth,
+    onChange,
+)
 
 /** Un nombre à écrire et, si [sliderMax] est donné, son curseur : le nombre écrit peut dépasser le bout du curseur. */
 @Composable

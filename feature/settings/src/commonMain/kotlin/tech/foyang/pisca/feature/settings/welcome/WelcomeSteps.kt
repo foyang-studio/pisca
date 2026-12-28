@@ -31,7 +31,7 @@ internal fun WelcomeUiState.forward(
     tankName: String,
 ): WelcomeUiState {
     if (problemsHere(all).isNotEmpty()) return copy(attempted = true, problems = all)
-    val next = steps.getOrNull(steps.indexOf(step) + 1) ?: return this
+    val next = steps[(steps.indexOf(step) + 1).coerceAtMost(steps.lastIndex)]
     return copy(
         step = next,
         tanks = if (next == WelcomeStep.Tank && tanks.isEmpty()) listOf(newTank(tankName)) else tanks,

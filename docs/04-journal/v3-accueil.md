@@ -40,6 +40,18 @@ Même parcours sur les deux accueils : un bac rectangulaire, le reste laissé pa
 
 Les tests de marges se jouent maintenant sur un écran de 360 × 640. Celui de Robolectric par défaut, 320 × 470, est plus petit que tout téléphone visé.
 
+## Points de la Revue sur V2 (#49), fermés ici
+| Ce que rien n'éprouvait | Garde ajoutée |
+|---|---|
+| Bac rectangulaire sans longueur, puis sans profondeur | `TankGeometryTest` essaie les cinq dimensions |
+| L'eau continue hors de l'écran | `WaterLifeTest` |
+| L'eau ne repart pas au retour | `WaterLifeTest` |
+| L'eau ne vit pas huit secondes | `WaterLifeTest` |
+| Une goutte ne dit que l'heure à TalkBack | `WaterLifeTest` |
+| À 200 %, les heures se touchent | Écart de 8 dp entre deux gouttes, `WaterLifeTest` |
+
+Chaque violation de la Revue, rejouée, est refusée. L'accueil n'a qu'un temps d'eau, partagé par l'en-tête et les bacs.
+
 ## Non vérifié à ce stade
 - **Les deux minutes d'US-01** : non prouvées. Les gestes sont comptés, le temps ne l'est pas.
 - **Sur un téléphone** : le clavier réel, le glissé des curseurs au doigt, le geste de retour et la fluidité de l'eau.

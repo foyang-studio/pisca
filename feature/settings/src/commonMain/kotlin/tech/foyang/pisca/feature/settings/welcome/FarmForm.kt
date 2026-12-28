@@ -27,8 +27,6 @@ import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.components.PiscaIcons
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
-import tech.foyang.pisca.core.domain.welcome.CountryChoice
-import tech.foyang.pisca.core.domain.welcome.SpeciesChoice
 import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
 import tech.foyang.pisca.core.model.SettingKey
 import tech.foyang.pisca.feature.settings.farm.CountryChangeCard
@@ -40,8 +38,6 @@ import tech.foyang.pisca.feature.settings.resources.welcome_box_grams
 import tech.foyang.pisca.feature.settings.resources.welcome_box_optional
 import tech.foyang.pisca.feature.settings.resources.welcome_box_use
 import tech.foyang.pisca.feature.settings.resources.welcome_country
-import tech.foyang.pisca.feature.settings.resources.welcome_country_cm
-import tech.foyang.pisca.feature.settings.resources.welcome_country_cm_detail
 import tech.foyang.pisca.feature.settings.resources.welcome_cycle
 import tech.foyang.pisca.feature.settings.resources.welcome_cycle_no
 import tech.foyang.pisca.feature.settings.resources.welcome_cycle_yes
@@ -56,7 +52,6 @@ import tech.foyang.pisca.feature.settings.resources.welcome_save_failed
 import tech.foyang.pisca.feature.settings.resources.welcome_save_retry
 import tech.foyang.pisca.feature.settings.resources.welcome_saving
 import tech.foyang.pisca.feature.settings.resources.welcome_species
-import tech.foyang.pisca.feature.settings.resources.welcome_species_provisional
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_add
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_default_name
 import tech.foyang.pisca.feature.settings.resources.welcome_tanks
@@ -92,31 +87,6 @@ internal fun FarmForm(
     }
     Highlighted(highlight == SettingKey.Tanks) { Tanks(state, actions) }
     Highlighted(highlight == SettingKey.MeasuringBox) { MeasuringBox(state, actions::measuringBox) }
-}
-
-@Composable
-internal fun CountryChoices(
-    state: WelcomeUiState,
-    actions: WelcomeActions,
-) {
-    state.countries.forEach { country ->
-        ChoiceRow(country.title(), country.detail(), country.code == state.countryCode, { actions.country(country.code) })
-    }
-}
-
-@Composable
-internal fun SpeciesChoices(
-    state: WelcomeUiState,
-    actions: WelcomeActions,
-) {
-    state.species.forEach { species ->
-        ChoiceRow(
-            title = species.displayName(),
-            detail = if (species.provisional) stringResource(Res.string.welcome_species_provisional) else null,
-            selected = species.id == state.speciesId,
-            onSelect = { actions.species(species.id) },
-        )
-    }
 }
 
 @Composable
@@ -293,15 +263,3 @@ private fun Question(
         content()
     }
 }
-
-/** Le nom du pays dans la langue de l'app ; un pays sans traduction garde son code. */
-@Composable
-internal fun CountryChoice.title(): String = if (code == CAMEROON) stringResource(Res.string.welcome_country_cm) else code
-
-@Composable
-internal fun CountryChoice.detail(): String? = if (code == CAMEROON) stringResource(Res.string.welcome_country_cm_detail) else null
-
-/** Le nom français de l'espèce, puis l'anglais, puis le latin, puis son identifiant. */
-internal fun SpeciesChoice.displayName(): String = names["fr"] ?: names["en"] ?: names["latin"] ?: id
-
-private const val CAMEROON = "CM"

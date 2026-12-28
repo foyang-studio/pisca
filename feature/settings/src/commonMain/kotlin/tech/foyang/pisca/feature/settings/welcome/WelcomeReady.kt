@@ -24,7 +24,6 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.designsystem.water.WaterClock
-import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankRules
 import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
@@ -41,8 +40,8 @@ internal fun ReadyStep(
     state: WelcomeUiState,
     actions: WelcomeActions,
     moves: WelcomeMoves,
+    clock: WaterClock,
 ) {
-    val clock = rememberWaterClock()
     val wrong = state.problems.filterIsInstance<WelcomeProblem.Tank>().map { it.index }
     Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space3)) {
         state.tanks.forEachIndexed { index, tank -> ReadyTank(tank, index in wrong, clock) { moves.openTank(index) } }

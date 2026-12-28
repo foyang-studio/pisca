@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
@@ -31,7 +32,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.DayDrop a
  * La journée en gouttes (composants.md §16, ADR-016) : une goutte par moment, dans l'ordre. L'état se lit à la forme et à l'icône
  * autant qu'à la couleur (ENF-5.6) : pleine et cochée, pleine à l'horloge, vide, ou barrée d'un trait.
  *
- * Les gouttes passent à la ligne quand la place manque : à 200 %, aucune heure n'est coupée.
+ * Les gouttes passent à la ligne quand la place manque : à 200 %, aucune heure n'est coupée ni collée à la suivante.
  */
 @Composable
 public fun DayDrops(
@@ -45,7 +46,10 @@ public fun DayDrops(
     ) {
         for (drop in drops) {
             Column(
-                Modifier.widthIn(min = Tokens.minWidth).clearAndSetSemantics { contentDescription = drop.spokenText },
+                Modifier
+                    .widthIn(min = Tokens.minWidth)
+                    .padding(horizontal = PiscaSpacing.space1)
+                    .clearAndSetSemantics { contentDescription = drop.spokenText },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
             ) {

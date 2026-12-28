@@ -24,6 +24,8 @@ import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.water.WaterClock
+import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
 import tech.foyang.pisca.feature.settings.resources.Res
 import tech.foyang.pisca.feature.settings.resources.welcome_next
 import tech.foyang.pisca.feature.settings.resources.welcome_submit
@@ -81,6 +83,8 @@ internal fun WelcomeContent(
         onBackCompleted = moves::back,
     )
     val title = state.title()
+    // Un seul temps pour l'en-tête et tous les bacs : une seule animation à l'écran.
+    val clock = rememberWaterClock()
     BoxWithConstraints(modifier.fillMaxSize().semantics { paneTitle = title }) {
         val sizes = PiscaComponentTokens.Welcome
         // Petit téléphone, puis clavier ouvert : l'eau se resserre et reste en vue, le bac continue de prendre forme.
@@ -93,10 +97,10 @@ internal fun WelcomeContent(
         // Un texte très grossi ou un téléphone couché demandent tout l'écran : l'en-tête et le bouton défilent alors aussi.
         val pinned = !PiscaTheme.enlarged && maxHeight >= sizes.pinnedFrom
         Column {
-            if (pinned) WelcomeHeader(state, title, actions, moves, room)
+            if (pinned) WelcomeHeader(state, title, actions, moves, room, clock)
             key(state.step, state.tankIndex) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    if (!pinned) WelcomeHeader(state, title, actions, moves, room)
+                    if (!pinned) WelcomeHeader(state, title, actions, moves, room, clock)
                     Column(
                         modifier =
                             Modifier
@@ -104,7 +108,7 @@ internal fun WelcomeContent(
                                 .widthIn(max = PiscaLayout.proseMaxWidth),
                         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4),
                     ) {
-                        StepContent(state, actions, moves)
+                        StepContent(state, actions, moves, clock)
                         if (!pinned) StepFooter(state, actions, moves)
                     }
                 }
@@ -123,13 +127,14 @@ private fun StepContent(
     state: WelcomeUiState,
     actions: WelcomeActions,
     moves: WelcomeMoves,
+    clock: WaterClock,
 ) {
     when (state.step) {
         WelcomeStep.Farm -> FarmStep(state, actions)
         WelcomeStep.Country -> CountryChoices(state, actions)
         WelcomeStep.Species -> SpeciesChoices(state, actions)
-        WelcomeStep.Cycle -> CycleStep(state, actions, moves)
+        WelcomeStep.Cycle -> CycleStep(actions, moves)
         WelcomeStep.Tank -> TankStep(state, actions, moves)
-        WelcomeStep.Ready -> ReadyStep(state, actions, moves)
+        WelcomeStep.Ready -> ReadyStep(state, actions, moves, clock)
     }
 }

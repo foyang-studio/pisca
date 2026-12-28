@@ -73,7 +73,6 @@ private fun Settled(
 /** Y répondre fait avancer : ce sont des boutons, pas des boutons radio. */
 @Composable
 internal fun CycleStep(
-    state: WelcomeUiState,
     actions: WelcomeActions,
     moves: WelcomeMoves,
 ) {
