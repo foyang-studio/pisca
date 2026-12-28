@@ -27,6 +27,13 @@ class DataRulesTest {
     }
 
     @Test
+    fun `aucune lecture ni écriture ne bloque le fil qui l'appelle - un DAO est suspend ou rend un Flow (Q5)`() {
+        assertTrue(daoFunctions.isNotEmpty(), "aucun DAO trouvé : la garde ne lit plus rien")
+        val blocking = daoFunctions.filterNot { (_, f) -> f.hasSuspendModifier || f.returnType?.name?.startsWith("Flow<") == true }
+        assertEquals(emptyList(), blocking.map { label(it) }, "fonctions de DAO bloquantes")
+    }
+
+    @Test
     fun `aucune requête brute`() {
         assertEquals(emptyList(), daoFunctions.filter { (_, f) -> f.hasAnnotationWithName("RawQuery") }.map { label(it) })
     }
