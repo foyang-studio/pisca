@@ -10,7 +10,7 @@ import tech.foyang.pisca.core.data.repository.RoomFarmCorrection
 import tech.foyang.pisca.core.data.repository.RoomFarmRepository
 import tech.foyang.pisca.core.data.repository.RoomFarmSetup
 import tech.foyang.pisca.core.data.repository.RoomTankRepository
-import tech.foyang.pisca.core.data.settings.DataStoreAppearance
+import tech.foyang.pisca.core.data.settings.DeviceSettings
 import tech.foyang.pisca.core.data.write.LocalWriter
 import tech.foyang.pisca.core.domain.FarmClock
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
@@ -21,6 +21,7 @@ import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
+import tech.foyang.pisca.core.domain.settings.OpeningMemory
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmSetup
@@ -53,6 +54,8 @@ public fun appModule(storage: AppStorage): Module =
         factory { ReadFarmDraft(get(), get(), get()) }
         single<FarmCorrection> { RoomFarmCorrection(get()) }
         factory { CorrectFarm(get(), get()) }
-        single<AppearanceStore> { DataStoreAppearance.inDirectory(storage.directory, get(), get()) }
+        single { DeviceSettings.inDirectory(storage.directory, get(), get()) }
+        single<AppearanceStore> { get<DeviceSettings>().appearance }
+        single<OpeningMemory> { get<DeviceSettings>().opening }
         single<List<SearchContributor>> { listOf(HelpSearchContributor(), SettingsSearchContributor()) }
     }

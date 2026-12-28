@@ -26,7 +26,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.minutes
 
 class FreeChoiceTest {
     private val bowl = "bol"
@@ -98,6 +98,27 @@ class FreeChoiceTest {
     }
 
     @Test
+    fun `une part nulle laisse la place à la référence, ou à un champ vide sans effectif`() {
+        val twice = listOf(fed(-1, 1, 2, bowls(1)), fed(-1, 2, 2, bowls(1)))
+        val plan = planner.plan(request(audrey, twice))
+        assertEquals(List(2) { Reading.Known(bowls(1)) }, plan.meals.take(2).map { it.quantity })
+        assertEquals(List(2) { Reading.Known(grams(1_046)) }, plan.meals.drop(2).map { it.quantity })
+        assertEquals(List(2) { MealBasis.ReferenceToAdjust }, plan.meals.drop(2).map { it.basis })
+        val blind = planner.plan(request(audrey, twice).copy(fishCount = null))
+        assertEquals(List(2) { Reading.unknown(Missing.FishCount) }, blind.meals.drop(2).map { it.quantity })
+        // En grammes aussi : 3 g pour quatre repas.
+        val few = planner.plan(request(audrey, listOf(fed(-1, 1, 2, grams(2)), fed(-1, 2, 2, grams(1)))))
+        assertEquals(listOf(1L, 1L, 1L, 1_046L), few.grams())
+    }
+
+    @Test
+    fun `la moitié d'une demi-unité reste une demi-unité`() {
+        val own = audrey.copy(mode = FeedingMode.OwnQuantities, ownQuantities = List(4) { bowls(1) })
+        val refused = fed(-1, 1, 4, bowls(1)).copy(appetite = Appetite.Refused)
+        assertEquals(List(4) { Reading.Known(bowls(1)) }, planner.plan(request(own, listOf(refused))).meals.map { it.quantity })
+    }
+
+    @Test
     fun `un jour sans total ou incomplet ne se partage pas`() {
         val first = fed(-1, 1, 2, grams(900))
         val days =
@@ -113,6 +134,15 @@ class FreeChoiceTest {
             val meals = planner.plan(request(audrey, history)).meals
             assertEquals(MealBasis.ReferenceToAdjust, meals.first().basis)
         }
+    }
+
+    @Test
+    fun `deux repas de rangs différents à la même heure se lisent, le même repas en double non`() {
+        // Plan de 7 h et 18 h, premier repas donné ; les heures passent à 6 h, 7 h et 18 h, et le deuxième se donne à 7 h.
+        val first = fed(0, 1, 2, grams(500))
+        val second = fed(0, 2, 3, grams(400)).copy(time = first.time)
+        assertEquals(4, planner.plan(request(audrey, listOf(first, second))).meals.size)
+        assertFailsWith<IllegalArgumentException> { request(audrey, listOf(first, first)) }
     }
 
     @Test
@@ -208,6 +238,12 @@ class FreeChoiceTest {
     }
 
     @Test
+    fun `A11 - une carte coupée reste coupée quand un jour est inconnu`() {
+        val today = fed(0, Reading.unknown(Missing.UnitWeight))
+        assertEquals(OverReferenceReading.Off, evaluate(listOf(today), OverReferenceSettings(enabled = false)))
+    }
+
+    @Test
     fun `A11 - un jour inconnu plus vieux que la règle ne la rend pas inconnue`() {
         val old = fed(-4, Reading.unknown(Missing.UnitWeight))
         val reading = evaluate(listOf(old, fed(-1, Reading.Known(4_185)))) as OverReferenceReading.Known
@@ -249,9 +285,10 @@ class FreeChoiceTest {
         assertFailsWith<IllegalArgumentException> { bowls(-1) }
         assertFailsWith<IllegalArgumentException> { FedMeal(today, six, MealSlot(1, 1), bowls(0), FeedingMode.Satiety) }
         assertFailsWith<IllegalArgumentException> { UnitWeight(bowl, 0, noon) }
-        assertFailsWith<IllegalArgumentException> { MealTimes.every(six, 59.seconds, noon.time) }
-        assertFailsWith<IllegalArgumentException> { MealTimes.every(noon.time, 1.hours, six) }
-        assertEquals(listOf(six), MealTimes.every(six, 1.hours, six))
+        assertFailsWith<IllegalArgumentException> { MealTimes(species.meals).every(six, 59.minutes, noon.time) }
+        assertFailsWith<IllegalArgumentException> { MealTimes(species.meals).every(noon.time, 1.hours, six) }
+        assertEquals(listOf(six), MealTimes(species.meals).every(six, 1.hours, six))
+        assertEquals(7, MealTimes(species.meals).every(six, 60.minutes, noon.time).size)
         assertFailsWith<IllegalArgumentException> { Reading.Unknown(emptySet()) }
         assertFailsWith<IllegalArgumentException> { evaluate(emptyList(), OverReferenceSettings(consecutiveDays = 0)) }
         assertNull(Reading.unknown(Missing.UnitWeight).valueOrNull)

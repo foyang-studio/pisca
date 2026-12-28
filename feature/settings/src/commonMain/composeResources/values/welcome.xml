@@ -51,5 +51,12 @@
     <string name="welcome_problem_box">Le poids de la boîte doit être plus grand que 0.</string>
     <string name="welcome_submit">Commencer</string>
     <string name="welcome_saving">Enregistrement…</string>
+    <!-- Un champ laissé vide n'est pas une faute : on dit quoi écrire. -->
+    <string name="welcome_empty_length">Écris la longueur, en cm.</string>
+    <string name="welcome_empty_width">Écris la largeur, en cm.</string>
+    <string name="welcome_empty_diameter">Écris le diamètre, en cm.</string>
+    <string name="welcome_empty_depth">Écris la hauteur d’eau, en cm.</string>
+    <string name="welcome_empty_volume">Écris le volume, en litres.</string>
+    <string name="welcome_empty_box">Écris ce que pèse la boîte pleine, en grammes, ou désactive-la.</string>
     <string name="welcome_problems">Il reste à corriger ce qui est signalé en rouge.</string>
 </resources>

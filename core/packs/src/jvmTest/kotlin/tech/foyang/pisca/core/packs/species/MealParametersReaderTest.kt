@@ -43,6 +43,8 @@ class MealParametersReaderTest {
         assertEquals(ExactDecimal.parse("0.5"), species.meals.adjustStepBoxes.value)
         assertEquals(7, species.meals.habitLookbackDays.value)
         assertEquals(PackStatus.Hypothesis, species.meals.habitLookbackDays.status)
+        assertEquals(60, species.meals.minIntervalMinutes.value)
+        assertEquals(PackStatus.Hypothesis, species.meals.minIntervalMinutes.status)
         assertEquals(26.0, species.meals.defaultWaterTempC.value)
         with(species.appetite) {
             assertEquals(listOf(1.1, 0.9, 0.5, 0.5, 1.2), listOf(stepUp, stepDown, refusalNextDay, kMin, kMax).map { it.value })
@@ -69,6 +71,7 @@ class MealParametersReaderTest {
         assertEquals("meals.defaultTimes : aucune heure pour 2 repas", refusal("meals.defaultTimes.2", null))
         assertTrue(refusal("meals.satietySchedulePresets.default", JsonPrimitive("x")).startsWith("meals.satietySchedulePresets.default"))
         assertEquals("meals.habitLookbackDays positif attendu", refusal("meals.habitLookbackDays.value", JsonPrimitive(0)))
+        assertEquals("meals.minIntervalMinutes positif attendu", refusal("meals.minIntervalMinutes.value", JsonPrimitive(0)))
         assertEquals("meals.habitLookbackDays : absent", refusal("meals.habitLookbackDays", null))
         assertTrue(refusal("meals.satietyAdjustStepBoxes.value", JsonPrimitive(0)).startsWith("meals.satietyAdjustStepBoxes"))
 

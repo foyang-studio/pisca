@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="water_volume">%1$s m³ · %2$s L d’eau</string>
+    <string name="water_volume_liters">%1$s L d’eau</string>
 </resources>

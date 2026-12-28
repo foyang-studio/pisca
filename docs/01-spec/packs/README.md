@@ -101,6 +101,8 @@ Une clé ne devient `INVARIANT` que si la modifier casserait une garantie du pro
 
 - **SpeciesPack 2.5.0 et RulePack 2.2.0** (2026-12-26, libre choix de l'éleveur, US-29) : `meals.feedingModes` compte quatre méthodes ; la règle A11 vaut pour toutes sauf « Ration calculée » (CA-29.6). Aucune valeur nouvelle.
 
+- **SpeciesPack 2.6.0** (2026-12-26, remplissage automatique des heures, CA-29.2) : `meals.minIntervalMinutes` (60 min), HYPOTHÈSE de confiance basse, décision de la coordination à revoir par le fondateur.
+
 ## Clés annoncées par les ADR, à créer
 
 Une seule liste, pour n'en perdre aucune (Revue de la PR #4). Chaque clé entre dans le pack au jalon qui l'utilise, avec son statut.

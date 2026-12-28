@@ -127,7 +127,7 @@ Non vérifié : le rendu sur des masques réels de constructeurs (Samsung One UI
 
 Exigences : US-00 (CA-00.1 à 00.5), ENF-3.1 (1,5 s jusqu'à Aujourd'hui), ENF-3.6 (mesure Macrobenchmark). Décision : [ADR-004](../adr/ADR-004-ecran-ouverture.md). Maquette jouable : [`identite/splash.html`](identite/splash.html), qui propose les trois concepts, le téléphone et le bureau, les quatre situations d'ouverture, la réduction des animations, un ralenti ×4 et une frise du budget.
 
-Le fondateur a demandé, le 2026-12-10, un splash « futuriste, waouh, à être stupéfait et ravi ». La version sobre de la phase 2 (900 ms, logotype qui monte) est remplacée. La contrainte, elle, ne change pas : **l'ouverture masque le démarrage et ne l'allonge jamais**.
+Le fondateur a demandé, le 2026-12-10, un splash « futuriste, waouh, à être stupéfait et ravi ». La version sobre de la phase 2 (900 ms, logotype qui monte) est remplacée. La contrainte d'alors, « l'ouverture masque le démarrage et ne l'allonge jamais », a été levée par le fondateur le 2026-12-26 (§5.2) : **un toucher l'abrège toujours**.
 
 ### 5.1 Deux étages, une seule image
 
@@ -147,14 +147,16 @@ Android 12+ impose son splash système, et l'API `SplashScreen` (bibliothèque `
 
 Fond de marque dans les deux thèmes, quelle que soit la palette : le fond du splash système est une ressource figée à l'installation, qui ne peut lire ni le thème choisi dans l'app ni la palette rangée dans DataStore. L'ouverture est donc le seul moment où Pisca porte ses couleurs de marque, et ce moment est le même pour toutes. Les palettes et le thème prennent la main au dévoilement.
 
-### 5.2 Une seule horloge : celle du processus
+### 5.2 La même durée partout, comptée depuis le relais
 
-`t = 0` est le lancement du processus (`Process.getStartUptimeMillis()`, API 24). Toutes les échéances se lisent sur cette horloge, et non sur celle de l'écran d'ouverture. Un appareil lent, qui rend la main tard, voit donc une animation **comprimée**, jamais décalée.
+**Décision du fondateur du 2026-12-26**, après le premier essai sur téléphone : l'ouverture était « beaucoup trop rapide ». Sa durée se compte maintenant depuis le relais, c'est-à-dire l'instant où l'écran Compose reprend le splash système. Un appareil rapide et un appareil lent voient donc la même animation. Les instants se lisent toujours sur l'horloge du processus (`Process.getStartUptimeMillis()`, API 24).
+
+La maquette [`identite/splash.html`](identite/splash.html) lit encore les durées comme des plafonds depuis le lancement : elle ne montre plus le déroulé exact.
 
 | Token `sys.motion.splash` | Valeur | Rôle |
 |---|---|---|
-| `longMaxMs` | 1 400 | fin du dévoilement, version longue |
-| `shortMaxMs` | 700 | fin du dévoilement, version courte |
+| `longMaxMs` | 3 200 | du relais à la fin du dévoilement, version longue |
+| `shortMaxMs` | 2 000 | du relais à la fin du dévoilement, version courte |
 | `handoffMs` | 220 | durée du dévoilement d'Aujourd'hui |
 | `signatureDelayMs` | 380 | retard du nom de la ferme et de la version après le logotype |
 | `letterStaggerMs` | 40 | décalage entre deux lettres du logotype |
@@ -165,10 +167,10 @@ Fond de marque dans les deux thèmes, quelle que soit la palette : le fond du sp
 | `signatureTrackingSp` | 3 | chasse des capitales de la signature |
 
 Règles du déroulé :
-1. **Animation** sur `[relais, T − handoffMs]`, où le relais est la fin du splash système et `T` le plafond de la version. Le concept joue en entier dans ce qui reste. S'il reste moins de `handoffMs`, on passe à la composition finale sans animer.
+1. **Animation** sur `[relais, T − handoffMs]`, où le relais est la fin du splash système et `T` le relais plus la durée de la version. Le concept joue toujours en entier.
 2. **Dévoilement** à l'instant `max(T − handoffMs, données prêtes)`, ou dès un toucher si les données sont prêtes. **Aujourd'hui est interactif dès le début du dévoilement** : les 220 ms de découpe ne retardent aucun geste.
 3. **Données en retard** : l'écran reste sur sa composition finale. L'eau continue de vivre, et un sonar lent part du monogramme toutes les `holdPulseMs` pour dire « je travaille ». Aucune séquence n'est ajoutée. Ce temps vient des données ; sans écran d'ouverture, Aujourd'hui n'aurait pas paru plus tôt.
-4. Avec un relais à 350 ms, la version longue dévoile à 1 180 ms et la courte à 480 ms. Le budget de 1 500 ms d'ENF-3.1 est tenu dès que les données le permettent.
+4. Avec un relais à 430 ms (mesuré sur un téléphone), la version longue dévoile à 3 410 ms et la courte à 2 210 ms.
 
 | Situation | Version | Après le dévoilement |
 |---|---|---|

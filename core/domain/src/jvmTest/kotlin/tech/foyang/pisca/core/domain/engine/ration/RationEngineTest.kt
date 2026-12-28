@@ -18,7 +18,7 @@ class RationEngineTest {
         assertEquals(0.0, ration.perMealG)
         assertEquals(2, ration.meals)
         assertEquals("6", ration.pelletMm)
-        assertEquals("2.5.0", ration.packVersion)
+        assertEquals("2.6.0", ration.packVersion)
     }
 
     @Test
