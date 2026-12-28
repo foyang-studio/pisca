@@ -1,14 +1,16 @@
 package tech.foyang.pisca.core.data.repository
 
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import tech.foyang.pisca.core.data.PiscaDatabase
 import tech.foyang.pisca.core.data.entity.PartyEntity
 import tech.foyang.pisca.core.data.entity.PartyFarmEntity
+import tech.foyang.pisca.core.data.write.ENTITY_PAYLOAD_VERSION
 import tech.foyang.pisca.core.data.write.LocalWriter
-import tech.foyang.pisca.core.data.write.OutboxKind
 import tech.foyang.pisca.core.data.write.OutboxScope
 import tech.foyang.pisca.core.data.write.WriteScope
+import tech.foyang.pisca.core.data.write.upsertOutbox
 import tech.foyang.pisca.core.domain.farm.PartyRepository
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.Party
@@ -44,14 +46,14 @@ public class RoomPartyRepository(
                     deletedAt = null,
                 ),
             )
-            outbox(
+            upsertOutbox(
                 scope = OutboxScope.Account,
                 entityType = PARTY,
                 entityId = party.id.value,
-                kind = OutboxKind.UpsertEntity,
-                payload =
+                before = null,
+                after =
                     buildJsonObject {
-                        put("v", PAYLOAD_VERSION)
+                        put("v", ENTITY_PAYLOAD_VERSION)
                         put("id", party.id.value)
                         put("name", name)
                         put("phone", phone)
@@ -89,10 +91,9 @@ public class RoomPartyRepository(
         farmId: FarmId,
     ) {
         val stamp = stamp()
-        val id = PiscaId.new().value
-        partyWrites.insert(
+        val link =
             PartyFarmEntity(
-                id = id,
+                id = PiscaId.new().value,
                 partyId = partyId.value,
                 farmId = farmId.value,
                 recordedAt = stamp.recordedAt,
@@ -101,51 +102,46 @@ public class RoomPartyRepository(
                 source = stamp.source.code,
                 importBatchId = null,
                 deletedAt = null,
-            ),
-        )
-        linkOutbox(id, partyId, farmId, stamp.seq)
+            )
+        partyWrites.insert(link)
+        linkOutbox(before = null, after = link)
     }
 
     private suspend fun WriteScope.linkOutbox(
-        id: String,
-        partyId: PiscaId,
-        farmId: FarmId,
-        seq: Long,
+        before: PartyFarmEntity?,
+        after: PartyFarmEntity,
     ) {
-        outbox(
-            scope = OutboxScope.Farm(farmId),
-            entityType = LINK,
-            entityId = id,
-            kind = OutboxKind.UpsertEntity,
-            payload =
-                buildJsonObject {
-                    put("v", PAYLOAD_VERSION)
-                    put("id", id)
-                    put("partyId", partyId.value)
-                    put("farmId", farmId.value)
-                    put("seq", seq)
-                },
-        )
+        upsertOutbox(OutboxScope.Farm(FarmId.of(after.farmId)), LINK, after.id, before?.payload(), after.payload())
     }
+
+    /** `deletedAt` n'y figure que si le lien est effacé. */
+    private fun PartyFarmEntity.payload(): JsonObject =
+        buildJsonObject {
+            put("v", ENTITY_PAYLOAD_VERSION)
+            put("id", id)
+            put("partyId", partyId)
+            put("farmId", farmId)
+            put("seq", seq)
+            deletedAt?.let { put("deletedAt", it) }
+        }
 
     /** Un lien effacé puis relié : la même ligne revit, l'index unique (partyId, farmId) l'impose. */
     private suspend fun WriteScope.reviveLink(link: PartyFarmEntity) {
         val stamp = stamp()
-        partyWrites.update(
+        val revived =
             link.copy(
                 recordedAt = stamp.recordedAt,
                 seq = stamp.seq,
                 deviceId = stamp.deviceId,
                 source = stamp.source.code,
                 deletedAt = null,
-            ),
-        )
-        linkOutbox(link.id, PiscaId.of(link.partyId), FarmId.of(link.farmId), stamp.seq)
+            )
+        partyWrites.update(revived)
+        linkOutbox(before = link, after = revived)
     }
 
     private companion object {
         const val PARTY = "party"
         const val LINK = "party_farm"
-        const val PAYLOAD_VERSION = 1
     }
 }
