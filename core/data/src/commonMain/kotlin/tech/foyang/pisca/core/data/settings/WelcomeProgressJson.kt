@@ -54,6 +54,9 @@ internal fun welcomeProgress(json: String): WelcomeProgress? =
         )
     } catch (_: IllegalArgumentException) {
         null
+    } catch (_: IllegalStateException) {
+        // Un booléen qui n'en est pas un.
+        null
     } catch (_: NoSuchElementException) {
         null
     }

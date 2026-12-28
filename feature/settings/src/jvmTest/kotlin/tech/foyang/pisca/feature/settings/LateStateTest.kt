@@ -148,6 +148,24 @@ class LateStateTest {
         assertEquals("Bac du puits", tank.name)
     }
 
+    /** Le volume est encore à l'écran quand la forme a déjà changé dans l'app. */
+    @Test
+    fun `un volume ecrit en retard ne defait pas la forme choisie`() {
+        val viewModel = viewModel()
+        viewModel.newTank("")
+        viewModel.changeTanks { tanks -> tanks.map { it.copy(shape = TankShape.Known(0)) } }
+        accueil(viewModel) {
+            viewModel.changeTanks { tanks -> tanks.map { it.copy(shape = TankShape.Round(300, 100)) } }
+            type("Volume (litres)", "4")
+        }
+        assertEquals(
+            TankShape.Round(300, 100),
+            viewModel.state.value.tanks
+                .single()
+                .shape,
+        )
+    }
+
     @Test
     fun `dans Parametres, le bac garde aussi chaque frappe`() {
         val viewModel = viewModel()

@@ -25,6 +25,17 @@ Le défaut existe : `LateStateTest` perd des lettres avec les anciens champs dè
 | Une lecture lente n'efface pas la saisie | Le fichier l'emporte toujours | « Ancien nom » remplace « Nouveau nom » |
 | Un pays disparu ne bloque pas | Pays gardé tel quel | Pays « XX » |
 | Un bac disparu ne s'ouvre pas | Question gardée telle quelle | L'accueil s'ouvre sur un bac absent |
+| Un fichier au mauvais type se lit comme aucun | Panne non rattrapée | `WelcomeMemoryTest` : l'app serait tombée à chaque lancement |
+| Rien ne s'écrit avant la lecture | Filtre retiré | Un accueil vide remplace celui à reprendre |
+| Rien ne s'écrit pendant l'enregistrement | Contrôle retiré | L'accueil est réécrit |
+| L'oubli va au bout | Oubli annulable | L'ancien accueil reste |
+| Une recréation ne garde pas un texte périmé | Texte gardé tel quel | `TypingRecreationTest` : « 08 » au lieu de 120 |
+| Pas de saisie pendant l'enregistrement | Nom modifiable | `WelcomeLockTest` échoue |
+| Un volume tardif ne défait pas la forme | Forme écrasée | Le bac rond redevient « volume connu » |
+| Pas de question avant la lecture | Première question affichée | `WelcomeLockTest` échoue |
+| Le bac rouvert ramène à la fin | Retour oublié | L'accueil revient au cycle |
+
+Les neuf dernières lignes viennent de la relecture. La première était un vrai défaut, corrigé ; les autres étaient justes, sans test.
 
 Au premier passage, deux de ces violations semblaient refusées, mais c'était un autre test, faux, qui échouait. Le test corrigé, elles le sont pour la bonne raison.
 

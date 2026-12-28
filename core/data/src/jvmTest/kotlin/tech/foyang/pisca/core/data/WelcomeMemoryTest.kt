@@ -72,7 +72,8 @@ class WelcomeMemoryTest {
     @Test
     fun `un accueil illisible, ou d'une autre version, se lit comme aucun`() =
         runTest {
-            for (raw in listOf("", "{", "[]", "{}", """{"tanks":[{"name":"x","type":"zeppelin"}]}""")) {
+            val wrongType = """{"farmName":"x","cycleStarted":"oui","tanks":[],"tankIndex":0,"revisitingTank":false}"""
+            for (raw in listOf("", "{", "[]", "{}", """{"tanks":[{"name":"x","type":"zeppelin"}]}""", wrongType)) {
                 assertNull(launched(raw) { it.read() }, raw)
             }
         }

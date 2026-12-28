@@ -1,8 +1,10 @@
 package tech.foyang.pisca.feature.settings
 
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -30,7 +32,10 @@ import kotlin.test.assertNull
 class WelcomeResumeTest {
     private class Memory : WelcomeMemory {
         var left: WelcomeProgress? = null
+        val written = mutableListOf<WelcomeProgress>()
         var reading = CompletableDeferred(Unit)
+        var writing = CompletableDeferred(Unit)
+        var forgetting = CompletableDeferred(Unit)
 
         override suspend fun read(): WelcomeProgress? {
             reading.await()
@@ -38,16 +43,20 @@ class WelcomeResumeTest {
         }
 
         override suspend fun keep(progress: WelcomeProgress) {
+            written += progress
+            writing.await()
             left = progress
         }
 
         override suspend fun forget() {
+            forgetting.await()
             left = null
         }
     }
 
     private val memory = Memory()
     private var broken = false
+    private var creation = CompletableDeferred(Unit)
     private val catalog =
         object : WelcomeCatalog {
             override suspend fun countries() = listOf(CountryChoice("CM", "XAF", "fr", "Africa/Douala", "IGS"))
@@ -60,6 +69,7 @@ class WelcomeResumeTest {
             catalog,
             CompleteWelcome(setup = {
                 check(!broken) { "disque plein" }
+                creation.await()
                 Farm(FarmId.new(), it.name, it.countryCode, it.timeZone, it.speciesId)
             }),
             memory,
@@ -119,6 +129,49 @@ class WelcomeResumeTest {
         memory.reading.complete(Unit)
         assertEquals("Nouveau nom", viewModel.state.value.farmName)
         assertEquals("Nouveau nom", memory.left?.farmName)
+    }
+
+    @Test
+    fun `rien ne s'ecrit avant d'avoir lu ce qui restait`() {
+        memory.left = WelcomeProgress(farmName = "Ferme Essai")
+        memory.reading = CompletableDeferred()
+        launchApp()
+        assertEquals(emptyList(), memory.written)
+    }
+
+    @Test
+    fun `pendant l'enregistrement, plus rien ne s'ecrit`() {
+        val viewModel = launchApp()
+        viewModel.changeTanks { listOf(whole) }
+        memory.writing = CompletableDeferred()
+        creation = CompletableDeferred()
+        viewModel.setFarmName("Ferme")
+        // Le stockage écrit encore « Ferme » quand la suite est tapée, puis envoyée.
+        viewModel.setFarmName("Ferme Essai")
+        viewModel.submit()
+        memory.writing.complete(Unit)
+        assertEquals("Ferme", memory.written.last().farmName)
+        creation.complete(Unit)
+        assertNull(memory.left)
+    }
+
+    @Test
+    fun `l'oubli va au bout meme si l'ecran se ferme`() {
+        memory.forgetting = CompletableDeferred()
+        val viewModel = launchApp()
+        viewModel.changeTanks { listOf(whole) }
+        viewModel.submit()
+        viewModel.viewModelScope.cancel()
+        memory.forgetting.complete(Unit)
+        assertNull(memory.left)
+    }
+
+    @Test
+    fun `un bac rouvert depuis la fin y ramene encore apres la reprise`() {
+        memory.left = WelcomeProgress(tanks = listOf(whole), step = "Tank", revisitingTank = true)
+        val viewModel = launchApp()
+        viewModel.back()
+        assertEquals(WelcomeStep.Ready, viewModel.state.value.step)
     }
 
     @Test
