@@ -102,10 +102,12 @@ public open class FarmFormViewModel internal constructor(
         }
     }
 
-    /** Après une correction, le formulaire se relit : un bac neuf a maintenant son identifiant, et ne sera pas recréé. */
+    /**
+     * Après une correction, le formulaire montre ce que l'enregistrement a rendu : un bac neuf y a son identifiant, et ne
+     * sera pas recréé. Rien n'est relu : une relecture qui échoue ferait passer pour perdu ce qui est enregistré.
+     */
     private suspend fun finish(draft: FarmDraft) {
-        val created = source.save(draft)
-        val stored = source.read()
+        val (created, stored) = source.save(draft)
         attempted = false
         mutableState.update {
             val saved = it.copy(saving = false, completed = created, saved = stored != null)
@@ -113,7 +115,7 @@ public open class FarmFormViewModel internal constructor(
         }
     }
 
-    /** Pendant l'enregistrement, le formulaire ne bouge pas : la relecture effacerait la saisie. */
+    /** Pendant l'enregistrement, le formulaire ne bouge pas : le résultat effacerait la saisie. */
     private fun edit(change: (WelcomeUiState) -> WelcomeUiState) {
         mutableState.update { state ->
             if (state.saving) return@update state

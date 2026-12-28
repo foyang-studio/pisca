@@ -25,7 +25,7 @@ class ResourceRulesTest {
     private fun stringsFiles(): List<File> =
         root
             .walkTopDown()
-            .onEnter { it.name !in SKIPPED_DIRECTORIES }
+            .onEnter { it == root || (it.name !in SKIPPED_DIRECTORIES && !it.name.startsWith(".")) }
             .filter { it.name == STRINGS && it.invariantSeparatorsPath.contains(COMPOSE_RESOURCES) }
             .toList()
 
@@ -38,6 +38,6 @@ class ResourceRulesTest {
         const val STRINGS = "strings.xml"
         const val COMPOSE_RESOURCES = "/composeResources/"
         const val SETTINGS = "settings.gradle.kts"
-        val SKIPPED_DIRECTORIES = setOf("build", ".gradle", ".git", ".claude", "node_modules", ".kotlin")
+        val SKIPPED_DIRECTORIES = setOf("build", "node_modules")
     }
 }

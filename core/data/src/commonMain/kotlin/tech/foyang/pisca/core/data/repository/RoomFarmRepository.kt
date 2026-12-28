@@ -2,14 +2,16 @@ package tech.foyang.pisca.core.data.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import tech.foyang.pisca.core.data.PiscaDatabase
 import tech.foyang.pisca.core.data.entity.FarmEntity
+import tech.foyang.pisca.core.data.write.ENTITY_PAYLOAD_VERSION
 import tech.foyang.pisca.core.data.write.LocalWriter
-import tech.foyang.pisca.core.data.write.OutboxKind
 import tech.foyang.pisca.core.data.write.OutboxScope
 import tech.foyang.pisca.core.data.write.WriteScope
+import tech.foyang.pisca.core.data.write.upsertOutbox
 import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.farm.FarmRules
 import tech.foyang.pisca.core.model.Farm
@@ -35,7 +37,6 @@ public class RoomFarmRepository(
 }
 
 private const val FARM_ENTITY = "farm"
-private const val FARM_PAYLOAD_VERSION = 1
 
 /**
  * La ferme et sa ligne d'outbox, dans la transaction de l'appelant (création seule, ou accueil). Un
@@ -61,28 +62,27 @@ internal suspend fun WriteScope.insertFarm(farm: Farm): Farm {
             deletedAt = null,
         )
     farmWrites.insert(entity)
-    farmOutbox(entity)
+    farmOutbox(before = null, after = entity)
     return farm
 }
 
-/** La ferme telle qu'elle est dans la base, pour le serveur : à la création comme à la correction. */
-internal suspend fun WriteScope.farmOutbox(farm: FarmEntity) {
-    outbox(
-        scope = OutboxScope.Farm(FarmId.of(farm.farmId)),
-        entityType = FARM_ENTITY,
-        entityId = farm.farmId,
-        kind = OutboxKind.UpsertEntity,
-        payload =
-            buildJsonObject {
-                put("v", FARM_PAYLOAD_VERSION)
-                put("farmId", farm.farmId)
-                put("name", farm.name)
-                put("countryCode", farm.countryCode)
-                put("timeZone", farm.timeZone)
-                put("speciesId", farm.speciesId)
-                put("cycleStarted", farm.cycleStarted)
-                put("measuringBoxGrams", farm.measuringBoxGrams)
-                put("seq", farm.seq)
-            },
-    )
+/** La ferme pour le serveur ; [before] est la ferme d'avant la correction, `null` à la création. */
+internal suspend fun WriteScope.farmOutbox(
+    before: FarmEntity?,
+    after: FarmEntity,
+) {
+    upsertOutbox(OutboxScope.Farm(FarmId.of(after.farmId)), FARM_ENTITY, after.farmId, before?.payload(), after.payload())
 }
+
+private fun FarmEntity.payload(): JsonObject =
+    buildJsonObject {
+        put("v", ENTITY_PAYLOAD_VERSION)
+        put("farmId", farmId)
+        put("name", name)
+        put("countryCode", countryCode)
+        put("timeZone", timeZone)
+        put("speciesId", speciesId)
+        put("cycleStarted", cycleStarted)
+        put("measuringBoxGrams", measuringBoxGrams)
+        put("seq", seq)
+    }

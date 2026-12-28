@@ -137,6 +137,15 @@ class FreeChoiceTest {
     }
 
     @Test
+    fun `deux repas de rangs différents à la même heure se lisent, le même repas en double non`() {
+        // Plan de 7 h et 18 h, premier repas donné ; les heures passent à 6 h, 7 h et 18 h, et le deuxième se donne à 7 h.
+        val first = fed(0, 1, 2, grams(500))
+        val second = fed(0, 2, 3, grams(400)).copy(time = first.time)
+        assertEquals(4, planner.plan(request(audrey, listOf(first, second))).meals.size)
+        assertFailsWith<IllegalArgumentException> { request(audrey, listOf(first, first)) }
+    }
+
+    @Test
     fun `mes quantités reviennent entières le surlendemain d'un refus`() {
         val own = audrey.copy(mode = FeedingMode.OwnQuantities, ownQuantities = List(4) { bowls(4) })
         val refused = fed(-1, 1, 4, bowls(4)).copy(appetite = Appetite.Refused)

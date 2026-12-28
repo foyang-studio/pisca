@@ -12,6 +12,7 @@ import tech.foyang.pisca.core.data.farm.RoomActiveFarm
 import tech.foyang.pisca.core.domain.farm.CorrectFarm
 import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
+import tech.foyang.pisca.core.domain.tank.InvalidTankException
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
@@ -175,5 +176,45 @@ class CorrectFarmChainTest {
             val farm = CompleteWelcome(base.setup)(answers)
             assertFails { base.correction.correct(farm.id, answers.copy(tanks = listOf(answers.tanks[0].copy(id = foreign.id)))) }
             assertEquals(listOf(foreign), base.tanks.tanks(other.id))
+        }
+
+    @Test
+    fun `l'enregistrement rend les reponses telles que la base les relit, bac neuf compris`() =
+        runTest {
+            val farm = CompleteWelcome(base.setup)(answers)
+            val job = Job()
+            val active = active(CoroutineScope(coroutineContext + job))
+            val read = ReadFarmDraft(active, base.farms, base.tanks)
+            val before = read()!!
+            val given =
+                before.copy(
+                    name = " Audrey ",
+                    tanks = listOf(before.tanks[1], TankDraft(" Bac neuf ", TankType.Concrete, TankShape.Known(2_000))),
+                )
+            val stored = CorrectFarm(active, base.correction)(given)
+            assertEquals(read(), stored)
+
+            // Enregistrer de nouveau ce qui a été rendu n'écrit rien : le bac neuf n'est pas recréé.
+            val sent = outbox(farm.id.value).size
+            CorrectFarm(active, base.correction)(stored)
+            assertEquals(sent, outbox(farm.id.value).size)
+            job.cancelAndJoin()
+        }
+
+    @Test
+    fun `sans le cas d'usage, le depot refuse aussi un nom trop long et un bac impossible`() =
+        runTest {
+            val farm = CompleteWelcome(base.setup)(answers)
+            val tanks = base.tanks.tanks(farm.id).map { TankDraft(it.name, it.type, it.shape, it.feedingMode, it.id) }
+            assertFailsWith<IllegalArgumentException> {
+                base.correction.correct(
+                    farm.id,
+                    answers.copy(name = "x".repeat(61), tanks = tanks),
+                )
+            }
+            assertFailsWith<InvalidTankException> {
+                base.correction.correct(farm.id, answers.copy(name = "Autre", tanks = tanks.map { it.copy(shape = TankShape.Known(0)) }))
+            }
+            assertEquals("Ferme Mbouda", base.farms.farm(farm.id)!!.name)
         }
 }

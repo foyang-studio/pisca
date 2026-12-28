@@ -312,7 +312,7 @@ def mouvement(tokens):
         corps += ''.join(f'        val {k}: SpringToken = SpringToken(dampingRatio = {num(v["damping"])}, stiffness = {num(v["stiffness"])})\n'
                          for k, v in mo[groupe].items())
         corps += '    }\n\n'
-    for groupe, nom in (('choreography', 'Choreography'), ('splash', 'Splash'), ('goutte', 'Goutte')):
+    for groupe, nom in (('choreography', 'Choreography'), ('splash', 'Splash'), ('goutte', 'Goutte'), ('silures', 'Silures')):
         corps += f'    object {nom} {{\n'
         for k, v in mo[groupe].items():
             if k.startswith('$'):
