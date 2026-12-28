@@ -28,6 +28,9 @@ public sealed interface HusbandryRefusal {
     /** La méthode d'alimentation choisie n'a pas son pourcentage ou ses quantités (CA-29.1). */
     public data object IncompleteFeeding : HusbandryRefusal
 
+    /** Rien à enregistrer : la quantité proposée est inconnue ou nulle, et l'éleveur n'en a pas saisi. */
+    public data object NoQuantity : HusbandryRefusal
+
     /** Ce repas est déjà marqué (CA-21.4). */
     public data object MealAlreadyFed : HusbandryRefusal
 
