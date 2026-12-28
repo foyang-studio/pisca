@@ -98,26 +98,28 @@ internal class GoutteDrawing(
     }
 
     /**
-     * Le concept joué à la part [u] ; [timeMillis] anime ce qui vit (caustiques, bulles) ; [anchors] porte
-     * déjà le décalage du i (voir [OpeningAnchors.lifted]), pour que la goutte suive la lettre ; [holdMillis]
-     * allume le sonar d'attente ; [playedMillis] compte depuis le relais et fait nager les silures.
+     * Le concept joué à la part [u], à l'instant [time] ; [anchors] porte déjà le décalage du i (voir
+     * [OpeningAnchors.lifted]), pour que la goutte suive la lettre.
      */
     fun DrawScope.play(
         choreography: GoutteChoreography,
         anchors: OpeningAnchors,
         u: Float,
-        timeMillis: Long,
-        playedMillis: Long,
-        holdMillis: Long?,
+        time: GoutteTime,
     ) {
-        caustics.watch(timeMillis)
+        caustics.watch(time.nowMillis)
         background(choreography.glow(u))
-        with(caustics) { draw(timeMillis, choreography.caustics(u), frozen = holdMillis != null) }
+        with(caustics) { draw(time.nowMillis, choreography.caustics(u), frozen = time.holdMillis != null) }
         // Sous les bulles, l'icône et les textes.
         with(silures) {
-            draw(choreography.siluresStartMillis + playedMillis.toFloat(), choreography.silures(u), choreography.scatter(u), anchors.dot)
+            draw(
+                choreography.siluresStartMillis + time.playedMillis.toFloat(),
+                choreography.silures(u),
+                choreography.scatter(u),
+                anchors.dot,
+            )
         }
-        bubbles(timeMillis, choreography.bubbles(u))
+        bubbles(time.nowMillis, choreography.bubbles(u))
         choreography.rings(u).forEach { p ->
             if (p > 0f && p < 1f) {
                 ring(center, lerp(iconPx / 2, diagonal * Goutte.RING_REACH, Easings.slowEffects(p)), Goutte.RING_ALPHA * (1 - p) * (1 - p))
@@ -156,7 +158,7 @@ internal class GoutteDrawing(
                 }
             }
         }
-        if (holdMillis != null) sonar(anchors, holdMillis)
+        if (time.holdMillis != null) sonar(anchors, time.holdMillis)
     }
 
     /** L'attente vivante : un sonar lent part de l'icône, il dit « je travaille ». */

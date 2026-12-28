@@ -70,8 +70,8 @@ internal class SilureDrawing(
         for (index in SilureStart.scene.indices) {
             val fish = SilureStart.scene[index]
             val swimming = fish.heading + sin(seconds * Motion.DRIFT_RATE + fish.phase) * Motion.DRIFT
-            var x = (fish.x + cos(fish.heading) * fish.speed * seconds) * size.width
-            var y = fish.y * size.height + sin(fish.heading) * fish.speed * seconds * size.width
+            var x = (fish.at.x + cos(fish.heading) * fish.speed * seconds) * size.width
+            var y = fish.at.y * size.height + sin(fish.heading) * fish.speed * seconds * size.width
             // Il se détourne de la goutte, par le plus court, et s'en éloigne.
             val away = atan2(y - from.y, x - from.x)
             val turn = shortest(away - swimming)

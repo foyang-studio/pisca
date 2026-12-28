@@ -136,9 +136,7 @@ public fun OpeningScreen(
                             choreography,
                             anchors.lifted(beat.letterLift(dotIndex)),
                             beat.u,
-                            timeMillis(),
-                            timeMillis() - timeline.relayMillis,
-                            frame().holdMillis,
+                            GoutteTime(timeMillis(), timeMillis() - timeline.relayMillis, frame().holdMillis),
                         )
                     }
                 }
