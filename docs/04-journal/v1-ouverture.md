@@ -21,6 +21,8 @@ Les barbillons ont une opacité de 0,4, contre 0,8. Un silure peut passer sous l
 | La version courte les prend en route | Départ à 100 ms | `SilureTest` échoue |
 | Textes lisibles par-dessus un silure | Barbillons à 0,8 | `SilureTest` échoue |
 
+Le contrôle detekt complet (`check`) a refusé deux signatures trop longues, que `detekt` lancé seul ne voyait pas. Elles sont regroupées : `GoutteTime`, et la place d'un silure en un `Offset`.
+
 ## Coût
 L'échine, les tracés, les traits et le dégradé sont gardés d'une image à l'autre. Mesuré sur la JVM, en rendu logiciel, à 1280 × 2772 : environ 4 Ko alloués et 4,8 ms par image pour les cinq silures. Ce n'est pas une mesure du téléphone, qui dessine avec son processeur graphique.
 
