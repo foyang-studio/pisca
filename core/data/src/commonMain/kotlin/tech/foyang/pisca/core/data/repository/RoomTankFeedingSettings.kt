@@ -84,7 +84,7 @@ private suspend fun WriteScope.saveChoices(
             farmId = farmId.value,
             times = times.toString(),
             pace = choices.pace.code,
-            rationTable = choices.table.code,
+            rationTable = choices.table?.code,
             ownPct = choices.ownPct,
             ownQuantities = quantities.toString(),
             overReferenceEnabled = choices.overReference.enabled,
@@ -120,7 +120,7 @@ private fun TankFeedingEntity.toChoices(): FeedingChoices =
     FeedingChoices(
         times = Json.parseToJsonElement(times).jsonArray.map { LocalTime.parse(it.jsonPrimitive.content) },
         pace = paceOf(pace),
-        table = rationTableOf(rationTable),
+        table = rationTable?.let(::rationTableOf),
         ownPct = ownPct,
         ownQuantities = Json.parseToJsonElement(ownQuantities).jsonArray.map { it.jsonObject.toQuantity() },
         overReference =

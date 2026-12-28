@@ -125,7 +125,7 @@ private fun MealEventEntity.toEntry(): HusbandryEntry.Meal {
 }
 
 private fun SaleEventEntity.toEntry(): HusbandryEntry.Sale =
-    HusbandryEntry.Sale(count, weightG, totalMinor?.let { Money(it, CurrencyCode.of(checkNotNull(currency))) })
+    HusbandryEntry.Sale(count, weightG, totalMinor?.let { Money(it, CurrencyCode.of(checkNotNull(currency))) }, countEstimated)
 
 private fun OpeningCostEventEntity.toEntry(): HusbandryEntry.OpeningCosts {
     val code = CurrencyCode.of(currency)
@@ -135,6 +135,6 @@ private fun OpeningCostEventEntity.toEntry(): HusbandryEntry.OpeningCosts {
 private fun WeighingEventEntity.toSample(): WeighingSample =
     estimatedMeanG?.let { WeighingSample.Estimated(it) }
         ?: gramsEach?.let { each -> WeighingSample.OneByOne(each.split(GRAMS_SEPARATOR).map { it.toLong() }) }
-        ?: WeighingSample.Together(checkNotNull(fish), checkNotNull(totalG))
+        ?: WeighingSample.Together(checkNotNull(count), checkNotNull(totalG))
 
 internal const val GRAMS_SEPARATOR: String = ","

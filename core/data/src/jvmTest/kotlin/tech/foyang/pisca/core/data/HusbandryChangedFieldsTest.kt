@@ -45,10 +45,11 @@ class HusbandryChangedFieldsTest {
                     listOf(
                         "farmId",
                         "tankId",
+                        "speciesId",
                         "stockedOn",
                         "stockedCount",
                         "stockedWeightG",
-                        "fingerlingPriceMinor",
+                        "unitPriceMinor",
                         "currency",
                         "targetWeightG",
                         "source",

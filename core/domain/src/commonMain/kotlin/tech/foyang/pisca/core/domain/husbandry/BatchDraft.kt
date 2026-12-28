@@ -10,6 +10,7 @@ import tech.foyang.pisca.core.model.TankId
  *
  * @property stockedCount le nombre de départ ; facultatif (CA-10.6).
  * @property stockedWeightG le poids moyen d'un alevin.
+ * @property unitPrice le prix d'un animal à l'achat.
  * @property targetWeightG le poids de vente visé.
  */
 public data class BatchDraft(
@@ -17,13 +18,13 @@ public data class BatchDraft(
     val stockedOn: LocalDate,
     val stockedCount: Long? = null,
     val stockedWeightG: Long? = null,
-    val fingerlingPrice: Money? = null,
+    val unitPrice: Money? = null,
     val targetWeightG: Long? = null,
 ) {
     init {
         require(stockedCount == null || stockedCount > 0) { "nombre de départ positif attendu : $stockedCount" }
         require(stockedWeightG == null || stockedWeightG > 0) { "poids d'alevin positif attendu : $stockedWeightG" }
-        require(fingerlingPrice == null || !fingerlingPrice.isNegative) { "prix d'alevin négatif" }
+        require(unitPrice == null || !unitPrice.isNegative) { "prix d'un animal négatif" }
         require(targetWeightG == null || targetWeightG > 0) { "poids visé positif attendu : $targetWeightG" }
     }
 }

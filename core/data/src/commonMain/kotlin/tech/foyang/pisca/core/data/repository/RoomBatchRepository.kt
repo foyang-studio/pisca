@@ -146,7 +146,7 @@ private suspend fun WriteScope.insertBatch(
     activeTank(farmId, tankId)
     if (occupied(farmId, tankId)) refuse(HusbandryRefusal.TankOccupied)
     if (draft.stockedOn > localDate(now, zoneOf(farmId))) refuse(HusbandryRefusal.InTheFuture)
-    val batch = Batch(BatchId.new(), farmId, draft)
+    val batch = Batch(BatchId.new(), farmId, draft, speciesId = db.farmDao().farm(farmId.value)?.speciesId)
     val stamp = stamp(source)
     val entity =
         BatchEntity(
@@ -156,8 +156,8 @@ private suspend fun WriteScope.insertBatch(
             stockedOn = draft.stockedOn.toString(),
             stockedCount = draft.stockedCount,
             stockedWeightG = draft.stockedWeightG,
-            fingerlingPriceMinor = draft.fingerlingPrice?.minor,
-            currency = draft.fingerlingPrice?.currency?.code,
+            unitPriceMinor = draft.unitPrice?.minor,
+            currency = draft.unitPrice?.currency?.code,
             targetWeightG = draft.targetWeightG,
             recordedAt = stamp.recordedAt,
             seq = stamp.seq,
@@ -165,6 +165,7 @@ private suspend fun WriteScope.insertBatch(
             source = stamp.source.code,
             importBatchId = null,
             deletedAt = null,
+            speciesId = batch.speciesId,
         )
     batchWrites.insert(entity)
     saveTotals(BatchTotals().toEntity(batch))
@@ -177,10 +178,11 @@ private fun BatchEntity.payload(): JsonObject =
         put("v", ENTITY_PAYLOAD_VERSION)
         put("farmId", farmId)
         put("tankId", tankId)
+        put("speciesId", speciesId)
         put("stockedOn", stockedOn)
         put("stockedCount", stockedCount)
         put("stockedWeightG", stockedWeightG)
-        put("fingerlingPriceMinor", fingerlingPriceMinor)
+        put("unitPriceMinor", unitPriceMinor)
         put("currency", currency)
         put("targetWeightG", targetWeightG)
         put("source", source)
@@ -197,7 +199,8 @@ internal fun BatchEntity.toBatch(): Batch =
                 stockedOn = LocalDate.parse(stockedOn),
                 stockedCount = stockedCount,
                 stockedWeightG = stockedWeightG,
-                fingerlingPrice = fingerlingPriceMinor?.let { Money(it, CurrencyCode.of(checkNotNull(currency))) },
+                unitPrice = unitPriceMinor?.let { Money(it, CurrencyCode.of(checkNotNull(currency))) },
                 targetWeightG = targetWeightG,
             ),
+        speciesId = speciesId,
     )

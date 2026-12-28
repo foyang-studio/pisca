@@ -20,6 +20,8 @@ Pisca tient une comptabilité : ventes, reçus, caisses, dettes. Elle tient auss
 | **Événements**, en ajout seul | Repas, mort, pesée, comptage, relevé d'eau, vente, paiement, avoir, dépense, achat et mouvement d'aliment, transfert entre caisses, événements d'ouverture (reprise) | `INSERT` seulement | **Événement inverse** qui cite l'original (`reversesId`). L'original n'est jamais modifié |
 | **Entités de référence**, modifiables | Ferme, bac, lot (en-tête), client, produit d'aliment, caisse, réglages | `INSERT` ou `UPDATE` champ par champ | Modification libre. Suppression **logique** (`deletedAt`) si rien n'y renvoie, archivage sinon |
 
+**`sale_event` est une sortie de lot, pas une vente commerciale** (décision de la Coordination du 2026-12-28, à revoir par le fondateur). Elle dit combien d'animaux ont quitté le lot, et l'effectif en dépend ; le client, le prix, le reçu et le paiement iront dans les tables de vente de M3.
+
 **L'annulation dans les 10 secondes** (« Annuler » après « Nourri ») écrit elle aussi un événement inverse, mais l'historique masque la paire. Il n'y a donc jamais de `DELETE` physique sur un événement. Le seul `DELETE` est la purge d'une ferme demandée par l'utilisatrice (ENF-7.6).
 
 **Projections.** Effectif, stock, soldes de caisse et reste dû par client sont des tables dérivées. Elles sont mises à jour **dans la même transaction** que l'événement, et l'outbox aussi (ENF-2.2). Elles peuvent toujours être reconstruites depuis les événements, et un test le prouve : reconstruire puis comparer.

@@ -18,7 +18,7 @@ public fun List<HusbandryEvent>.stockEvents(): List<StockEvent> =
 
             // Vendus en kg, sans nombre : on ne sait plus combien il en reste, et on ne l'invente pas.
             is HusbandryEntry.Sale -> {
-                entry.count?.let { StockEvent.Sale(event.date, it) } ?: StockEvent.DeclaredUnknown(event.date)
+                entry.count?.let { StockEvent.Sale(event.date, it, entry.countEstimated) } ?: StockEvent.DeclaredUnknown(event.date)
             }
 
             is HusbandryEntry.Count -> {
@@ -55,7 +55,7 @@ public fun List<HusbandryEvent>.weighings(stockedOn: LocalDate): List<Weighing> 
         val day = stockedOn.daysUntil(event.date)
         when (val sample = (event.entry as? HusbandryEntry.Weighing)?.sample) {
             null -> null
-            is WeighingSample.Together -> Weighing(day, sample.totalG.toDouble() / sample.fish)
+            is WeighingSample.Together -> Weighing(day, sample.totalG.toDouble() / sample.count)
             is WeighingSample.OneByOne -> Weighing.ofSample(day, sample.gramsEach.map { it.toDouble() })
             is WeighingSample.Estimated -> Weighing(day, sample.meanG.toDouble())
         }

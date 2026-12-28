@@ -5,7 +5,10 @@ import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
-/** L'en-tête d'un lot (US-11). Ce qui n'a pas été donné reste vide : ni zéro, ni valeur du pack. */
+/**
+ * L'en-tête d'un lot (US-11). Ce qui n'a pas été donné reste vide : ni zéro, ni valeur du pack. [speciesId] est l'espèce de
+ * la ferme à la création du lot : corriger la ferme ensuite ne change pas ses anciens lots. [unitPriceMinor] : le prix d'un animal.
+ */
 @Entity(
     tableName = "batch",
     foreignKeys = [
@@ -21,7 +24,7 @@ public data class BatchEntity(
     val stockedOn: String,
     val stockedCount: Long?,
     val stockedWeightG: Long?,
-    val fingerlingPriceMinor: Long?,
+    val unitPriceMinor: Long?,
     val currency: String?,
     val targetWeightG: Long?,
     val recordedAt: Long,
@@ -30,4 +33,5 @@ public data class BatchEntity(
     val source: String,
     val importBatchId: String?,
     val deletedAt: Long?,
+    val speciesId: String?,
 )

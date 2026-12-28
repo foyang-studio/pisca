@@ -7,7 +7,7 @@ import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
 /**
- * Une pesée telle qu'elle a été saisie : un poids total de [fish] poissons, les poids un par un ([gramsEach], séparés par
+ * Une pesée telle qu'elle a été saisie : un poids total de [count] animaux, les poids un par un ([gramsEach], séparés par
  * des virgules), ou un poids moyen estimé.
  */
 @Entity(
@@ -19,7 +19,7 @@ public data class WeighingEventEntity(
     @PrimaryKey val id: String,
     val farmId: String,
     val batchId: String,
-    val fish: Long?,
+    val count: Long?,
     val totalG: Long?,
     val gramsEach: String?,
     val estimatedMeanG: Long?,

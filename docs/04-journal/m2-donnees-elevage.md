@@ -36,7 +36,9 @@ Celles sans mention sont à confirmer.
 | Retirer un bac dans les paramètres de la ferme (#37) | Refusé si le bac porte un lot, et rien n'est modifié. L'écran devra le dire, avec un message | ADR-006 §1 : un bac ne s'efface que si rien n'y renvoie |
 | Argent d'une vente | Accepté seulement en `source = reprise` | L'argent des ventes est en M3 |
 
-### À trancher avant l'écran de vente : la vente du jour au kilo, sans nombre
+### Tranché depuis : la vente du jour au kilo, sans nombre
+
+**L'option 2 est retenue** (décision de la Coordination du 2026-12-28, à revoir par le fondateur), livrée avec le schéma 5 : `m2-schema-5.md`. Le raisonnement d'origine reste ci-dessous.
 
 `sale_event` garde le nombre et les grammes, chacun facultatif, au moins un des deux présent. Aucune règle n'est écrite pour une vente du jour sans nombre : le journal la refuse pour l'instant, la base saurait la garder. « Inconnu » à chaque vente au kilo ferait perdre l'effectif en permanence. Trois options :
 

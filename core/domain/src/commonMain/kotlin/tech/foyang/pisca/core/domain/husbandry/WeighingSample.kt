@@ -2,13 +2,13 @@ package tech.foyang.pisca.core.domain.husbandry
 
 /** Ce que l'éleveur a pesé (CA-31.1), tel qu'il l'a saisi. */
 public sealed interface WeighingSample {
-    /** [fish] poissons pesés ensemble : [totalG] grammes. */
+    /** [count] animaux pesés ensemble : [totalG] grammes. */
     public data class Together(
-        val fish: Long,
+        val count: Long,
         val totalG: Long,
     ) : WeighingSample {
         init {
-            require(fish > 0 && totalG > 0) { "pesée de $fish poissons pour $totalG g" }
+            require(count > 0 && totalG > 0) { "pesée de $count animaux pour $totalG g" }
         }
     }
 

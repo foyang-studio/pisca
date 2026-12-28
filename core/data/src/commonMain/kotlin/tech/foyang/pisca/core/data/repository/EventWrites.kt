@@ -114,7 +114,17 @@ private suspend fun WriteScope.insertRow(
         is HusbandryEntry.Sale -> {
             val total = entry.total
             husbandryWrites.insert(
-                SaleEventEntity(id, farmId, batchId, entry.count, entry.weightG, total?.minor, total?.currency?.code, meta),
+                SaleEventEntity(
+                    id,
+                    farmId,
+                    batchId,
+                    entry.count,
+                    entry.weightG,
+                    total?.minor,
+                    total?.currency?.code,
+                    meta,
+                    entry.countEstimated,
+                ),
             )
         }
 
@@ -188,7 +198,7 @@ private fun WeighingSample.toEntity(
         id = id,
         farmId = batch.farmId.value,
         batchId = batch.id.value,
-        fish = together?.fish,
+        count = together?.count,
         totalG = together?.totalG,
         gramsEach = (this as? WeighingSample.OneByOne)?.gramsEach?.joinToString(GRAMS_SEPARATOR),
         estimatedMeanG = (this as? WeighingSample.Estimated)?.meanG,

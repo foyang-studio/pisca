@@ -3,6 +3,7 @@ package tech.foyang.pisca.core.data
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonObject
 import tech.foyang.pisca.core.data.HusbandryFixture.Companion.TODAY
 import tech.foyang.pisca.core.data.HusbandryFixture.Companion.assertRefused
@@ -11,6 +12,7 @@ import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import tech.foyang.pisca.core.domain.engine.meal.MealPlanRequest
 import tech.foyang.pisca.core.domain.engine.meal.MealPlanner
 import tech.foyang.pisca.core.domain.engine.meal.OverReferenceSettings
+import tech.foyang.pisca.core.domain.engine.meal.TankFeeding
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
 import tech.foyang.pisca.core.domain.engine.ration.RationTable
 import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
@@ -25,6 +27,7 @@ import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /** Les réglages d'alimentation d'un bac (US-29), de la base jusqu'au plan de repas du jour. */
 class TankFeedingTest {
@@ -154,6 +157,27 @@ class TankFeedingTest {
                 base.correction.correct(farm.id, corrected(FeedingMode.OwnPercent))
                 assertEquals(3.0, read(stored()).ownPct)
                 assertEquals(FeedingMode.OwnPercent, read(stored()).mode)
+            }
+        }
+
+    @Test
+    fun `sans table choisie, le bac suit la proposition de l'app, une table choisie reste, même si c'est elle`() =
+        runTest {
+            with(HusbandryFixture.create()) {
+                val proposed = TankFeeding(FeedingMode.Calculated).table
+                base.feeding.save(farm.id, tank.id, FeedingMode.Calculated, FeedingChoices(ownPct = 3.0))
+                assertNull(base.feeding.choices(farm.id, tank.id).table)
+                assertEquals(proposed, read(stored()).table)
+                val payload = Json.parseToJsonElement(outbox().last { it.entityType == "tank_feeding" }.payload).jsonObject
+                assertEquals(JsonNull, payload.getValue("rationTable"))
+
+                for (table in RationTable.entries) {
+                    base.feeding.save(farm.id, tank.id, FeedingMode.Calculated, FeedingChoices(table = table))
+                    assertEquals(table, base.feeding.choices(farm.id, tank.id).table)
+                    assertEquals(table, read(stored()).table)
+                }
+                base.feeding.save(farm.id, tank.id, FeedingMode.Calculated, FeedingChoices())
+                assertNull(base.feeding.choices(farm.id, tank.id).table)
             }
         }
 }

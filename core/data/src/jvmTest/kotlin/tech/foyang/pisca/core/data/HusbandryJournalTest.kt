@@ -249,6 +249,35 @@ class HusbandryJournalTest {
         }
 
     @Test
+    fun `un lot garde l'espèce de sa ferme, même quand la ferme en change`() =
+        runTest {
+            with(HusbandryFixture.create()) {
+                suspend fun farmTurnsTo(speciesId: String) =
+                    base.correction.correct(
+                        farm.id,
+                        FarmDraft(
+                            farm.name,
+                            farm.countryCode,
+                            farm.timeZone,
+                            speciesId = speciesId,
+                            cycleStarted = false,
+                            measuringBoxGrams = null,
+                            tanks = listOf(TankDraft(tank.name, tank.type, tank.shape, tank.feedingMode, tank.id)),
+                        ),
+                    )
+                farmTurnsTo("clarias-gariepinus")
+                val first = start()
+                assertEquals("clarias-gariepinus", first.speciesId)
+                farmTurnsTo("volaille")
+                assertEquals("clarias-gariepinus", base.batches.batch(farm.id, first.id)?.speciesId)
+                base.batches.close(farm.id, first.id)
+                val second = start()
+                assertEquals(listOf("clarias-gariepinus", "volaille"), base.batches.batches(farm.id).map { it.speciesId })
+                assertEquals("volaille", second.speciesId)
+            }
+        }
+
+    @Test
     fun `un bac qui porte un lot ne se retire pas de la ferme, un bac vide si`() =
         runTest {
             with(HusbandryFixture.create()) {

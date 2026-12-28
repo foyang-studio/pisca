@@ -28,7 +28,7 @@ public class RoomHusbandryJournal(
     ): HusbandryEvent {
         val opening = entry is HusbandryEntry.OpeningCosts || (entry is HusbandryEntry.Sale && entry.total != null)
         require(!opening || source == RecordSource.Takeover) { "de l'argent hors de la reprise : il arrive en M3" }
-        // À trancher avant l'écran de vente : ce que devient l'effectif après une vente du jour au kilo, sans nombre.
+        // Au kilo, RecordSale estime le nombre : seules les ventes d'avant la reprise peuvent n'en avoir aucun (CA-10.1).
         require(entry !is HusbandryEntry.Sale || entry.count != null || source == RecordSource.Takeover) { "vente du jour sans nombre" }
         require(entry !is HusbandryEntry.Closure) { "la clôture passe par BatchRepository" }
         return writer.write {
