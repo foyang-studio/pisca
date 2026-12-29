@@ -56,7 +56,7 @@ public fun appModule(storage: AppStorage): Module =
         factory { ReadFarmDraft(get(), get(), get()) }
         single<FarmCorrection> { RoomFarmCorrection(get()) }
         factory { CorrectFarm(get(), get()) }
-        single { DeviceSettings.inDirectory(storage.directory, get(), get()) }
+        single { DeviceSettings.inDirectory(storage.directory, get(), get(), storage::finishRestore) }
         single<AppearanceStore> { get<DeviceSettings>().appearance }
         single<OpeningMemory> { get<DeviceSettings>().opening }
         single<WelcomeMemory> { get<DeviceSettings>().welcome }

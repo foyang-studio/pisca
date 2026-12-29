@@ -1,5 +1,7 @@
 package tech.foyang.pisca.core.data.backup
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.HashingSink
@@ -33,6 +35,9 @@ public class BackupWriter internal constructor(
         ioContext: CoroutineContext,
     ) : this(sources, appVersion, clock, ioContext, FileSystem.SYSTEM)
 
+    /** Windows refuse deux renommages simultanés vers le même nom. */
+    private val naming = Mutex()
+
     /** Écrit la sauvegarde dans le fichier [target], qu'elle remplace s'il existe. Son dossier doit exister. */
     public suspend fun write(target: String): BackupHeader =
         withContext(ioContext) {
@@ -47,7 +52,7 @@ public class BackupWriter internal constructor(
                 val header = describe(database.toString(), appVersion, clock.now())
                 val file = work / "sauvegarde"
                 writeFile(file, header, listOfNotNull(database, copySettings(work), copyCrashJournal(work)))
-                files.atomicMove(file, destination)
+                naming.withLock { files.atomicMove(file, destination) }
                 header
             } finally {
                 files.deleteRecursively(work)
@@ -89,12 +94,10 @@ public class BackupWriter internal constructor(
             hashed.flush()
             out.write(hashing.hash)
         }
-        // Rendu au disque avant de prendre son nom : sinon une coupure de courant laisserait un nom sur un fichier vide.
-        files.openReadWrite(file).use { it.flush() }
+        files.sync(file)
     }
 
     private companion object {
-        const val WORK_SUFFIX = ".partiel"
         val ABANDONED_AFTER = 1.days
     }
 }

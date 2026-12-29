@@ -24,6 +24,17 @@ public class LocalWriter(
             }
         }
 
+    /**
+     * Donne un nouveau `deviceId` à la base : après la restauration d'un fichier, une autre copie de la ferme vit peut-être
+     * encore ailleurs avec l'ancien (ADR-015 §4). C'est un état de l'appareil : aucune ligne d'outbox.
+     */
+    internal suspend fun renewDevice() {
+        db.withWriteTransaction {
+            deviceId()
+            db.deviceDao().renew(PiscaId.new().value)
+        }
+    }
+
     private suspend fun deviceId(): String =
         db.deviceDao().installation()?.deviceId
             ?: PiscaId.new().value.also { db.deviceDao().insert(InstallationEntity(INSTALLATION, it, activeFarmId = null)) }
