@@ -64,6 +64,7 @@ abstract class VersionsAgainstAdrTask : DefaultTask() {
             "sqlite" to "Pilote SQLite",
             "datastore" to "Préférences",
             "navigation3" to "Navigation",
+            "navigationevent" to "Retour du téléphone",
             "lifecycle" to "ViewModel et cycle de vie",
             "material3-adaptive" to "Mise en page adaptative",
             "koin" to "Injection de dépendances",

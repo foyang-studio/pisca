@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sous les boutons de navigation avant Android 8 : ils y sont toujours blancs, même sur l'app en clair. -->
+    <color name="navigation_scrim">#80113834</color>
+</resources>

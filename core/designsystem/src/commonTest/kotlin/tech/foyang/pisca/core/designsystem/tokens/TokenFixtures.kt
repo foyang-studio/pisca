@@ -1153,6 +1153,28 @@ internal object TokenFixtures {
             ContrastCheck("onSurfaceVariant", "tertiaryContainer", 4.5),
             ContrastCheck("water.color", "surface", 3.0),
             ContrastCheck("water.deep", "water.band", 3.0),
+            ContrastCheck("water.onHeader", "water.headerTop", 4.5),
+            ContrastCheck("water.onHeader", "water.headerBottom", 4.5),
+            ContrastCheck("tank.tarp", "surface", 3.0),
+            ContrastCheck("tank.tarp", "surfaceContainerHighest", 3.0),
+            ContrastCheck("tankOnWater.tarp", "water.headerTop", 3.0),
+            ContrastCheck("tankOnWater.tarp", "water.headerBottom", 3.0),
+            ContrastCheck("tank.concrete", "surface", 3.0),
+            ContrastCheck("tank.concrete", "surfaceContainerHighest", 3.0),
+            ContrastCheck("tankOnWater.concrete", "water.headerTop", 3.0),
+            ContrastCheck("tankOnWater.concrete", "water.headerBottom", 3.0),
+            ContrastCheck("tank.plastic", "surface", 3.0),
+            ContrastCheck("tank.plastic", "surfaceContainerHighest", 3.0),
+            ContrastCheck("tankOnWater.plastic", "water.headerTop", 3.0),
+            ContrastCheck("tankOnWater.plastic", "water.headerBottom", 3.0),
+            ContrastCheck("tank.pond", "surface", 3.0),
+            ContrastCheck("tank.pond", "surfaceContainerHighest", 3.0),
+            ContrastCheck("tankOnWater.pond", "water.headerTop", 3.0),
+            ContrastCheck("tankOnWater.pond", "water.headerBottom", 3.0),
+            ContrastCheck("tank.cage", "surface", 3.0),
+            ContrastCheck("tank.cage", "surfaceContainerHighest", 3.0),
+            ContrastCheck("tankOnWater.cage", "water.headerTop", 3.0),
+            ContrastCheck("tankOnWater.cage", "water.headerBottom", 3.0),
         )
 }
 
@@ -1238,5 +1260,27 @@ internal fun colorOf(
         "water.color" -> domain.water.color
         "water.band" -> domain.water.band
         "water.deep" -> domain.water.deep
+        "water.headerTop" -> domain.water.headerTop
+        "water.headerBottom" -> domain.water.headerBottom
+        "water.onHeader" -> domain.water.onHeader
+        "water.headerFish" -> domain.water.headerFish
+        "tank.tarp" -> domain.tank.tarp
+        "tank.concrete" -> domain.tank.concrete
+        "tank.plastic" -> domain.tank.plastic
+        "tank.pond" -> domain.tank.pond
+        "tank.cage" -> domain.tank.cage
+        "tank.shallow" -> domain.tank.shallow
+        "tank.depth" -> domain.tank.depth
+        "tank.shine" -> domain.tank.shine
+        "tank.fish" -> domain.tank.fish
+        "tankOnWater.tarp" -> domain.tankOnWater.tarp
+        "tankOnWater.concrete" -> domain.tankOnWater.concrete
+        "tankOnWater.plastic" -> domain.tankOnWater.plastic
+        "tankOnWater.pond" -> domain.tankOnWater.pond
+        "tankOnWater.cage" -> domain.tankOnWater.cage
+        "tankOnWater.shallow" -> domain.tankOnWater.shallow
+        "tankOnWater.depth" -> domain.tankOnWater.depth
+        "tankOnWater.shine" -> domain.tankOnWater.shine
+        "tankOnWater.fish" -> domain.tankOnWater.fish
         else -> error("rôle inconnu : $name")
     }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -22,6 +21,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.ui.screen.ListRow
+import tech.foyang.pisca.core.ui.screen.RowGroup
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.feature.help.HelpArticle
 import tech.foyang.pisca.feature.help.HelpArticles
@@ -48,7 +48,7 @@ public fun HelpScreen(
             onSearch = { onOpen(Route.Search) },
             onHelp = { onOpen(Route.HelpArticle(HELP_ARTICLE)) },
         )
-        LazyColumn(contentPadding = PaddingValues(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space2)) {
+        LazyColumn(contentPadding = PaddingValues(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)) {
             item {
                 OutlinedButton(
                     onClick = { onOpen(Route.Search) },
@@ -69,12 +69,16 @@ public fun HelpScreen(
                             modifier = Modifier.padding(top = PiscaSpacing.space6, bottom = PiscaSpacing.space1).semantics { heading() },
                         )
                     }
-                    items(inTopic, key = { it.id }) { article ->
-                        ListRow(
-                            title = stringResource(article.title),
-                            detail = stringResource(article.brief),
-                            onClick = { onOpen(Route.HelpArticle(article.id)) },
-                        )
+                    item {
+                        RowGroup {
+                            inTopic.forEach { article ->
+                                ListRow(
+                                    title = stringResource(article.title),
+                                    detail = stringResource(article.brief),
+                                    onClick = { onOpen(Route.HelpArticle(article.id)) },
+                                )
+                            }
+                        }
                     }
                 }
             }
