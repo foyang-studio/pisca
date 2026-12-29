@@ -51,6 +51,7 @@ include(
     ":feature:today",
     ":feature:help",
     ":feature:settings",
+    ":feature:stocking",
     ":composeApp",
     ":androidApp",
     ":desktopApp",

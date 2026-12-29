@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mettre un lot dans un bac (US-10, US-11). Les textes ne nomment aucune espèce : le nom vient du pack (ADR-018). -->
+    <string name="stocking_title">Mettre un lot dans ce bac</string>
+    <string name="stocking_tank">%1$s · %2$s</string>
+    <string name="stocking_missing">Ce bac n’est plus en service.</string>
+    <string name="stocking_unreadable">Impossible de lire ta ferme pour le moment.</string>
+    <string name="stocking_retry">Réessayer</string>
+    <string name="stocking_back">Revenir</string>
+    <string name="stocking_occupied">Ce bac a déjà un lot en cours.</string>
+    <string name="stocking_occupied_why">Un bac porte un seul lot à la fois. Il pourra en recevoir un autre quand celui-ci sera clôturé.</string>
+
+    <string name="stocking_start">Où en est ce lot ?</string>
+    <string name="stocking_start_now">Il commence</string>
+    <string name="stocking_start_now_detail">Tu le mets dans le bac maintenant.</string>
+    <string name="stocking_start_under_way">Il est déjà en cours</string>
+    <string name="stocking_start_under_way_detail">Tu commences à le suivre dans Pisca. Des nombres à peu près suffisent.</string>
+
+    <string name="stocking_date">Depuis quand est-il dans le bac ?</string>
+    <string name="stocking_date_empty">Choisir une date</string>
+    <string name="stocking_date_hint">À quelques jours près, ça suffit.</string>
+    <string name="stocking_date_ok">Choisir</string>
+    <string name="stocking_date_cancel">Annuler</string>
+    <string name="stocking_date_format">%1$s %2$s %3$s</string>
+    <string name="stocking_date_first">1er</string>
+    <string name="stocking_date_today">aujourd’hui</string>
+    <plurals name="stocking_date_ago">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
+    <string-array name="stocking_months">
+        <item>janvier</item>
+        <item>février</item>
+        <item>mars</item>
+        <item>avril</item>
+        <item>mai</item>
+        <item>juin</item>
+        <item>juillet</item>
+        <item>août</item>
+        <item>septembre</item>
+        <item>octobre</item>
+        <item>novembre</item>
+        <item>décembre</item>
+    </string-array>
+
+    <string name="stocking_count_new">Combien en mets-tu ?</string>
+    <string name="stocking_count">Nombre</string>
+    <string name="stocking_count_hint">À peu près, ça suffit. Laisse vide si tu ne sais pas.</string>
+    <string name="stocking_target">Poids de vente visé</string>
+    <string name="stocking_target_hint">Vide : Pisca compte avec %1$s.</string>
+
+    <string name="stocking_left">Combien en reste-t-il aujourd’hui ?</string>
+    <string name="stocking_left_range">À peu près</string>
+    <string name="stocking_left_range_detail">Entre deux nombres.</string>
+    <string name="stocking_left_low">Au moins</string>
+    <string name="stocking_left_high">Au plus</string>
+    <string name="stocking_left_start">Je connais le nombre de départ</string>
+    <string name="stocking_left_start_detail">Pisca enlève les morts et les vendus.</string>
+    <string name="stocking_left_unknown">Je ne sais pas</string>
+    <string name="stocking_left_unknown_detail">Tu pourras compter plus tard. Les repas, les ventes et les dépenses s’enregistrent quand même.</string>
+    <string name="stocking_started_with">Nombre au départ</string>
+    <string name="stocking_mean">Poids moyen aujourd’hui</string>
+    <string name="stocking_mean_hint">Vide : Pisca l’estime d’après l’âge du lot.</string>
+
+    <string name="stocking_more">Ce que tu sais d’autre</string>
+    <string name="stocking_more_detail">Rien n’est obligatoire. Chaque réponse rend les calculs plus justes.</string>
+    <string name="stocking_more_open">Ajouter ce que je sais</string>
+    <string name="stocking_more_close">Replier</string>
+    <string name="stocking_bought">À l’achat</string>
+    <string name="stocking_bought_weight">Poids d’un seul</string>
+    <string name="stocking_bought_weight_hint">Souvent %1$s.</string>
+    <string name="stocking_bought_price">Prix d’un seul</string>
+    <string name="stocking_gone">Morts et vendus depuis</string>
+    <string name="stocking_deaths">Morts</string>
+    <string name="stocking_sold">Vendus</string>
+    <string name="stocking_sold_weight">Vendus, en kilos</string>
+    <string name="stocking_sold_total">Total des ventes</string>
+    <string name="stocking_sold_hint">En nombre ou en kilos, comme tu l’as noté.</string>
+    <string name="stocking_spent">Dépenses déjà faites</string>
+    <string name="stocking_bags">Sacs d’aliment</string>
+    <string name="stocking_bag_price">Prix d’un sac</string>
+    <string name="stocking_other_spending">Autres dépenses, en tout</string>
+
+    <string name="stocking_summary">Ce que Pisca comprend</string>
+    <string name="stocking_summary_count">Dans le bac</string>
+    <string name="stocking_summary_count_range">d’après toi</string>
+    <string name="stocking_summary_count_start">d’après le nombre de départ</string>
+    <string name="stocking_summary_count_unknown">Nombre inconnu. Ce qui en dépend attendra que tu comptes le bac : aucun chiffre ne sera inventé.</string>
+    <string name="stocking_summary_count_sold_weight">Tu as vendu en kilos, sans nombre : Pisca ne peut pas déduire ce qui reste. Réponds « À peu près » pour l’aider.</string>
+    <string name="stocking_summary_count_contradicts">Le nombre de départ, moins les morts et les vendus, ne tombe pas entre tes deux nombres. Pisca garde tes deux nombres.</string>
+    <string name="stocking_summary_impossible">%1$s morts et %2$s vendus font %3$s, plus que les %4$s du départ. Corrige un de ces nombres, ou réponds « À peu près » plus haut.</string>
+    <string name="stocking_summary_biomass">Poids total</string>
+    <string name="stocking_summary_weight_given">à %1$s de moyenne, d’après toi</string>
+    <string name="stocking_summary_weight_curve">à environ %1$s de moyenne, estimé d’après l’âge du lot. Pèses-en 10 pour préciser.</string>
+    <string name="stocking_summary_spent">Déjà dépensé</string>
+    <string name="stocking_summary_spent_basis">d’après ce que tu as écrit</string>
+    <string name="stocking_summary_load">À la récolte</string>
+    <string name="stocking_summary_load_fits">Ce bac suffit : environ %1$s kg par m³ d’eau, pour %2$s conseillés au plus.</string>
+    <string name="stocking_summary_load_dense">Ce bac sera trop plein : environ %1$s kg par m³ d’eau, pour %2$s conseillés au plus. Il faudrait %3$s m³ d’eau, ou un lot plus petit. Tu peux enregistrer quand même.</string>
+
+    <string name="stocking_save_new">Démarrer le lot</string>
+    <string name="stocking_save_under_way">Suivre ce lot</string>
+    <string name="stocking_saving">Enregistrement…</string>
+    <string name="stocking_save_failed">L’enregistrement n’a pas marché. Tes réponses sont toujours là.</string>
+    <string name="stocking_problems">Corrige d’abord ce qui est en rouge plus haut.</string>
+    <string name="stocking_done">C’est enregistré.</string>
+    <string name="stocking_done_detail">Pisca suit maintenant ce lot (%1$s).</string>
+    <string name="stocking_done_close">Terminer</string>
+
+    <string name="stocking_leave_title">Quitter sans enregistrer ?</string>
+    <string name="stocking_leave_text">Tes réponses sur ce lot seront perdues.</string>
+    <string name="stocking_leave_stay">Rester</string>
+    <string name="stocking_leave_quit">Quitter</string>
+
+    <string name="stocking_problem_date">Choisis une date, même à peu près.</string>
+    <string name="stocking_problem_date_future">Cette date n’est pas encore passée.</string>
+    <string name="stocking_problem_start_missing">Écris le nombre de départ, ou choisis une autre réponse.</string>
+    <string name="stocking_problem_zero">Écris plus que 0, ou laisse vide.</string>
+    <string name="stocking_problem_range">Écris les deux nombres, ou choisis « Je ne sais pas ».</string>
+    <string name="stocking_problem_range_reversed">Le premier nombre doit être le plus petit.</string>
+    <string name="stocking_problem_sale">Écris aussi le nombre ou les kilos vendus.</string>
+    <string name="stocking_problem_bags">Écris le nombre de sacs et le prix d’un sac, ou laisse les deux vides.</string>
+</resources>

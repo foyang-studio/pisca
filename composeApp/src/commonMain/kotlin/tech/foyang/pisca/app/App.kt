@@ -41,6 +41,8 @@ import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
+import tech.foyang.pisca.core.domain.stocking.OpenStocking
+import tech.foyang.pisca.core.domain.stocking.StockTank
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.StartDestination
@@ -65,6 +67,8 @@ import tech.foyang.pisca.feature.settings.farm.FarmSettingsScreen
 import tech.foyang.pisca.feature.settings.farm.FarmSettingsViewModel
 import tech.foyang.pisca.feature.settings.welcome.WelcomeScreen
 import tech.foyang.pisca.feature.settings.welcome.WelcomeViewModel
+import tech.foyang.pisca.feature.stocking.StockingScreen
+import tech.foyang.pisca.feature.stocking.StockingViewModel
 import tech.foyang.pisca.feature.today.TodayScreen
 import tech.foyang.pisca.feature.today.TodayViewModel
 
@@ -236,6 +240,13 @@ private fun Screen(
         is Route.Appearance -> {
             val store = koinInject<AppearanceStore>()
             AppearanceScreen(viewModel { AppearanceViewModel(store) }, route.highlight, stack::back, search, help)
+        }
+
+        is Route.Stocking -> {
+            val open = koinInject<OpenStocking>()
+            val stock = koinInject<StockTank>()
+            val viewModel = viewModel { StockingViewModel(route.tankId, open, stock, onFailure = { crashRecorder?.record(it) }) }
+            StockingScreen(viewModel, remember(stack) { StackStockingNavigation(stack, route, search, help) })
         }
 
         Route.Search -> {

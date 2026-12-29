@@ -32,6 +32,11 @@ public sealed interface Route {
         val highlight: SettingKey? = null,
     ) : Route
 
+    /** Mettre un lot dans un bac : un nouveau, ou un lot déjà en cours (US-10, US-11). */
+    public data class Stocking(
+        val tankId: TankId,
+    ) : Route
+
     /** La recherche unique (composants.md §9). */
     public data object Search : Route
 
