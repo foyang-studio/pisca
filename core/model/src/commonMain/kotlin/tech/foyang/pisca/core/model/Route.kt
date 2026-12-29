@@ -8,6 +8,9 @@ public sealed interface Route {
     /** L'accueil de configuration (E1, US-01 à US-03). */
     public data object Welcome : Route
 
+    /** Le refus d'une base plus récente que l'app : rien d'autre ne s'ouvre. */
+    public data object NewerData : Route
+
     /** Les paramètres et leurs rubriques : la ferme, l'apparence (E1). */
     public data object Settings : Route
 

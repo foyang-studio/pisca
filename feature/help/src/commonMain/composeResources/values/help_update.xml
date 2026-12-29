@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_update_title">« Mets Pisca à jour »</string>
+    <string name="help_update_keywords">mise à jour version ancienne récente message bloqué ouvrir update version blocked</string>
+    <string name="help_update_brief">Ce message s’affiche quand ta ferme vient d’une version de Pisca plus récente que celle de cet appareil. Rien n’est perdu.</string>
+    <string name="help_update_step1">Ne désinstalle pas Pisca : cela effacerait ta ferme de cet appareil.</string>
+    <string name="help_update_step2">Installe la dernière version par-dessus celle-ci, puis rouvre Pisca. Ta ferme est là, comme avant.</string>
+    <string name="help_update_tip">Tant que Pisca n’est pas à jour, l’app n’ouvre pas ta ferme et ne change rien.</string>
+</resources>
