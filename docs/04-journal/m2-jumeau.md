@@ -19,7 +19,7 @@ Rien n'est branché sur un écran ni sur la base. Les moteurs sont dans `core:do
 ## 2. Golden tests
 
 - **G6.2, G6.2b et G6.3** passent, repris à l'identique, avec « reste à servir aujourd'hui » à zéro (lecture du soir). Le matin, avec 4,4 kg à servir : rupture le 13, besoin de 66 150 g, 4 sacs (testé aussi).
-- **G6.1 : écart ouvert, 825,8 contre 551 kg.** Pas de tolérance élargie. Méthode 1 : 825 753 g (28 °C, survie 95 % en mortalité journalière constante). Méthode 2 : production 425 430 g × 1,2 = 510 516 g. Les deux sont figés en non-régression ; l'écart se tranche à la porte de M2 avec les quantités réelles d'Audrey ou l'avis d'un technicien (jalons.md).
+- **G6.1 : écart ouvert, 825,8 contre 551 kg.** Pas de tolérance élargie. Méthode 1 : 825 753 g (28 °C, survie 95 % en mortalité journalière constante). Méthode 2 : production 425 430 g × 1,2 = 510 516 g. Les deux sont figés en non-régression ; la suite est dans `m2-table-terrain.md` : l'app propose la table de terrain, et l'écart ne bloque plus la porte de M2.
 - **G4bis** (nouveau) : CA-10.2 en golden complet, 328 440 F, un seul arrondi. Le coût engagé reste hors du golden : il manque le prix d'un alevin, la ventilation des 63 500 F et de savoir si les 9 sacs en font partie.
 
 ### Indice implicite de la méthode 1 par classe de granulé (G6.1)

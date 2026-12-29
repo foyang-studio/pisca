@@ -88,6 +88,8 @@ Aucune douleur n'est sans traduction. Fonctions présentes dans la carte de 05 s
 
 ## 7. Non-objectifs
 
+> **Élargi le 2026-12-28 (ADR-018)** : Pisca devient une app à plusieurs activités (poisson, poules, porcs, commerce de tout type). Les limites ci-dessous restent valables.
+
 Pisca **n'est pas** :
 - une comptabilité générale en partie double. Il produit des journaux de recettes et de dépenses et un état annuel qui **aident** à tenir la comptabilité OHADA exigée de tout contribuable IGS (`conformite-cameroun.md`), sans prétendre la constituer ;
 - une plateforme de paiement. Il enregistre les paiements sans encaisser (pas d'API mobile money avant la V2) ;

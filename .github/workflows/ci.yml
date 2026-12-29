@@ -22,6 +22,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          # Deux commits : la garde des schémas compare la tête à son premier parent.
+          fetch-depth: 2
+      - name: Schémas Room déjà dans main inchangés (ADR-006 §6)
+        run: bash .github/scripts/verifier-schemas-figes.sh
       - name: Installer jsonschema
         run: python3 -m pip install --user jsonschema==4.26.0
       - name: Vérifier les packs (schémas et cohérence, ADR-007)

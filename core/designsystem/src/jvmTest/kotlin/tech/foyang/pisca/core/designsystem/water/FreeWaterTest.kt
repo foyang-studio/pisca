@@ -39,6 +39,7 @@ import kotlin.test.assertTrue
 class FreeWaterTest {
     private val texts = listOf("Aujourd'hui", "Audrey Aqua Fish", "2 bacs, 1 503 L d'eau")
 
+    /** La mise en page seule, aux tailles de l'app. À partir de 150 %, l'en-tête ne dessine plus de silure, même s'il a la place. */
     @Test
     fun `l'eau libre ne touche ni les textes ni les icones, et garde deux silures`() {
         for (scale in TextScaleTokens.steps) {

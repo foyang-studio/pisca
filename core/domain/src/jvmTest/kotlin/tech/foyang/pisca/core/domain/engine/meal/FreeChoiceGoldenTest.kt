@@ -47,7 +47,7 @@ class FreeChoiceGoldenTest {
         assertEquals(3.025, engine.rate(200.0, 28.0, RationTable.Field).pctOfBiomass, 1e-9)
         assertEquals(3.025 * 2.8 / 3.1, engine.rate(200.0, 26.0, RationTable.Field).pctOfBiomass, 1e-9)
         val plan = planner.plan(request(calculated.copy(table = RationTable.Field)))
-        assertEquals(Reading.Known(2_737L), plan.referenceG)
+        assertEquals(listOf(1_369L, 1_369L), plan.grams())
     }
 
     @Test

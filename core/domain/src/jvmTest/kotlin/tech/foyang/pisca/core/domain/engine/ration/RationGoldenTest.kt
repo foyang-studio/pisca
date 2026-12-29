@@ -15,7 +15,7 @@ class RationGoldenTest {
     private fun pct(
         weightG: Double,
         temperatureC: Double,
-    ) = engine.rate(weightG, temperatureC).pctOfBiomass
+    ) = engine.rate(weightG, temperatureC, RationTable.Blended).pctOfBiomass
 
     @Test
     fun `G1_1 - aux points d'appui, la valeur exacte de la table FAO (54 cas)`() {
@@ -53,21 +53,21 @@ class RationGoldenTest {
 
     @Test
     fun `G1_7 - à 34 °C, la ligne de 32 °C, plus l'alerte température`() {
-        val rate = engine.rate(200.0, 34.0)
+        val rate = engine.rate(200.0, 34.0, RationTable.Blended)
         assertEquals(pct(200.0, 32.0), rate.pctOfBiomass, EXACT)
         assertEquals(setOf(RationWarning.TemperatureAboveTable), rate.warnings)
     }
 
     @Test
     fun `G1_8 - à 15 °C, la ligne de 16 °C, plus « alimentation très réduite »`() {
-        val rate = engine.rate(200.0, 15.0)
+        val rate = engine.rate(200.0, 15.0, RationTable.Blended)
         assertEquals(pct(200.0, 16.0), rate.pctOfBiomass, EXACT)
         assertEquals(setOf(RationWarning.VeryReducedFeeding), rate.warnings)
     }
 
     @Test
     fun `G1_9 - exemple de 05 §8, 238 poissons de 600 g à 28 °C, 2 repas`() {
-        val ration = engine.recommend(238, 600.0, 28.0, FeedingPace.Normal)
+        val ration = engine.recommend(238, 600.0, 28.0, FeedingPace.Normal, RationTable.Blended)
         assertEquals(142_800.0, ration.biomassG, EXACT)
         assertEquals(4_185.4, ration.dailyG, GRAM)
         assertEquals(2, ration.meals)
@@ -79,14 +79,14 @@ class RationGoldenTest {
 
     @Test
     fun `G1_10 - même cas en mode économie, 3,14 kg par jour`() {
-        val ration = engine.recommend(238, 600.0, 28.0, FeedingPace.Economy)
+        val ration = engine.recommend(238, 600.0, 28.0, FeedingPace.Economy, RationTable.Blended)
         assertEquals(3_139.05, ration.dailyG, GRAM)
         assertEquals(3.14, roundTo(ration.dailyG / 1_000, 2))
     }
 
     @Test
     fun `G1_11 - boîte de 180 g, repas de G1_9, « 11,5 boîtes »`() {
-        val perMeal = engine.recommend(238, 600.0, 28.0, FeedingPace.Normal).perMealG
+        val perMeal = engine.recommend(238, 600.0, 28.0, FeedingPace.Normal, RationTable.Blended).perMealG
         assertEquals(11.63, roundTo(perMeal / 180, 2))
         assertEquals(23, RationRounding.halfBoxes(perMeal, 180.0))
     }

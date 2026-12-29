@@ -251,7 +251,7 @@ Une goutte par moment, dans l'ordre. L'état se lit à la forme et à l'icône a
 - Cibles de 56 dp avec des mains mouillées : à observer chez Audrey (M2).
 - `WaterChoice` : la Dynamique n'est vue qu'en **aperçu simulé** (fond d'écran d'exemple `#6E5A8A`). La lecture des rampes `system_accent1` et `system_neutral1`, puis leur régénération en Kotlin, sont à éprouver sur un vrai Android 12+ en M1. Le fondu global au changement de palette n'est pas mesuré sur un téléphone d'entrée de gamme.
 - Graphiques (§13) : Vico 3.4.0 compile avec CMP 1.13 et Kotlin 2.5.0 (ADR-001), le résumé TalkBack et la vue en tableau sont joués en test sur JVM. Restent à voir : le repère au toucher et le tracé progressif sur un vrai téléphone, la lecture du résumé par TalkBack lui-même, et le contraste de la bande sur l'écran d'Audrey au soleil.
-- La navigation au clavier par flèches dans le groupe de pastilles n'est pas encore jouée dans les maquettes HTML (seulement Tab, puis Entrée).
+- La navigation au clavier par flèches dans le choix des couleurs n'est pas encore jouée dans les maquettes HTML (seulement Tab, puis Entrée).
 - Recherche unique (§9) : le classement et la tolérance aux fautes sont joués dans la maquette sur un index d'une cinquantaine d'entrées. Leur coût sur un vrai index Room (plusieurs milliers de ventes) n'est pas mesuré ; une table FTS4 est l'hypothèse à éprouver en M1.
 - Aide (§11) : les onze articles de la maquette sont des exemples, ni relus par Audrey ni traduits.
 - Apparence (§12) : les accords autres que Pisca sont chargés depuis Google Fonts dans la maquette. Dans l'app, ils sont embarqués, et leur poids après sous-ensemble n'est pas encore mesuré (`identite.md` §6.1).

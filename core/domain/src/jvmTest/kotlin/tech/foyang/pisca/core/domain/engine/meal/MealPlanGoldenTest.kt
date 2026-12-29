@@ -15,6 +15,7 @@ import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.species
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.today
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
 import tech.foyang.pisca.core.domain.engine.ration.RationEngine
+import tech.foyang.pisca.core.domain.engine.ration.RationTable
 import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.Money
 import tech.foyang.pisca.core.model.species.FeedingMode
@@ -108,7 +109,11 @@ class MealPlanGoldenTest {
     fun `G12_8 - mode économie, 1 570 g par repas, 7 324 g et 9 521 F épargnés par semaine`() {
         val economy = calculated.copy(pace = FeedingPace.Economy)
         assertEquals(listOf(1_570L, 1_570L), planner.plan(request(economy)).grams())
-        val reference = RationEngine(species.ration, species.packVersion).recommend(238, 600.0, 28.0, FeedingPace.Normal)
+        val reference =
+            RationEngine(
+                species.ration,
+                species.packVersion,
+            ).recommend(238, 600.0, 28.0, FeedingPace.Normal, RationTable.Blended)
         val price = Money(1_300, CurrencyCode.XAF)
         assertEquals(
             FeedSaving(7_324, Money(9_521, CurrencyCode.XAF)),

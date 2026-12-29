@@ -93,3 +93,11 @@ Les trois valeurs sont des HYPOTHÈSES, de confiance moyenne et modifiables. La 
 ## Complément du 2026-12-26 : table de terrain seule
 
 L'éleveur peut choisir la table de terrain à tous les poids (CA-29.1, ENF-8.4). Elle garde alors l'ajustement de température de cet ADR, y compris sous 550 g. Le raccord FAO et terrain reste la proposition par défaut. Décision de la coordination, à revoir par le fondateur.
+
+## Complément du 2026-12-28 : la table de terrain devient la proposition
+
+Décision de la Coordination, à revoir par le fondateur. À qui n'a pas choisi, l'app propose la table de terrain ; le raccord, dont la formule ne change pas, reste au choix.
+
+- **Pourquoi :** sur le cycle d'Oladele (551 kg d'aliment), le raccord demande 825,8 kg (+50 %, indice 1,94) et la table de terrain 611,7 kg (+11 %, indice 1,44). L'excès vient des mois 4 à 6 (G6.1, G6.1b).
+- **Ce qui ne bouge pas :** la carte « au-dessus de la référence » compare toujours au raccord (CA-20b.4), quelle que soit la table du bac.
+- **Ce n'est pas une preuve :** la table de terrain et le cycle d'Oladele ont la même source. L'écart qui reste (+11 %) est écrit dans `golden-tests.md`. Il ne bloque plus la porte de M2 : le défaut vient d'une source du pack et reste modifiable. Des quantités réelles pourront le corriger plus tard.

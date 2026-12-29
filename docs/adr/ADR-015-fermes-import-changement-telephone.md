@@ -137,7 +137,7 @@ Le prix d'une deuxième ferme est une décision commerciale de M7.
 
 - **Ferme implicite globale** (singleton « ferme courante » lu par les dépôts). Plus court à écrire, mais une seule requête oubliée mélange deux fermes, et rien ne le voit avant un client.
 - **Total consolidé converti dans une devise.** Il faudrait un taux de change, donc une donnée externe datée. Les fermes du même pays ont la même devise ; un total par devise suffit.
-- **Lecture de PDF quelconques ou scannés.** Taux d'erreur incompatible avec des chiffres comptables. Repoussé (décision du fondateur).
+- **Lecture de PDF quelconques ou scannés** (révisé par l'ADR-018 pour les PDF contenant du texte)**.** Taux d'erreur incompatible avec des chiffres comptables. Repoussé (décision du fondateur).
 - **Sauvegarde dans Google Drive par l'API.** Il faut une connexion OAuth, un écran de consentement Google et une revue de l'app par Google, ce qui va contre ENF-7.2. La sauvegarde automatique du système donne l'essentiel sans compte.
 - **Transfert direct par QR et Wi-Fi local.** Non retenu par le fondateur pour l'instant. Le transfert à la mise en route (`device-transfer`) en couvre une partie.
 
@@ -146,6 +146,7 @@ Le prix d'une deuxième ferme est une décision commerciale de M7.
 - **M1** : `ActiveFarm`, `party` et `party_farm`, la colonne de portée de l'outbox (ADR-009), `source = import` et `importBatchId` dans les colonnes communes (ADR-006), la garde Konsist et le test de comportement sur `farmId` entrent dans le schéma initial. Ils coûtent peu maintenant ; une migration les coûterait beaucoup.
 - `import_batch` et `import_line` sont des tables ajoutées, sans rien à migrer : elles arrivent **en M4b** avec l'import (ordre B).
 - **M2** (ordre B) : sauvegarde automatique et détection de restauration. La bascule de ferme arrive en M3, la vue consolidée en M5.
+- **Révisé par l'ADR-018 (2026-12-28)** : l'import passe en M3b (CSV) et M3c (PDF), et un PDF inconnu contenant du texte est accepté.
 - **M4b** : import CSV, PDF de Pisca, relevés MoMo, pièces justificatives et dossier comptable.
 - Les jalons sont à réestimer (`completude.md` §4).
 

@@ -10,4 +10,10 @@ public enum class StockSignal {
 
     /** La fourchette déclarée n'a aucune valeur commune avec l'estimation d'avant : signalé, jamais refusé. */
     DeclarationContradicts,
+
+    /**
+     * Une vente au kilo depuis la base n'a qu'un nombre estimé : l'effectif s'affiche comme estimé, même quand sa
+     * fourchette est réduite à un nombre. Un comptage total ou une déclaration l'efface.
+     */
+    EstimatedSale,
 }

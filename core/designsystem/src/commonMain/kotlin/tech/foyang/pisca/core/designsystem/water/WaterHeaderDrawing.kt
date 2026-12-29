@@ -15,12 +15,17 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.WaterHead
 import kotlin.math.PI
 import kotlin.math.cos
 
-/** Le dessin de l'en-tête d'eau, gardé tant que sa taille et ses couleurs ne changent pas. */
+/**
+ * Le dessin de l'en-tête d'eau, gardé tant que sa taille et ses couleurs ne changent pas.
+ *
+ * @param area toute l'eau, y compris derrière l'heure et la batterie. Elle est plus haute que la place où l'on dessine : ne
+ *   jamais lire la taille du `DrawScope` ici.
+ */
 internal class WaterHeaderDrawing(
     colors: PiscaHeaderColors,
     private val silure: SideSilure,
     zones: List<Rect>,
-    private val size: Size,
+    private val area: Size,
     density: Density,
 ) {
     private val wave = with(density) { WaterHeader.wave.toPx() }
@@ -32,17 +37,17 @@ internal class WaterHeaderDrawing(
             val length = density.fishLength(zone)
             Triple(place, zone, SideSilure.Look(length, colors.fish, eye = colors.bottom, alpha = WaterHeader.FISH_OPACITY))
         }
-    private val waveLength = size.width / WaterHeader.WAVES
+    private val waveLength = area.width / WaterHeader.WAVES
     private val body = bodyPath()
-    private val gradient = Brush.verticalGradient(listOf(colors.top, colors.bottom), endY = size.height)
-    private val deep = Rect(0f, 0f, size.width, size.height - wave)
+    private val gradient = Brush.verticalGradient(listOf(colors.top, colors.bottom), endY = area.height)
+    private val deep = Rect(0f, 0f, area.width, area.height - wave)
 
     /** Les rais s'éteignent avant la vague : ils n'y laissent aucun trait. */
     private val ray =
         Brush.verticalGradient(listOf(colors.light, colors.light.copy(alpha = 0f)), endY = deep.bottom * WaterHeader.RAY_REACH)
 
     fun DrawScope.draw(turn: Float) {
-        clipRect {
+        clipRect(right = area.width, bottom = area.height) {
             // La vague avance d'un nombre entier de longueurs d'onde par tour.
             withTransform({ translate(-waveLength * ((turn * Vivier.WAVE_TURNS) % 1f)) }) { drawPath(body, gradient) }
         }
@@ -50,9 +55,9 @@ internal class WaterHeaderDrawing(
             for (i in 0 until WaterHeader.RAYS) {
                 val pulse = (1 + cos(2 * PI.toFloat() * (turn * Vivier.RAY_BEATS + i.toFloat() / WaterHeader.RAYS))) / 2
                 val alpha = WaterHeader.RAY_OPACITY * (WaterHeader.RAY_DIMMEST + (1 - WaterHeader.RAY_DIMMEST) * pulse)
-                val x = size.width * (i + 0.5f) / WaterHeader.RAYS
+                val x = area.width * (i + 0.5f) / WaterHeader.RAYS
                 withTransform({ rotate(WaterHeader.RAY_TILT, Offset(x, 0f)) }) {
-                    drawRect(ray, Offset(x - rayWidth / 2, -rayWidth), Size(rayWidth, size.height + rayWidth), alpha)
+                    drawRect(ray, Offset(x - rayWidth / 2, -rayWidth), Size(rayWidth, area.height + rayWidth), alpha)
                 }
             }
             for ((place, zone, look) in swimmers) {
@@ -64,7 +69,7 @@ internal class WaterHeaderDrawing(
     /** L'eau et sa vague, plus large d'une longueur d'onde que l'en-tête pour pouvoir avancer. */
     private fun bodyPath(): Path =
         Path().apply {
-            val base = size.height - wave / 2
+            val base = area.height - wave / 2
             moveTo(0f, 0f)
             lineTo(0f, base)
             for (i in 0..WaterHeader.WAVES) {
@@ -72,7 +77,7 @@ internal class WaterHeaderDrawing(
                 quadraticTo(x + waveLength / 4, base - wave, x + waveLength / 2, base)
                 quadraticTo(x + waveLength * 3 / 4, base + wave, x + waveLength, base)
             }
-            lineTo(size.width + waveLength, 0f)
+            lineTo(area.width + waveLength, 0f)
             close()
         }
 }

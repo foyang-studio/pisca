@@ -44,4 +44,7 @@ Deux de ces gardes viennent de la relecture de V4 : l'en-tête qui défile en te
 ## Non vérifié à ce stade
 - **Rien n'a été vu sur un téléphone** : ni les quatre eaux, ni la Dynamique avec un vrai fond d'écran, ni la lisibilité au soleil.
 - **Dynamique et sens des couleurs** : un fond d'écran rouge ou vert donne une eau proche d'une alerte ou d'une réussite. Rien ne l'empêche ; l'icône et le mot portent le sens (ENF-5.6).
+- **La Dynamique peut ressembler à une autre eau** : c'est le fond d'écran qui décide. Avec la couleur d'essai, elle est presque celle de Basalte.
+- **Une alerte sous l'en-tête d'Argile** est de la même famille de couleur (écart de 0,065 en clair, pour un seuil de 0,05). À regarder en premier sur un téléphone.
+- **La tuile de la Dynamique indisponible** est pâle et vide : elle dit sa raison dessous, mais un motif discret serait plus clair.
 - **Le passage d'une palette à l'autre** est immédiat, sans fondu.

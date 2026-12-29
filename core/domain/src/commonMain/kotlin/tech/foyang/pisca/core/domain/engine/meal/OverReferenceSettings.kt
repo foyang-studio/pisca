@@ -10,4 +10,9 @@ public data class OverReferenceSettings(
     val enabled: Boolean = true,
     val overReferencePct: ExactDecimal? = null,
     val consecutiveDays: Int? = null,
-)
+) {
+    init {
+        require(overReferencePct?.isNegative != true) { "A11 : seuil négatif" }
+        require(consecutiveDays == null || consecutiveDays > 0) { "A11 : un jour au moins attendu" }
+    }
+}

@@ -37,7 +37,7 @@ Statuts :
 | P12 | **Partage en lecture** | Export | Donner accès à un comptable ou à un associé sans lui confier le téléphone | Rôle « observateur » (déjà en M6) + export du dossier comptable (D3) d'ici là | M6 | Should |
 | P13 | **Agenda de la ferme** | Rappels de repas, pesées, renouvellement d'eau | Vue calendrier unique de tout ce qui est prévu : repas, pêches, échéances fiscales, entretiens, paies, échéances de prêt | Agenda unique, alimenté par toutes les fonctions | M5 | Should |
 | P14 | **Objectifs** | Indicateurs (IC, coût du kg) | Objectifs fixés par l'éleveuse et progression | Objectifs par cycle (IC cible, survie, marge) suivis sur Aujourd'hui et Argent | M5 | Should |
-| P15 | **Multi-espèces** | Pack tilapia en Should | — | Inchangé : tilapia en M6-M7 | M6-M7 | Should |
+| P15 | **Multi-espèces** | Pack tilapia en Should | — | Tilapia en M6-M7. Autres élevages et commerce : ADR-018, après M3 | M6-M7 | Should |
 
 ## 3. Ce qui reste volontairement hors de Pisca
 

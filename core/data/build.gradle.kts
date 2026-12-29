@@ -12,6 +12,8 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(project(":core:testing"))
+            // Le test de chaîne relit la base avec les moteurs, sur le vrai SpeciesPack.
+            implementation(project(":core:packs"))
             implementation(libs.kotlinx.coroutines.test)
         }
     }

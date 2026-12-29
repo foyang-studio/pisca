@@ -14,6 +14,7 @@ import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.species
 import tech.foyang.pisca.core.domain.engine.meal.MealFixtures.today
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
 import tech.foyang.pisca.core.domain.engine.ration.RationEngine
+import tech.foyang.pisca.core.domain.engine.ration.RationTable
 import tech.foyang.pisca.core.domain.engine.ration.RationWarning
 import tech.foyang.pisca.core.domain.engine.valueOrNull
 import tech.foyang.pisca.core.model.CurrencyCode
@@ -122,7 +123,11 @@ class MealPlannerTest {
 
     @Test
     fun `l'économie se compte à l'appétit observé`() {
-        val reference = RationEngine(species.ration, species.packVersion).recommend(238, 600.0, 28.0, FeedingPace.Normal)
+        val reference =
+            RationEngine(
+                species.ration,
+                species.packVersion,
+            ).recommend(238, 600.0, 28.0, FeedingPace.Normal, RationTable.Blended)
         val price = Money(1_300, CurrencyCode.XAF)
         // k = 1,1 contre 0,825 : 4 185,4 × 0,275 × 7. Un reste : 0,9 contre 0,675.
         val hungry = EconomySaving(species).perWeek(reference, calculatedMeals(fast, fast), price)

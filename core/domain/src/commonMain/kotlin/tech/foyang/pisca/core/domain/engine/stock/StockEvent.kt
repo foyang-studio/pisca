@@ -12,10 +12,11 @@ public sealed interface StockEvent {
         val count: Long,
     ) : StockEvent
 
-    /** Des poissons vendus ou sortis du bac. */
+    /** Des poissons vendus ou sortis du bac. [estimated] : vendus au kilo, leur nombre est déduit du poids moyen. */
     public data class Sale(
         override val date: LocalDate,
         val count: Long,
+        val estimated: Boolean = false,
     ) : StockEvent
 
     /** Un comptage total : l'effectif réel ce jour-là, qui remplace l'estimation. */

@@ -23,25 +23,28 @@ class RationEngineTest {
 
     @Test
     fun `au-delà de 2 kg, le plafond de la table et l'avertissement « hors table »`() {
-        val rate = engine.rate(2_500.0, 28.0)
-        assertEquals(engine.rate(2_000.0, 28.0).pctOfBiomass, rate.pctOfBiomass)
+        val rate = engine.rate(2_500.0, 28.0, RationTable.Blended)
+        assertEquals(engine.rate(2_000.0, 28.0, RationTable.Blended).pctOfBiomass, rate.pctOfBiomass)
         assertEquals(setOf(RationWarning.WeightAboveTable), rate.warnings)
-        assertEquals(setOf(RationWarning.WeightAboveTable, RationWarning.TemperatureAboveTable), engine.rate(2_500.0, 40.0).warnings)
+        assertEquals(
+            setOf(RationWarning.WeightAboveTable, RationWarning.TemperatureAboveTable),
+            engine.rate(2_500.0, 40.0, RationTable.Blended).warnings,
+        )
     }
 
     @Test
     fun `sous la plus petite classe, la valeur du bord et l'avertissement « hors table »`() {
-        val rate = engine.rate(0.5, 28.0)
-        assertEquals(engine.rate(5.5, 28.0).pctOfBiomass, rate.pctOfBiomass)
+        val rate = engine.rate(0.5, 28.0, RationTable.Blended)
+        assertEquals(engine.rate(5.5, 28.0, RationTable.Blended).pctOfBiomass, rate.pctOfBiomass)
         assertEquals(setOf(RationWarning.WeightBelowTable), rate.warnings)
-        assertEquals(emptySet(), engine.rate(1.0, 28.0).warnings)
+        assertEquals(emptySet(), engine.rate(1.0, 28.0, RationTable.Blended).warnings)
     }
 
     @Test
     fun `la borne de 16 °C est déjà « alimentation très réduite », celle de 32 °C pas encore une alerte`() {
-        assertEquals(setOf(RationWarning.VeryReducedFeeding), engine.rate(200.0, 16.0).warnings)
-        assertEquals(emptySet(), engine.rate(200.0, 32.0).warnings)
-        assertEquals(engine.rate(200.0, 32.0).pctOfBiomass, engine.rate(200.0, 45.0).pctOfBiomass)
+        assertEquals(setOf(RationWarning.VeryReducedFeeding), engine.rate(200.0, 16.0, RationTable.Blended).warnings)
+        assertEquals(emptySet(), engine.rate(200.0, 32.0, RationTable.Blended).warnings)
+        assertEquals(engine.rate(200.0, 32.0, RationTable.Blended).pctOfBiomass, engine.rate(200.0, 45.0, RationTable.Blended).pctOfBiomass)
     }
 
     @Test
@@ -80,7 +83,7 @@ class RationEngineTest {
 
     @Test
     fun `un poids nul ou un effectif négatif est refusé`() {
-        assertFailsWith<IllegalArgumentException> { engine.rate(0.0, 28.0) }
+        assertFailsWith<IllegalArgumentException> { engine.rate(0.0, 28.0, RationTable.Blended) }
         assertFailsWith<IllegalArgumentException> { engine.recommend(-1, 100.0, 28.0, FeedingPace.Normal) }
     }
 
@@ -90,7 +93,7 @@ class RationEngineTest {
             var previous = Double.MAX_VALUE
             var w = 1.0
             while (w <= 2_000.0) {
-                val pct = engine.rate(w, t).pctOfBiomass
+                val pct = engine.rate(w, t, RationTable.Blended).pctOfBiomass
                 assertTrue(pct > 0 && pct <= previous + 1e-12, "W = $w g, T = $t °C : $pct après $previous")
                 previous = pct
                 w += 0.5

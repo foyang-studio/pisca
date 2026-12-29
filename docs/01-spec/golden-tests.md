@@ -106,6 +106,7 @@ Le coût engagé reste hors du golden (même décision). 05 §8 annonce « 239 0
 | # | Entrée | Attendu |
 |---|---|---|
 | G6.1 | Oladele : 500 poissons depuis 6 g, courbe terrain, 24 semaines, survie 95 % | **Écart ouvert : 825,8 contre 551 kg.** Méthode 1 (ration jour par jour) : 825 753 g ; méthode 2 (production 425 430 g × `fcr.target` 1,2) : 510 516 g ; besoin affiché de 510,5 à 825,8 kg, avec le signal « indice implicite au-dessus de `fcr.bad` » (1,94 > 1,6). Pas de tolérance élargie : les deux nombres sont figés en non-régression, l'écart se tranche à la porte de M2 |
+| G6.1b | Même cas, table de terrain, proposée depuis le 2026-12-28 | **Écart réduit, toujours ouvert : 611,7 contre 551 kg** (+11 %). Méthode 1 : 611 714 g, dont 525 830 g au granulé de 6 mm ; méthode 2 inchangée ; besoin affiché de 510,5 à 611,7 kg, indice implicite 1,44, sans signal. Figé en non-régression, sans tolérance |
 | G6.2 | Date du jour injectée **2026-12-09**. Stock 21 kg de 6 mm, consommation 4,4 → 4,9 kg/j. Paramètres **surchargés** : `supplierLeadDays = 2`, `safetyDays = 1` (R2) (exemple du prototype) | Rupture le 14 décembre, commande avant le 11 décembre (14 − 2 − 1) ; besoin de 62 kg jusqu'au 22 décembre → 41 kg → **3 sacs de 15 kg** |
 | G6.2b | Même cas, avec les valeurs du pack (`safetyDays = 7`, `supplierLeadDays = 2`) | Date limite le 5 décembre, déjà passée le 9 : R2 se déclenche à l'ouverture avec « commande aujourd'hui » |
 | G6.3 | Sacs = ceil((besoin − stock) / poids du sac) | Arrondi supérieur à chaque granulé |
@@ -115,7 +116,9 @@ G6.1, causes de l'écart (décision de la coordination du 2026-12-26, en l'absen
 - la courbe terrain finit à 895 g au jour 168, pas à 1,05 kg : la production est plus faible que chez Oladele pour une ration comparable ;
 - l'indice implicite de la méthode 1 sur tout le cycle, 1,94, dépasse `fcr.bad` (1,6) : les deux sources ne décrivent pas le même bac.
 
-Ni la table de ration ni l'ADR-012 ne changent pour G6.1. Sacs, rupture et date de commande restent sur la méthode 1 ; la méthode 2 ne sert qu'à la fourchette du besoin jusqu'à la récolte.
+**Décision de la Coordination du 2026-12-28, à revoir par le fondateur :** l'app propose la table de terrain à qui n'a pas choisi ; la table mélangée reste au choix. G6.1 garde ses nombres pour elle. La carte « au-dessus de la référence » compare à la table mélangée, ou à la table du bac quand elle donne plus (alevins de quelques grammes, G12.34). L'écart avec Oladele reste écrit ici, sans tolérance, mais il ne bloque plus la porte de M2 : le défaut vient d'une source du pack et reste modifiable (`jalons.md`).
+
+Ni les valeurs des tables ni la formule de l'ADR-012 ne changent pour G6.1. Sacs, rupture et date de commande restent sur la méthode 1 ; la méthode 2 ne sert qu'à la fourchette du besoin jusqu'à la récolte.
 
 G6.2 se lit le soir : le moteur reçoit « reste à servir aujourd'hui » par granulé, et G6.2 le donne à zéro. Le matin, la ration du jour compte : avec 4,4 kg encore à servir, rupture le 13 décembre, commande avant le 10, besoin de 66 150 g, 4 sacs (même décision).
 
@@ -197,7 +200,7 @@ La répartition mensuelle exacte de l'aliment et de l'énergie dans C §1.6 doit
 
 ## G12 — Plan de repas (US-20, US-20b, US-22 à US-24, règle A11)
 
-Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du jour injectée **2026-12-09**. Grammes entiers, un seul arrondi par repas. Prix de l'aliment : 1 300 F/kg (sac de 15 kg à 19 500 F).
+Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du jour injectée **2026-12-09**. Grammes entiers, un seul arrondi par repas. Prix de l'aliment : 1 300 F/kg (sac de 15 kg à 19 500 F). La table du bac est la table mélangée, choisie ; G12.17 et G12.31 à G12.34 disent la leur.
 
 | # | Entrée | Attendu |
 |---|---|---|
@@ -217,7 +220,7 @@ Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du
 | G12.14 | Refus hier à 07:00, plus aucun repas ce jour-là ; habitude l'avant-veille | 1 035, 990, 1 080, 945 g ; le lendemain, 2 070, 1 980, 2 160, 1 890 g |
 | G12.15 | Dernier repas saisi il y a 7 jours ; il y a 8 jours (`meals.habitLookbackDays` = 7) | L'habitude ; la référence, 1 046 g « à ajuster » |
 | G12.16 | Pêche prévue hier, repas saisis l'avant-veille | La référence, 1 046 g « à ajuster ». Une vente courante, elle, ne change rien |
-| G12.17 | Table de terrain seule (CA-29.1, ADR-012) : 200 g à 28 °C, puis à 26 °C ; cas de base | 121/40 = **3,025 %** ; × 2,8/3,1 = **2,732258… %** ; 23/12 % de 142,8 kg = **2 737 g/j** |
+| G12.17 | Table de terrain seule (CA-29.1, ADR-012) : 200 g à 28 °C, puis à 26 °C ; cas de base | 121/40 = **3,025 %** ; × 2,8/3,1 = **2,732258… %** ; 23/12 % de 142,8 kg = 2 737 g/j, **1 369 g** par repas (1 368,5) |
 | G12.18 | Heures libres (CA-29.2) : première 07:00, toutes les 4 h, dernière 19:00 ; puis dernière 18:00 ; puis dernière 23:00 | 07:00, 11:00, 15:00, 19:00 ; 07:00, 11:00, 15:00 ; 07:00 à 23:00, 5 repas |
 | G12.19 | Ration calculée, quatre heures choisies (CA-29.2) | 4 185,4 / 4 = **1 046 g** par repas |
 | G12.20 | « Mon pourcentage », 3 %, quatre heures (CA-29.1) | 4 284 g/j, **1 071 g** par repas, même après quatre « vite » et en économie ; le lendemain d'un refus **536 g** (535,5) |
@@ -231,6 +234,10 @@ Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du
 | G12.28 | Hier 4 repas, 8 100 g en tout, aujourd'hui 2 | 2 × **4 050 g**, « à ajuster » |
 | G12.29 | Hier 2 repas de 2 093 g (4 186 g), aujourd'hui 4 ; 5 demi-unités pour 4 repas | **1 047, 1 047, 1 046, 1 046 g** ; 2, 1, 1, 1 demi-unités : la somme est exacte |
 | G12.30 | Hier, un seul des 2 repas saisi, aucun autre jour ; aujourd'hui 4 | Pas de jour complet : la référence, 1 046 g « à ajuster » ; sans effectif, un champ vide |
+| G12.31 | Ration calculée, aucune table choisie (G6.1) | Table de terrain : 2 737 g/j, **1 369 g** par repas |
+| G12.32 | « À satiété », aucune table choisie, sans historique | **684 g** proposés (2 737 / 4), « à ajuster » ; référence de la carte inchangée, 4 185 g/j |
+| G12.33 | A11, sur l'une ou l'autre table du bac | Le seuil de G12.10 : 5 232 g trois jours de suite, carte ; 5 231 g, rien |
+| G12.34 | 10 000 alevins de 1 g, 28 °C, « À satiété », aucune table choisie | Terrain 13,5 %, mélangée 10,0 % : **338 g** proposés par repas (1 350 / 4), et référence **1 350 g/j**. Carte à 1 688 g trois jours de suite ; à 1 687 g, rien |
 
 ## G11 — Ferme d'Audrey (après le recueil)
 Ses chiffres réels (questionnaire `recueil-audrey.md`) deviennent un scénario complet de bout en bout : reprise → jumeau → ration → coût. Ce test part d'une **base vide sans doublure**, avec les vrais dépôts et les vrais cas d'usage (méthode FOYANG). Ajouté dès réception, au plus tard en M2.

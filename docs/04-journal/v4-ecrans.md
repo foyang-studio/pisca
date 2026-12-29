@@ -27,8 +27,12 @@
 | L'heure reste claire après l'ouverture | Elle suit le thème | `OpeningBarsTest` et `SystemMarginsTest` échouent |
 | Pas de voile sur les boutons du système | Réglage automatique d'Android | `OpeningBarsTest` : « le système voile la barre de navigation » |
 | Avant la lecture, l'eau et le titre seuls | Nom ou phrase affichés | `UnreadFarmTest` échoue |
+| Avec une barre d'état, l'en-tête garde toute son eau et sa vague | L'eau est coupée à la hauteur de l'en-tête sans l'heure | `SystemMarginsTest` échoue |
 
-Les trois dernières lignes viennent de la réunion avec la #54, qui réglait l'heure sur le thème de l'app.
+Les trois lignes sur l'heure, le voile et la lecture viennent de la réunion avec la #54, qui réglait l'heure sur le thème de l'app.
+
+## Corrigé après l'essai de l'APK n° 3
+- **La vague manquait sur tous les écrans du téléphone.** L'eau monte derrière l'heure, mais elle restait coupée à la hauteur de l'en-tête seul : il manquait en bas la hauteur de la barre d'état. Les images de référence n'ont pas de barre d'état, elles ne pouvaient pas le montrer. Un test en pose une.
 
 ## Non vérifié à ce stade
 - **Sur un téléphone** : la couleur de l'heure et de la batterie, l'eau qui monte derrière elles, la fluidité avec plusieurs bacs (ENF-3.6), le plein soleil. Les images de la CI n'ont pas de barre d'état.
