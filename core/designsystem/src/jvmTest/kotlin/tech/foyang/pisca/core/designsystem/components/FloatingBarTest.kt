@@ -123,6 +123,32 @@ class FloatingBarTest {
         }
     }
 
+    /** Dp par dp, la largeur passe par la limite où un nom tient en maigre et pas en gras : c'est le gras, choisi, qui serait coupé. */
+    @Test
+    fun `le nom choisi tient a la limite exacte d'une rangee`() {
+        var width by mutableIntStateOf(WIDTH)
+        runDesktopComposeUiTest(width = 480, height = 640) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(1f, 1f)) {
+                    PiscaTheme { FloatingBar(names.map { FloatingBarItem(PiscaIcons.Water, it) }, 0, {}, Modifier.width(width.dp)) }
+                }
+            }
+            val rows = mutableSetOf<Int>()
+            for (step in WIDTH downTo WIDTH / 2) {
+                runOnIdle { width = step }
+                waitForIdle()
+                val layout = mutableListOf<TextLayoutResult>()
+                val node = onNode(hasText(names.first())).fetchSemanticsNode()
+                assertTrue(checkNotNull(node.config[SemanticsActions.GetTextLayoutResult].action)(layout))
+                val text = layout.single()
+                assertEquals(1, text.lineCount, "sur $step")
+                assertTrue(text.multiParagraph.maxIntrinsicWidth <= text.size.width, "sur $step : ${text.size}")
+                rows += names.map { onNode(hasText(it)).getUnclippedBoundsInRoot().top }.toSet().size
+            }
+            assertTrue(rows.containsAll(setOf(1, 2)), "la limite n'a pas été franchie : $rows")
+        }
+    }
+
     /** La barre laisse deviner le contenu : au pire, une page blanche dessous ne doit pas rendre ses noms illisibles. */
     @Test
     fun `les noms se lisent dans chaque palette, meme sur une page blanche`() {

@@ -119,7 +119,10 @@ class BacsContentTest {
         val hours = listOf(LocalTime(7, 0), LocalTime(17, 30))
         val own = FeedingChoices(times = hours, ownPct = 2.5, ownQuantities = listOf(FeedQuantity.Units(3, "u"), FeedQuantity.Grams(300)))
         assertEquals("7 h, 17 h 30", written { timesText(FeedingMode.Satiety, own, emptyMap()) }.plainSpaces())
-        assertEquals("7 h : 1,5 × boîte\n17 h 30 : 300 g", written { timesText(FeedingMode.OwnQuantities, own, mapOf("u" to null)) }.plainSpaces())
+        assertEquals(
+            "7 h : 1,5 × boîte\n17 h 30 : 300 g",
+            written { timesText(FeedingMode.OwnQuantities, own, mapOf("u" to null)) }.plainSpaces(),
+        )
         assertEquals("Pas encore choisies", written { timesText(FeedingMode.Satiety, FeedingChoices(), emptyMap()) })
         assertEquals("Mon pourcentage : 2,5 % du poids total par jour", written { wayText(FeedingMode.OwnPercent, own) }.plainSpaces())
         assertEquals(

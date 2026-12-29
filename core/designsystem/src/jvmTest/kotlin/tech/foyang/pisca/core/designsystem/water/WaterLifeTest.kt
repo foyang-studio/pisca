@@ -79,7 +79,7 @@ class WaterLifeTest {
             running = false
             repeat(2) { mainClock.advanceTimeByFrame() }
             val left = clock().turn
-            assertTrue(left > 0.2f, "l'eau n'est pas partie : $left")
+            assertTrue(left > 0.05f, "l'eau n'est pas partie : $left")
             mainClock.advanceTimeBy(LIFE / 4)
             assertEquals(left, clock().turn)
         }

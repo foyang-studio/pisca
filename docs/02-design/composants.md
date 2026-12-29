@@ -147,7 +147,7 @@ Cadrage du lot 1b (US-04). Une seule recherche, partout. Sur grand écran, elle 
 
 | | |
 |---|---|
-| Place | Un bouton « ? » dans l'en-tête de **chaque** écran, à côté de la loupe. Sur grand écran, il est aussi dans la barre du haut, et l'Aide a sa place dans le rail (CA-05.1) |
+| Place | Un bouton « ? » dans l'en-tête de **chaque** écran, à côté de la loupe. Sur grand écran, il est aussi dans la barre du haut, et l'Aide a sa place dans le rail (CA-05.1). Ma ferme n'a pas de « ? » : l'aide y a sa rangée, et deux entrées vers la même chose n'en font pas mieux une |
 | Action | Ouvre l'article de l'écran courant, pas le sommaire : sur Ventes, « Enregistrer une vente et émettre un reçu ». Le retour revient à l'écran d'origine |
 | Correspondance | Chaque route de navigation déclare son article (`HelpRegistry.articleFor(route)`). Chaque réglage déclare le sien. C'est cette table que vérifie la garde outillée (§11) |
 | TalkBack | « Aide sur cet écran, bouton » |
@@ -254,6 +254,15 @@ Ajoutée au lot V5b (ADR-017). Une pilule flottante, au-dessus du contenu ; chaq
 - **Aucun nom coupé :** la barre mesure ses noms. Quand ils ne tiennent plus côte à côte, ils passent sur deux rangées, coins `extraLarge` ; une rangée incomplète est centrée.
 - **TalkBack :** un groupe d'onglets ; l'onglet choisi est annoncé.
 - **Tokens :** `comp.floatingBar`, `scenery.header`.
+
+## 18. Vue sous l'eau (`WaterScene`)
+
+Ajoutée avec Bacs. La même eau que l'en-tête (rais, dégradé, vague), dans une carte de la page : une grande vue par bac.
+
+- **Contenu :** le bac dessiné (`onWater`), son nom et son volume dans l'eau, en `header.content` ; le lot dessous, sur la carte.
+- **Silures :** ceux du bac dessiné, et aucun autre.
+- **Une seule vue vit :** dans une liste, seul le bac le plus proche du milieu bouge ; les autres et l'en-tête attendent (`rememberWaterClock(running = false)`). Un bac qui reprend la main repart d'où il en était.
+- **Tokens :** `comp.waterHeader`, `scenery.header`, `scenery.tankOnWater`.
 
 ## Non vérifié à ce stade
 

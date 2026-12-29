@@ -82,7 +82,7 @@ public fun TanksContent(
             if (!pinned) item { header() }
             when (state) {
                 TanksUiState.Loading -> {
-                    Unit
+                    // Rien : une phrase affichée un instant se lirait comme « tu n'as aucun bac ».
                 }
 
                 TanksUiState.Unreadable -> {

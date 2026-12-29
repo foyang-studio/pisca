@@ -49,10 +49,12 @@ class ReadTanksTest {
         )
     private val readSheet = ReadTankSheet(readTanks, base.journal, base.feeding, base.units)
 
-    private suspend fun farm(species: String? = "clarias-gariepinus"): Farm {
-        val drafts = listOf("Bac 1", "Bac 2").map { TankDraft(it, TankType.Tarp, TankShape.Known(4_000)) }
-        return base.setup.complete(FarmDraft("Ferme A", "CM", "Africa/Douala", species, false, null, drafts)).also { active = it.id }
-    }
+    private val drafts = listOf("Bac 1", "Bac 2").map { TankDraft(it, TankType.Tarp, TankShape.Known(4_000)) }
+
+    private suspend fun farm(): Farm =
+        base.setup
+            .complete(FarmDraft("Ferme A", "CM", "Africa/Douala", "clarias-gariepinus", false, null, drafts))
+            .also { active = it.id }
 
     private suspend fun Farm.tank(name: String): Tank = base.tanks.tanks(id).single { it.name == name }
 
@@ -82,14 +84,17 @@ class ReadTanksTest {
             base.batches.close(farm.id, tank.start().id)
             assertNull(readTanks().first().current)
             val next = tank.start(100)
-            assertEquals(next.id, readTanks().first().current?.batch?.id)
+            val shown = readTanks().first().current
+            assertEquals(next.id, shown?.batch?.id)
         }
 
     @Test
     fun `sans ferme active, ou sans modele de l'espece, rien n'est invente`() =
         runTest {
             assertEquals(emptyList(), readTanks())
-            farm(species = null).tank("Bac 1").start()
+            val farm = base.farms.create("Ferme sans espèce", "CM", "Africa/Douala")
+            active = farm.id
+            base.tanks.add(farm.id, drafts.first()).start()
             val current = assertNotNull(readTanks().first().current)
             assertNull(current.stock)
             assertEquals(emptyMap(), current.speciesNames)
@@ -118,7 +123,8 @@ class ReadTanksTest {
             base.journal.record(farm.id, batch.id, fed)
             val sheet = assertNotNull(readSheet(tank.id))
             assertEquals(listOf(fed, deaths), sheet.events.map { it.entry })
-            assertEquals(batch.id, sheet.overview.current?.batch?.id)
+            val current = sheet.overview.current
+            assertEquals(batch.id, current?.batch?.id)
             assertEquals(emptyList(), assertNotNull(readSheet(farm.tank("Bac 2").id)).events)
             assertNull(readSheet(TankId.new()))
         }

@@ -24,4 +24,9 @@ internal fun TankOverview.sheet(): TankSheet = TankSheet(this, FeedingChoices(),
 
 /** Un dépôt que le test ne doit pas toucher : tout appel échoue. */
 internal inline fun <reified T> untouched(): T =
-    Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ -> error("appel inattendu : ${method.name}") } as T
+    Proxy.newProxyInstance(
+        T::class.java.classLoader,
+        arrayOf(T::class.java),
+    ) { _, method, _ ->
+        error("appel inattendu : ${method.name}")
+    } as T

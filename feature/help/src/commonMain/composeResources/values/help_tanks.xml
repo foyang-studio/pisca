@@ -2,7 +2,7 @@
 <resources>
     <string name="help_tanks_title">Suivre tes bacs</string>
     <string name="help_tanks_keywords">bacs liste fiche lot jour effectif combien reste repas événements vide libre tanks list</string>
-    <string name="help_tanks_brief">Bacs montre chacun de tes bacs, le jour de son lot et combien il en reste, d’après ce que tu as noté.</string>
+    <string name="help_tanks_brief">Retrouve chacun de tes bacs, le jour de son lot et combien il en reste, d’après ce que tu as noté.</string>
     <string name="help_tanks_step1">Touche Bacs, en bas de l’écran, puis un bac pour ouvrir sa fiche.</string>
     <string name="help_tanks_step2">Lis le nombre dans le bac et d’où il vient : ton comptage, ce que tu as dit, ou le nombre de départ.</string>
     <string name="help_tanks_step3">Le bac est vide ? Touche « Mettre un lot dans ce bac ».</string>

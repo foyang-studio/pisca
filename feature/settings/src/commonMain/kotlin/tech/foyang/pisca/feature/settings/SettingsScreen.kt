@@ -28,18 +28,17 @@ import tech.foyang.pisca.feature.settings.resources.settings_title
 
 /**
  * Ma ferme (E1, ADR-017) : la ferme, l'apparence, l'aide. Le premier écran de sa destination : pas de flèche de retour, la barre
- * est là. [contentPadding] est la place que la barre cache.
+ * est là. Pas de « ? » non plus : l'aide a déjà sa rangée. [contentPadding] est la place que la barre cache.
  */
 @Composable
 public fun SettingsScreen(
     onOpen: (Route) -> Unit,
     onSearch: () -> Unit,
-    onHelp: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     Column(modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(Res.string.settings_title), onSearch = onSearch, onHelp = onHelp)
+        ScreenHeader(stringResource(Res.string.settings_title), onSearch = onSearch)
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())

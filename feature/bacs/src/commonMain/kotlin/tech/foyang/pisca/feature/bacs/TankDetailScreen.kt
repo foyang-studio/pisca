@@ -83,7 +83,7 @@ public fun TankDetailContent(
         header()
         when (state) {
             TankDetailUiState.Loading -> {
-                Unit
+                // Rien : une phrase affichée un instant se lirait comme une réponse.
             }
 
             TankDetailUiState.Unreadable -> {

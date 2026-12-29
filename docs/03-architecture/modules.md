@@ -44,7 +44,7 @@ Le socle de versions est celui de l'ADR-001 ; il n'est pas répété ici, car le
 | `composeApp` | `pisca.kmp.compose` | les trois | Graphe Koin, `NavDisplay` (Navigation 3) et pile typée, coquilles adaptatives (barre d'outils flottante au téléphone, rail large au desktop : direction A de la phase 2), écran d'ouverture (étage 2) | Écran métier |
 | `feature:today` | `pisca.kmp.feature` | les trois | Aujourd'hui : tuile « Prochain repas », ruban de la journée, fil du conseiller (3 cartes) | Accès direct à la base |
 | `feature:stocking` | `pisca.kmp.feature` | les trois | Mettre un lot dans un bac : nouveau, ou déjà en cours avec les totaux connus (US-10, US-11) | Calcul : l'aperçu vient de `core:domain` |
-| `feature:bacs` | idem | idem | Bacs, fiche bac, lot, jumeau vivant, reprise en cours de cycle, courbe | idem |
+| `feature:bacs` | idem | idem | La liste des bacs et la fiche d'un bac (lot en cours, repas, derniers événements) ; ensuite le jumeau vivant et la courbe | idem |
 | `feature:sales` | idem | idem | Ventes, clients, reçus et avoirs, crédit, réservations | idem |
 | `feature:money` | idem | idem | Argent : caisses, dépenses, trésorerie, simulateur, bilan, stock d'aliment et plan d'achat | idem |
 | `feature:entry` | idem | idem | Menu de saisie et les six saisies rapides (Nourri, Mort, Vente, Dépense, Pesée, Eau). Les saisies sont des actions du registre de recherche ; elles n'ont pas de recherche propre | idem |
