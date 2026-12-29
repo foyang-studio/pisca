@@ -59,22 +59,32 @@ internal class RouteStack(
     fun open(route: Route) {
         if (first == Route.NewerData) return
         val destination = if (started) route.destination() ?: current else Destination.Today
-        val routes = stacks.getValue(destination)
         current = destination
+        show(route, stacks.getValue(destination))
+    }
+
+    private fun show(
+        route: Route,
+        routes: MutableList<Route>,
+    ) {
         val index = routes.indexOfFirst { it.screenKey() == route.screenKey() }
-        if (index < 0) {
-            routes.add(route)
-            return
-        }
         val kept = routes.indexOfFirst { it.screenKey() == held }
-        if (kept > index) {
-            routes.removeRange(kept + 1, routes.size)
-            leaving = Leaving(route)
-            return
+        when {
+            index < 0 -> {
+                routes.add(route)
+            }
+
+            kept > index -> {
+                routes.subList(kept + 1, routes.size).clear()
+                leaving = Leaving(route)
+            }
+
+            else -> {
+                routes.subList(index + 1, routes.size).clear()
+                // Le même écran, avec un autre argument (Apparence sur un autre réglage) : l'écran reste, l'argument suit.
+                if (routes[index] != route) routes[index] = route
+            }
         }
-        routes.removeRange(index + 1, routes.size)
-        // Le même écran, avec un autre argument (Apparence sur un autre réglage) : l'écran reste, l'argument suit.
-        if (routes[index] != route) routes[index] = route
     }
 
     /** Va à [destination], là où on l'a laissée. Si on y est déjà, revient à son premier écran. */
