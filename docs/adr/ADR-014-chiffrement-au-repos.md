@@ -43,4 +43,12 @@
   - corps chiffré en AES-GCM.
 
   Une sauvegarde chiffrée se restaure sur les trois cibles (test de CI).
+
+  **Format 1, tel qu'écrit (lot S1, 2026-12-29)**, dans l'ordre :
+  1. `PISCASAV`, huit octets ASCII ;
+  2. la longueur de l'en-tête (entier de 32 bits, gros-boutiste), puis l'en-tête en JSON : `format`, `schema`, `app`, `createdAt` (millisecondes UTC), `encrypted` ;
+  3. le corps : la longueur de la liste des fichiers, cette liste en JSON (`name`, `size`), puis leurs octets à la suite. Les fichiers sont `database`, `settings` et `crash-journal` ; les deux derniers manquent s'ils n'existent pas encore ;
+  4. l'empreinte SHA-256 de tout ce qui précède. Elle dit qu'un fichier est coupé ou abîmé, pas qui l'a écrit.
+
+  Le chiffrement (lot S3) ne porte que sur le corps : la liste des fichiers n'est donc pas lisible sans le code, l'en-tête si.
 - **Dérivation :** PBKDF2-HMAC-SHA256 à 310 000 itérations par défaut, en attendant de vérifier une implémentation d'Argon2 multiplateforme. Ce choix est à confirmer en M2, sur le temps de calcul de l'appareil de référence (≤ 1 s).

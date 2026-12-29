@@ -34,7 +34,7 @@ Trois de ces choix touchent la structure des données dès M1. Ce sont eux qu'on
   - avant M6, à l'installation (il n'y a pas de compte) ;
   - en M6, au compte, avec une règle stricte côté serveur : un `party` n'est servi, et ne se modifie, **qu'à travers un `party_farm` d'une ferme où l'on a un rôle** (CA-80.1, CA-100.3). Un employé de la ferme A ne voit jamais un contact qui n'existe que pour la ferme B.
 - **Suppression d'une ferme (ENF-7.6) :** ses `party_farm` partent avec elle ; un `party` qui n'a plus aucun `party_farm` est supprimé.
-- **Fichier de sauvegarde (US-40) :** il contient **toutes les fermes** par défaut, ou une seule au choix. Restaurer une seule ferme ne touche pas les autres.
+- **Fichier de sauvegarde (US-40) :** il contient **toutes les fermes** par défaut, ou une seule au choix. Restaurer une seule ferme ne touche pas les autres. La première version du fichier (M2) ne sait faire que toutes les fermes ; une seule viendra ensuite.
 
 **Vue consolidée (US-101).**
 - Un module de lecture `PortfolioQueries` agrège ferme par ferme, puis **par devise**. Le type de retour est `Map<CurrencyCode, Money>`, jamais un `Money` seul. Il est donc impossible d'additionner du XAF et du XOF par erreur, même en écrivant vite.
@@ -109,6 +109,8 @@ Le prix d'une deuxième ferme est une décision commerciale de M7.
   2. applique ADR-010 §3 : nouvelle série de reçus, sauf si l'utilisatrice déclare l'ancien téléphone perdu ou remis à zéro (choix écrit au journal d'audit) ;
   3. vérifie l'intégrité de la base et reconstruit les projections (ADR-006) ;
   4. affiche « Ferme retrouvée : données du <date de la dernière écriture> ».
+
+**Restauration d'un fichier (US-41).** Elle donne **toujours un nouveau `deviceId`**, même sur le téléphone d'origine (décision de la Coordination, 2026-12-29) : l'app ne peut pas savoir si une autre copie de la ferme vit encore ailleurs. Conséquence sur les reçus : la suite de la numérotation relève d'ADR-010 §3, « restaurer sur un autre téléphone », donc une nouvelle série, sauf si l'utilisatrice déclare que l'ancienne copie ne sert plus.
 
 **Limites, dites à l'utilisatrice.**
 - La sauvegarde automatique passe au plus une fois par 24 h, quand le téléphone est inactif et **en Wi-Fi**. Sans Wi-Fi, et sans autorisation des données mobiles dans les réglages de sauvegarde du téléphone, **elle ne part jamais**. Pour une éleveuse qui n'a que la donnée mobile, c'est le cas courant : l'aide l'explique, et le rappel hebdomadaire du fichier (CA-40.3) reste le filet principal.
