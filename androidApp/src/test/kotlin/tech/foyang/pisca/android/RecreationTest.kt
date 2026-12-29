@@ -167,6 +167,23 @@ class RecreationTest {
         waitFor(title(SETTINGS))
     }
 
+    /** Paramètres vit dans une autre destination : la recherche qui y a mené reste ouverte derrière, avec sa saisie. */
+    @Test
+    fun `le retour des Parametres retrouve la recherche, meme apres une recreation, puis Aujourd'hui`() {
+        describeTank()
+        submit()
+        waitFor(title(TODAY))
+        openSettingsFromSearch()
+        waitFor(title(SETTINGS))
+        recreate()
+        waitFor(title(SETTINGS))
+        back()
+        waitFor(hasText(SETTINGS_QUERY) and hasSetTextAction())
+        back()
+        waitFor(title(TODAY))
+        assertFalse("L'app s'est fermée", rule.activity.isFinishing)
+    }
+
     /** Depuis Aujourd'hui : un nouveau nom dans la rubrique Ferme, pas encore enregistré. */
     private fun editFarmName(name: String) {
         rule.onNode(hasContentDescription(SETTINGS)).performClick()
@@ -180,7 +197,7 @@ class RecreationTest {
     private fun openSettingsFromSearch() {
         rule.onNode(hasContentDescription(SEARCH) and hasClickAction()).performClick()
         waitFor(searchField())
-        rule.onNode(searchField()).performTextInput("paramètres")
+        rule.onNode(searchField()).performTextInput(SETTINGS_QUERY)
         val result = hasText(SETTINGS) and hasClickAction() and hasText(SETTINGS_DETAIL)
         waitFor(result)
         rule.onNode(result).performClick()
@@ -296,6 +313,7 @@ class RecreationTest {
         const val LEAVE = "Quitter sans enregistrer ?"
         const val STAY = "Rester"
         const val QUIT = "Quitter"
+        const val SETTINGS_QUERY = "paramètres"
         const val SETTINGS_DETAIL = "Ferme et apparence"
     }
 }

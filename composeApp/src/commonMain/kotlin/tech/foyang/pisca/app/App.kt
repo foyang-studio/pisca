@@ -22,9 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation3.runtime.NavEntry
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.compose.KoinIsolatedContext
@@ -178,12 +175,7 @@ private fun Screens(
     crashRecorder: CrashRecorder?,
     onFirstRead: () -> Unit,
 ) {
-    NavDisplay(
-        backStack = stack.routes,
-        onBack = stack::back,
-        entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberEntryViewModels(stack)),
-        entryProvider = { route -> NavEntry(route, contentKey = route.screenKey()) { Screen(it, stack, crashRecorder, onFirstRead) } },
-    )
+    StackDisplay(stack) { Screen(it, stack, crashRecorder, onFirstRead) }
 }
 
 @Composable

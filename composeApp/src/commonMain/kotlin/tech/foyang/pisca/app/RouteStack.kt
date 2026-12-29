@@ -6,20 +6,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.RouteCodec
 
 /**
- * La pile des écrans ouverts. Un écran n'y est qu'une fois : ouvrir une route déjà dans la pile revient à
- * elle et ferme ce qui était au-dessus. Deux entrées de même clé partageraient leur état, et
- * `NavDisplay` les refuse. [Saver] l'enregistre : elle survit à la recréation et à la mort du processus.
+ * Les écrans ouverts, une pile par [Destination]. Un écran n'est qu'une fois dans une pile : ouvrir une route qui y est déjà
+ * revient à elle et ferme ce qui était au-dessus. Deux entrées de même clé partageraient leur état, et `NavDisplay` les
+ * refuse. [Saver] enregistre tout : les piles survivent à la recréation et à la mort du processus.
  *
- * Un écran peut être retenu ([hold]) tant qu'il a une saisie à ne pas perdre. Ce qui le fermerait, le retour ou une route
- * ouverte par-dessus lui, le ramène alors au premier plan et attend la réponse : [stay] ou [quit].
+ * Tant que le premier écran n'est pas Aujourd'hui (l'accueil), il n'y a qu'une pile : tout s'ouvre par-dessus lui. Rien ne
+ * s'ouvre sur le refus d'une base trop récente ([Route.NewerData]) : tout autre écran la lirait.
+ *
+ * Un écran peut être retenu ([hold]) tant qu'il a une saisie à ne pas perdre. Changer de destination ne ferme rien, donc ne
+ * demande rien. Ce qui le fermerait, le retour ou une route ouverte par-dessus lui, le ramène au premier plan et attend la
+ * réponse : [stay] ou [quit].
  */
 internal class RouteStack(
-    routes: List<Route> = emptyList(),
+    stacks: Map<Destination, List<Route>> = emptyMap(),
+    current: Destination = Destination.Today,
     private var held: String? = null,
     leaving: Leaving? = null,
 ) {
@@ -28,36 +32,75 @@ internal class RouteStack(
         val to: Route?,
     )
 
-    val routes: SnapshotStateList<Route> = mutableStateListOf<Route>().apply { addAll(routes) }
+    private val stacks =
+        Destination.entries.associateWith { destination ->
+            val saved = stacks[destination].orEmpty()
+            // Le premier écran d'Aujourd'hui vient de la porte (resetTo) ; celui des autres est toujours le même.
+            val rooted = destination == Destination.Today || saved.firstOrNull() == destination.root
+            mutableStateListOf<Route>().apply { addAll(if (rooted) saved else listOf(destination.root)) }
+        }
 
-    val top: Route? get() = routes.lastOrNull()
+    var current: Destination by mutableStateOf(current)
+        private set
 
     var leaving: Leaving? by mutableStateOf(leaving)
         private set
 
+    /** Les écrans de la destination courante, du premier à celui qu'on voit. */
+    val routes: List<Route> get() = routesOf(current)
+
+    val top: Route? get() = routes.lastOrNull()
+
+    /** Ce que le retour traverse, dans l'ordre : on sort toujours par Aujourd'hui. */
+    val shown: List<Destination> get() = listOf(Destination.Today, current).distinct()
+
+    fun routesOf(destination: Destination): List<Route> = stacks.getValue(destination)
+
     fun open(route: Route) {
-        val index = routes.indexOfFirst { it.screenKey() == route.screenKey() }
-        if (index < 0) {
-            routes.add(route)
-            return
-        }
-        val kept = routes.indexOfFirst { it.screenKey() == held }
-        if (kept > index) {
-            routes.removeRange(kept + 1, routes.size)
-            leaving = Leaving(route)
-            return
-        }
-        routes.removeRange(index + 1, routes.size)
-        // Le même écran, avec un autre argument (Apparence sur un autre réglage) : l'écran reste, l'argument suit.
-        if (routes[index] != route) routes[index] = route
+        if (first == Route.NewerData) return
+        val destination = if (started) route.destination() ?: current else Destination.Today
+        current = destination
+        show(route, stacks.getValue(destination))
     }
 
-    /** Le premier écran ne se ferme pas : c'est l'app qui se quitte. */
+    private fun show(
+        route: Route,
+        routes: MutableList<Route>,
+    ) {
+        val index = routes.indexOfFirst { it.screenKey() == route.screenKey() }
+        val kept = routes.indexOfFirst { it.screenKey() == held }
+        when {
+            index < 0 -> {
+                routes.add(route)
+            }
+
+            kept > index -> {
+                routes.subList(kept + 1, routes.size).clear()
+                leaving = Leaving(route)
+            }
+
+            else -> {
+                routes.subList(index + 1, routes.size).clear()
+                // Le même écran, avec un autre argument (Apparence sur un autre réglage) : l'écran reste, l'argument suit.
+                if (routes[index] != route) routes[index] = route
+            }
+        }
+    }
+
+    /** Va à [destination], là où on l'a laissée. Si on y est déjà, revient à son premier écran. */
+    fun select(destination: Destination) {
+        if (!started) return
+        leaving = null
+        if (destination == current) open(destination.root) else current = destination
+    }
+
+    /** Du premier écran d'une destination, on revient à Aujourd'hui. Celui d'Aujourd'hui ne se ferme pas : l'app se quitte. */
     fun back() {
-        if (held != null && top?.screenKey() == held) {
-            leaving = Leaving(to = null)
-        } else if (routes.size > 1) {
-            routes.removeAt(routes.lastIndex)
+        val routes = stacks.getValue(current)
+        when {
+            held != null && top?.screenKey() == held -> leaving = Leaving(to = null)
+            routes.size > 1 -> routes.removeAt(routes.lastIndex)
+            else -> current = Destination.Today
         }
     }
 
@@ -90,45 +133,66 @@ internal class RouteStack(
     }
 
     /**
-     * La porte a choisi le premier écran. S'il est déjà à la racine (pile restaurée), rien ne bouge ;
-     * sinon la pile repart de lui, sans retour vers l'accueil fini.
+     * La porte a choisi le premier écran. S'il est déjà à la racine (piles restaurées), rien ne bouge ;
+     * sinon tout repart de lui, sans retour vers l'accueil fini.
      */
     fun resetTo(root: Route) {
-        if (routes.firstOrNull() != root) {
-            held = null
-            leaving = null
+        if (first == root) return
+        held = null
+        leaving = null
+        current = Destination.Today
+        for ((destination, routes) in stacks) {
             routes.clear()
-            routes.add(root)
+            routes.add(if (destination == Destination.Today) root else destination.root)
         }
     }
 
-    operator fun contains(screenKey: Any): Boolean = routes.any { it.screenKey() == screenKey }
+    operator fun contains(entryKey: Any): Boolean =
+        Destination.entries.any { destination -> routesOf(destination).any { destination.entryKey(it) == entryKey } }
+
+    private val first: Route? get() = routesOf(Destination.Today).firstOrNull()
+
+    private val started: Boolean get() = first == Route.Today
 
     companion object {
-        /** Les routes, l'écran retenu, puis ce qui attend une réponse : rien, le retour, ou une route. */
+        /** Les piles, chacune derrière le nom de sa destination, la courante, l'écran retenu, puis ce qui attend une réponse. */
         val Saver: Saver<RouteStack, Any> =
             listSaver(
                 save = { stack ->
                     listOf(
-                        ArrayList(stack.routes.map(RouteCodec::encode)),
+                        ArrayList(stack.stacks.map { (at, routes) -> ArrayList(listOf(at.name) + routes.map(RouteCodec::encode)) }),
+                        stack.current.name,
                         stack.held,
                         stack.leaving?.let { it.to?.let(RouteCodec::encode) ?: BACK },
                     )
                 },
-                restore = { (routes, held, leaving) ->
-                    RouteStack(
-                        routes = (routes as List<*>).mapNotNull { RouteCodec.decode(it as String) },
-                        held = held as String?,
-                        leaving = (leaving as String?)?.let { Leaving(if (it == BACK) null else RouteCodec.decode(it)) },
-                    )
-                },
+                // Un état écrit par une version à une seule pile n'a que trois éléments : l'app repart d'Aujourd'hui.
+                restore = { saved -> if (saved.size == SAVED_SIZE) read(saved) else RouteStack() },
             )
 
+        private fun read(saved: List<Any?>): RouteStack {
+            val (stacks, current, held, leaving) = saved
+            return RouteStack(
+                stacks =
+                    (stacks as List<*>)
+                        .map { it as List<*> }
+                        .mapNotNull { stack ->
+                            named(stack.first())?.let { it to stack.drop(1).mapNotNull { route -> RouteCodec.decode(route as String) } }
+                        }.toMap(),
+                current = named(current) ?: Destination.Today,
+                held = held as String?,
+                leaving = (leaving as String?)?.let { Leaving(if (it == BACK) null else RouteCodec.decode(it)) },
+            )
+        }
+
+        private fun named(name: Any?): Destination? = Destination.entries.firstOrNull { it.name == name }
+
         private const val BACK = "back"
+        private const val SAVED_SIZE = 4
     }
 }
 
-/** L'identité d'un écran dans la pile. Le réglage mis en évidence n'en fait pas partie. */
+/** L'identité d'un écran dans sa pile. Le réglage mis en évidence n'en fait pas partie. */
 internal fun Route.screenKey(): String =
     RouteCodec.encode(
         when (this) {
@@ -137,3 +201,6 @@ internal fun Route.screenKey(): String =
             else -> this
         },
     )
+
+/** L'identité d'un écran dans l'app : la recherche peut être ouverte dans deux destinations, chacune avec sa saisie. */
+internal fun Destination.entryKey(route: Route): String = "$name/${route.screenKey()}"
