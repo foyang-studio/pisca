@@ -3,6 +3,8 @@ package tech.foyang.pisca.core.data.backup
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -13,13 +15,18 @@ import tech.foyang.pisca.core.data.crash.CrashJournal
 import tech.foyang.pisca.core.data.piscaDatabase
 import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 
 /** La sauvegarde d'une base sur disque, ouverte par Room comme dans l'app. */
 class BackupWriterTest {
@@ -31,7 +38,9 @@ class BackupWriterTest {
     private val target = File(exports, "ferme.pisca")
     private val base = TestBase(piscaDatabase(directory.path, Dispatchers.IO))
     private val writer =
-        BackupWriter(BackupSources(database.path, settings.path, crashes.path), "1.2.0", base.clock, Dispatchers.IO)
+        BackupWriter(sources(), "1.2.0", base.clock, Dispatchers.IO)
+
+    private fun sources() = BackupSources(database.path, settings.path, crashes.path)
 
     @AfterTest
     fun clean() {
@@ -85,15 +94,17 @@ class BackupWriterTest {
         }
 
     @Test
-    fun `l'en-tête dit le format, le schéma, la version de l'app et la date`() =
+    fun `l'en-tête dit le format, le schéma, la version, la date et le compte des fermes et des lots, sans aucun nom`() =
         runTest {
-            base.farms.create("Ferme A", "CM", "Africa/Douala")
+            fillFarm()
+            base.exec("UPDATE farm SET deletedAt = 1 WHERE name = 'Ferme B'")
             val header = writer.write(target.path)
             val schema = open(database) { it.rows("PRAGMA user_version").single() }
             val at = base.clock.now()
-            assertEquals(BackupHeader(schema.toInt(), "1.2.0", at), header)
+            assertEquals(BackupHeader(schema.toInt(), "1.2.0", at, farmCount = 1, batchCount = 1), header)
             assertEquals(
-                """{"format":1,"schema":$schema,"app":"1.2.0","createdAt":${at.toEpochMilliseconds()},"encrypted":false}""",
+                """{"format":1,"schema":$schema,"app":"1.2.0","createdAt":${at.toEpochMilliseconds()},"encrypted":false,""" +
+                    """"farms":1,"batches":1}""",
                 BackupFileReader(target).header,
             )
         }
@@ -149,11 +160,56 @@ class BackupWriterTest {
         runTest {
             base.farms.create("Ferme A", "CM", "Africa/Douala")
             target.writeText("ancienne")
-            // Laissé par une app tuée au milieu d'une sauvegarde.
-            File(exports, "ferme.pisca.partiel").apply { mkdirs() }.resolve("database").writeText("reste")
             writer.write(target.path)
             assertEquals(setOf("database"), BackupFileReader(target).contents.keys)
             assertEquals(listOf("ferme.pisca"), exports.list().orEmpty().toList())
+        }
+
+    @Test
+    fun `ce qu'une app tuée a laissé est effacé un jour plus tard, pas une sauvegarde en cours`() =
+        runTest {
+            base.farms.create("Ferme A", "CM", "Africa/Douala")
+            val abandoned = working("ferme.pisca.tuee.partiel", 25.hours)
+            val running = working("ferme.pisca.encours.partiel", 1.hours)
+            val other = working("autre.pisca.tuee.partiel", 25.hours)
+            writer.write(target.path)
+            assertEquals(listOf(true, false, false), listOf(!abandoned.exists(), !running.exists(), !other.exists()))
+        }
+
+    private fun working(
+        name: String,
+        age: Duration,
+    ) = File(exports, name).apply {
+        mkdirs()
+        resolve("database").writeText("reste")
+        setLastModified((base.clock.now() - age).toEpochMilliseconds())
+    }
+
+    @Test
+    fun `deux sauvegardes en même temps finissent toutes les deux, et le fichier est entier`() =
+        runTest {
+            fillFarm()
+            // L'heure du disque : les dossiers de travail d'en face ne doivent pas passer pour abandonnés.
+            val together = BackupWriter(sources(), "1.2.0", { Clock.System.now() }, Dispatchers.IO)
+            List(4) { async(Dispatchers.IO) { together.write(target.path) } }.awaitAll()
+            assertEquals(setOf("database"), BackupFileReader(target).contents.keys)
+            assertEquals(listOf("ferme.pisca"), exports.list().orEmpty().toList())
+        }
+
+    /** Le disque se remplit après 0 octet, au milieu, puis juste avant la fin de chaque fichier écrit. */
+    @Test
+    fun `un disque plein laisse la sauvegarde précédente, sans rien laisser d'autre`() =
+        runTest {
+            fillFarm()
+            settings.writeBytes(ByteArray(100))
+            writer.write(target.path)
+            val previous = target.readBytes()
+            listOf(0L, 50L, 100L, previous.size / 2L, previous.size - 1L).forEach { room ->
+                val full = BackupWriter(sources(), "1.2.0", base.clock, Dispatchers.IO, FullDisk(room))
+                assertEquals("disque plein", assertFailsWith<IOException> { full.write(target.path) }.message)
+                assertContentEquals(previous, target.readBytes())
+                assertEquals(listOf("ferme.pisca"), exports.list().orEmpty().toList())
+            }
         }
 
     @Test

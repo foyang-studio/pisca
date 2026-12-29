@@ -1,10 +1,6 @@
 package tech.foyang.pisca.core.data.backup
 
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.addJsonObject
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.put
-import okio.BufferedSink
 import okio.FileSystem
 import okio.HashingSink
 import okio.Path
@@ -12,41 +8,61 @@ import okio.Path.Companion.toPath
 import okio.buffer
 import okio.use
 import tech.foyang.pisca.core.domain.FarmClock
+import tech.foyang.pisca.core.model.PiscaId
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration.Companion.days
 
 /**
  * Écrit toute la ferme dans un seul fichier (US-40) : toutes les fermes de l'appareil, les réglages et le journal de
  * plantage, au format de [BackupFormat]. L'app reste utilisable pendant ce temps.
  *
  * Le fichier n'apparaît sous son nom qu'une fois complet et rendu au disque. Un échec ou une coupure laisse la sauvegarde
- * précédente telle quelle.
+ * précédente telle quelle. Deux sauvegardes en même temps ne se gênent pas : la dernière finie prend le nom.
  */
-public class BackupWriter(
+public class BackupWriter internal constructor(
     private val sources: BackupSources,
     private val appVersion: String,
     private val clock: FarmClock,
     private val ioContext: CoroutineContext,
+    private val files: FileSystem,
 ) {
-    private val files = FileSystem.SYSTEM
+    public constructor(
+        sources: BackupSources,
+        appVersion: String,
+        clock: FarmClock,
+        ioContext: CoroutineContext,
+    ) : this(sources, appVersion, clock, ioContext, FileSystem.SYSTEM)
 
     /** Écrit la sauvegarde dans le fichier [target], qu'elle remplace s'il existe. Son dossier doit exister. */
     public suspend fun write(target: String): BackupHeader =
         withContext(ioContext) {
+            val destination = target.toPath()
+            deleteAbandoned(destination)
             // À côté de la cible : un renommage n'est d'un bloc que sur le même disque.
-            val work = "$target.partiel".toPath()
-            files.deleteRecursively(work)
+            val work = "$destination.${PiscaId.new().value}$WORK_SUFFIX".toPath()
             files.createDirectory(work)
             try {
                 val database = work / BackupFormat.DATABASE
-                val header = BackupHeader(hotCopy(sources.database, database.toString()), appVersion, clock.now())
+                hotCopy(sources.database, database.toString())
+                val header = describe(database.toString(), appVersion, clock.now())
                 val file = work / "sauvegarde"
                 writeFile(file, header, listOfNotNull(database, copySettings(work), copyCrashJournal(work)))
-                files.atomicMove(file, target.toPath())
+                files.atomicMove(file, destination)
                 header
             } finally {
                 files.deleteRecursively(work)
             }
         }
+
+    /** Ce qu'une app tuée au milieu d'une sauvegarde a laissé : une copie entière de la ferme. Une sauvegarde en cours est plus jeune. */
+    private fun deleteAbandoned(destination: Path) {
+        val limit = (clock.now() - ABANDONED_AFTER).toEpochMilliseconds()
+        files
+            .list(checkNotNull(destination.parent) { "chemin sans dossier : $destination" })
+            .filter { it.name.startsWith("${destination.name}.") && it.name.endsWith(WORK_SUFFIX) }
+            .filter { work -> files.metadataOrNull(work)?.lastModifiedAtMillis?.let { it < limit } == true }
+            .forEach { files.deleteRecursively(it) }
+    }
 
     /** DataStore remplace son fichier d'un bloc à chaque écriture : une copie simple n'en voit jamais la moitié. */
     private fun copySettings(work: Path): Path? =
@@ -62,15 +78,14 @@ public class BackupWriter(
     private fun writeFile(
         file: Path,
         header: BackupHeader,
-        contents: List<Path>,
+        paths: List<Path>,
     ) {
+        val contents = paths.map { BackupContent(it.name, checkNotNull(files.metadata(it).size)) }
         files.sink(file).buffer().use { out ->
             val hashing = HashingSink.sha256(out)
             val hashed = hashing.buffer()
-            hashed.writeUtf8(BackupFormat.MAGIC)
-            hashed.writeSized(header.toJson())
-            hashed.writeSized(manifest(contents))
-            contents.forEach { content -> files.source(content).use { hashed.writeAll(it) } }
+            hashed.write(BackupFormat.opening(header, contents))
+            paths.forEach { path -> files.source(path).use { hashed.writeAll(it) } }
             hashed.flush()
             out.write(hashing.hash)
         }
@@ -78,19 +93,8 @@ public class BackupWriter(
         files.openReadWrite(file).use { it.flush() }
     }
 
-    private fun manifest(contents: List<Path>): String =
-        buildJsonArray {
-            contents.forEach { content ->
-                addJsonObject {
-                    put("name", content.name)
-                    put("size", files.metadata(content).size)
-                }
-            }
-        }.toString()
-
-    private fun BufferedSink.writeSized(text: String) {
-        val bytes = text.encodeToByteArray()
-        writeInt(bytes.size)
-        write(bytes)
+    private companion object {
+        const val WORK_SUFFIX = ".partiel"
+        val ABANDONED_AFTER = 1.days
     }
 }
