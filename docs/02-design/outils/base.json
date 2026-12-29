@@ -126,10 +126,11 @@
     "tankTwin": {"shape": "extraLarge", "aspect": 1.6, "rim": 10, "margin": 4, "minWidth": 44, "minWater": 26, "referenceWidthCm": 150, "referenceDepthCm": 100,
                  "wallThin": 4, "wallThick": 9, "bank": 12, "net": 2, "detail": 1, "mesh": 10, "maxPerspective": 18, "perspective": 0.3, "roundness": 0.13, "innerWallOpacity": 0.4, "maxFish": 84,
                  "maxPerspectiveShare": 0.08, "unknownShare": 0.72, "fishWidthShare": 0.64, "fishHeightShare": 0.42, "fishFinOpacity": 0.65, "netOpacity": 0.45, "rimShare": 0.6, "glintLength": 0.09},
-    "waterHeader": {"wave": 12, "rays": 4, "rayWidth": 56, "rayOpacity": 0.14, "rayDimmest": 0.35, "rayReach": 0.85, "rayTilt": 16.0, "waves": 2, "fishShare": 0.42, "fish": 132, "fishOpacity": 0.5},
+    "waterHeader": {"wave": 12, "rays": 4, "rayWidth": 56, "rayOpacity": 0.14, "rayDimmest": 0.35, "rayReach": 0.85, "rayTilt": 16.0, "waves": 2, "fishShare": 0.55, "fishTall": 0.8, "fish": 132, "fishMin": 40, "fishOpacity": 0.5},
     "welcome": {"compactBelow": 720, "keyboardBelow": 520, "pinnedFrom": 320, "picture": 208, "pictureCompact": 120, "pictureCard": 88},
     "dayDrop": {"size": 40, "icon": 20, "outline": 2, "minWidth": 56},
     "paletteSwatch": {"size": 52, "ring": 3, "shape": "full", "selectedShape": "large", "check": 28, "minHeight": 96, "disabledOpacity": 0.38, "wallpaperShare": 0.28},
+    "waterChoice": {"ring": 3, "gap": 3, "shape": "extraLarge", "selectedShape": "large", "check": 28, "minHeight": 96, "columns": 2},
     "growthChart": {"height": 240, "point": 8, "flaggedPoint": 12, "flaggedRing": 3, "guide": 1, "bandOpacity": 0.45, "axisLabels": 5, "axisLabelsLarge": 3, "sparseLabelsFromScale": 1.5}
   }
 }

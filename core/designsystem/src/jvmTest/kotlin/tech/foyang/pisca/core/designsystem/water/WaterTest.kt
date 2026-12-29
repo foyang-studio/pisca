@@ -2,6 +2,7 @@ package tech.foyang.pisca.core.designsystem.water
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -20,11 +21,14 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tech.foyang.pisca.core.designsystem.ConfiguredPiscaTheme
-import tech.foyang.pisca.core.designsystem.color.domainColors
+import tech.foyang.pisca.core.designsystem.color.PiscaSceneryColors
+import tech.foyang.pisca.core.designsystem.color.resolveScenery
+import tech.foyang.pisca.core.designsystem.tokens.DynamicColorTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.WaterHeader
 import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
 import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
 import tech.foyang.pisca.core.designsystem.tokens.TextScaleTokens
+import tech.foyang.pisca.core.designsystem.tokens.staticScenery
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -41,11 +45,14 @@ class WaterTest {
     @Test
     fun `le texte de l'en-tête reste lisible partout sur l'eau`() =
         runDesktopComposeUiTest {
-            for (dark in listOf(false, true)) {
-                // L'en-tête d'un titre seul, puis un grand : les silures passent sous le texte dans les deux.
-                for (size in listOf(Size(360f, 100f), header)) {
-                    val worst = TURNS.minOf { turn -> worstContrast(size, dark, turn) }
-                    assertTrue(worst >= TEXT, "$worst:1 ($size, sombre : $dark), attendu $TEXT:1")
+            for (palette in PiscaPalette.entries) {
+                for (dark in listOf(false, true)) {
+                    // L'en-tête d'un titre seul, puis un grand : les silures passent sous le texte dans les deux.
+                    for (size in listOf(Size(360f, 100f), header)) {
+                        val scenery = resolveScenery(palette, dark, DynamicColorTokens.previewSeed)
+                        val worst = TURNS.minOf { turn -> worstContrast(size, scenery, turn) }
+                        assertTrue(worst >= TEXT, "$worst:1 ($palette, $size, sombre : $dark), attendu $TEXT:1")
+                    }
                 }
             }
         }
@@ -101,32 +108,34 @@ class WaterTest {
 
     private fun worstContrast(
         header: Size,
-        dark: Boolean,
+        scenery: PiscaSceneryColors,
         turn: Float,
     ): Float {
-        val domain = domainColors(dark)
         val pixels =
             render(header) {
-                with(WaterHeaderDrawing(domain.water, domain.tankOnWater.shine, SideSilure(), true, size, this)) { draw(turn) }
+                with(WaterHeaderDrawing(scenery.header, SideSilure(), allOf(size), size, this)) { draw(turn) }
             }
-        val text = domain.water.onHeader.luminance()
+        val text = scenery.header.content.luminance()
         // Le contenu s'arrête au-dessus de la vague.
         return pixels.take((header.width * (header.height - WaterHeader.wave.value)).toInt()).minOf { under ->
             (max(text, under.luminance()) + 0.05f) / (min(text, under.luminance()) + 0.05f)
         }
     }
 
+    /** Plus sévère que l'écran : les silures passent ici partout, alors que l'en-tête les écarte des textes. */
+    private fun allOf(size: Size) = List(2) { Rect(0f, 0f, size.width, size.height) }
+
     /** Les points qui changent franchement entre deux instants, en-tête et bac réunis. */
     private fun moved(
         from: Float,
         to: Float,
     ): Int {
-        val domain = domainColors(false)
+        val scenery = staticScenery(PiscaPalette.Default, false)
 
         fun at(turn: Float) =
             render(header) {
-                with(WaterHeaderDrawing(domain.water, domain.tankOnWater.shine, SideSilure(), true, size, this)) { draw(turn) }
-                val tank = TankDrawing(TankOutline.Round(150, 100), TankMaterial.Cage, domain.tank, SideSilure(), size, this)
+                with(WaterHeaderDrawing(scenery.header, SideSilure(), allOf(size), size, this)) { draw(turn) }
+                val tank = TankDrawing(TankOutline.Round(150, 100), TankMaterial.Cage, scenery.tank, SideSilure(), size, this)
                 with(tank) { draw(turn) }
             }
         return at(from).zip(at(to)).count { (a, b) -> abs(a.luminance() - b.luminance()) > VISIBLE }

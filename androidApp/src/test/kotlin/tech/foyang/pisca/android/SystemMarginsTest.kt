@@ -119,6 +119,36 @@ class SystemMarginsTest {
         }
     }
 
+    /** L'eau de l'en-tête monte derrière l'heure, avec ses rais : sans elle, une bande unie s'arrêterait net dessous. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test
+    fun `l'eau de l'en-tete monte jusqu'au bord de l'ecran`() {
+        system(status = Insets.of(0, STATUS, 0, 0))
+        assertTrue("une bande unie derrière l'heure", behindClock().toSet().size > 1)
+    }
+
+    /** Texte très grossi, l'en-tête défile : l'heure claire garde une eau sombre derrière elle, même en thème clair. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test
+    fun `l'heure garde de l'eau derriere elle quand l'en-tete a defile`() {
+        RuntimeEnvironment.setFontScale(LARGEST)
+        rule.activityRule.scenario.recreate()
+        rule.waitForIdle()
+        system(status = Insets.of(0, STATUS, 0, 0))
+        rule.onNode(hasText("Continuer") and hasClickAction()).performScrollTo()
+        rule.waitForIdle()
+        val title = bounds(isHeading() and hasText(WELCOME))
+        assertTrue("l'en-tête n'a pas défilé : $title", title.height == 0f || title.bottom <= STATUS)
+        val lightest = behindClock().maxOf { Color.luminance(it) }
+        assertTrue("fond trop clair derrière l'heure : $lightest", lightest < DEEP)
+    }
+
+    /** Les couleurs d'une ligne de l'écran, au milieu de la barre de l'heure. */
+    private fun behindClock(): List<Int> {
+        val screen = screenshot()
+        return (0 until screen.width).map { screen.getPixel(it, STATUS / 2) }
+    }
+
     /** L'eau monte derrière l'heure sans rien perdre en bas : sa vague entière finit sous la dernière ligne de l'en-tête. */
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test
@@ -203,6 +233,8 @@ class SystemMarginsTest {
         const val KEYBOARD = 300
         const val SMALL_KEYBOARD = 180
         const val ROUNDING = 1f
+        const val LARGEST = 2f
+        const val DEEP = 0.1f
         const val TIMEOUT = 15_000L
         const val FRAME_MILLIS = 5L
         const val OPENING = "Pisca"

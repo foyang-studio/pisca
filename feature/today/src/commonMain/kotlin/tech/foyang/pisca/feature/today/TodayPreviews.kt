@@ -6,6 +6,8 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewModeProvider
+import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewPaletteProvider
+import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankId
@@ -19,6 +21,23 @@ internal fun TodayPreview(
     @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
 ) {
     ScreenPreviewFrame(mode) { TodayContent(previewState, onSearch = {}, onHelp = {}, onSettings = {}) }
+}
+
+/** Aujourd'hui dans les cinq palettes : son eau, ses bacs et ses surfaces changent ensemble. */
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun TodayLightPalettePreview(
+    @PreviewParameter(ScreenPreviewPaletteProvider::class) palette: PiscaPalette,
+) {
+    ScreenPreviewFrame(ScreenPreviewMode.Light, palette) { TodayContent(previewState, onSearch = {}, onHelp = {}, onSettings = {}) }
+}
+
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun TodayDarkPalettePreview(
+    @PreviewParameter(ScreenPreviewPaletteProvider::class) palette: PiscaPalette,
+) {
+    ScreenPreviewFrame(ScreenPreviewMode.Dark, palette) { TodayContent(previewState, onSearch = {}, onHelp = {}, onSettings = {}) }
 }
 
 private val previewFarm = FarmId.new()

@@ -50,7 +50,7 @@ L'utilisatrice choisit ses couleurs dans **Paramètres → Couleurs**. Une palet
 - les tokens de domaine `money`, `success`, `attention` et `water` ;
 - la typographie, les formes et le mouvement.
 
-Un « payé » reste vert, une perte reste framboise et l'eau du jumeau reste de l'eau, quelle que soit la palette.
+Un « payé » reste vert, une perte reste framboise et l'eau des mesures garde sa couleur, quelle que soit la palette. L'eau du décor, elle, suit la palette (`tokens.md` §2.4).
 
 | Palette | Terrain | Clé | Primaire claire | Primaire sombre | Écart minimal avec une teinte de sens (ΔE_ok) |
 |---|---|---|---|---|---|

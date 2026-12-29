@@ -10,11 +10,11 @@ import tech.foyang.pisca.core.designsystem.components.previews.AdvisorCardPrevie
 import tech.foyang.pisca.core.designsystem.components.previews.CostGaugePreview
 import tech.foyang.pisca.core.designsystem.components.previews.FeedButtonPreview
 import tech.foyang.pisca.core.designsystem.components.previews.MoneyFigurePreview
-import tech.foyang.pisca.core.designsystem.components.previews.PaletteSwatchPreview
 import tech.foyang.pisca.core.designsystem.components.previews.PreviewMode
 import tech.foyang.pisca.core.designsystem.components.previews.QuickEntryPreview
 import tech.foyang.pisca.core.designsystem.components.previews.RangeFigurePreview
 import tech.foyang.pisca.core.designsystem.components.previews.TaskRowPreview
+import tech.foyang.pisca.core.designsystem.components.previews.WaterChoicePreview
 import kotlin.test.Test
 
 /**
@@ -48,7 +48,7 @@ class ComponentScreenshotTest {
     fun quickEntry() = captureAll("quick-entry", height = TALL) { QuickEntryPreview(it) }
 
     @Test
-    fun paletteSwatch() = captureAll("palette-swatch") { PaletteSwatchPreview(it) }
+    fun waterChoice() = captureAll("water-choice", height = TWO_GROUPS) { WaterChoicePreview(it) }
 
     private fun captureAll(
         name: String,
@@ -74,5 +74,6 @@ class ComponentScreenshotTest {
         const val WIDTH = 400
         const val HEIGHT = 480
         const val TALL = 720
+        const val TWO_GROUPS = 960
     }
 }

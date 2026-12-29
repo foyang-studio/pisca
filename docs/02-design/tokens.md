@@ -148,7 +148,9 @@ Mappage ton par ton (schéma à conteneurs de surface). Deux écarts assumés av
 
 `money.color` en clair est au **ton 35** (or bruni), pas 40 : au ton 40 l'or donne 6,2:1 sur la surface ; au ton 35 il atteint 7,5:1, ce qui permet de l'employer pour un montant secondaire. **Les grands montants s'écrivent en `onSurface`** (≥ 13:1) ; l'or marque l'argent (pastille, conteneur, soulignement, flèche de variation), il ne porte pas seul le chiffre critique.
 
-`attention` **est** la latérite (pas de teinte propre, voir `identite.md` §2). `water.*` sert au jumeau vivant : `color` l'eau, `band` la fourchette, `deep` sa limite ; `header*` et `onHeader` colorent l'en-tête d'eau. `tank.*` colore les bacs dessinés (bord par matière, eau, silures) et `tankOnWater.*` les mêmes bacs posés sur l'en-tête (ADR-016). Leurs matières viennent de trois rampes communes : `tarp`, `concrete`, `earth`.
+`attention` **est** la latérite (pas de teinte propre, voir `identite.md` §2). `water.*` sert au jumeau vivant : `color` l'eau, `band` la fourchette, `deep` sa limite.
+
+**Le décor** (`sys.scenery`, ADR-016) n'est pas du domaine : il suit la palette (§2.4). `header.*` colore l'en-tête d'eau (`top`, `bottom`, `content` pour ce qu'on y écrit, `fish`), `tank.*` les bacs dessinés (bord par matière, eau, silures) et `tankOnWater.*` les mêmes bacs posés sur l'en-tête. Les matières viennent de trois rampes communes : `tarp`, `concrete`, `earth`.
 
 ### 2.3 Contrastes vérifiés par calcul
 
@@ -175,12 +177,14 @@ Ces chiffres sont ceux d'Eau profonde. Chaque palette a son propre tableau dans 
 
 ### 2.4 Cinq palettes, dont une dynamique
 
-**Ce qui varie et ce qui ne varie jamais.** Une palette fixe trois choses : `primary`, `secondary`, et la teinte de `neutral` et `neutralVariant`. Tout le reste vient de **rampes communes**, identiques dans toutes les palettes :
+**Ce qui varie et ce qui ne varie jamais.** Une palette fixe quatre choses : `primary`, `secondary`, la teinte de `neutral` et `neutralVariant`, et la rampe `scenery`, l'eau de son décor. Tout le reste vient de **rampes communes**, identiques dans toutes les palettes :
 - `tertiary` (latérite) et `error` (framboise) ;
-- les rampes de domaine `money`, `success` et `water`, ce qui fixe `sys.domain` (`money`, `success`, `attention`, `water`) ;
+- les rampes de domaine `money`, `success` et `water` (l'eau des mesures et des courbes, et celle de l'ouverture, qui est la marque), ce qui fixe `sys.domain` (`money`, `success`, `attention`, `water`) ;
 - la typographie, les formes, les élévations et le mouvement, qui ne sont pas des couleurs.
 
 Le générateur **vérifie** que `sys.domain` est identique dans toutes les palettes, et s'arrête sinon.
+
+**L'eau du décor.** Elle occupe la tête de chaque écran : identique partout, elle cachait le changement de palette. Quatre rampes : `#0E5A57` (Eau profonde, inchangée), `#174BA3` (Lagune), `#4E2C84` (Basalte), `#74371F` (Argile). Celle d'Argile est une terre cuite, car sa primaire presque grise ferait une eau morte ; sa chroma reste sous celle de la latérite, pour ne pas ressembler à une alerte. L'eau des bacs dessinés prend la même rampe que l'en-tête ; une palette peut lui en donner une autre par la clé `tankWater` de `tokens.py`, sans toucher au code. C'est le cas d'Argile, dont les bacs gardent l'eau d'Eau profonde (choix du fondateur, décembre 2026). La Dynamique prend la rampe de sa primaire, donc la couleur du fond d'écran. Les tons sont les mêmes partout, donc les contrastes aussi. Deux contrôles bloquants (`contrastes.md`, « Différences entre eaux ») : ΔE_ok ≥ 0,075 entre deux eaux, et ≥ 0,05 entre une eau et l'alerte.
 
 Écart avec l'esquisse du lot 1, qui laissait la Dynamique remplacer aussi `tertiary` : la latérite dit « à toi de jouer » (le bouton de saisie, le moment présent). Elle porte un sens, donc elle ne suit pas le fond d'écran.
 
@@ -201,10 +205,11 @@ Les trois nouvelles palettes gardent de la chroma jusque dans les tons clairs (`
 | `ref.palette.<nom>.<rampe>.<ton>` | Les rampes de la palette : `primary`, `secondary`, `neutral`, `neutralVariant` |
 | `sys.color.<nom>.light` et `sys.color.<nom>.dark` | Les rôles Material 3 de la palette |
 | `sys.domain.light` et `sys.domain.dark` | Les tokens de domaine, une seule fois, puisqu'ils sont invariants |
+| `sys.scenery.<nom>.light` et `sys.scenery.<nom>.dark` | Le décor de la palette : en-tête d'eau et bacs dessinés |
 | `sys.roleMapping` | La table rôle → ton, commune à toutes les palettes |
 | `sys.palettes` | Défaut, ordre d'affichage, nom et terrain de chaque palette, description de la Dynamique, liste des invariants |
 
-Justification : un `sys` complet par palette (couleurs **et** domaine) aurait recopié cinq fois les mêmes tokens de domaine, et un écart entre deux copies serait passé inaperçu. Ici le domaine n'existe qu'une fois ; seul `sys.color` est indexé par palette. En M1, `core:designsystem` génère un `ColorScheme` par palette et un seul `PiscaDomainColors`. L'écran ne lit que `MaterialTheme.colorScheme` et `PiscaTheme.domain` : aucun littéral (R4).
+Justification : un `sys` complet par palette (couleurs **et** domaine) aurait recopié cinq fois les mêmes tokens de domaine, et un écart entre deux copies serait passé inaperçu. Ici le domaine n'existe qu'une fois ; seul `sys.color` est indexé par palette. En M1, `core:designsystem` génère un `ColorScheme` et un `PiscaSceneryColors` par palette, et un seul `PiscaDomainColors`. L'écran ne lit que `MaterialTheme.colorScheme`, `PiscaTheme.scenery` et `PiscaTheme.domain` : aucun littéral (R4).
 
 **Dynamique (Material You, Android 12 et plus).**
 - **Mécanisme.** Pisca n'applique pas tel quel le schéma dynamique du système. Il lit la teinte et la chroma des rampes système (`system_accent1_*` pour `primary` et `secondary`, `system_neutral1_*` pour les neutres) et **régénère les tons avec le même générateur** (porté en Kotlin dans `core:designsystem` en M1), avec la même table de rôles.
@@ -328,4 +333,4 @@ Le catalogue (M1 à M22), avec le déclencheur, la chorégraphie, les tokens et 
 
 ## 8. Tokens de composants
 
-Dans `tokens.json` → `comp` : `feedButton` (56 dp, pilule, pressé `medium`, fait `extraLarge`), `quickEntry` (bouton 80 dp, entrées 56 dp), `advisorCard`, `taskRow` (72 dp), `costGauge` (12 dp), `figureRange` (bande à 28 % d'opacité), `floatingToolbar` (64 dp, à 16 dp du bas), `dayRibbon` (108 dp, deux couloirs pour les événements à moins de 70 min), `tankTwin` (bord de 10 dp, référence de 150 × 100 cm), `waterHeader`, `dayDrop`, `paletteSwatch` (52 dp, anneau de 3 dp, carré arrondi `large` une fois choisie), `growthChart` (240 dp de haut, pesées en points de 8 dp, pesée à vérifier en anneau de 12 dp, bande de fourchette à 45 % d'opacité). Détail dans [`composants.md`](composants.md).
+Dans `tokens.json` → `comp` : `feedButton` (56 dp, pilule, pressé `medium`, fait `extraLarge`), `quickEntry` (bouton 80 dp, entrées 56 dp), `advisorCard`, `taskRow` (72 dp), `costGauge` (12 dp), `figureRange` (bande à 28 % d'opacité), `floatingToolbar` (64 dp, à 16 dp du bas), `dayRibbon` (108 dp, deux couloirs pour les événements à moins de 70 min), `tankTwin` (bord de 10 dp, référence de 150 × 100 cm), `waterHeader`, `dayDrop`, `paletteSwatch` (52 dp, anneau de 3 dp, carré arrondi `large` une fois choisie), `waterChoice` (96 dp au moins, deux par ligne, anneau de 3 dp à 3 dp de l'eau), `growthChart` (240 dp de haut, pesées en points de 8 dp, pesée à vérifier en anneau de 12 dp, bande de fourchette à 45 % d'opacité). Détail dans [`composants.md`](composants.md).

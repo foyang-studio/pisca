@@ -150,13 +150,13 @@ private fun AppContent(
     Box {
         if (stack.top != null) {
             // La seule marge du système de toute l'app : barres, encoche et clavier. Les écrans n'en ajoutent aucune.
-            // L'ouverture, elle, couvre tout l'écran. Derrière l'heure et la batterie, toujours claires, il y a toujours de
-            // l'eau profonde, même quand l'en-tête a défilé.
+            // L'ouverture, elle, couvre tout l'écran. Derrière l'heure et la batterie, toujours claires, il y a toujours
+            // l'eau de la palette, même quand l'en-tête a défilé.
             Box(
                 Modifier
                     .fillMaxWidth()
                     .windowInsetsTopHeight(WindowInsets.safeDrawing)
-                    .background(PiscaTheme.domain.water.headerTop),
+                    .background(PiscaTheme.scenery.header.top),
             )
             Box(Modifier.safeDrawingPadding()) { Screens(stack, crashRecorder, firstScreen::read) }
         }
