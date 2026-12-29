@@ -164,12 +164,13 @@ La maquette [`identite/splash.html`](identite/splash.html) lit encore les durée
 | `iconDp` / `markDp` | 160 / 96 | diamètre de l'icône du splash système, puis du monogramme au repos |
 | `wordmarkSp` / `wordmarkSpLarge` | 56 / 72 | corps du logotype, téléphone / grand écran |
 | `holdPulseMs` | 1 200 | période du sonar d'attente |
+| `firstScreenMaxMs` | 5 000 | le plus long temps laissé à Aujourd'hui pour lire la ferme |
 | `signatureTrackingSp` | 3 | chasse des capitales de la signature |
 
 Règles du déroulé :
 1. **Animation** sur `[relais, T − handoffMs]`, où le relais est la fin du splash système et `T` le relais plus la durée de la version. Le concept joue toujours en entier.
 2. **Dévoilement** à l'instant `max(T − handoffMs, données prêtes)`, ou dès un toucher si les données sont prêtes. **Aujourd'hui est interactif dès le début du dévoilement** : les 220 ms de découpe ne retardent aucun geste.
-3. **Données en retard** : l'écran reste sur sa composition finale. L'eau continue de vivre, et un sonar lent part du monogramme toutes les `holdPulseMs` pour dire « je travaille ». Aucune séquence n'est ajoutée. Ce temps vient des données ; sans écran d'ouverture, Aujourd'hui n'aurait pas paru plus tôt.
+3. **Données en retard** : l'écran reste sur sa composition finale. L'eau continue de vivre, et un sonar lent part du monogramme toutes les `holdPulseMs` pour dire « je travaille ». Aucune séquence n'est ajoutée. Ce temps vient des données ; sans écran d'ouverture, Aujourd'hui n'aurait pas paru plus tôt. Les données sont prêtes quand Aujourd'hui a lu la ferme et ses bacs, pas seulement quand l'app sait quel écran ouvrir. L'attente est bornée : `firstScreenMaxMs` (5 000 ms) après l'arrivée d'Aujourd'hui, l'ouverture se retire quand même, et l'écran n'a alors que son titre.
 4. Avec un relais à 430 ms (mesuré sur un téléphone), la version longue dévoile à 3 410 ms et la courte à 2 210 ms.
 
 | Situation | Version | Après le dévoilement |
@@ -208,7 +209,8 @@ Chaque concept part de l'image du splash système et finit sur la même composit
 ### 5.5 Rendu et coût
 
 - **Compose Canvas** (`drawWithCache`). Les pinceaux (halo radial, dégradés) sont créés une fois par taille d'écran, jamais à chaque image. Aucun dégradé plein écran n'est recalculé à chaque image.
-- **Caustiques** : un `RuntimeShader` AGSL sur Android 13+. Ailleurs, le repli dessiné de la maquette : une grille au quart de la résolution, agrandie avec lissage. Si l'appareil perd des images, les caustiques s'éteignent, et les anneaux et le logotype suffisent au récit.
+- **Caustiques** : le repli dessiné de la maquette, une grille en basse résolution, agrandie avec lissage. Le `RuntimeShader` AGSL prévu pour Android 13+ n'est pas écrit.
+- **Appareil trop lent** : après 3 images de plus de 34 ms, les caustiques s'éteignent. Une image figée (700 ms ou plus) y suffit. Les silures ne partent que si la lenteur continue ensuite : 2 images figées de suite, ou 6 images trop longues de suite, une image figée ne comptant là que pour une. Une image à l'heure remet les deux comptes à zéro, et l'image qui éteint les caustiques ne compte pas. Ils s'effacent alors en 400 ms (ADR-016). La première image ne compte pas. Rien ne revient ensuite : les anneaux, la goutte et le logotype suffisent au récit.
 - **Silures** (ADR-016) : cinq poissons vus du dessus, entre les caustiques et les bulles, sous l'icône et les textes. Ils entrent par les bords et fuient quand la goutte touche l'eau. L'échine, les tracés et le dégradé sont gardés d'une image à l'autre. Leur nombre est un décor : TalkBack ne l'annonce pas.
 - **Barbillons** : opacité 0,4, contre 0,8 dans la maquette. À 0,8, un barbillon passant sous la signature descendait à 2,5:1 ; il en laisse 4,9:1 (ENF-5).
 - **Mesure, pas jugé** (CA-00.5) : `StartupTimingMetric` et `FrameTimingMetric` sur le parcours « ouverture froide → Aujourd'hui », dans les variantes longue, courte et statique (voir `mouvement.md` §6).

@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -29,6 +30,8 @@ import tech.foyang.pisca.feature.today.resources.today_tanks
 import tech.foyang.pisca.feature.today.resources.today_title
 
 /**
+ * [onRead] est appelé quand la ferme et ses bacs sont lus : avant, l'écran n'a que son titre.
+ *
  * Aujourd'hui, tel que M1 peut le tenir : la ferme et les bacs enregistrés à l'accueil, et une phrase qui
  * dit ce qui n'est pas encore là. La journée (repas, tâches, conseiller) arrive en M2.
  */
@@ -39,8 +42,10 @@ public fun TodayScreen(
     onHelp: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onRead: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.loaded) { if (state.loaded) onRead() }
     TodayContent(state, modifier, onSearch, onHelp, onSettings)
 }
 
@@ -62,13 +67,16 @@ public fun TodayContent(
                     .widthIn(max = PiscaLayout.proseMaxWidth),
             verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
         ) {
-            state.farmName?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
-            if (state.loaded) Tanks(state.tanks)
-            Text(
-                stringResource(Res.string.today_next),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            // Rien tant que la ferme n'est pas lue : cette phrase seule se lirait comme « tu n'as encore rien ».
+            if (state.loaded) {
+                state.farmName?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
+                Tanks(state.tanks)
+                Text(
+                    stringResource(Res.string.today_next),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
