@@ -2,6 +2,9 @@ package tech.foyang.pisca.app
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
@@ -26,12 +29,13 @@ class DestinationBarTest {
     private val stack = RouteStack(mapOf(Destination.Today to listOf(Route.Today)))
     private val tab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
     private var underBar = PaddingValues()
+    private var typing by mutableStateOf(false)
 
     private fun app(check: ComposeUiTest.() -> Unit) =
         runDesktopComposeUiTest(width = 360, height = 780) {
             setContent {
                 PiscaTheme {
-                    WithDestinationBar(stack) {
+                    WithDestinationBar(stack, typing) {
                         underBar = it
                         BasicText("écran")
                     }
@@ -73,6 +77,17 @@ class DestinationBarTest {
                 bars(0)
             }
             runOnIdle { stack.resetTo(Route.Today) }
+            bars(2)
+        }
+
+    @Test
+    fun `la barre s'efface devant le clavier, et rend sa place`() =
+        app {
+            bars(2)
+            runOnIdle { typing = true }
+            bars(0)
+            assertEquals(0.dp, underBar.calculateBottomPadding())
+            runOnIdle { typing = false }
             bars(2)
         }
 

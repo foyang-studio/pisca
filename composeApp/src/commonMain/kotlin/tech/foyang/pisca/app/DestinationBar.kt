@@ -39,9 +39,9 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 @Composable
 internal fun WithDestinationBar(
     stack: RouteStack,
+    typing: Boolean = WindowInsets.ime.getBottom(LocalDensity.current) > 0,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     SubcomposeLayout { constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val bar = subcompose(Slot.Bar) { SlidingBar(stack, visible = stack.atRoot && !typing) }.map { it.measure(loose) }
