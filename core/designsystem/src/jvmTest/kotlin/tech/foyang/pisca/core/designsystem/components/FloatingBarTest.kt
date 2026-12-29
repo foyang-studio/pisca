@@ -35,7 +35,6 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
 import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** La barre (ADR-017) : des onglets pour TalkBack, des cases assez grandes, aucun nom coupé. */
@@ -112,10 +111,11 @@ class FloatingBarTest {
                             val node = onNode(hasText(name)).fetchSemanticsNode()
                             assertTrue(checkNotNull(node.config[SemanticsActions.GetTextLayoutResult].action)(layout))
                             val text = layout.single()
-                            val drawn = text.multiParagraph.run { "$width x $height" }
-                            val where = "$name, ${shown.size} à $scale sur $width : $drawn dans ${text.size}, case ${node.size}"
+                            val needed = text.multiParagraph.maxIntrinsicWidth
+                            val where = "$name, ${shown.size} à $scale sur $width : $needed dans ${text.size}, case ${node.size}"
                             assertEquals(1, text.lineCount, where)
-                            assertFalse(text.hasVisualOverflow, where)
+                            // Pas hasVisualOverflow : le paragraphe relu ici garde la largeur de la barre, pas celle du nom.
+                            assertTrue(needed <= text.size.width && text.size.width <= node.size.width, where)
                         }
                     }
                 }
