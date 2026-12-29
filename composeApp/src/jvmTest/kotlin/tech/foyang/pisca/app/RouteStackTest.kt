@@ -209,6 +209,19 @@ class RouteStackTest {
     }
 
     @Test
+    fun `rien ne s'ouvre sur le refus d'une base trop recente, meme des piles restaurees`() {
+        val stack = farmStack()
+        stack.hold(Route.FarmSettings(), unsaved = true)
+        stack.resetTo(Route.NewerData)
+        assertRoutes(stack, Route.NewerData)
+        listOf(Route.Today, Route.Settings, Route.Search, Route.Help).forEach(stack::open)
+        Destination.entries.forEach(stack::select)
+        stack.back()
+        assertRoutes(stack, Route.NewerData)
+        assertEquals(listOf(Destination.Today), stack.shown)
+    }
+
+    @Test
     fun `les piles enregistrees se relisent identiques`() {
         val stack = stack(Route.Today, Route.HelpArticle("today"))
         listOf(Route.Appearance(SettingKey.TextSize), Route.HelpArticle("appearance")).forEach(stack::open)

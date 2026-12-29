@@ -14,7 +14,8 @@ import tech.foyang.pisca.core.model.RouteCodec
  * revient à elle et ferme ce qui était au-dessus. Deux entrées de même clé partageraient leur état, et `NavDisplay` les
  * refuse. [Saver] enregistre tout : les piles survivent à la recréation et à la mort du processus.
  *
- * Tant que le premier écran n'est pas Aujourd'hui (l'accueil), il n'y a qu'une pile : tout s'ouvre par-dessus lui.
+ * Tant que le premier écran n'est pas Aujourd'hui (l'accueil), il n'y a qu'une pile : tout s'ouvre par-dessus lui. Rien ne
+ * s'ouvre sur le refus d'une base trop récente ([Route.NewerData]) : tout autre écran la lirait.
  *
  * Un écran peut être retenu ([hold]) tant qu'il a une saisie à ne pas perdre. Changer de destination ne ferme rien, donc ne
  * demande rien. Ce qui le fermerait, le retour ou une route ouverte par-dessus lui, le ramène au premier plan et attend la
@@ -56,6 +57,7 @@ internal class RouteStack(
     fun routesOf(destination: Destination): List<Route> = stacks.getValue(destination)
 
     fun open(route: Route) {
+        if (first == Route.NewerData) return
         val destination = if (started) route.destination() ?: current else Destination.Today
         val routes = stacks.getValue(destination)
         current = destination
@@ -125,7 +127,7 @@ internal class RouteStack(
      * sinon tout repart de lui, sans retour vers l'accueil fini.
      */
     fun resetTo(root: Route) {
-        if (routesOf(Destination.Today).firstOrNull() == root) return
+        if (first == root) return
         held = null
         leaving = null
         current = Destination.Today
@@ -138,7 +140,9 @@ internal class RouteStack(
     operator fun contains(entryKey: Any): Boolean =
         Destination.entries.any { destination -> routesOf(destination).any { destination.entryKey(it) == entryKey } }
 
-    private val started: Boolean get() = routesOf(Destination.Today).firstOrNull() == Route.Today
+    private val first: Route? get() = routesOf(Destination.Today).firstOrNull()
+
+    private val started: Boolean get() = first == Route.Today
 
     companion object {
         /** Les piles, chacune derrière le nom de sa destination, la courante, l'écran retenu, puis ce qui attend une réponse. */

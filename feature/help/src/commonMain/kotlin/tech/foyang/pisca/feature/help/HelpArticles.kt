@@ -52,6 +52,12 @@ import tech.foyang.pisca.feature.help.resources.help_today_step2
 import tech.foyang.pisca.feature.help.resources.help_today_step3
 import tech.foyang.pisca.feature.help.resources.help_today_tip
 import tech.foyang.pisca.feature.help.resources.help_today_title
+import tech.foyang.pisca.feature.help.resources.help_update_brief
+import tech.foyang.pisca.feature.help.resources.help_update_keywords
+import tech.foyang.pisca.feature.help.resources.help_update_step1
+import tech.foyang.pisca.feature.help.resources.help_update_step2
+import tech.foyang.pisca.feature.help.resources.help_update_tip
+import tech.foyang.pisca.feature.help.resources.help_update_title
 import tech.foyang.pisca.feature.help.resources.help_welcome_brief
 import tech.foyang.pisca.feature.help.resources.help_welcome_keywords
 import tech.foyang.pisca.feature.help.resources.help_welcome_step1
@@ -179,6 +185,18 @@ public object HelpArticles {
                 tip = Res.string.help_help_tip,
                 screens = setOf(Route.Help::class, Route.HelpArticle::class),
                 seeAlso = listOf("search"),
+            ),
+            HelpArticle(
+                id = "update",
+                topic = HelpTopic.Settings,
+                title = Res.string.help_update_title,
+                keywords = Res.string.help_update_keywords,
+                brief = Res.string.help_update_brief,
+                steps = listOf(Res.string.help_update_step1, Res.string.help_update_step2),
+                tip = Res.string.help_update_tip,
+                // Cet écran n'a pas de bouton d'aide : l'article se lit une fois l'app à jour, ou sur un autre appareil.
+                screens = setOf(Route.NewerData::class),
+                seeAlso = listOf("farm"),
             ),
         )
 

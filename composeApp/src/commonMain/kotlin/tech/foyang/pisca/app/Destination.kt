@@ -20,5 +20,5 @@ internal fun Route.destination(): Destination? =
     when (this) {
         Route.Today -> Destination.Today
         Route.Settings, is Route.FarmSettings, is Route.Appearance -> Destination.Farm
-        Route.Welcome, Route.Search, Route.Help, is Route.HelpArticle -> null
+        Route.Welcome, Route.NewerData, Route.Search, Route.Help, is Route.HelpArticle -> null
     }

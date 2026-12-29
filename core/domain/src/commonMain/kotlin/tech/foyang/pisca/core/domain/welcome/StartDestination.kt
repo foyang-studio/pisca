@@ -8,6 +8,9 @@ public sealed interface StartDestination {
 
     public data object Welcome : StartDestination
 
+    /** La base vient d'une version plus récente de l'app : elle reste fermée. */
+    public data object NewerData : StartDestination
+
     public data class Today(
         val farmId: FarmId,
     ) : StartDestination
