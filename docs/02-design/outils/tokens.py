@@ -183,6 +183,10 @@ SHARED = {
     'money':     dict(key='#C79A1E', peak=0.98, floor=0.76, shift=-6, cap=0.150, taper=0.15),
     'success':   dict(key='#1F7A4A', peak=0.90, floor=0.68, shift=0,  cap=0.130, taper=1.00),
     'water':     dict(key='#0E5A57', peak=0.92, floor=0.70, shift=8,  cap=0.110, taper=1.20),
+    # Les matières des bacs dessinés (ADR-016) : bâche, béton, terre.
+    'tarp':      dict(key='#2F6F9F', peak=0.92, floor=0.70, shift=0,  cap=0.110, taper=0.80),
+    'concrete':  dict(key='#6F7672', peak=0.60, floor=0.60, shift=0,  cap=0.012, taper=1.00),
+    'earth':     dict(key='#7A5A38', peak=0.90, floor=0.70, shift=0,  cap=0.080, taper=0.90),
 }
 
 # Les quatre palettes de marque. Chacune ne fixe que primary, secondary et la teinte des neutres.
@@ -329,13 +333,25 @@ DOMAIN = {
         'money':   {'color': ('money', 35), 'onColor': ('money', 100), 'container': ('money', 90), 'onContainer': ('money', 10)},
         'success': {'color': ('success', 40), 'onColor': ('success', 100), 'container': ('success', 90), 'onContainer': ('success', 10)},
         'attention': {'color': ('tertiary', 40), 'onColor': ('tertiary', 100), 'container': ('tertiary', 90), 'onContainer': ('tertiary', 10)},
-        'water':   {'color': ('water', 50), 'band': ('water', 80), 'deep': ('water', 30)},
+        'water':   {'color': ('water', 50), 'band': ('water', 80), 'deep': ('water', 30),
+                    'headerTop': ('water', 20), 'headerBottom': ('water', 40), 'onHeader': ('water', 98), 'headerFish': ('water', 6)},
+        'tank':    {'tarp': ('tarp', 40), 'concrete': ('concrete', 50), 'plastic': ('water', 30), 'pond': ('earth', 40), 'cage': ('concrete', 35),
+                    'shallow': ('water', 70), 'depth': ('water', 40), 'shine': ('water', 90), 'fish': ('water', 12)},
+        # Le même bac, posé sur l'en-tête d'eau.
+        'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 80), 'plastic': ('water', 87), 'pond': ('earth', 80), 'cage': ('concrete', 90),
+                    'shallow': ('water', 80), 'depth': ('water', 50), 'shine': ('water', 96), 'fish': ('water', 12)},
     },
     'dark': {
         'money':   {'color': ('money', 80), 'onColor': ('money', 20), 'container': ('money', 30), 'onContainer': ('money', 90)},
         'success': {'color': ('success', 80), 'onColor': ('success', 20), 'container': ('success', 30), 'onContainer': ('success', 90)},
         'attention': {'color': ('tertiary', 80), 'onColor': ('tertiary', 20), 'container': ('tertiary', 30), 'onContainer': ('tertiary', 90)},
-        'water':   {'color': ('water', 50), 'band': ('water', 70), 'deep': ('water', 20)},
+        'water':   {'color': ('water', 50), 'band': ('water', 70), 'deep': ('water', 20),
+                    'headerTop': ('water', 12), 'headerBottom': ('water', 30), 'onHeader': ('water', 95), 'headerFish': ('water', 4)},
+        'tank':    {'tarp': ('tarp', 70), 'concrete': ('concrete', 60), 'plastic': ('water', 80), 'pond': ('earth', 60), 'cage': ('concrete', 80),
+                    'shallow': ('water', 50), 'depth': ('water', 30), 'shine': ('water', 80), 'fish': ('water', 6)},
+        # Le même bac, posé sur l'en-tête d'eau.
+        'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 70), 'plastic': ('water', 87), 'pond': ('earth', 70), 'cage': ('concrete', 90),
+                    'shallow': ('water', 70), 'depth': ('water', 40), 'shine': ('water', 90), 'fish': ('water', 10)},
     },
 }
 
@@ -382,6 +398,13 @@ def checks(scheme, domain):
     c.append(('onSurfaceVariant', 'tertiaryContainer', AA_TEXT, 'détail de la ligne « maintenant »'))
     c.append(('water.color', 'surface', NON_TEXT, 'niveau d\'eau du jumeau (objet graphique)'))
     c.append(('water.deep', 'water.band', NON_TEXT, 'limite de la fourchette sur le jumeau'))
+    for fond in ('water.headerTop', 'water.headerBottom'):
+        c.append(('water.onHeader', fond, AA_TEXT, 'texte sur l\'en-tête d\'eau'))
+    for m in ('tarp', 'concrete', 'plastic', 'pond', 'cage'):
+        for s in ('surface', 'surfaceContainerHighest'):
+            c.append((f'tank.{m}', s, NON_TEXT, 'bord du bac dessiné (objet graphique)'))
+        for fond in ('water.headerTop', 'water.headerBottom'):
+            c.append((f'tankOnWater.{m}', fond, NON_TEXT, 'bord du bac dessiné sur l\'en-tête d\'eau'))
     return c
 
 

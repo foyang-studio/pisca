@@ -1,9 +1,14 @@
 package tech.foyang.pisca.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -42,6 +47,7 @@ import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.StartDestination
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
+import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
 import tech.foyang.pisca.core.model.Appearance
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.ThemeMode
@@ -83,15 +89,16 @@ public fun crashRecorder(
  * [graph] vient du point d'entrée : l'activité peut se recréer, le graphe non.
  *
  * @param build ce qui distingue une version de l'app de la précédente (le `versionCode` sur Android).
- * @param onDarkTheme reçoit le thème de l'app à chaque changement : l'heure et la batterie s'affichent par-dessus elle, et
- *   doivent rester lisibles quand l'app est en sombre sur un téléphone en clair.
+ * @param onDarkBackdrop dit, à chaque changement, si ce qui est sous les boutons du système est sombre : toujours pendant
+ *   l'ouverture, puis selon le thème de l'app, qui peut différer de celui du téléphone. L'heure et la batterie, elles, sont
+ *   toujours sur l'eau.
  */
 @Composable
 public fun App(
     graph: AppGraph,
     crashRecorder: CrashRecorder? = null,
     build: String = BuildInfo.VERSION_NAME,
-    onDarkTheme: (Boolean) -> Unit = {},
+    onDarkBackdrop: (Boolean) -> Unit = {},
 ) {
     KoinIsolatedContext(graph.koin) {
         val appearance by koinInject<AppearanceStore>().appearance.collectAsStateWithLifecycle(null)
@@ -102,7 +109,9 @@ public fun App(
                 ThemeMode.Dark -> true
                 ThemeMode.System, null -> isSystemInDarkTheme()
             }
-        LaunchedEffect(dark) { onDarkTheme(dark) }
+        var openingGone by rememberSaveable { mutableStateOf(false) }
+        val darkBackdrop = dark || !openingGone
+        LaunchedEffect(darkBackdrop) { onDarkBackdrop(darkBackdrop) }
         PiscaTheme(
             palette = look?.palette ?: PiscaPalette.Default,
             typePairing = look?.typePairing ?: PiscaTypePairing.Default,
@@ -110,7 +119,7 @@ public fun App(
             textScale = (look?.textScalePercent ?: Appearance.DEFAULT_TEXT_SCALE_PERCENT) / PERCENT,
         ) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                AppContent(crashRecorder, build)
+                AppContent(crashRecorder, build, onOpeningGone = { openingGone = true })
             }
         }
     }
@@ -120,6 +129,7 @@ public fun App(
 private fun AppContent(
     crashRecorder: CrashRecorder?,
     build: String,
+    onOpeningGone: () -> Unit,
 ) {
     val destination by koinInject<ResolveStart>().destination.collectAsStateWithLifecycle(StartDestination.Loading)
     val readFarmName = koinInject<ReadFarmName>()
@@ -132,19 +142,28 @@ private fun AppContent(
     val appScope = koinInject<CoroutineScope>()
     var opening by rememberSaveable { mutableStateOf<OpeningVersion?>(null) }
     LaunchedEffect(memory) { if (opening == null) opening = openingFor(build, memory.lastSeen()) }
+    val firstScreen = rememberFirstScreen(stack.top)
     Box {
         if (stack.top != null) {
             // La seule marge du système de toute l'app : barres, encoche et clavier. Les écrans n'en ajoutent aucune.
-            // L'ouverture, elle, couvre tout l'écran.
-            Box(Modifier.safeDrawingPadding()) { Screens(stack, crashRecorder) }
+            // L'ouverture, elle, couvre tout l'écran. Derrière l'heure et la batterie, toujours claires, il y a toujours de
+            // l'eau profonde, même quand l'en-tête a défilé.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsTopHeight(WindowInsets.safeDrawing)
+                    .background(PiscaTheme.domain.water.headerTop),
+            )
+            Box(Modifier.safeDrawingPadding()) { Screens(stack, crashRecorder, firstScreen::read) }
         }
         Opening(
             version = opening ?: OpeningVersion.None,
-            dataReady = opening != null && destination != StartDestination.Loading,
+            dataReady = opening != null && destination != StartDestination.Loading && firstScreen.ready,
             farmName = farmName,
             versionName = BuildInfo.VERSION_NAME,
             clock = SystemClocks::processUptimeMillis,
             onSeen = { appScope.launch { memory.markSeen(build) } },
+            onGone = onOpeningGone,
         )
     }
 }
@@ -153,12 +172,13 @@ private fun AppContent(
 private fun Screens(
     stack: RouteStack,
     crashRecorder: CrashRecorder?,
+    onFirstRead: () -> Unit,
 ) {
     NavDisplay(
         backStack = stack.routes,
         onBack = stack::back,
         entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberEntryViewModels(stack)),
-        entryProvider = { route -> NavEntry(route, contentKey = route.screenKey()) { Screen(it, stack, crashRecorder) } },
+        entryProvider = { route -> NavEntry(route, contentKey = route.screenKey()) { Screen(it, stack, crashRecorder, onFirstRead) } },
     )
 }
 
@@ -167,6 +187,7 @@ private fun Screen(
     route: Route,
     stack: RouteStack,
     crashRecorder: CrashRecorder?,
+    onFirstRead: () -> Unit,
 ) {
     val search: () -> Unit = { stack.open(Route.Search) }
     // L'aide ouvre l'article de l'écran courant, ou le sommaire si l'écran n'en a pas.
@@ -183,14 +204,16 @@ private fun Screen(
                 onSearch = search,
                 onHelp = help,
                 onSettings = { stack.open(Route.Settings) },
+                onRead = onFirstRead,
             )
         }
 
         Route.Welcome -> {
             val catalog = koinInject<WelcomeCatalog>()
             val complete = koinInject<CompleteWelcome>()
-            val viewModel = viewModel { WelcomeViewModel(catalog, complete, onSaveFailure = { crashRecorder?.record(it) }) }
-            WelcomeScreen(viewModel, onSearch = search, onHelp = help)
+            val memory = koinInject<WelcomeMemory>()
+            val viewModel = viewModel { WelcomeViewModel(catalog, complete, memory, onSaveFailure = { crashRecorder?.record(it) }) }
+            WelcomeScreen(viewModel, onSearch = search, onHelp = help, onRead = onFirstRead)
         }
 
         Route.Settings -> {
@@ -225,13 +248,22 @@ private fun Screen(
         }
 
         is Route.HelpArticle -> {
-            val article = HelpArticles.article(route.id)
-            if (article == null) {
-                HelpScreen(onOpen = stack::open, onBack = stack::back)
-            } else {
-                HelpArticleScreen(article, onOpen = stack::open, onBack = stack::back)
-            }
+            Article(route.id, stack)
         }
+    }
+}
+
+/** L'article [id], ou le sommaire s'il n'existe pas. */
+@Composable
+private fun Article(
+    id: String,
+    stack: RouteStack,
+) {
+    val article = HelpArticles.article(id)
+    if (article == null) {
+        HelpScreen(onOpen = stack::open, onBack = stack::back)
+    } else {
+        HelpArticleScreen(article, onOpen = stack::open, onBack = stack::back)
     }
 }
 

@@ -122,6 +122,23 @@ class RouteStackTest {
     }
 
     @Test
+    fun `la porte qui change de premier ecran leve la retenue et la question en attente`() {
+        // La ferme est purgée pendant qu'une correction attend sa réponse : l'accueil revient, sans question.
+        val stack = stack(*farm)
+        stack.hold(Route.FarmSettings(), unsaved = true)
+        stack.back()
+        stack.resetTo(Route.Welcome)
+        assertRoutes(stack, Route.Welcome)
+        assertNull(stack.leaving)
+
+        // Une nouvelle ferme, plus tard : rien ne retient plus son écran.
+        stack.resetTo(Route.Today)
+        stack.open(Route.FarmSettings())
+        stack.back()
+        assertRoutes(stack, Route.Today)
+    }
+
+    @Test
     fun `la pile enregistree se relit identique`() {
         val stack = stack(Route.Today, Route.Appearance(SettingKey.TextSize), Route.HelpArticle("appearance"))
         val saved = with(RouteStack.Saver) { SaverScope { true }.save(stack) }

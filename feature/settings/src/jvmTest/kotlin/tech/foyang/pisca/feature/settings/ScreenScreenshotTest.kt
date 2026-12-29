@@ -10,18 +10,42 @@ import tech.foyang.pisca.feature.settings.appearance.AppearanceHighlightPreview
 import tech.foyang.pisca.feature.settings.appearance.AppearancePreview
 import tech.foyang.pisca.feature.settings.farm.FarmCountryChangePreview
 import tech.foyang.pisca.feature.settings.farm.FarmSettingsPreview
-import tech.foyang.pisca.feature.settings.welcome.WelcomePreview
-import tech.foyang.pisca.feature.settings.welcome.WelcomeProblemsPreview
+import tech.foyang.pisca.feature.settings.welcome.WelcomeCyclePreview
+import tech.foyang.pisca.feature.settings.welcome.WelcomeFarmPreview
+import tech.foyang.pisca.feature.settings.welcome.WelcomeReadyPreview
+import tech.foyang.pisca.feature.settings.welcome.WelcomeReadyProblemsPreview
+import tech.foyang.pisca.feature.settings.welcome.WelcomeSpeciesPreview
+import tech.foyang.pisca.feature.settings.welcome.WelcomeTankKeyboardPreview
+import tech.foyang.pisca.feature.settings.welcome.WelcomeTankPreview
+import tech.foyang.pisca.feature.settings.welcome.WelcomeTankProblemPreview
 import kotlin.test.Test
 
 /** R9 : chaque écran de la feature, en clair, en sombre et avec le texte à 200 % (ENF-5). */
 @OptIn(ExperimentalTestApi::class)
 class ScreenScreenshotTest {
     @Test
-    fun welcome() = captureAll("welcome", 1600) { WelcomePreview(it) }
+    fun welcome() = captureAll("welcome", 780) { WelcomeFarmPreview(it) }
 
     @Test
-    fun welcomeProblems() = captureAll("welcome_problems", 1600) { WelcomeProblemsPreview(it) }
+    fun welcomeCycle() = captureAll("welcome_cycle", 780) { WelcomeCyclePreview(it) }
+
+    @Test
+    fun welcomeSpecies() = captureAll("welcome_species", 780) { WelcomeSpeciesPreview(it) }
+
+    @Test
+    fun welcomeTank() = captureAll("welcome_tank", 780) { WelcomeTankPreview(it) }
+
+    @Test
+    fun welcomeTankProblem() = captureAll("welcome_tank_problem", 780) { WelcomeTankProblemPreview(it) }
+
+    @Test
+    fun welcomeTankKeyboard() = captureAll("welcome_tank_keyboard", 400) { WelcomeTankKeyboardPreview(it) }
+
+    @Test
+    fun welcomeReady() = captureAll("welcome_ready", 780) { WelcomeReadyPreview(it) }
+
+    @Test
+    fun welcomeReadyProblems() = captureAll("welcome_ready_problems", 780) { WelcomeReadyProblemsPreview(it) }
 
     @Test
     fun appearance() = captureAll("appearance", 1800) { AppearancePreview(it) }

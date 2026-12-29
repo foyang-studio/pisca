@@ -28,7 +28,7 @@ Le fondateur veut une ouverture « futuriste, waouh », signée de l'éditeur, q
   - *Avant :* 1 400 et 700 ms depuis le lancement du processus, pour ne jamais allonger le démarrage. Avec un démarrage mesuré à 430 ms, il restait environ 1 s, puis moins de 0,3 s : « beaucoup trop rapide ».
   - *Ce que cela coûte :* l'ouverture allonge désormais le démarrage, ce que l'option 3 évitait. L'option garde son relais invisible et son horloge ; elle ne garde pas sa promesse de durée. CA-00.2 et ENF-3.1 changent en conséquence.
 - Le dévoilement part à `max(relais + durée − 220 ms, données prêtes)`, ou au toucher. Aujourd'hui, composé dessous dès le départ, est **interactif dès le début du dévoilement**.
-- Si les données sont en retard, l'écran tient sa composition finale avec une attente vivante (un sonar), sans ajouter de séquence.
+- Si les données sont en retard, l'écran tient sa composition finale avec une attente vivante (un sonar), sans ajouter de séquence. « Prêtes » veut dire : la ferme et ses bacs sont lus. L'attente est bornée à 5 s (2026-12-28).
 - Ouverture depuis une notification, un raccourci ou un lien profond : pas d'écran d'ouverture. Le splash système reste jusqu'aux données (`setKeepOnScreenCondition`).
 - Réduction des animations : composition statique d'un coup, puis un fondu.
 - Rendu : Canvas Compose avec des pinceaux mis en cache. Les caustiques passent par AGSL (`RuntimeShader`) sur Android 13+, avec un repli dessiné en basse résolution. Aucun dégradé plein écran n'est recalculé à chaque image.

@@ -20,6 +20,10 @@ import tech.foyang.pisca.core.model.FarmId
  * @property initial les réponses enregistrées que l'on corrige ; `null` à l'accueil.
  * @property missing il n'y a pas encore de ferme à corriger.
  * @property pendingCountry le pays choisi, avant que l'utilisatrice accepte ce qu'il change.
+ * @property attempted une tentative a montré des problèmes : ils suivent alors chaque correction.
+ * @property step la question à l'écran ; l'accueil seul en change.
+ * @property tankIndex le bac que décrit [WelcomeStep.Tank].
+ * @property revisitingTank ce bac s'est ouvert depuis [WelcomeStep.Ready] : le retour y ramène.
  * @property saved la correction est enregistrée, et rien n'a changé depuis.
  */
 public data class WelcomeUiState(
@@ -40,6 +44,10 @@ public data class WelcomeUiState(
     val missing: Boolean = false,
     val pendingCountry: CountryChoice? = null,
     val saved: Boolean = false,
+    val attempted: Boolean = false,
+    val step: WelcomeStep = WelcomeStep.Farm,
+    val tankIndex: Int = 0,
+    val revisitingTank: Boolean = false,
 ) {
     val loaded: Boolean get() = countryCode != null && speciesId != null
 

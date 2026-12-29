@@ -107,6 +107,25 @@ Xiaomi 2607DRA18G, Android 16, 8 Go de mémoire, écran 1280 × 2772, police du 
 
 **Pas encore fait :** une configuration chronométrée au scénario prévu, le parcours complet, TalkBack.
 
+## 8. Contrôle de l'APK d'essai n° 2 (2026-12-28)
+Construit depuis `c82f572`, sans aucune table de M2 : 7 293 058 octets, sha256 `df86d24c…b1bf3`, `versionCode` 2, `0.1.0-essai2`.
+
+- **`verifier-apk-release.sh` refuse cet APK, et c'est attendu** : « APK release signé avec la clé de débogage ». Le script garde la version publiée ; on ne l'assouplit pas pour l'essai.
+- **Données fictives.** Le script s'arrête à la clé, avant de les chercher. La recherche a donc été faite à part, avec ses motifs (paquets `demo` et `fake`) : 0 dans `mapping.txt`, 0 dans le dex.
+- **Mise à jour.** Même identifiant et même certificat que l'essai 1 (`94108930…9ef5f3`), `versionCode` plus haut. Le schéma de la base est toujours le 1, même empreinte.
+- **StrictMode** ne peut pas arrêter l'app : l'APK n'est pas débogable, et la surveillance ne se pose que sur une app débogable.
+
+## 9. Trous relevés par la Revue, fermés (2026-12-28)
+| Ce que rien n'éprouvait | Test | Violation refusée |
+|---|---|---|
+| L'ouverture courte dès la deuxième fois, dans l'app entière | `OpeningMemoryWiringTest` | `onSeen` vide, puis mémoire jamais lue |
+| Une saisie retenue quand la porte change de premier écran | `RouteStackTest` | `held` et `leaving` gardés dans `resetTo` |
+| Un recalage refusé à l'intérieur de la courbe, remplacé sans un mot par la courbe du pack | `HeldCurveTest` | Dernier point de la courbe refusé |
+| La version courte fait fuir les silures moins loin | `SilureTest` | `SCATTER_SHORT` à 1 |
+| Les silures entrent peu à peu | `SilureTest` | Présence à 1 dès le départ |
+
+**Reste ouvert :** `remember` à la place de `rememberSaveable` pour la version de l'ouverture n'est refusé par aucun test.
+
 ## Non vérifié à ce stade
 - Tout ce qui demande un appareil, listé au §5.
 - **StrictMode sur un appareil.** Sur la JVM, il ne voit que les accès qui passent par Android, et pas la recherche d'un dossier qui existe déjà (violation jouée, non refusée). L'app de débogage n'a été lancée sur aucun téléphone avec cette surveillance : un accès au disque au démarrage l'arrêterait.

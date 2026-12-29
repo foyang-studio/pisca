@@ -1,0 +1,51 @@
+package tech.foyang.pisca.feature.today
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
+import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
+import tech.foyang.pisca.core.model.FarmId
+import tech.foyang.pisca.core.model.Tank
+import tech.foyang.pisca.core.model.TankId
+import tech.foyang.pisca.core.model.TankShape
+import tech.foyang.pisca.core.model.TankType
+import tech.foyang.pisca.core.model.species.FeedingMode
+import kotlin.test.Test
+
+/** Aujourd'hui ne dit que ce qui est enregistré (R8), et rien tant que rien n'est lu. */
+@OptIn(ExperimentalTestApi::class)
+class TodayContentTest {
+    private val farm = FarmId.new()
+
+    private fun tank(
+        name: String,
+        liters: Long,
+    ) = Tank(TankId.new(), farm, name, TankType.Tarp, TankShape.Known(liters), liters, FeedingMode.Satiety)
+
+    private fun shows(
+        state: TodayUiState,
+        vararg expected: Pair<String, Int>,
+    ) = runDesktopComposeUiTest(width = 360, height = 780) {
+        setContent { ScreenPreviewFrame(ScreenPreviewMode.Light) { TodayContent(state) } }
+        for ((text, count) in expected) onAllNodes(hasText(text, substring = true)).assertCountEquals(count)
+    }
+
+    @Test
+    fun `l'en-tete additionne l'eau de tous les bacs`() {
+        val tanks = listOf(tank("A", 1_000), tank("B", 503), tank("C", 200))
+        shows(TodayUiState(loaded = true, tanks = tanks), "3 bacs" to 1, "703 L" to 1, "503 L" to 1, "200 L" to 1)
+    }
+
+    @Test
+    fun `un seul bac s'ecrit au singulier`() =
+        shows(
+            TodayUiState(loaded = true, tanks = listOf(tank("A", 503))),
+            "1 bac," to 1,
+            "bacs," to 0,
+        )
+
+    @Test
+    fun `avant la lecture, aucun bac n'est annonce`() = shows(TodayUiState(), "0 bac" to 0, "Tes bacs" to 0)
+}

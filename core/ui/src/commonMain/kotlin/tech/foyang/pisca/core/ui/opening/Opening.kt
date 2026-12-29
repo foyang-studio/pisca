@@ -37,6 +37,8 @@ import tech.foyang.pisca.core.ui.resources.opening_wordmark
  *   `core:platform` (R7), les tests celle de Compose.
  * @param onSeen appelé une fois, quand l'ouverture s'est terminée ou qu'un toucher l'a abrégée. Jamais pour
  *   [OpeningVersion.None], qui ne montre rien.
+ * @param onGone appelé quand l'ouverture n'est plus à l'écran, quelle qu'en soit la raison : jouée, abrégée, inutile,
+ *   ou déjà finie avant une recréation. Ce qui se règle sur elle (la couleur de l'heure) peut alors suivre l'app.
  */
 @Composable
 public fun Opening(
@@ -47,12 +49,16 @@ public fun Opening(
     modifier: Modifier = Modifier,
     clock: () -> Long,
     onSeen: () -> Unit = {},
+    onGone: () -> Unit = {},
 ) {
     // L'état survit à la recréation de l'activité (rotation, passage clair/sombre) : l'ouverture reprend où
     // elle en était, et ne rejoue jamais une fois finie. Après la mort du processus, l'horloge repart de 0 :
     // un relais sauvé plus tard que maintenant est alors ignoré.
     var done by rememberSaveable { mutableStateOf(false) }
-    if (done) return
+    if (done) {
+        LaunchedEffect(Unit) { onGone() }
+        return
+    }
     val reduced = PiscaTheme.motion.reduced
     var relay by rememberSaveable { mutableStateOf<Long?>(null) }
     val timeline =
