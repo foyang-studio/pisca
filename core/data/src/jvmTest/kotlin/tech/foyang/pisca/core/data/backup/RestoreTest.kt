@@ -121,6 +121,45 @@ class RestoreTest {
         }
 
     @Test
+    fun `si l'horloge recule ou s'arrête, la dernière copie de sûreté reste, et n'en écrase aucune`() =
+        runTest {
+            saveOldPhone()
+            listOf(0, 0, -3_600).forEachIndexed { round, seconds ->
+                phone.fill("Actuelle $round")
+                phone.clock.advance(seconds.seconds)
+                val last = File(checkNotNull(phone.restore()))
+                assertTrue(last.exists(), "la copie de la restauration $round")
+            }
+            val farms =
+                phone.safetyCopies().map {
+                    phone
+                        .restorer()
+                        .prepare(File(phone.directory, it).path)
+                        .farmNames
+                        .distinct()
+                        .single()
+                }
+            assertEquals(listOf<String?>("Actuelle 1", "Actuelle 2"), farms)
+        }
+
+    @Test
+    fun `la base préparée tient en un seul fichier`() =
+        runTest {
+            saveOldPhone()
+            val work =
+                File(
+                    phone
+                        .restorer()
+                        .prepare(backup.path)
+                        .work
+                        .toString(),
+                )
+            assertEquals(setOf("database", "settings", "crash-journal"), work.list().orEmpty().toSet() - "database.lck")
+            // L'octet 18 d'une base SQLite : 2 en mode WAL, 1 sinon.
+            assertEquals(1, File(work, "database").readBytes()[18])
+        }
+
+    @Test
     fun `les totaux se recalculent depuis le journal, et un écart est dit`() =
         runTest {
             old.fill("Sauvée")
@@ -168,6 +207,10 @@ class RestoreTest {
                     { craft("""{"format":1}""", database) } to RestoreRefusal.Damaged,
                     { craft(header(), database, manifest = "[]") } to RestoreRefusal.Damaged,
                     { craft(header(), database, manifest = "[$more]") } to RestoreRefusal.Damaged,
+                    { craft(header(), database, manifest = """[{"name":"database","size":${database.size - 1}}]""") } to
+                        RestoreRefusal.Damaged,
+                    { craft(header(), database, manifest = """[{"name":"database","size":${database.size + 1}}]""") } to
+                        RestoreRefusal.Damaged,
                     { craft(header(), database, manifest = """[{"name":"autre","size":${database.size}}]""") } to RestoreRefusal.Damaged,
                     { craft(header(), ByteArray(5_000) { 7 }) } to RestoreRefusal.Damaged,
                 )
@@ -200,7 +243,7 @@ class RestoreTest {
         runTest {
             saveOldPhone()
             val seen = mutableSetOf<String>()
-            everyCut { cut, at ->
+            everyCut(directory) { cut, at ->
                 at.fill("Actuelle")
                 val current = at.everything()
                 runCatching { at.restorer(cut).run { commit(prepare(backup.path)) } }.onFailure { if (it !is IOException) throw it }
@@ -225,7 +268,7 @@ class RestoreTest {
         runTest {
             saveOldPhone()
             var cuts = 0
-            everyCut { cut, at ->
+            everyCut(directory) { cut, at ->
                 at.fill("Actuelle")
                 at.restorer().run { commit(prepare(backup.path)) }
                 at.kill()
@@ -236,17 +279,6 @@ class RestoreTest {
             }
             assertTrue(cuts >= 10, "seulement $cuts coupures jouées")
         }
-
-    /** Joue [block] sur un appareil neuf, coupé au premier geste, puis au deuxième… jusqu'à ce que rien ne soit coupé. */
-    private suspend fun everyCut(block: suspend (PowerCut, Phone) -> Unit) {
-        var steps = 0
-        do {
-            val cut = PowerCut(steps)
-            val at = Phone(File(directory, "essai${steps++}"))
-            block(cut, at)
-            at.directory.deleteRecursively()
-        } while (cut.happened)
-    }
 
     @Test
     fun `une seconde décision avant la relance remplace la première`() =

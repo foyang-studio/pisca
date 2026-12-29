@@ -59,10 +59,13 @@ public class Restorer(
         withContext(ioContext) {
             val safety =
                 folder.current.database.takeIf { files.exists(it.toPath()) }?.let {
-                    folder.safetyCopy(clock.now().toEpochMilliseconds()).toString().also { target -> backups.write(target) }
+                    folder.safety
+                        .sound()
+                        .toString()
+                        .also { target -> backups.write(target) }
                 }
             folder.decide(prepared.work)
-            folder.trimSafetyCopies()
+            folder.safety.trim()
             safety
         }
 
@@ -87,7 +90,7 @@ public class Restorer(
             return PreparedRestore(header, farms.map { it.name }, corrected, work)
         } finally {
             db.close()
-            // En un seul fichier, sans journal à côté : l'échange n'en déplace qu'un.
+            // En un seul fichier : l'échange n'en déplace qu'un. Room vide son journal en se fermant ; sortir du mode WAL le garantit.
             pragma(path, "journal_mode = DELETE")
         }
     }

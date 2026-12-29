@@ -112,6 +112,9 @@ Le prix d'une deuxième ferme est une décision commerciale de M7.
 
 **Restauration d'un fichier (US-41).** Elle donne **toujours un nouveau `deviceId`**, même sur le téléphone d'origine (décision de la Coordination, 2026-12-29) : l'app ne peut pas savoir si une autre copie de la ferme vit encore ailleurs. Conséquence sur les reçus : la suite de la numérotation relève d'ADR-010 §3, « restaurer sur un autre téléphone », donc une nouvelle série, sauf si l'utilisatrice déclare que l'ancienne copie ne sert plus. La restauration se prépare à part, se décide d'un seul renommage après une copie de sûreté des données actuelles, et s'achève au démarrage suivant, avant toute ouverture de la base et des réglages : une coupure laisse les anciennes données ou les nouvelles, jamais un mélange (lot S2).
 
+**Copies gardées avant une restauration** (décisions de la Coordination, 2026-12-29) :
+- **Copies de sûreté : les deux dernières**, comme avant une migration (§5). Leur ordre vient d'un numéro croissant, pas de l'heure : la copie qui vient d'être prise n'est jamais effacée, même si l'horloge du téléphone a reculé.
+
 **Limites, dites à l'utilisatrice.**
 - La sauvegarde automatique passe au plus une fois par 24 h, quand le téléphone est inactif et **en Wi-Fi**. Sans Wi-Fi, et sans autorisation des données mobiles dans les réglages de sauvegarde du téléphone, **elle ne part jamais**. Pour une éleveuse qui n'a que la donnée mobile, c'est le cas courant : l'aide l'explique, et le rappel hebdomadaire du fichier (CA-40.3) reste le filet principal.
 - La restauration a lieu **à l'installation de l'app**, depuis la sauvegarde choisie pendant la mise en route du nouveau téléphone. Sur un téléphone déjà configuré sans restauration (téléphone d'occasion, téléphone d'un proche), Pisca ne retrouve que les sauvegardes **de ce téléphone-là** : il faut passer par le fichier de sauvegarde.

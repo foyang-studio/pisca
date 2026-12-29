@@ -3,6 +3,7 @@ package tech.foyang.pisca.core.data.backup
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
+import okio.ByteString.Companion.toByteString
 import okio.FileSystem
 import tech.foyang.pisca.core.data.HusbandryFixture
 import tech.foyang.pisca.core.data.PISCA_DATABASE_FILE
@@ -95,14 +96,21 @@ class Phone(
 
     fun deviceId(): String = rows("SELECT deviceId FROM installation").single()
 
-    /** Chaque fichier de l'appareil et ses octets. */
-    fun disk(): Map<String, List<Byte>> =
-        directory.walkTopDown().filter { it.isFile }.associate {
-            it
-                .relativeTo(
-                    directory,
-                ).invariantSeparatorsPath to it.readBytes().toList()
-        }
+    /** Chaque fichier de l'appareil et son empreinte, sans l'index `-shm` ni un `-wal` vide : lire une base suffit à les créer. */
+    fun disk(): Map<String, String> =
+        directory
+            .walkTopDown()
+            .filter {
+                it.isFile &&
+                    !it.name.endsWith(
+                        "-shm",
+                    ) && !(it.name.endsWith("-wal") && it.length() == 0L)
+            }.associate {
+                it
+                    .relativeTo(
+                        directory,
+                    ).invariantSeparatorsPath to it.fingerprint()
+            }
 
     fun safetyCopies(): List<String> =
         directory
@@ -111,3 +119,6 @@ class Phone(
             .filter { it.startsWith("avant-restauration") }
             .sorted()
 }
+
+/** La taille et l'empreinte du fichier : ses octets, en lisible dans un échec. */
+fun File.fingerprint(): String = "${length()}:${readBytes().toByteString().sha256().hex()}"

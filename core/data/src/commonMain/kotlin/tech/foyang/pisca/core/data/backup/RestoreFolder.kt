@@ -24,6 +24,8 @@ public class RestoreFolder internal constructor(
     private val root = directory.toPath()
     private val decided = root / DECIDED
 
+    internal val safety = SafetyCopies(root, files)
+
     /** Un dossier de travail neuf. */
     internal fun newWork(): Path = workName().also { files.createDirectories(it) }
 
@@ -31,23 +33,6 @@ public class RestoreFolder internal constructor(
     internal fun decide(work: Path) {
         if (files.exists(decided)) files.atomicMove(decided, workName())
         files.atomicMove(work, decided)
-    }
-
-    /** Le fichier de la copie de sûreté prise à [at], en millisecondes UTC. */
-    internal fun safetyCopy(at: Long): Path = root / "$SAFETY$at$SAFETY_SUFFIX"
-
-    /** Ne garde que les [SAFETY_KEPT] copies de sûreté les plus récentes. */
-    internal fun trimSafetyCopies() {
-        files
-            .list(root)
-            .filter { it.name.startsWith(SAFETY) && it.name.endsWith(SAFETY_SUFFIX) }
-            .sortedByDescending {
-                it.name
-                    .removePrefix(SAFETY)
-                    .removeSuffix(SAFETY_SUFFIX)
-                    .toLongOrNull()
-            }.drop(SAFETY_KEPT)
-            .forEach { files.delete(it) }
     }
 
     /**
@@ -59,7 +44,7 @@ public class RestoreFolder internal constructor(
         // Des copies entières de la ferme, laissées par une app tuée.
         files
             .list(root)
-            .filter { (it.name.startsWith("$DECIDED.") || it.name.startsWith(SAFETY)) && it.name.endsWith(WORK_SUFFIX) }
+            .filter { (it.name.startsWith("$DECIDED.") || it.name.startsWith(SafetyCopies.PREFIX)) && it.name.endsWith(WORK_SUFFIX) }
             .forEach { files.deleteRecursively(it) }
         if (!files.exists(decided)) return
         replace(BackupFormat.DATABASE, current.database.toPath())
@@ -85,11 +70,5 @@ public class RestoreFolder internal constructor(
 
     private companion object {
         const val DECIDED = "restauration"
-        const val SAFETY = "avant-restauration-"
-        const val SAFETY_SUFFIX = ".pisca"
-        const val SAFETY_KEPT = 2
-
-        /** Ce que SQLite peut laisser à côté d'une base. */
-        val SIDE_FILES = listOf("-wal", "-shm", "-journal")
     }
 }

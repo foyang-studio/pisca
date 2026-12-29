@@ -6,6 +6,7 @@ import okio.ForwardingFileSystem
 import okio.IOException
 import okio.Path
 import okio.Sink
+import java.io.File
 
 /**
  * Un appareil qui s'éteint après [steps] gestes sur le disque : le suivant échoue, et tous ceux d'après aussi, ménage
@@ -63,4 +64,18 @@ class PowerCut(
         step()
         return super.openReadWrite(file, mustCreate, mustExist)
     }
+}
+
+/** Joue [block] sur un appareil neuf de [root], coupé au premier geste, puis au deuxième… jusqu'à ce que rien ne soit coupé. */
+suspend fun everyCut(
+    root: File,
+    block: suspend (PowerCut, Phone) -> Unit,
+) {
+    var steps = 0
+    do {
+        val cut = PowerCut(steps)
+        val at = Phone(File(root, "essai${steps++}"))
+        block(cut, at)
+        at.directory.deleteRecursively()
+    } while (cut.happened)
 }
