@@ -11,11 +11,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -34,6 +33,8 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
  * les écrans plus profonds ont leur flèche de retour. Elle s'efface devant le clavier.
  *
  * [content] reçoit la place que la barre lui cache : un premier écran l'ajoute au bout de son défilement.
+ *
+ * Pas de `Scaffold` : il découpe son contenu, et l'eau de l'en-tête doit monter derrière l'heure.
  */
 @Composable
 internal fun WithDestinationBar(
@@ -41,13 +42,19 @@ internal fun WithDestinationBar(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    Scaffold(
-        containerColor = Color.Transparent,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = { SlidingBar(stack, visible = stack.atRoot && !typing) },
-        content = content,
-    )
+    SubcomposeLayout { constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val bar = subcompose(Slot.Bar) { SlidingBar(stack, visible = stack.atRoot && !typing) }.map { it.measure(loose) }
+        val barHeight = bar.maxOfOrNull { it.height } ?: 0
+        val screen = subcompose(Slot.Screen) { content(PaddingValues(bottom = barHeight.toDp())) }.map { it.measure(constraints) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            screen.forEach { it.place(0, 0) }
+            bar.forEach { it.place(0, constraints.maxHeight - it.height) }
+        }
+    }
 }
+
+private enum class Slot { Screen, Bar }
 
 @Composable
 private fun SlidingBar(

@@ -32,6 +32,7 @@ import tech.foyang.pisca.core.designsystem.color.resolveScenery
 import tech.foyang.pisca.core.designsystem.tokens.DynamicColorTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
+import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -47,13 +48,14 @@ class FloatingBarTest {
         fontScale: Float = 1f,
         shown: List<String> = names,
         width: Int = WIDTH,
+        pairing: PiscaTypePairing = PiscaTypePairing.Default,
         check: ComposeUiTest.() -> Unit,
     ) = runDesktopComposeUiTest(width = 480, height = 640) {
         var selected by mutableIntStateOf(0)
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
                 val items = shown.map { FloatingBarItem(PiscaIcons.Water, it) }
-                PiscaTheme { FloatingBar(items, selected, { selected = it }, Modifier.width(width.dp)) }
+                PiscaTheme(typePairing = pairing) { FloatingBar(items, selected, { selected = it }, Modifier.width(width.dp)) }
             }
         }
         check()
@@ -71,11 +73,12 @@ class FloatingBarTest {
 
     /** Aujourd'hui et Ma ferme d'abord, Bacs ensuite, Argent en M3 : la barre grandit sans rien refaire. */
     @Test
-    fun `deux, trois ou quatre destinations se partagent la largeur a parts egales`() {
-        for (shown in listOf(names - listOf("Bacs", "Argent"), names - "Argent", names)) {
-            bar(shown = shown) {
+    fun `a 360 dp, deux, trois ou quatre destinations tiennent sur une rangee, dans chaque police`() {
+        val counts = listOf(names - listOf("Bacs", "Argent"), names - "Argent", names)
+        for ((pairing, shown) in PiscaTypePairing.entries.flatMap { pairing -> counts.map { pairing to it } }) {
+            bar(shown = shown, pairing = pairing) {
                 val cells = shown.map { onNode(hasText(it)).getUnclippedBoundsInRoot() }
-                assertEquals(1, cells.map { it.top }.toSet().size, "$shown : une seule rangée")
+                assertEquals(1, cells.map { it.top }.toSet().size, "$pairing, $shown : une seule rangée")
                 assertEquals(1, cells.map { it.right - it.left }.toSet().size, "$shown : des cases égales")
                 assertEquals(cells.sortedBy { it.left }, cells, "$shown : dans l'ordre")
             }
@@ -109,7 +112,8 @@ class FloatingBarTest {
                             val node = onNode(hasText(name)).fetchSemanticsNode()
                             assertTrue(checkNotNull(node.config[SemanticsActions.GetTextLayoutResult].action)(layout))
                             val text = layout.single()
-                            val where = "$name, ${shown.size} à $scale sur $width : ${text.size} dans ${node.size}"
+                            val drawn = text.multiParagraph.run { "$width x $height" }
+                            val where = "$name, ${shown.size} à $scale sur $width : $drawn dans ${text.size}, case ${node.size}"
                             assertEquals(1, text.lineCount, where)
                             assertFalse(text.hasVisualOverflow, where)
                         }

@@ -29,6 +29,7 @@ kotlin {
         jvmTest.dependencies {
             implementation(project(":core:testing"))
             implementation(libs.koin.test)
+            implementation(libs.navigationevent.compose)
         }
     }
 }

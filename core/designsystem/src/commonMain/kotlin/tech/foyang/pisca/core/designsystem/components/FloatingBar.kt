@@ -29,11 +29,13 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaElevation
@@ -114,7 +116,7 @@ private fun columnsFor(
     width: Dp,
 ): Int {
     val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+    val style = labelStyle(selected = true)
     val widest = with(LocalDensity.current) { items.maxOf { measurer.measure(it.label, style, softWrap = false).size.width }.toDp() }
     val cell = widest + PiscaSpacing.space1 * 2
     return listOf(items.size, PiscaComponentTokens.FloatingBar.COLUMNS).firstOrNull { it <= items.size && cell * it <= width } ?: 1
@@ -142,11 +144,17 @@ private fun Destination(
         Icon(item.icon, contentDescription = null)
         Text(
             item.label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else null,
+            style = labelStyle(selected),
             textAlign = TextAlign.Center,
         )
     }
+}
+
+/** Sans l'espacement des petits textes : quatre noms tiennent sur une rangée à 360 dp, à leur taille normale. */
+@Composable
+private fun labelStyle(selected: Boolean): TextStyle {
+    val label = MaterialTheme.typography.labelMedium
+    return label.copy(letterSpacing = TextUnit.Unspecified, fontWeight = if (selected) FontWeight.Bold else label.fontWeight)
 }
 
 /** Des cases toutes de la taille de la plus haute : la pilule glisse alors sans changer de forme. */

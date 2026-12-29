@@ -19,7 +19,7 @@ import tech.foyang.pisca.core.model.RouteCodec
  *
  * Un écran peut être retenu ([hold]) tant qu'il a une saisie à ne pas perdre. Changer de destination ne ferme rien, donc ne
  * demande rien. Ce qui le fermerait, le retour ou une route ouverte par-dessus lui, le ramène au premier plan et attend la
- * réponse : [stay] ou [quit].
+ * réponse : [stay] ou [quit]. Le retour qui quitterait l'app aussi : elle ne se quitte jamais sur une saisie oubliée ailleurs.
  */
 internal class RouteStack(
     stacks: Map<Destination, List<Route>> = emptyMap(),
@@ -54,8 +54,16 @@ internal class RouteStack(
     /** Vrai sur le premier écran d'une destination, jamais à l'accueil ni sur le refus d'une base trop récente. */
     val atRoot: Boolean get() = started && routes.size == 1
 
-    /** Ce que le retour traverse, dans l'ordre : on sort toujours par Aujourd'hui. */
-    val shown: List<Destination> get() = listOf(Destination.Today, current).distinct()
+    /**
+     * Ce que le retour traverse, dans l'ordre : on sort toujours par Aujourd'hui. Une saisie retenue ailleurs passe alors
+     * derrière lui : il reste un écran où revenir, et le système ne quitte pas l'app.
+     */
+    val shown: List<Destination>
+        get() = if (current == Destination.Today) listOfNotNull(unsaved, current) else listOf(Destination.Today, current)
+
+    /** La destination cachée où une saisie est retenue. */
+    private val unsaved: Destination?
+        get() = Destination.entries.firstOrNull { at -> at != current && routesOf(at).any { it.screenKey() == held } }
 
     fun routesOf(destination: Destination): List<Route> = stacks.getValue(destination)
 
@@ -78,8 +86,7 @@ internal class RouteStack(
             }
 
             kept > index -> {
-                routes.subList(kept + 1, routes.size).clear()
-                leaving = Leaving(route)
+                ask(route)
             }
 
             else -> {
@@ -90,6 +97,13 @@ internal class RouteStack(
         }
     }
 
+    /** Ramène l'écran retenu de la destination courante au premier plan ; [to] attend sa réponse. */
+    private fun ask(to: Route?) {
+        val routes = stacks.getValue(current)
+        routes.subList(routes.indexOfFirst { it.screenKey() == held } + 1, routes.size).clear()
+        leaving = Leaving(to)
+    }
+
     /** Va à [destination], là où on l'a laissée. Si on y est déjà, revient à son premier écran. */
     fun select(destination: Destination) {
         if (!started) return
@@ -97,13 +111,30 @@ internal class RouteStack(
         if (destination == current) open(destination.root) else current = destination
     }
 
-    /** Du premier écran d'une destination, on revient à Aujourd'hui. Celui d'Aujourd'hui ne se ferme pas : l'app se quitte. */
+    /**
+     * Du premier écran d'une destination, on revient à Aujourd'hui. Celui d'Aujourd'hui ne se ferme pas : l'app se quitte, sauf
+     * si une saisie est retenue ailleurs. On y revient alors, et sa question se pose.
+     */
     fun back() {
         val routes = stacks.getValue(current)
+        val unsaved = unsaved
         when {
-            held != null && top?.screenKey() == held -> leaving = Leaving(to = null)
-            routes.size > 1 -> routes.removeAt(routes.lastIndex)
-            else -> current = Destination.Today
+            held != null && top?.screenKey() == held -> {
+                leaving = Leaving(to = null)
+            }
+
+            routes.size > 1 -> {
+                routes.removeAt(routes.lastIndex)
+            }
+
+            current == Destination.Today && unsaved != null -> {
+                current = unsaved
+                ask(to = null)
+            }
+
+            else -> {
+                current = Destination.Today
+            }
         }
     }
 
