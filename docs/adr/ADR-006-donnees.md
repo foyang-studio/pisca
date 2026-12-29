@@ -170,5 +170,5 @@ Une garde de la CI le vérifie à chaque PR (`verifier-schemas-figes.sh`) : un f
   - le test de chaîne sans doublure (`tests.md`) part d'une base vide et relit ce que l'étape suivante lit ;
   - la reconstruction des projections est testée.
 - **Garde :** Konsist interdit `@Delete` et `DELETE FROM` sur les tables d'événements, en dehors de `FarmPurge`.
-- **Sauvegarde :** les événements et les entités sont exportés ; les projections sont reconstruites à la restauration. Le fichier est donc plus petit, et la restauration prouve la reconstruction.
+- **Sauvegarde :** le fichier porte une copie entière de la base SQLite, projections comprises (décision de la Coordination, 2026-12-29). Aucune table ne peut être oubliée, et une vieille sauvegarde se met à niveau par les migrations déjà testées. À la restauration, les projections sont **toujours** recalculées depuis le journal, puis comparées à celles du fichier : la restauration prouve la reconstruction.
 - **Ouvert :** la répartition mensuelle de la provision d'IGS (G8.4) est fixée avec le moteur fiscal en M3. Ce n'est pas une question de modèle de données.
