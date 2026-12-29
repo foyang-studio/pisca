@@ -2,6 +2,7 @@ package tech.foyang.pisca.feature.settings.welcome
 
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
+import tech.foyang.pisca.core.domain.welcome.WelcomeProgress
 import tech.foyang.pisca.core.model.FarmId
 
 /** Ce que le formulaire de la ferme lit et enregistre : l'accueil crée une ferme, les paramètres la corrigent. */
@@ -11,6 +12,9 @@ internal interface FarmFormSource {
 
     /** Les réponses enregistrées ; `null` s'il n'y a pas encore de ferme. */
     suspend fun read(): FarmDraft?
+
+    /** Le formulaire laissé en route avant que l'app se ferme ; `null` s'il n'y en a pas. */
+    suspend fun resume(): WelcomeProgress? = null
 
     fun problems(draft: FarmDraft): List<WelcomeProblem>
 

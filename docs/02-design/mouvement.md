@@ -79,8 +79,8 @@ Toutes respectent ENF-3.2 : l'image qui suit le toucher montre déjà l'état pr
 
 | # | Cas | Chorégraphie | Tokens | Version réduite |
 |---|---|---|---|---|
-| M19 | Jumeau au repos (écran Bacs, fiche) | L'eau respire : une ondulation lente de la surface. Les poissons sont des silhouettes en nombre symbolique (au plus 12) qui nagent lentement. Des bulles montent de l'aérateur s'il est déclaré. L'ambiance s'arrête après `ambientLoops` boucles, et reprend au toucher ou au retour sur l'écran | `slowSpatial`, `ambientLoops`, `ambientLoopMs` | jumeau figé |
-| M20 | Le jumeau change (pesée, mort, eau) | Le niveau, la bande de fourchette et la couleur de l'eau suivent les saisies (M3, M11, M15). Le nombre de silhouettes ne change que par paliers, pour ne pas mentir sur la précision | `slowSpatial`, `slowEffects` | valeurs en place |
+| M19 | L'eau au repos (bacs dessinés, en-tête d'eau) | Deux silures vont et viennent, des reflets glissent sur la surface, la vague de l'en-tête avance. Leur nombre est un décor constant (ADR-016). Tout s'arrête après `ambientLoops` boucles, sur l'image de départ, et reprend au retour sur l'écran ou dans l'app | `sys.motion.vivier`, `ambientLoops`, `ambientLoopMs` | même image, immobile |
+| M20 | Le jumeau change (pesée, mort, eau) | Le niveau, la bande de fourchette et la couleur de l'eau suivent les saisies (M3, M11, M15). Le nombre de silures ne change pas : il ne dit rien de l'effectif (ADR-016) | `slowSpatial`, `slowEffects` | valeurs en place |
 
 Hors écran ou application en arrière-plan, le jumeau ne dessine rien.
 

@@ -1,0 +1,150 @@
+package tech.foyang.pisca.core.designsystem.water
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import tech.foyang.pisca.core.designsystem.ConfiguredPiscaTheme
+import tech.foyang.pisca.core.designsystem.color.domainColors
+import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.WaterHeader
+import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
+import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
+import tech.foyang.pisca.core.designsystem.tokens.TextScaleTokens
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** L'eau des écrans (ADR-016). Ce qui dessine passe par `runDesktopComposeUiTest`, qui installe le moteur graphique. */
+@OptIn(ExperimentalTestApi::class)
+class WaterTest {
+    private val header = Size(360f, 220f)
+
+    /** ENF-5 : mesuré sur l'image, rais et silures compris, à plusieurs instants. */
+    @Test
+    fun `le texte de l'en-tête reste lisible partout sur l'eau`() =
+        runDesktopComposeUiTest {
+            for (dark in listOf(false, true)) {
+                // L'en-tête d'un titre seul, puis un grand : les silures passent sous le texte dans les deux.
+                for (size in listOf(Size(360f, 100f), header)) {
+                    val worst = TURNS.minOf { turn -> worstContrast(size, dark, turn) }
+                    assertTrue(worst >= TEXT, "$worst:1 ($size, sombre : $dark), attendu $TEXT:1")
+                }
+            }
+        }
+
+    @Test
+    fun `l'eau s'arrête sur l'image dont elle est partie`() =
+        runDesktopComposeUiTest {
+            assertEquals(0, moved(0f, 1f), "l'image saute à la fin du tour")
+            assertTrue(moved(0f, 0.3f) > 0, "l'eau est immobile")
+        }
+
+    @Test
+    fun `réduites, les animations laissent l'eau immobile, sinon elle s'arrête après un tour`() {
+        for ((reduced, end) in listOf(true to 0f, false to 1f)) {
+            runDesktopComposeUiTest {
+                lateinit var clock: WaterClock
+                setContent { Themed(reduced) { clock = rememberWaterClock() } }
+                waitForIdle()
+                assertEquals(end, clock.turn, "animations réduites : $reduced")
+            }
+        }
+    }
+
+    /** Le nombre de silures est un décor : le dessin ne dit rien à TalkBack. */
+    @Test
+    fun `le bac dessiné ne s'annonce pas`() =
+        runDesktopComposeUiTest {
+            setContent {
+                Themed(reduced = true) {
+                    DrawnTank(TankOutline.Round(80, 100), TankMaterial.Tarp, Modifier.testTag("bac").size(200.dp))
+                }
+            }
+            val spoken =
+                SemanticsMatcher("dit quelque chose") {
+                    SemanticsProperties.ContentDescription in it.config || SemanticsProperties.Text in it.config
+                }
+            onAllNodes(spoken).assertCountEquals(0)
+        }
+
+    @androidx.compose.runtime.Composable
+    private fun Themed(
+        reduced: Boolean,
+        content: @androidx.compose.runtime.Composable () -> Unit,
+    ) = ConfiguredPiscaTheme(
+        palette = PiscaPalette.Default,
+        typePairing = PiscaTypePairing.Default,
+        darkTheme = false,
+        textScale = TextScaleTokens.DEFAULT,
+        reducedMotion = reduced,
+        dynamicSeed = null,
+        content = content,
+    )
+
+    private fun worstContrast(
+        header: Size,
+        dark: Boolean,
+        turn: Float,
+    ): Float {
+        val domain = domainColors(dark)
+        val pixels =
+            render(header) {
+                with(WaterHeaderDrawing(domain.water, domain.tankOnWater.shine, SideSilure(), true, size, this)) { draw(turn) }
+            }
+        val text = domain.water.onHeader.luminance()
+        // Le contenu s'arrête au-dessus de la vague.
+        return pixels.take((header.width * (header.height - WaterHeader.wave.value)).toInt()).minOf { under ->
+            (max(text, under.luminance()) + 0.05f) / (min(text, under.luminance()) + 0.05f)
+        }
+    }
+
+    /** Les points qui changent franchement entre deux instants, en-tête et bac réunis. */
+    private fun moved(
+        from: Float,
+        to: Float,
+    ): Int {
+        val domain = domainColors(false)
+
+        fun at(turn: Float) =
+            render(header) {
+                with(WaterHeaderDrawing(domain.water, domain.tankOnWater.shine, SideSilure(), true, size, this)) { draw(turn) }
+                val tank = TankDrawing(TankOutline.Round(150, 100), TankMaterial.Cage, domain.tank, SideSilure(), size, this)
+                with(tank) { draw(turn) }
+            }
+        return at(from).zip(at(to)).count { (a, b) -> abs(a.luminance() - b.luminance()) > VISIBLE }
+    }
+
+    private fun render(
+        size: Size,
+        draw: DrawScope.() -> Unit,
+    ): List<Color> {
+        val image = ImageBitmap(size.width.toInt(), size.height.toInt())
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), size, draw)
+        val map = image.toPixelMap()
+        return (0 until map.height).flatMap { y -> (0 until map.width).map { x -> map[x, y] } }
+    }
+
+    private companion object {
+        const val TEXT = 4.5f
+        const val VISIBLE = 0.02f
+        val TURNS = listOf(0f, 0.13f, 0.25f, 0.4f, 0.5f, 0.75f, 0.9f)
+    }
+}

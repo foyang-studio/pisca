@@ -10,22 +10,26 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
-import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /**
  * Les barres du système, l'encoche et le clavier ne recouvrent jamais l'app, et leur place n'est comptée qu'une fois.
@@ -33,6 +37,7 @@ import org.robolectric.Shadows.shadowOf
  * où le défaut est apparu (heure : 117 px).
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w360dp-h640dp-mdpi")
 class SystemMarginsTest {
     @get:Rule(order = 0)
     val reset = MainThreadWatchReset()
@@ -69,10 +74,11 @@ class SystemMarginsTest {
 
     @Test
     fun `le dernier bouton s'arrete au-dessus de la barre de navigation, puis du clavier, sans les additionner`() {
+        val gap = screenHeight() - buttonBottom()
         system(navigation = Insets.of(0, 0, 0, NAVIGATION))
-        assertEquals(screenHeight() - NAVIGATION, submitBottom(), ROUNDING)
+        assertEquals(screenHeight() - NAVIGATION - gap, buttonBottom(), ROUNDING)
         system(navigation = Insets.of(0, 0, 0, NAVIGATION), keyboard = Insets.of(0, 0, 0, KEYBOARD))
-        assertEquals(screenHeight() - KEYBOARD, submitBottom(), ROUNDING)
+        assertEquals(screenHeight() - KEYBOARD - gap, buttonBottom(), ROUNDING)
     }
 
     @Test
@@ -83,15 +89,30 @@ class SystemMarginsTest {
         assertEquals(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE, adjust)
 
         system(status = Insets.of(0, STATUS, 0, 0))
+        WelcomeWalk.toTank(rule)
+        rule.waitForIdle()
         val header = bounds(searchIcon)
-        rule.onNode(isToggleable()).performScrollTo().performClick()
-        val field = hasText("Une boîte pleine pèse (g)") and hasSetTextAction()
+        // Le nom du bac est le dernier champ de l'écran.
+        val field = hasText("Nom du bac") and hasSetTextAction()
         rule.onNode(field).performScrollTo().performClick()
         system(status = Insets.of(0, STATUS, 0, 0), keyboard = Insets.of(0, 0, 0, SMALL_KEYBOARD))
         assertEquals(header, bounds(searchIcon))
         val visible = bounds(field)
         assertTrue("le champ $visible passe sous le clavier", visible.bottom <= screenHeight() - SMALL_KEYBOARD + ROUNDING)
         assertTrue("le champ $visible passe sous l'en-tête", visible.top >= header.bottom)
+    }
+
+    /** L'eau est sombre dans les deux thèmes : l'heure et la batterie restent claires, la barre du bas suit le thème. */
+    @Test
+    fun `l'heure et la batterie restent claires sur l'eau, en clair comme en sombre`() {
+        for (dark in listOf(false, true)) {
+            RuntimeEnvironment.setQualifiers(if (dark) "+night" else "+notnight")
+            rule.activityRule.scenario.recreate()
+            rule.waitForIdle()
+            val bars = WindowCompat.getInsetsController(rule.activity.window, rule.activity.window.decorView)
+            assertFalse("heure sombre sur l'eau (thème sombre : $dark)", bars.isAppearanceLightStatusBars)
+            assertEquals("barre du bas (thème sombre : $dark)", !dark, bars.isAppearanceLightNavigationBars)
+        }
     }
 
     private val searchIcon = hasContentDescription("Recherche") and hasClickAction()
@@ -119,14 +140,14 @@ class SystemMarginsTest {
         rule.waitForIdle()
     }
 
-    private fun submitBottom(): Float {
-        rule.onNode(hasText("Commencer")).performScrollTo()
-        return bounds(hasText("Commencer")).bottom
-    }
+    /** Le bouton de l'étape, posé en bas de l'écran. */
+    private fun buttonBottom(): Float = bounds(hasText("Continuer") and hasClickAction()).bottom
 
     private fun screenHeight() =
         rule
-            .onRoot()
+            // La poignée du curseur de texte a sa propre fenêtre.
+            .onAllNodes(isRoot())
+            .onFirst()
             .fetchSemanticsNode()
             .size.height
             .toFloat()

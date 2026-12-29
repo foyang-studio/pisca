@@ -52,6 +52,7 @@ internal class GoutteDrawing(
     private val diagonal = hypot(size.width, size.height)
     private val bubbles = seedBubbles(size, iconPx, unit)
     private val caustics = Caustics(size, unit)
+    private val frames = FrameWatch()
     private val silures = SilureDrawing(size)
 
     // Ce qui se dessine à chaque image est construit ici, une fois par taille d'écran (identite.md §5.5).
@@ -80,7 +81,7 @@ internal class GoutteDrawing(
         }
 
     /** Les caustiques se sont éteintes : l'appareil a perdu des images. */
-    val causticsDropped: Boolean get() = caustics.dropped
+    val causticsDropped: Boolean get() = frames.causticsDropped
 
     /** L'image du splash système : fond uni, icône au centre. */
     fun DrawScope.system() {
@@ -107,14 +108,16 @@ internal class GoutteDrawing(
         u: Float,
         time: GoutteTime,
     ) {
-        caustics.watch(time.nowMillis)
+        frames.watch(time.nowMillis)
         background(choreography.glow(u))
-        with(caustics) { draw(time.nowMillis, choreography.caustics(u), frozen = time.holdMillis != null) }
+        if (!frames.causticsDropped) {
+            with(caustics) { draw(time.nowMillis, choreography.caustics(u), frozen = time.holdMillis != null) }
+        }
         // Sous les bulles, l'icône et les textes.
         with(silures) {
             draw(
                 choreography.siluresStartMillis + time.playedMillis.toFloat(),
-                choreography.silures(u),
+                choreography.silures(u) * frames.siluresPresence(time.nowMillis),
                 choreography.scatter(u),
                 anchors.dot,
             )

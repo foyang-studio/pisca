@@ -49,6 +49,7 @@ Toutes les versions sont des versions stables, relevées le 2026-12-09. « MC »
 | Pilote SQLite | `androidx.sqlite:sqlite-bundled` (Android, JVM) ; `sqlite-web` (Web, M6) | **2.7.1** | 2026-11 (GM) | web | SQLite embarqué, identique sur toutes les cibles |
 | Préférences | DataStore (`datastore-preferences-core`) | **1.3.0** | 2026-10-21 (GM) | oui | Petits réglages hors base |
 | Navigation | Navigation 3 (JetBrains) `navigation3-ui` | **1.2.0** | 2026-10-23 (MC) | oui | Pile d'écrans typée, recommandée pour CMP |
+| Retour du téléphone | Navigation Event (JetBrains) `navigationevent-compose` | **1.1.0** | 2026-05-13 (MC) | oui | Celle qu'apporte déjà CMP 1.13 : le retour d'une question de l'accueil à la précédente. Remplace `BackHandler`, déprécié |
 | ViewModel et cycle de vie | Lifecycle (JetBrains) | **2.11.0** | 2026-07-14 (MC) | oui | Aligné sur CMP 1.13 |
 | UI | Material3 (CMP) | **1.13.0** (Material3 1.5.0) | 2026-12-01 | oui | Base Material 3 Expressive. Le statut exact de `MaterialExpressiveTheme` dans CMP est **à vérifier au spike** (§6) |
 | Mise en page adaptative | Material3 Adaptive (CMP) | **1.3.0** | 2026-10-23 | oui | La 1.4.0-alpha01 livrée avec CMP 1.13 n'est **pas** retenue |
