@@ -391,6 +391,8 @@ Modèle de données et isolation dès M1 (ADR-015 §1) ; création et bascule de
 
 ### E12 — Import de fichiers (M4b ; décision du fondateur du 2026-12-15)
 
+> **Révisé le 2026-12-28 (ADR-018)** : l'import CSV passe en M3b et l'import PDF en M3c, pour toutes les activités. S'ajoutent les articles, les clients et fournisseurs, le stock de départ et les inventaires. Un PDF inconnu contenant du texte est accepté : l'utilisateur en désigne les colonnes. Ceci remplace la première partie de CA-111.3 ; les scans et les photos restent refusés.
+
 **US-110** (M4b) — En tant qu'éleveuse, j'importe mes ventes, mes dépenses et mes achats depuis un fichier CSV, séparés ou tous réunis.
 - CA-110.1 : un assistant associe les colonnes du fichier aux champs de Pisca (date, montant, type, catégorie, client ou fournisseur, caisse, bac ou lot, référence) ; il reconnaît seul le **format d'export de Pisca** (aller-retour sans réglage) et retient les associations par fichier.
 - CA-110.2 : un fichier qui mélange plusieurs types est accepté : une colonne « type » (ou une règle de l'assistant) répartit les lignes.
