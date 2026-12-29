@@ -44,7 +44,8 @@ class FarmSetupTest {
             val tanks = base.tanks.tanks(farm.id)
             assertEquals(listOf("Bac A" to 4_000L, "Bac B" to 3_142L), tanks.map { it.name to it.volumeLiters })
             assertEquals(TankShape.Round(200, 100), tanks[1].shape)
-            assertEquals(3, base.count("outbox"))
+            // La ferme, la boîte et son poids, les deux bacs.
+            assertEquals(5, base.count("outbox"))
         }
 
     @Test

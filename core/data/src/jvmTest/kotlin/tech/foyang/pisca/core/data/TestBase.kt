@@ -13,6 +13,7 @@ import tech.foyang.pisca.core.data.repository.RoomFeedingUnits
 import tech.foyang.pisca.core.data.repository.RoomHusbandryJournal
 import tech.foyang.pisca.core.data.repository.RoomPartyRepository
 import tech.foyang.pisca.core.data.repository.RoomProjections
+import tech.foyang.pisca.core.data.repository.RoomTankFeedingSettings
 import tech.foyang.pisca.core.data.repository.RoomTankRepository
 import tech.foyang.pisca.core.data.write.LocalWriter
 import tech.foyang.pisca.core.testing.FixedClock
@@ -33,6 +34,7 @@ class TestBase {
     val batches = RoomBatchRepository(db, writer)
     val journal = RoomHusbandryJournal(db, writer)
     val units = RoomFeedingUnits(db, writer)
+    val feeding = RoomTankFeedingSettings(db, writer)
     val projections = RoomProjections(writer)
     val correction = RoomFarmCorrection(writer)
     val purge = RoomFarmPurge(db)

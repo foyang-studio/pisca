@@ -16,6 +16,9 @@ public interface PurgeDao {
     @Query("DELETE FROM tank WHERE farmId = :farmId")
     public suspend fun tanks(farmId: String)
 
+    @Query("DELETE FROM tank_feeding WHERE farmId = :farmId")
+    public suspend fun tankFeedings(farmId: String)
+
     @Query("DELETE FROM batch_totals WHERE farmId = :farmId")
     public suspend fun batchTotals(farmId: String)
 

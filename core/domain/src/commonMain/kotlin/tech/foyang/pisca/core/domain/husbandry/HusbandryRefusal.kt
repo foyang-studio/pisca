@@ -25,6 +25,9 @@ public sealed interface HusbandryRefusal {
     /** Une date avant l'empoissonnement. */
     public data object BeforeStocking : HusbandryRefusal
 
+    /** La méthode d'alimentation choisie n'a pas son pourcentage ou ses quantités (CA-29.1). */
+    public data object IncompleteFeeding : HusbandryRefusal
+
     /** Ce repas est déjà marqué (CA-21.4). */
     public data object MealAlreadyFed : HusbandryRefusal
 

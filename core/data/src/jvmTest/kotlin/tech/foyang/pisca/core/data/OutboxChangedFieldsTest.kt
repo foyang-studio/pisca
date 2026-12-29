@@ -86,8 +86,10 @@ class OutboxChangedFieldsTest {
             val farm = CompleteWelcome(base.setup)(answers)
             val sent = lines(farm.id).size
             base.correction.correct(farm.id, saved(farm.id).copy(measuringBoxGrams = 180))
-            val (type, payload) = lines(farm.id).drop(sent).single()
-            assertEquals("farm", type)
+            val written = lines(farm.id).drop(sent)
+            // Le poids de la boîte est aussi celui d'une unité, créée avec lui.
+            assertEquals(listOf("farm", "feeding_unit", "unit_weight_event"), written.map { it.first })
+            val payload = written.first().second
             assertEquals(listOf("measuringBoxGrams"), payload.changed())
             assertEquals("Ferme Mbouda", payload.getValue("name").jsonPrimitive.content)
         }

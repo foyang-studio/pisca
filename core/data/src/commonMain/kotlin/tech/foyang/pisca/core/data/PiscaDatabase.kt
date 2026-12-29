@@ -37,6 +37,7 @@ import tech.foyang.pisca.core.data.entity.PartyFarmEntity
 import tech.foyang.pisca.core.data.entity.SaleEventEntity
 import tech.foyang.pisca.core.data.entity.StockDeclarationEventEntity
 import tech.foyang.pisca.core.data.entity.TankEntity
+import tech.foyang.pisca.core.data.entity.TankFeedingEntity
 import tech.foyang.pisca.core.data.entity.UnitWeightEventEntity
 import tech.foyang.pisca.core.data.entity.WeighingEventEntity
 
@@ -48,6 +49,7 @@ import tech.foyang.pisca.core.data.entity.WeighingEventEntity
     entities = [
         FarmEntity::class,
         TankEntity::class,
+        TankFeedingEntity::class,
         PartyEntity::class,
         PartyFarmEntity::class,
         OutboxEntity::class,
@@ -66,9 +68,10 @@ import tech.foyang.pisca.core.data.entity.WeighingEventEntity
         OpeningCostEventEntity::class,
         UnitWeightEventEntity::class,
     ],
-    version = 2,
+    version = 3,
     // 2 : lots et événements d'élevage (M2). Des tables ajoutées, rien de modifié dans celles de M1.
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    // 3 : réglages d'alimentation du bac ; la boîte de l'accueil devient une unité.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
     exportSchema = true,
 )
 @ConstructedBy(PiscaDatabaseConstructor::class)

@@ -11,6 +11,27 @@ public interface FeedingUnits {
         name: String,
     ): FeedingUnit
 
+    /** @throws HusbandryRefusedException si l'unité n'est pas de cette ferme. */
+    public suspend fun rename(
+        farmId: FarmId,
+        unitId: PiscaId,
+        name: String,
+    )
+
+    /**
+     * « J'ai une boîte de mesure » : l'unité de l'accueil, créée au besoin. Son poids est facultatif ; sans lui, les repas
+     * s'enregistrent en nombre de boîtes et leurs grammes attendent (CA-29.3).
+     */
+    public suspend fun useMeasuringBox(farmId: FarmId): FeedingUnit
+
+    /** @throws HusbandryRefusedException si l'unité n'est pas de cette ferme. */
+    public suspend fun setInUse(
+        farmId: FarmId,
+        unitId: PiscaId,
+        inUse: Boolean,
+    )
+
+    /** Les unités, la boîte de l'accueil comprise ; une ferme enregistrée avant les unités reçoit la sienne ici. */
     public suspend fun units(farmId: FarmId): List<FeedingUnit>
 
     /** Enregistre le poids d'une unité ; les grammes des repas qu'il concerne se recalculent, les repas ne changent pas. */
