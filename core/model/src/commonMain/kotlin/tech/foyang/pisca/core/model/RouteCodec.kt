@@ -9,6 +9,7 @@ public object RouteCodec {
         when (route) {
             Route.Today -> TODAY
             Route.Welcome -> WELCOME
+            Route.NewerData -> NEWER_DATA
             Route.Settings -> SETTINGS
             is Route.FarmSettings -> listOfNotNull(FARM_SETTINGS, route.highlight?.name).joinToString(SEPARATOR)
             is Route.Appearance -> listOfNotNull(APPEARANCE, route.highlight?.name).joinToString(SEPARATOR)
@@ -23,6 +24,7 @@ public object RouteCodec {
         return when (text.substringBefore(SEPARATOR)) {
             TODAY -> Route.Today
             WELCOME -> Route.Welcome
+            NEWER_DATA -> Route.NewerData
             SETTINGS -> Route.Settings
             FARM_SETTINGS -> Route.FarmSettings(setting(argument))
             APPEARANCE -> Route.Appearance(setting(argument))
@@ -38,6 +40,7 @@ public object RouteCodec {
     private const val SEPARATOR = ":"
     private const val TODAY = "today"
     private const val WELCOME = "welcome"
+    private const val NEWER_DATA = "newer-data"
     private const val SETTINGS = "settings"
     private const val FARM_SETTINGS = "farm-settings"
     private const val APPEARANCE = "appearance"

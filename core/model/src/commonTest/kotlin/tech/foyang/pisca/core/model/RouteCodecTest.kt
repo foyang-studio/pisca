@@ -11,6 +11,7 @@ class RouteCodecTest {
             listOf(
                 Route.Today,
                 Route.Welcome,
+                Route.NewerData,
                 Route.Search,
                 Route.Help,
                 Route.HelpArticle("tank"),

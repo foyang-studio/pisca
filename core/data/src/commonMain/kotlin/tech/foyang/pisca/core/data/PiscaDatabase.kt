@@ -70,7 +70,7 @@ import tech.foyang.pisca.core.data.entity.WeighingEventEntity
         UnitWeightEventEntity::class,
         ClosureEventEntity::class,
     ],
-    version = 5,
+    version = PISCA_SCHEMA_VERSION,
     // Un schéma est figé dès qu'il entre dans main (ADR-006 §6) : tout changement prend le numéro suivant.
     // 2 : lots et événements d'élevage (M2). Des tables ajoutées, rien de modifié dans celles de M1.
     // 3 : réglages d'alimentation du bac ; la boîte de l'accueil devient une unité.
