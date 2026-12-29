@@ -5,10 +5,15 @@ import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.SettingKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class RouteStackTest {
-    private fun stack(vararg routes: Route) = RouteStack(routes.toList())
+    private fun stack(vararg routes: Route) = RouteStack(mapOf(Destination.Today to routes.toList()))
+
+    /** Depuis Aujourd'hui, la rubrique Ferme ouverte par ses Paramètres, puis [above]. */
+    private fun farmStack(vararg above: Route) = stack(Route.Today).apply { (farm.toList() + above).forEach(::open) }
 
     private fun assertRoutes(
         stack: RouteStack,
@@ -43,9 +48,9 @@ class RouteStackTest {
 
     @Test
     fun `Apparence sur un autre reglage reste un seul ecran, et le reglage suit`() {
-        val stack = stack(Route.Today, Route.Appearance(SettingKey.Theme), Route.Search)
-        stack.open(Route.Appearance(SettingKey.Palette))
-        assertRoutes(stack, Route.Today, Route.Appearance(SettingKey.Palette))
+        val stack = stack(Route.Today)
+        listOf(Route.Appearance(SettingKey.Theme), Route.Search, Route.Appearance(SettingKey.Palette)).forEach(stack::open)
+        assertRoutes(stack, Route.Settings, Route.Appearance(SettingKey.Palette))
     }
 
     @Test
@@ -55,14 +60,14 @@ class RouteStackTest {
         assertRoutes(stack, Route.Today)
     }
 
-    private val farm = arrayOf(Route.Today, Route.Settings, Route.FarmSettings())
+    private val farm = arrayOf(Route.Settings, Route.FarmSettings())
 
     private fun saved(stack: RouteStack) =
         RouteStack.Saver.restore(checkNotNull(with(RouteStack.Saver) { SaverScope { true }.save(stack) }))!!
 
     @Test
     fun `une saisie en attente retient le retour, et quitter le laisse passer`() {
-        val stack = stack(*farm)
+        val stack = farmStack()
         stack.hold(Route.FarmSettings(), unsaved = true)
         stack.back()
         assertRoutes(stack, *farm)
@@ -72,14 +77,14 @@ class RouteStackTest {
         assertNull(stack.leaving)
         stack.back()
         stack.quit()
-        assertRoutes(stack, Route.Today, Route.Settings)
+        assertRoutes(stack, Route.Settings)
         stack.back()
         assertRoutes(stack, Route.Today)
     }
 
     @Test
     fun `une route qui fermerait l'ecran retenu y ramene et attend, meme depuis la recherche et apres une recreation`() {
-        val stack = stack(*farm)
+        val stack = farmStack()
         stack.hold(Route.FarmSettings(), unsaved = true)
         stack.open(Route.Search)
         assertNull(stack.leaving)
@@ -93,23 +98,23 @@ class RouteStackTest {
         assertRoutes(again, *farm)
         assertEquals(RouteStack.Leaving(Route.Settings), saved(again).leaving)
         again.quit()
-        assertRoutes(again, Route.Today, Route.Settings)
+        assertRoutes(again, Route.Settings)
     }
 
     @Test
     fun `une fois enregistre, plus rien ne retient l'ecran`() {
-        val stack = stack(*farm)
+        val stack = farmStack()
         stack.hold(Route.FarmSettings(), unsaved = true)
         stack.hold(Route.FarmSettings(), unsaved = false)
         stack.back()
-        assertRoutes(stack, Route.Today, Route.Settings)
+        assertRoutes(stack, Route.Settings)
     }
 
     @Test
     fun `la rubrique Ferme sur un autre reglage reste un seul ecran`() {
-        val stack = stack(*farm, Route.Search)
+        val stack = farmStack(Route.Search)
         stack.open(Route.FarmSettings(SettingKey.Tanks))
-        assertRoutes(stack, Route.Today, Route.Settings, Route.FarmSettings(SettingKey.Tanks))
+        assertRoutes(stack, Route.Settings, Route.FarmSettings(SettingKey.Tanks))
     }
 
     @Test
@@ -124,7 +129,7 @@ class RouteStackTest {
     @Test
     fun `la porte qui change de premier ecran leve la retenue et la question en attente`() {
         // La ferme est purgée pendant qu'une correction attend sa réponse : l'accueil revient, sans question.
-        val stack = stack(*farm)
+        val stack = farmStack()
         stack.hold(Route.FarmSettings(), unsaved = true)
         stack.back()
         stack.resetTo(Route.Welcome)
@@ -134,14 +139,90 @@ class RouteStackTest {
         // Une nouvelle ferme, plus tard : rien ne retient plus son écran.
         stack.resetTo(Route.Today)
         stack.open(Route.FarmSettings())
-        stack.back()
+        repeat(2) { stack.back() }
         assertRoutes(stack, Route.Today)
     }
 
     @Test
-    fun `la pile enregistree se relit identique`() {
-        val stack = stack(Route.Today, Route.Appearance(SettingKey.TextSize), Route.HelpArticle("appearance"))
-        val saved = with(RouteStack.Saver) { SaverScope { true }.save(stack) }
-        assertRoutes(RouteStack.Saver.restore(checkNotNull(saved))!!, *stack.routes.toTypedArray())
+    fun `chaque destination reste ou on l'a laissee`() {
+        val stack = stack(Route.Today, Route.Search)
+        stack.select(Destination.Farm)
+        assertRoutes(stack, Route.Settings)
+        stack.open(Route.Appearance())
+        stack.select(Destination.Today)
+        assertRoutes(stack, Route.Today, Route.Search)
+        stack.select(Destination.Farm)
+        assertRoutes(stack, Route.Settings, Route.Appearance())
+        stack.select(Destination.Farm)
+        assertRoutes(stack, Route.Settings)
+    }
+
+    @Test
+    fun `le retour passe par Aujourd'hui, la ou on l'a laisse, avant de quitter l'app`() {
+        val stack = stack(Route.Today, Route.Search)
+        stack.open(Route.FarmSettings())
+        assertEquals(listOf(Destination.Today, Destination.Farm), stack.shown)
+        repeat(2) { stack.back() }
+        assertEquals(listOf(Destination.Today), stack.shown)
+        assertRoutes(stack, Route.Today, Route.Search)
+    }
+
+    @Test
+    fun `changer de destination garde la saisie retenue, sans question`() {
+        val stack = farmStack()
+        stack.hold(Route.FarmSettings(), unsaved = true)
+        stack.select(Destination.Today)
+        assertNull(stack.leaving)
+        assertRoutes(stack, Route.Today)
+        // Ce qui la fermerait, même demandé d'ailleurs, y ramène et attend.
+        stack.open(Route.Settings)
+        assertRoutes(stack, *farm)
+        assertEquals(RouteStack.Leaving(Route.Settings), stack.leaving)
+        stack.stay()
+        stack.select(Destination.Farm)
+        assertEquals(RouteStack.Leaving(Route.Settings), stack.leaving, "revenir au premier écran la fermerait aussi")
+    }
+
+    @Test
+    fun `la meme recherche dans deux destinations fait deux ecrans`() {
+        val stack = stack(Route.Today, Route.Search)
+        stack.select(Destination.Farm)
+        stack.open(Route.Search)
+        assertRoutes(stack, Route.Settings, Route.Search)
+        val keys = stack.shown.flatMap { at -> stack.routesOf(at).map(at::entryKey) }
+        assertEquals(keys.size, keys.toSet().size, "$keys")
+        assertTrue(keys.all { it in stack })
+        stack.back()
+        assertFalse(Destination.Farm.entryKey(Route.Search) in stack)
+        assertTrue(Destination.Today.entryKey(Route.Search) in stack)
+    }
+
+    @Test
+    fun `pendant l'accueil, tout s'ouvre par-dessus lui`() {
+        val stack = stack(Route.Welcome)
+        stack.select(Destination.Farm)
+        assertRoutes(stack, Route.Welcome)
+        stack.open(Route.Appearance())
+        assertRoutes(stack, Route.Welcome, Route.Appearance())
+        stack.back()
+        assertRoutes(stack, Route.Welcome)
+    }
+
+    @Test
+    fun `les piles enregistrees se relisent identiques`() {
+        val stack = stack(Route.Today, Route.HelpArticle("today"))
+        listOf(Route.Appearance(SettingKey.TextSize), Route.HelpArticle("appearance")).forEach(stack::open)
+        val again = saved(stack)
+        assertEquals(Destination.Farm, again.current)
+        for (destination in Destination.entries) assertEquals(stack.routesOf(destination), again.routesOf(destination))
+    }
+
+    /** Une mise à jour de l'app peut rouvrir un état écrit par la version d'avant, à une seule pile. */
+    @Test
+    fun `un etat d'une version a une seule pile ne fait pas tomber l'app`() {
+        val old = listOf(arrayListOf("today", "search"), null, null)
+        val again = RouteStack.Saver.restore(old)!!
+        again.resetTo(Route.Today)
+        assertRoutes(again, Route.Today)
     }
 }
