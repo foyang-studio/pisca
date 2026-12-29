@@ -164,7 +164,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-20b.6 : la notification « Nourri » (US-27) enregistre, en mode « À satiété », la quantité habituelle de ce repas ; elle se corrige ensuite dans l'app.
 
 **US-21** — En tant qu'éleveuse ou nourrisseur, je marque un repas « Nourri » en un seul geste.
-- CA-21.1 : un tap sur « Nourri » enregistre la ration conseillée (en mode « À satiété » : la quantité habituelle de ce repas, US-20b). Pas de dialogue ; retour haptique (mobile) et confirmation visuelle (« Nourri ✓ »). **En M4**, avec les produits d'aliment et le stock (E8), il décrémente aussi le stock. En M2, le repas s'enregistre avec sa quantité, et aucun écran ne montre de stock, de jours d'autonomie ni d'alerte de rupture (décision de la Coordination du 2026-12-28, à revoir par le fondateur).
+- CA-21.1 : un tap sur « Nourri » enregistre la ration conseillée (en mode « À satiété » : la quantité habituelle de ce repas, US-20b). Pas de dialogue ; retour haptique (mobile) et confirmation visuelle (« Nourri ✓ »). **En M3**, avec les produits d'aliment et le stock (E8), il décrémente aussi le stock. En M2, le repas s'enregistre avec sa quantité, et aucun écran ne montre de stock, de jours d'autonomie ni d'alerte de rupture (décision de la Coordination du 2026-12-28 ; stock avancé de M4 à M3 par le fondateur le 2026-12-29).
 - CA-21.2 : un appui long (ou le menu, sur desktop) ouvre la correction de quantité, dans un seul champ prérempli.
 - CA-21.3 : un « Nourri » se défait pendant 10 secondes (« Annuler »). Passé ce délai, la correction se fait par un **événement inverse** visible dans l'historique, jamais par un effacement.
 - CA-21.4 : un repas déjà marqué ne peut pas être marqué une deuxième fois. Le bouton devient « Nourri ✓ », avec l'heure.
@@ -189,7 +189,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-26.2 : golden Oladele : 551,07 kg d'aliment pour 500 juvéniles et 498,75 kg produits → IC ≈ 1,11.
 
 **US-27** (innovation I1) — En tant qu'éleveuse, je marque « Nourri » depuis la notification du repas, sans ouvrir l'app.
-- CA-27.1 : sur Android, la notification du repas porte un bouton « Nourri » qui enregistre la ration conseillée et remplace la notification par une confirmation (« Nourri ✓ · 2,1 kg » en M2 ; « Nourri ✓ · stock 18,8 kg » à partir de M4, CA-21.1).
+- CA-27.1 : sur Android, la notification du repas porte un bouton « Nourri » qui enregistre la ration conseillée et remplace la notification par une confirmation (« Nourri ✓ · 2,1 kg » en M2 ; « Nourri ✓ · stock 18,8 kg » à partir de M3, CA-21.1).
 - CA-27.2 : l'écriture passe par le même cas d'usage que l'écran (même transaction, outbox comprise). Un test vérifie que les deux chemins produisent le même événement.
 - CA-27.3 : sur desktop, la notification ouvre Aujourd'hui sur la tâche concernée (les actions de notification n'existent pas partout).
 

@@ -7,7 +7,7 @@ Date : 2026-12-28. Moteurs et textes seulement : ni base, ni écran. Décisions 
 - **Sans choix de l'éleveur, la ration se calcule sur la table de terrain** (`RationTable.Proposed`). La table mélangée de l'ADR-012 reste au choix, avec la même formule et les mêmes nombres.
 - **La carte « au-dessus de la référence » garde son seuil** : sa référence (`MealPlan.referenceG`) se lit toujours sur la table mélangée. Le plan calcule donc deux rations, celle qu'il propose et celle qu'il compare.
 - **La prévision d'aliment** suit la table donnée à `FeedPlanner`, celle de terrain sans choix.
-- **PRD** : le stock d'aliment arrive en M4 ; CA-21.1 et CA-27.1 disent ce que M2 ne montre pas.
+- **PRD** : le stock d'aliment arrive en M3 (avancé de M4 par le fondateur le 2026-12-29) ; CA-21.1 et CA-27.1 disent ce que M2 ne montre pas.
 
 ## 2. Les nombres
 

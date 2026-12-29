@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Le thème de démarrage a servi de splash système ; l'écran Compose prend le relais (ADR-004).
         setTheme(R.style.Theme_Pisca)
-        enableEdgeToEdge()
+        showBarsOn(dark = true)
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Retirée sans animation de sortie : la première image Compose est la même.
@@ -27,9 +27,18 @@ class MainActivity : ComponentActivity() {
 
     private fun versionCode(): Long = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
 
-    /** L'heure, la batterie et la barre de navigation, claires sur l'app en sombre et sombres sur l'app en clair. */
+    /**
+     * L'heure, la batterie et les boutons de navigation, clairs sur un fond sombre (toute l'ouverture, l'app en sombre) et
+     * sombres sur un fond clair. Jamais `SystemBarStyle.auto` : avec trois boutons, il fait poser au système un voile
+     * blanc sur la barre de navigation. Avant Android 8, les boutons sont toujours blancs : seul leur fond s'assombrit.
+     */
     private fun showBarsOn(dark: Boolean) {
-        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+        val style =
+            if (dark) {
+                SystemBarStyle.dark(Color.TRANSPARENT)
+            } else {
+                SystemBarStyle.light(Color.TRANSPARENT, getColor(R.color.navigation_scrim))
+            }
         enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 }
