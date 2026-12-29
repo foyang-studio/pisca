@@ -2,9 +2,11 @@ package tech.foyang.pisca.core.domain.husbandry
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import tech.foyang.pisca.core.domain.engine.meal.Appetite
 import tech.foyang.pisca.core.domain.engine.meal.FedMeal
 import tech.foyang.pisca.core.domain.engine.stock.StockEvent
 import tech.foyang.pisca.core.domain.engine.twin.Weighing
+import tech.foyang.pisca.core.model.PiscaId
 
 /** Ce que l'effectif lit du journal, dans son ordre. Un événement annulé ne compte pas. */
 public fun List<HusbandryEvent>.stockEvents(): List<StockEvent> =
@@ -35,10 +37,15 @@ public fun List<HusbandryEvent>.stockEvents(): List<StockEvent> =
 
 /** Les repas donnés, chacun avec le dernier appétit noté. Le plan de repas les lit comme historique. */
 public fun List<HusbandryEvent>.fedMeals(): List<FedMeal> {
-    val standing = filterNot { it.reversed }
-    val appetites = standing.mapNotNull { it.entry as? HusbandryEntry.Appetite }.associate { it.mealId to it.appetite }
-    return standing.mapNotNull { event -> (event.entry as? HusbandryEntry.Meal)?.meal?.copy(appetite = appetites[event.id]) }
+    val appetites = appetites()
+    return filterNot { it.reversed }.mapNotNull { event ->
+        (event.entry as? HusbandryEntry.Meal)?.meal?.copy(appetite = appetites[event.id])
+    }
 }
+
+/** Le dernier appétit noté de chaque repas, par identifiant du repas. */
+internal fun List<HusbandryEvent>.appetites(): Map<PiscaId, Appetite> =
+    filterNot { it.reversed }.mapNotNull { it.entry as? HusbandryEntry.Appetite }.associate { it.mealId to it.appetite }
 
 /** Les pesées d'un lot empoissonné le [stockedOn], au jour du cycle. */
 public fun List<HusbandryEvent>.weighings(stockedOn: LocalDate): List<Weighing> =

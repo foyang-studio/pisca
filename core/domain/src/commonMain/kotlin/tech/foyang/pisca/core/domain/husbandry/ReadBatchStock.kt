@@ -14,9 +14,19 @@ public class ReadBatchStock(
         batch: Batch,
         today: LocalDate,
     ): StockReading {
-        val events = journal.events(batch.farmId, batch.id, EntryKind.STOCK).stockEvents()
-        val details = batch.details
-        val day = (events.map { it.date } + details.stockedOn + today).max()
-        return estimator.read(details.stockedOn, details.stockedCount, events, day)
+        val events = journal.events(batch.farmId, batch.id, EntryKind.STOCK)
+        return estimator.read(batch, events, today)
     }
+}
+
+/** L'effectif du lot au jour [today], ou au jour du dernier événement s'il est plus tard. */
+internal fun StockEstimator.read(
+    batch: Batch,
+    events: List<HusbandryEvent>,
+    today: LocalDate,
+): StockReading {
+    val stock = events.stockEvents()
+    val details = batch.details
+    val day = (stock.map { it.date } + details.stockedOn + today).max()
+    return read(details.stockedOn, details.stockedCount, stock, day)
 }
