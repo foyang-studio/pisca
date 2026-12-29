@@ -4,7 +4,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -19,7 +18,6 @@ import kotlin.math.cos
 /** Le dessin de l'en-tête d'eau, gardé tant que sa taille et ses couleurs ne changent pas. */
 internal class WaterHeaderDrawing(
     colors: PiscaHeaderColors,
-    light: Color,
     private val silure: SideSilure,
     zones: List<Rect>,
     private val size: Size,
@@ -40,7 +38,7 @@ internal class WaterHeaderDrawing(
     private val deep = Rect(0f, 0f, size.width, size.height - wave)
 
     /** Les rais s'éteignent avant la vague : ils n'y laissent aucun trait. */
-    private val ray = Brush.verticalGradient(listOf(light, light.copy(alpha = 0f)), endY = deep.bottom * WaterHeader.RAY_REACH)
+    private val ray = Brush.verticalGradient(listOf(colors.light, colors.light.copy(alpha = 0f)), endY = deep.bottom * WaterHeader.RAY_REACH)
 
     fun DrawScope.draw(turn: Float) {
         clipRect {

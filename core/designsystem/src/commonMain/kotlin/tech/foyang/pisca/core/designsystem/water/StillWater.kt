@@ -20,6 +20,6 @@ internal fun Modifier.stillWater(
     drawWithCache {
         val whole = Size(size.width, size.height + Tokens.wave.toPx())
         val zones = listOf(free()).filter { fishLength(it) > 0f }
-        val drawing = WaterHeaderDrawing(scenery.header, scenery.tankOnWater.shine, SideSilure(), zones, whole, this)
+        val drawing = WaterHeaderDrawing(scenery.header, SideSilure(), zones, whole, this)
         onDrawBehind { with(drawing) { draw(0f) } }
     }

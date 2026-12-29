@@ -55,14 +55,13 @@ private fun Modifier.livingWater(
     free: FreeWater,
 ): Modifier {
     val colors = PiscaTheme.scenery.header
-    val light = PiscaTheme.scenery.tankOnWater.shine
     val silure = remember { SideSilure() }
     val silures = !PiscaTheme.enlarged
     // L'app pose l'en-tête sous l'heure et la batterie ; son eau, elle, monte jusqu'au bord de l'écran.
     val above = WindowInsets.safeDrawing.getTop(LocalDensity.current).toFloat()
     return drawWithCache {
         val zones = if (silures) free.zones.map { it.translate(0f, above) } else emptyList()
-        val drawing = WaterHeaderDrawing(colors, light, silure, zones, Size(size.width, size.height + above), this)
+        val drawing = WaterHeaderDrawing(colors, silure, zones, Size(size.width, size.height + above), this)
         onDrawBehind { translate(top = -above) { with(drawing) { draw(clock.turn) } } }
     }
 }
@@ -102,7 +101,7 @@ internal fun HeaderLayout(
         layout(width, height) {
             start.forEach { it.placeRelative(0, (bar - it.height) / 2) }
             end.forEach { it.placeRelative(width - end.width(), (bar - it.height) / 2) }
-            rows.zip(tops) { row, top -> row.placeRelative(0, top) }
+            rows.forEachIndexed { i, row -> row.placeRelative(0, tops[i]) }
         }
     }
 }

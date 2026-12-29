@@ -126,6 +126,18 @@ class ColorParityTest {
         }
     }
 
+    /** Décision du fondateur : en terre cuite, l'eau des bacs paraissait boueuse. L'en-tête, lui, reste terre cuite. */
+    @Test
+    fun `en Argile, l'eau des bacs reste celle d'Eau profonde`() {
+        listOf(false, true).forEach { dark ->
+            val clay = staticScenery(PiscaPalette.Argile, dark)
+            val deep = staticScenery(PiscaPalette.EauProfonde, dark)
+            assertEquals(deep.tank, clay.tank, "sombre=$dark")
+            assertEquals(deep.tankOnWater, clay.tankOnWater, "sombre=$dark")
+            assertTrue(deep.header != clay.header, "sombre=$dark")
+        }
+    }
+
     private fun hex(color: Color): String = color.channels().joinToString("") { (it * CHANNEL).toInt().toString(HEX).padStart(2, '0') }
 
     private fun luminance(color: Color): Double {

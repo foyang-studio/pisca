@@ -14,6 +14,7 @@ internal val eauProfondeSceneryLight: PiscaSceneryColors =
                 bottom = Color(0xFF1B6C67),
                 content = Color(0xFFEDFDFE),
                 fish = Color(0xFF061714),
+                light = Color(0xFFD9FCFC),
             ),
         tank =
             PiscaTankColors(
@@ -49,6 +50,7 @@ internal val eauProfondeSceneryDark: PiscaSceneryColors =
                 bottom = Color(0xFF16514C),
                 content = Color(0xFFCEFBFC),
                 fish = Color(0xFF04110F),
+                light = Color(0xFFB4F0F0),
             ),
         tank =
             PiscaTankColors(
@@ -84,6 +86,7 @@ internal val laguneSceneryLight: PiscaSceneryColors =
                 bottom = Color(0xFF1F59B7),
                 content = Color(0xFFF7F9FE),
                 fish = Color(0xFF03132A),
+                light = Color(0xFFEFF4FD),
             ),
         tank =
             PiscaTankColors(
@@ -119,6 +122,7 @@ internal val laguneSceneryDark: PiscaSceneryColors =
                 bottom = Color(0xFF0D428F),
                 content = Color(0xFFEBF1FD),
                 fish = Color(0xFF020E21),
+                light = Color(0xFFD6E3FB),
             ),
         tank =
             PiscaTankColors(
@@ -154,6 +158,7 @@ internal val basalteSceneryLight: PiscaSceneryColors =
                 bottom = Color(0xFF6847A8),
                 content = Color(0xFFFAF8FE),
                 fish = Color(0xFF160832),
+                light = Color(0xFFF5F1FD),
             ),
         tank =
             PiscaTankColors(
@@ -189,6 +194,7 @@ internal val basalteSceneryDark: PiscaSceneryColors =
                 bottom = Color(0xFF502D8D),
                 content = Color(0xFFF3EEFC),
                 fish = Color(0xFF110627),
+                light = Color(0xFFE6DDFA),
             ),
         tank =
             PiscaTankColors(
@@ -224,30 +230,31 @@ internal val argileSceneryLight: PiscaSceneryColors =
                 bottom = Color(0xFF874D38),
                 content = Color(0xFFFDF8F6),
                 fish = Color(0xFF230C06),
+                light = Color(0xFFFBF1EC),
             ),
         tank =
             PiscaTankColors(
                 tarp = Color(0xFF196396),
                 concrete = Color(0xFF717975),
-                plastic = Color(0xFF6C3522),
+                plastic = Color(0xFF16514C),
                 pond = Color(0xFF7C5528),
                 cage = Color(0xFF4D5550),
-                shallow = Color(0xFFD59C84),
-                depth = Color(0xFF874D38),
-                shine = Color(0xFFF7DCD0),
-                fish = Color(0xFF35150B),
+                shallow = Color(0xFF5ABEBC),
+                depth = Color(0xFF1B6C67),
+                shine = Color(0xFFB4F0F0),
+                fish = Color(0xFF0B2521),
             ),
         tankOnWater =
             PiscaTankColors(
                 tarp = Color(0xFF9ACDF8),
                 concrete = Color(0xFFC2C8C5),
-                plastic = Color(0xFFF6D1C1),
+                plastic = Color(0xFFA7E8E9),
                 pond = Color(0xFFE2BF9C),
                 cage = Color(0xFFDEE4E1),
-                shallow = Color(0xFFEDB9A2),
-                depth = Color(0xFFA2664F),
-                shine = Color(0xFFFBF1EC),
-                fish = Color(0xFF35150B),
+                shallow = Color(0xFF89D7D6),
+                depth = Color(0xFF208883),
+                shine = Color(0xFFD9FCFC),
+                fish = Color(0xFF0B2521),
             ),
     )
 
@@ -259,30 +266,31 @@ internal val argileSceneryDark: PiscaSceneryColors =
                 bottom = Color(0xFF6C3522),
                 content = Color(0xFFFBEEE8),
                 fish = Color(0xFF1B0804),
+                light = Color(0xFFF7DCD0),
             ),
         tank =
             PiscaTankColors(
                 tarp = Color(0xFF73B2E5),
                 concrete = Color(0xFF8B938E),
-                plastic = Color(0xFFEDB9A2),
+                plastic = Color(0xFF89D7D6),
                 pond = Color(0xFFB2875B),
                 cage = Color(0xFFC2C8C5),
-                shallow = Color(0xFFA2664F),
-                depth = Color(0xFF6C3522),
-                shine = Color(0xFFEDB9A2),
-                fish = Color(0xFF230C06),
+                shallow = Color(0xFF208883),
+                depth = Color(0xFF16514C),
+                shine = Color(0xFF89D7D6),
+                fish = Color(0xFF061714),
             ),
         tankOnWater =
             PiscaTankColors(
                 tarp = Color(0xFF9ACDF8),
                 concrete = Color(0xFFA6ADA9),
-                plastic = Color(0xFFF6D1C1),
+                plastic = Color(0xFFA7E8E9),
                 pond = Color(0xFFCAA37B),
                 cage = Color(0xFFDEE4E1),
-                shallow = Color(0xFFD59C84),
-                depth = Color(0xFF874D38),
-                shine = Color(0xFFF7DCD0),
-                fish = Color(0xFF2F120A),
+                shallow = Color(0xFF5ABEBC),
+                depth = Color(0xFF1B6C67),
+                shine = Color(0xFFB4F0F0),
+                fish = Color(0xFF09201D),
             ),
     )
 
@@ -317,6 +325,7 @@ private fun lightSceneryFromRamp(
                 bottom = water(40),
                 content = water(98),
                 fish = water(6),
+                light = water(96),
             ),
         tank =
             PiscaTankColors(
@@ -355,6 +364,7 @@ private fun darkSceneryFromRamp(
                 bottom = water(30),
                 content = water(95),
                 fish = water(4),
+                light = water(90),
             ),
         tank =
             PiscaTankColors(

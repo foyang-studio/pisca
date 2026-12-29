@@ -69,6 +69,7 @@
   --s-header-bottom: #1B6C67;
   --s-header-content: #EDFDFE;
   --s-header-fish: #061714;
+  --s-header-light: #D9FCFC;
   --s-tank-tarp: #196396;
   --s-tank-concrete: #717975;
   --s-tank-plastic: #16514C;
@@ -159,6 +160,7 @@
   --s-header-bottom: #16514C;
   --s-header-content: #CEFBFC;
   --s-header-fish: #04110F;
+  --s-header-light: #B4F0F0;
   --s-tank-tarp: #73B2E5;
   --s-tank-concrete: #8B938E;
   --s-tank-plastic: #89D7D6;
@@ -233,6 +235,7 @@
   --s-header-bottom: #1B6C67;
   --s-header-content: #EDFDFE;
   --s-header-fish: #061714;
+  --s-header-light: #D9FCFC;
   --s-tank-tarp: #196396;
   --s-tank-concrete: #717975;
   --s-tank-plastic: #16514C;
@@ -306,6 +309,7 @@
   --s-header-bottom: #16514C;
   --s-header-content: #CEFBFC;
   --s-header-fish: #04110F;
+  --s-header-light: #B4F0F0;
   --s-tank-tarp: #73B2E5;
   --s-tank-concrete: #8B938E;
   --s-tank-plastic: #89D7D6;
@@ -379,6 +383,7 @@
   --s-header-bottom: #1F59B7;
   --s-header-content: #F7F9FE;
   --s-header-fish: #03132A;
+  --s-header-light: #EFF4FD;
   --s-tank-tarp: #196396;
   --s-tank-concrete: #717975;
   --s-tank-plastic: #0D428F;
@@ -452,6 +457,7 @@
   --s-header-bottom: #0D428F;
   --s-header-content: #EBF1FD;
   --s-header-fish: #020E21;
+  --s-header-light: #D6E3FB;
   --s-tank-tarp: #73B2E5;
   --s-tank-concrete: #8B938E;
   --s-tank-plastic: #ACC7FA;
@@ -525,6 +531,7 @@
   --s-header-bottom: #6847A8;
   --s-header-content: #FAF8FE;
   --s-header-fish: #160832;
+  --s-header-light: #F5F1FD;
   --s-tank-tarp: #196396;
   --s-tank-concrete: #717975;
   --s-tank-plastic: #502D8D;
@@ -598,6 +605,7 @@
   --s-header-bottom: #502D8D;
   --s-header-content: #F3EEFC;
   --s-header-fish: #110627;
+  --s-header-light: #E6DDFA;
   --s-tank-tarp: #73B2E5;
   --s-tank-concrete: #8B938E;
   --s-tank-plastic: #CFBAF8;
@@ -671,24 +679,25 @@
   --s-header-bottom: #874D38;
   --s-header-content: #FDF8F6;
   --s-header-fish: #230C06;
+  --s-header-light: #FBF1EC;
   --s-tank-tarp: #196396;
   --s-tank-concrete: #717975;
-  --s-tank-plastic: #6C3522;
+  --s-tank-plastic: #16514C;
   --s-tank-pond: #7C5528;
   --s-tank-cage: #4D5550;
-  --s-tank-shallow: #D59C84;
-  --s-tank-depth: #874D38;
-  --s-tank-shine: #F7DCD0;
-  --s-tank-fish: #35150B;
+  --s-tank-shallow: #5ABEBC;
+  --s-tank-depth: #1B6C67;
+  --s-tank-shine: #B4F0F0;
+  --s-tank-fish: #0B2521;
   --s-tank-on-water-tarp: #9ACDF8;
   --s-tank-on-water-concrete: #C2C8C5;
-  --s-tank-on-water-plastic: #F6D1C1;
+  --s-tank-on-water-plastic: #A7E8E9;
   --s-tank-on-water-pond: #E2BF9C;
   --s-tank-on-water-cage: #DEE4E1;
-  --s-tank-on-water-shallow: #EDB9A2;
-  --s-tank-on-water-depth: #A2664F;
-  --s-tank-on-water-shine: #FBF1EC;
-  --s-tank-on-water-fish: #35150B;
+  --s-tank-on-water-shallow: #89D7D6;
+  --s-tank-on-water-depth: #208883;
+  --s-tank-on-water-shine: #D9FCFC;
+  --s-tank-on-water-fish: #0B2521;
 }
 [data-theme="dark"][data-palette="argile"] {
   --c-primary: #CAC6C0;
@@ -744,24 +753,25 @@
   --s-header-bottom: #6C3522;
   --s-header-content: #FBEEE8;
   --s-header-fish: #1B0804;
+  --s-header-light: #F7DCD0;
   --s-tank-tarp: #73B2E5;
   --s-tank-concrete: #8B938E;
-  --s-tank-plastic: #EDB9A2;
+  --s-tank-plastic: #89D7D6;
   --s-tank-pond: #B2875B;
   --s-tank-cage: #C2C8C5;
-  --s-tank-shallow: #A2664F;
-  --s-tank-depth: #6C3522;
-  --s-tank-shine: #EDB9A2;
-  --s-tank-fish: #230C06;
+  --s-tank-shallow: #208883;
+  --s-tank-depth: #16514C;
+  --s-tank-shine: #89D7D6;
+  --s-tank-fish: #061714;
   --s-tank-on-water-tarp: #9ACDF8;
   --s-tank-on-water-concrete: #A6ADA9;
-  --s-tank-on-water-plastic: #F6D1C1;
+  --s-tank-on-water-plastic: #A7E8E9;
   --s-tank-on-water-pond: #CAA37B;
   --s-tank-on-water-cage: #DEE4E1;
-  --s-tank-on-water-shallow: #D59C84;
-  --s-tank-on-water-depth: #874D38;
-  --s-tank-on-water-shine: #F7DCD0;
-  --s-tank-on-water-fish: #2F120A;
+  --s-tank-on-water-shallow: #5ABEBC;
+  --s-tank-on-water-depth: #1B6C67;
+  --s-tank-on-water-shine: #B4F0F0;
+  --s-tank-on-water-fish: #09201D;
 }
 [data-theme="light"][data-palette="dynamic"] {
   --c-primary: #6B4B96;
@@ -817,6 +827,7 @@
   --s-header-bottom: #6B4B96;
   --s-header-content: #FBF8FE;
   --s-header-fish: #18092E;
+  --s-header-light: #F7F1FC;
   --s-tank-tarp: #196396;
   --s-tank-concrete: #717975;
   --s-tank-plastic: #52337C;
@@ -890,6 +901,7 @@
   --s-header-bottom: #52337C;
   --s-header-content: #F5EDFC;
   --s-header-fish: #120625;
+  --s-header-light: #EADBFA;
   --s-tank-tarp: #73B2E5;
   --s-tank-concrete: #8B938E;
   --s-tank-plastic: #D5B8F4;

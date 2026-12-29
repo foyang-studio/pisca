@@ -222,7 +222,9 @@ PALETTES = {
         secondary=dict(key='#646464', peak=0.70, floor=0.70, shift=2, cap=0.004, taper=0.60),
         neutral=dict(key='#2E2B28', chroma=0.008), neutralVariant=dict(key='#2E2B28', chroma=0.012),
         # Une eau de terre cuite : sa primaire presque grise ferait une eau morte. Plus terne que la latérite, qui alerte.
-        scenery=dict(key='#74371F', peak=0.80, floor=0.74, shift=6, cap=0.085, taper=0.80)),
+        scenery=dict(key='#74371F', peak=0.80, floor=0.74, shift=6, cap=0.085, taper=0.80),
+        # Décision du fondateur : l'eau des bacs reste celle d'Eau profonde ; en terre cuite, elle paraissait boueuse.
+        tankWater=dict(key='#0E5A57', peak=0.92, floor=0.70, shift=8, cap=0.110, taper=1.20)),
 }
 
 # DISTINCTION : deux palettes doivent se distinguer d'un coup d'œil, en clair ET en sombre.
@@ -357,11 +359,11 @@ DOMAIN = {
 }
 
 # Le DÉCOR (ADR-016) : l'en-tête d'eau et les bacs dessinés. Il suit la palette : la rampe « scenery » est celle de la
-# palette (PALETTES), les matières (bâche, béton, terre) restent communes.
-# L'eau des bacs prend la même rampe, sauf si la palette en donne une autre : clé « tankWater », de la même forme. Les tons, eux, ne changent pas.
+# palette (PALETTES), les matières (bâche, béton, terre) restent communes. Les tons, eux, ne changent pas.
+# L'eau des bacs prend la même rampe, sauf si la palette en donne une autre : clé « tankWater », de la même forme.
 SCENERY = {
     'light': {
-        'header': {'top': ('scenery', 20), 'bottom': ('scenery', 40), 'content': ('scenery', 98), 'fish': ('scenery', 6)},
+        'header': {'top': ('scenery', 20), 'bottom': ('scenery', 40), 'content': ('scenery', 98), 'fish': ('scenery', 6), 'light': ('scenery', 96)},
         'tank':   {'tarp': ('tarp', 40), 'concrete': ('concrete', 50), 'plastic': ('tankWater', 30), 'pond': ('earth', 40), 'cage': ('concrete', 35),
                    'shallow': ('tankWater', 70), 'depth': ('tankWater', 40), 'shine': ('tankWater', 90), 'fish': ('tankWater', 12)},
         # Le même bac, posé sur l'en-tête d'eau.
@@ -369,7 +371,7 @@ SCENERY = {
                    'shallow': ('tankWater', 80), 'depth': ('tankWater', 50), 'shine': ('tankWater', 96), 'fish': ('tankWater', 12)},
     },
     'dark': {
-        'header': {'top': ('scenery', 12), 'bottom': ('scenery', 30), 'content': ('scenery', 95), 'fish': ('scenery', 4)},
+        'header': {'top': ('scenery', 12), 'bottom': ('scenery', 30), 'content': ('scenery', 95), 'fish': ('scenery', 4), 'light': ('scenery', 90)},
         'tank':   {'tarp': ('tarp', 70), 'concrete': ('concrete', 60), 'plastic': ('tankWater', 80), 'pond': ('earth', 60), 'cage': ('concrete', 80),
                    'shallow': ('tankWater', 50), 'depth': ('tankWater', 30), 'shine': ('tankWater', 80), 'fish': ('tankWater', 6)},
         'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 70), 'plastic': ('tankWater', 87), 'pond': ('earth', 70), 'cage': ('concrete', 90),
@@ -544,7 +546,7 @@ def main():
             },
             'keys': {
                 'shared': {k: v['key'] for k, v in SHARED.items()},
-                **{n: {role: spec[role]['key'] for role in ('primary', 'secondary', 'neutral', 'neutralVariant', 'scenery')}
+                **{n: {role: spec[role]['key'] for role in ('primary', 'secondary', 'neutral', 'neutralVariant', 'scenery', 'tankWater') if role in spec}
                    for n, spec in PALETTES.items()},
             },
         },

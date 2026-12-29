@@ -16,7 +16,7 @@ L'eau occupe la tête de chaque écran, et elle était la même dans les cinq pa
 - **L'ouverture reste en Eau profonde** : c'est la marque.
 - **Argile a sa propre teinte d'eau**, car sa primaire presque grise ferait une eau morte. Elle est plus terne que la latérite, la couleur des alertes.
 - **Les silures ne traversent aucun texte** : l'en-tête mesure ses lignes et ses icônes, et ils ne nagent que dans l'eau libre, à toutes les tailles de texte. Demande de la Coordination après lecture des images.
-- **L'eau des bacs en Argile** paraît plus boueuse que celle de l'en-tête. La question est posée au fondateur ; la clé `tankWater` de `tokens.py` la change seule.
+- **L'eau des bacs en Argile** reste celle d'Eau profonde, en clair et en sombre : le fondateur a choisi sur images, car la terre cuite paraissait boueuse. L'en-tête et l'aperçu du choix restent terre cuite. Clé `tankWater` de `tokens.py`.
 - **Les aperçus sont immobiles** : une seule eau vit à l'écran, celle de l'en-tête.
 - **Dynamique indisponible** : une tuile sans eau, pas une eau pâlie.
 
