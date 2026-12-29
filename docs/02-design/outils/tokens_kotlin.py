@@ -20,10 +20,11 @@ CHEMIN = 'core/designsystem/src/{}/kotlin/tech/foyang/pisca/core/designsystem/to
 ENTETE = '// GÉNÉRÉ par docs/02-design/outils/tokens.py depuis tokens.json : ne pas modifier à la main.\n'
 
 # Clés de composants qui ne sont pas des dimensions.
-COMP_INT = {'lanes', 'laneGapMinutes', 'axisLabels', 'axisLabelsLarge', 'referenceWidthCm', 'referenceDepthCm', 'rays', 'waves'}
+COMP_INT = {'lanes', 'laneGapMinutes', 'axisLabels', 'axisLabelsLarge', 'referenceWidthCm', 'referenceDepthCm', 'rays', 'waves', 'columns'}
 
 # Les tokens de domaine qui ne sont pas un rôle (couleur, conteneur et leurs textes) : leur classe Kotlin.
-DOMAINE_A_PART = {'water': 'PiscaWaterColors', 'tank': 'PiscaTankColors', 'tankOnWater': 'PiscaTankColors'}
+DOMAINE_A_PART = {'water': 'PiscaWaterColors'}
+DECOR = {'header': 'PiscaHeaderColors', 'tank': 'PiscaTankColors', 'tankOnWater': 'PiscaTankColors'}
 
 
 def pascal(n):
@@ -128,9 +129,39 @@ def domaine(tokens):
     corps += '}\n'
     imports = ['androidx.compose.ui.graphics.Color', 'tech.foyang.pisca.core.designsystem.color.PiscaDomainColors',
                'tech.foyang.pisca.core.designsystem.color.PiscaDomainRole',
-               'tech.foyang.pisca.core.designsystem.color.PiscaTankColors',
                'tech.foyang.pisca.core.designsystem.color.PiscaWaterColors']
     return fichier('commonMain', 'DomainColorTokens', imports, corps)
+
+
+def decor(tokens, shared, scenery):
+    """Le décor de chaque palette, et la même table depuis une rampe d'eau, pour la Dynamique."""
+    corps = ''
+    for nom, modes in tokens['sys']['scenery'].items():
+        for mode, groupes in modes.items():
+            corps += f'internal val {nom}Scenery{pascal(mode)}: PiscaSceneryColors =\n    PiscaSceneryColors(\n'
+            for g, tons in groupes.items():
+                corps += f'        {g} =\n            {DECOR[g]}(\n'
+                corps += ''.join(f'                {k} = {color(v)},\n' for k, v in tons.items()) + '            ),\n'
+            corps += '    )\n\n'
+    defaut = tokens['sys']['palettes']['default']
+    corps += '/** Décor d\'une palette statique (celui de la Dynamique se calcule, voir [sceneryFromRamp]). */\n'
+    corps += 'internal fun staticScenery(\n    palette: PiscaPalette,\n    dark: Boolean,\n): PiscaSceneryColors =\n    when (palette) {\n'
+    for nom in tokens['sys']['scenery']:
+        corps += f'        PiscaPalette.{pascal(nom)} -> if (dark) {nom}SceneryDark else {nom}SceneryLight\n'
+    corps += f'        PiscaPalette.Dynamic -> if (dark) {defaut}SceneryDark else {defaut}SceneryLight\n    }}\n\n'
+    corps += '/** Le décor depuis une rampe d\'eau : les tons sont ceux des palettes statiques, les matières sont communes. */\n'
+    corps += 'internal fun sceneryFromRamp(\n    dark: Boolean,\n    water: (Int) -> Color,\n'
+    corps += '): PiscaSceneryColors = if (dark) darkSceneryFromRamp(water) else lightSceneryFromRamp(water)\n\n'
+    for mode, groupes in scenery.items():
+        corps += f'private fun {mode}SceneryFromRamp(water: (Int) -> Color): PiscaSceneryColors =\n    PiscaSceneryColors(\n'
+        for g, tons in groupes.items():
+            corps += f'        {g} =\n            {DECOR[g]}(\n'
+            corps += ''.join(f'                {k} = {f"water({t})" if r == "scenery" else color(shared[r][t])},\n' for k, (r, t) in tons.items())
+            corps += '            ),\n'
+        corps += '    )\n\n'
+    imports = ['androidx.compose.ui.graphics.Color'] + [f'tech.foyang.pisca.core.designsystem.color.{c}'
+               for c in ('PiscaHeaderColors', 'PiscaSceneryColors', 'PiscaTankColors')]
+    return fichier('commonMain', 'SceneryColorTokens', imports, corps.rstrip('\n') + '\n')
 
 
 def dynamique(tokens, shared, light, dark, template, keys, tones, preview_seed):
@@ -359,25 +390,33 @@ def composants(tokens):
 #  Données de test : parité entre ce script et le générateur porté en Kotlin
 # ─────────────────────────────────────────────────────────────────────────────
 
-def fixtures(pal_ramps, dyn_samples, checks, roles, domain_names):
+def fixtures(pal_ramps, dyn_samples, checks, roles, domain_names, scenery_names):
     corps = '/** Valeurs calculées par tokens.py, que le générateur Kotlin doit retrouver à l\'identique. */\n'
     corps += 'internal object TokenFixtures {\n'
     corps += '    val staticRamps: Map<PiscaPalette, Map<RampName, Map<Int, Color>>> =\n        mapOf(\n'
     for nom, ramps in pal_ramps.items():
         corps += f'            PiscaPalette.{pascal(nom)} to\n                mapOf(\n'
         for role, r in ramps.items():
+            if role == 'scenery':
+                continue
             corps += f'                    RampName.{pascal(role)} to\n                        mapOf(\n'
             corps += ''.join(f'                            {t} to {color(h)},\n' for t, h in r.items())
             corps += '                        ),\n'
         corps += '                ),\n'
     corps += '        )\n\n'
+    corps += '    /** La rampe de l\'eau du décor, par palette. */\n    val sceneryRamps: Map<PiscaPalette, Map<Int, Color>> =\n        mapOf(\n'
+    for nom, ramps in pal_ramps.items():
+        corps += f'            PiscaPalette.{pascal(nom)} to\n                mapOf(\n'
+        corps += ''.join(f'                    {t} to {color(h)},\n' for t, h in ramps['scenery'].items()) + '                ),\n'
+    corps += '        )\n\n'
     corps += '    /** Couleur source, puis rôle → couleur attendue, en clair et en sombre. */\n'
     corps += '    val dynamicSamples: List<DynamicSample> =\n        listOf(\n'
-    for seed, schemes in dyn_samples:
+    for seed, schemes, sceneries in dyn_samples:
         corps += f'            DynamicSample(\n                seed = {color(seed)},\n'
         for mode in ('light', 'dark'):
             corps += f'                {mode} =\n                    mapOf(\n'
             corps += ''.join(f'                        "{k}" to {color(v)},\n' for k, v in schemes[mode].items() if k != 'shadow')
+            corps += ''.join(f'                        "{d}.{k}" to {color(v)},\n' for d, tons in sceneries[mode].items() for k, v in tons.items())
             corps += '                    ),\n'
         corps += '            ),\n'
     corps += '        )\n\n'
@@ -388,23 +427,26 @@ def fixtures(pal_ramps, dyn_samples, checks, roles, domain_names):
     corps += 'internal class DynamicSample(\n    val seed: Color,\n    val light: Map<String, Color>,\n    val dark: Map<String, Color>,\n)\n\n'
     corps += 'internal class ContrastCheck(\n    val foreground: String,\n    val background: String,\n    val minimum: Double,\n)\n\n'
     corps += '/** Couleur d\'un rôle du schéma ou d\'un token de domaine, par son nom dans tokens.json. */\n'
-    corps += 'internal fun colorOf(\n    scheme: ColorScheme,\n    domain: PiscaDomainColors,\n    name: String,\n): Color =\n'
+    corps += 'internal fun colorOf(\n    scheme: ColorScheme,\n    domain: PiscaDomainColors,\n    scenery: PiscaSceneryColors,\n    name: String,\n): Color =\n'
     corps += '    when (name) {\n'
     corps += ''.join(f'        "{r}" -> scheme.{r}\n' for r in roles if r != 'shadow')
     corps += ''.join(f'        "{d}.{k}" -> domain.{d}.{k}\n' for d, k in domain_names)
+    corps += ''.join(f'        "{d}.{k}" -> scenery.{d}.{k}\n' for d, k in scenery_names)
     corps += '        else -> error("rôle inconnu : $name")\n    }\n'
     imports = ['androidx.compose.material3.ColorScheme', 'androidx.compose.ui.graphics.Color',
-               'tech.foyang.pisca.core.designsystem.color.PiscaDomainColors']
+               'tech.foyang.pisca.core.designsystem.color.PiscaDomainColors',
+               'tech.foyang.pisca.core.designsystem.color.PiscaSceneryColors']
     return fichier('commonTest', 'TokenFixtures', imports, corps)
 
 
-def export_kotlin(tokens, shared, pal_ramps, light, dark, template, keys, tones, dyn_samples, checks, preview_seed):
+def export_kotlin(tokens, shared, pal_ramps, light, dark, scenery, template, keys, tones, dyn_samples, checks, preview_seed):
     domain_names = [(d, k) for d, spec in tokens['sys']['domain']['light'].items() for k in spec]
+    scenery_names = [(d, k) for d, tons in scenery['light'].items() for k in tons]
     ecrits = [
-        palettes(tokens), schemas(tokens), domaine(tokens),
+        palettes(tokens), schemas(tokens), domaine(tokens), decor(tokens, shared, scenery),
         dynamique(tokens, shared, light, dark, template, keys, tones, preview_seed),
         dimensions(tokens), formes(tokens), typographie(tokens), accords(tokens), polices(tokens), mouvement(tokens), composants(tokens),
-        fixtures(pal_ramps, dyn_samples, checks, list(light), domain_names),
+        fixtures(pal_ramps, dyn_samples, checks, list(light), domain_names, scenery_names),
     ]
     refuser_fichiers_en_trop(ecrits)
     return ecrits

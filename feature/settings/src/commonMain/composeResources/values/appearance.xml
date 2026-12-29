@@ -21,7 +21,7 @@
     <string name="appearance_palette_dynamic">Dynamique</string>
     <string name="appearance_dynamic_unavailable">La palette Dynamique demande Android 12 ou plus. Pisca affiche Eau profonde.</string>
     <string name="appearance_dynamic_state">disponible sur Android 12 et plus</string>
-    <string name="appearance_invariants">L’argent, la réussite, les alertes et l’eau gardent toujours leurs couleurs.</string>
+    <string name="appearance_invariants">L’eau de tes écrans prend cette couleur. L’argent, la réussite et les alertes gardent toujours les leurs.</string>
     <string name="appearance_font">Police</string>
     <string name="appearance_font_sample">Aa</string>
     <string name="appearance_pairing_pisca">Pisca</string>

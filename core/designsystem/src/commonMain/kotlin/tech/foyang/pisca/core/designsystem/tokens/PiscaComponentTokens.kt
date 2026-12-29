@@ -135,6 +135,16 @@ public object PiscaComponentTokens {
         public const val WALLPAPER_SHARE: Float = 0.28f
     }
 
+    public object WaterChoice {
+        public val ring: Dp = 3.dp
+        public val gap: Dp = 3.dp
+        public val shape: PiscaShapeToken = PiscaShapeToken.ExtraLarge
+        public val selectedShape: PiscaShapeToken = PiscaShapeToken.Large
+        public val check: Dp = 28.dp
+        public val minHeight: Dp = 96.dp
+        public const val COLUMNS: Int = 2
+    }
+
     public object GrowthChart {
         public val height: Dp = 240.dp
         public val point: Dp = 8.dp

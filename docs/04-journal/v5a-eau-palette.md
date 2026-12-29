@@ -1,0 +1,38 @@
+# V5a : l'eau suit la palette
+
+**Exigences** : US-01a (CA-01a.2 précisé), ADR-016, ENF-5. S'appuie sur V4 (l'eau sur tous les écrans).
+
+## Le constat
+L'eau occupe la tête de chaque écran, et elle était la même dans les cinq palettes. Changer de palette ne se voyait presque pas.
+
+## Ce qui est livré
+- **Quatre eaux générées** par `tokens.py` : Eau profonde (inchangée), Lagune bleue, Basalte violette, Argile terre cuite. La Dynamique prend la couleur du fond d'écran.
+- **En-têtes, bacs dessinés et silures suivent la palette.** Les gouttes de la journée la suivaient déjà.
+- **Apparence** : la palette se choisit sur des aperçus d'eau (`WaterChoice`), plus sur des pastilles. La phrase sous le groupe dit ce qui change et ce qui ne change pas.
+
+## Décisions
+- **Deux eaux séparées** : `scenery` est le décor, une par palette ; `domain.water` est l'eau des mesures et des courbes, commune. Une fourchette garde sa couleur partout.
+- **L'ouverture reste en Eau profonde** : c'est la marque.
+- **Argile a sa propre teinte d'eau**, car sa primaire presque grise ferait une eau morte. Elle est plus terne que la latérite, la couleur des alertes.
+- **Les aperçus sont immobiles** : une seule eau vit à l'écran, celle de l'en-tête.
+- **Dynamique indisponible** : une tuile sans eau, pas une eau pâlie.
+
+## Gardes, éprouvées par violation
+
+| Garde | Violation | Refus |
+|---|---|---|
+| Chaque palette a son eau | Toutes prennent celle d'Eau profonde | `ColorParityTest` échoue |
+| La Dynamique suit le fond d'écran, comme `tokens.py` | Son eau prend la teinte secondaire | `ColorParityTest` échoue |
+| Dynamique indisponible : un appui ne change rien | L'appui la choisit | `WaterChoiceTest` échoue |
+| Texte très grossi : l'en-tête d'Aujourd'hui défile | Il reste fixe | `TodayContentTest` échoue |
+| L'eau monte jusqu'au bord de l'écran | Elle s'arrête sous l'heure | `SystemMarginsTest` : « une bande unie derrière l'heure » |
+| L'heure garde de l'eau derrière elle après défilement | Plus de bande d'eau | `SystemMarginsTest` : « fond trop clair derrière l'heure » |
+
+`tokens.py` s'arrête aussi si deux eaux se ressemblent trop, si une eau approche la couleur d'alerte, ou si un contraste manque.
+
+Deux de ces gardes viennent de la relecture de V4 : l'en-tête qui défile en texte très grossi, et l'eau derrière l'heure.
+
+## Non vérifié à ce stade
+- **Rien n'a été vu sur un téléphone** : ni les quatre eaux, ni la Dynamique avec un vrai fond d'écran, ni la lisibilité au soleil.
+- **Dynamique et sens des couleurs** : un fond d'écran rouge ou vert donne une eau proche d'une alerte ou d'une réussite. Rien ne l'empêche ; l'icône et le mot portent le sens (ENF-5.6).
+- **Le passage d'une palette à l'autre** est immédiat, sans fondu.

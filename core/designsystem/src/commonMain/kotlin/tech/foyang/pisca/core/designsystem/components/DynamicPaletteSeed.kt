@@ -6,7 +6,7 @@ import tech.foyang.pisca.core.designsystem.color.rememberWallpaperSeed
 
 /**
  * La couleur source du fond d'écran, que la palette Dynamique suit (Android 12 et plus), ou `null` :
- * la pastille Dynamique de [PaletteSwatchGroup] est alors indisponible.
+ * l'eau Dynamique de [WaterChoiceGroup] est alors indisponible.
  */
 @Composable
 public fun rememberDynamicPaletteSeed(): Color? = rememberWallpaperSeed()

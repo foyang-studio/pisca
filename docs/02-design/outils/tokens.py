@@ -176,7 +176,8 @@ def neutral_ramp(key, chroma):
 # Rampes COMMUNES à toutes les palettes : elles ne changent jamais quand l'utilisatrice choisit
 # ses couleurs. tertiary (latérite : la saisie, le « maintenant ») et error portent un sens ;
 # money, success, attention (= latérite) et water sont les tokens de domaine (invariants).
-# water reprend la clé de l'eau profonde : l'eau du jumeau reste de l'eau, quelle que soit la palette.
+# water est l'eau des données (jumeau, courbes) et de la marque (ouverture) : elle ne suit pas la palette. L'eau du décor,
+# elle, la suit : rampe « scenery » de chaque palette (ADR-016, V5a).
 SHARED = {
     'tertiary':  dict(key='#B9482A', peak=0.92, floor=0.70, shift=6,  cap=0.150, taper=0.80),
     'error':     dict(key='#A8125E', peak=0.92, floor=0.68, shift=0,  cap=0.160, taper=0.60),
@@ -201,22 +202,27 @@ PALETTES = {
         label='Eau profonde', terrain="L'eau sombre et verte des bacs hors-sol",
         primary=dict(key='#0E5A57', peak=0.92, floor=0.70, shift=8, cap=0.110, taper=1.20),
         secondary=dict(key='#4F6B66', peak=0.60, floor=0.62, shift=4, cap=0.050, taper=1.00),
-        neutral=dict(key='#1E3431', chroma=0.012), neutralVariant=dict(key='#1E3431', chroma=0.022)),
+        neutral=dict(key='#1E3431', chroma=0.012), neutralVariant=dict(key='#1E3431', chroma=0.022),
+        scenery=dict(key='#0E5A57', peak=0.92, floor=0.70, shift=8, cap=0.110, taper=1.20)),
     'lagune': dict(
         label='Lagune', terrain='Le bleu profond des lagunes de la côte, de Kribi à Ebodjé',
         primary=dict(key='#1F4F9A', peak=0.95, floor=0.78, shift=4, cap=0.160, taper=0.30),
         secondary=dict(key='#4A6290', peak=0.70, floor=0.70, shift=2, cap=0.040, taper=0.60),
-        neutral=dict(key='#1A2540', chroma=0.034), neutralVariant=dict(key='#1A2540', chroma=0.048)),
+        neutral=dict(key='#1A2540', chroma=0.034), neutralVariant=dict(key='#1A2540', chroma=0.048),
+        scenery=dict(key='#174BA3', peak=0.95, floor=0.78, shift=4, cap=0.160, taper=0.80)),
     'basalte': dict(
         label='Basalte', terrain='La roche volcanique du mont Cameroun, violette au couchant',
         primary=dict(key='#653A8A', peak=0.95, floor=0.78, shift=4, cap=0.150, taper=0.30),
         secondary=dict(key='#6A4E86', peak=0.70, floor=0.70, shift=2, cap=0.040, taper=0.60),
-        neutral=dict(key='#2C2238', chroma=0.032), neutralVariant=dict(key='#2C2238', chroma=0.045)),
+        neutral=dict(key='#2C2238', chroma=0.032), neutralVariant=dict(key='#2C2238', chroma=0.045),
+        scenery=dict(key='#4E2C84', peak=0.92, floor=0.76, shift=4, cap=0.150, taper=0.80)),
     'argile': dict(
         label='Argile', terrain='La terre grise des potières : presque sans couleur, pour qui veut la sobriété',
         primary=dict(key='#6B645C', peak=0.95, floor=0.78, shift=4, cap=0.012, taper=1.00),
         secondary=dict(key='#646464', peak=0.70, floor=0.70, shift=2, cap=0.004, taper=0.60),
-        neutral=dict(key='#2E2B28', chroma=0.008), neutralVariant=dict(key='#2E2B28', chroma=0.012)),
+        neutral=dict(key='#2E2B28', chroma=0.008), neutralVariant=dict(key='#2E2B28', chroma=0.012),
+        # Une eau de terre cuite : sa primaire presque grise ferait une eau morte. Plus terne que la latérite, qui alerte.
+        scenery=dict(key='#74371F', peak=0.80, floor=0.74, shift=6, cap=0.085, taper=0.80)),
 }
 
 # DISTINCTION : deux palettes doivent se distinguer d'un coup d'œil, en clair ET en sombre.
@@ -250,6 +256,9 @@ def build_shared():
 def build_palette(spec):
     r = {role: ramp(spec[role]['key'], spec[role]['peak'], spec[role]['floor'], spec[role]['shift'],
                     spec[role]['cap'], spec[role]['taper']) for role in ('primary', 'secondary')}
+    # La Dynamique n'a pas de rampe d'eau à elle : son eau prend sa primaire, donc la couleur du fond d'écran.
+    w = spec.get('scenery')
+    r['scenery'] = ramp(w['key'], w['peak'], w['floor'], w['shift'], w['cap'], w['taper']) if w else r['primary']
     r.update({role: neutral_ramp(spec[role]['key'], spec[role]['chroma']) for role in ('neutral', 'neutralVariant')})
     return r
 
@@ -325,35 +334,48 @@ for _base in ('primary', 'secondary', 'tertiary'):
     LIGHT.update(_fixed)
     DARK.update(_fixed)
 
-# Tokens de domaine : même structure pour les deux modes.
+# Tokens de domaine : même structure pour les deux modes, les mêmes dans toutes les palettes.
 # « money » (or de palme) : en clair, le texte d'argent coloré prend le ton 35 (or bruni) pour
 # dépasser 4,5:1 ; les grands montants restent en onSurface (7:1, chiffres critiques).
+# « water » est l'eau des DONNÉES (fourchettes, courbes) : une mesure garde sa couleur partout.
 DOMAIN = {
     'light': {
         'money':   {'color': ('money', 35), 'onColor': ('money', 100), 'container': ('money', 90), 'onContainer': ('money', 10)},
         'success': {'color': ('success', 40), 'onColor': ('success', 100), 'container': ('success', 90), 'onContainer': ('success', 10)},
         'attention': {'color': ('tertiary', 40), 'onColor': ('tertiary', 100), 'container': ('tertiary', 90), 'onContainer': ('tertiary', 10)},
-        'water':   {'color': ('water', 50), 'band': ('water', 80), 'deep': ('water', 30),
-                    'headerTop': ('water', 20), 'headerBottom': ('water', 40), 'onHeader': ('water', 98), 'headerFish': ('water', 6)},
-        'tank':    {'tarp': ('tarp', 40), 'concrete': ('concrete', 50), 'plastic': ('water', 30), 'pond': ('earth', 40), 'cage': ('concrete', 35),
-                    'shallow': ('water', 70), 'depth': ('water', 40), 'shine': ('water', 90), 'fish': ('water', 12)},
-        # Le même bac, posé sur l'en-tête d'eau.
-        'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 80), 'plastic': ('water', 87), 'pond': ('earth', 80), 'cage': ('concrete', 90),
-                    'shallow': ('water', 80), 'depth': ('water', 50), 'shine': ('water', 96), 'fish': ('water', 12)},
+        'water':   {'color': ('water', 50), 'band': ('water', 80), 'deep': ('water', 30)},
     },
     'dark': {
         'money':   {'color': ('money', 80), 'onColor': ('money', 20), 'container': ('money', 30), 'onContainer': ('money', 90)},
         'success': {'color': ('success', 80), 'onColor': ('success', 20), 'container': ('success', 30), 'onContainer': ('success', 90)},
         'attention': {'color': ('tertiary', 80), 'onColor': ('tertiary', 20), 'container': ('tertiary', 30), 'onContainer': ('tertiary', 90)},
-        'water':   {'color': ('water', 50), 'band': ('water', 70), 'deep': ('water', 20),
-                    'headerTop': ('water', 12), 'headerBottom': ('water', 30), 'onHeader': ('water', 95), 'headerFish': ('water', 4)},
-        'tank':    {'tarp': ('tarp', 70), 'concrete': ('concrete', 60), 'plastic': ('water', 80), 'pond': ('earth', 60), 'cage': ('concrete', 80),
-                    'shallow': ('water', 50), 'depth': ('water', 30), 'shine': ('water', 80), 'fish': ('water', 6)},
-        # Le même bac, posé sur l'en-tête d'eau.
-        'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 70), 'plastic': ('water', 87), 'pond': ('earth', 70), 'cage': ('concrete', 90),
-                    'shallow': ('water', 70), 'depth': ('water', 40), 'shine': ('water', 90), 'fish': ('water', 10)},
+        'water':   {'color': ('water', 50), 'band': ('water', 70), 'deep': ('water', 20)},
     },
 }
+
+# Le DÉCOR (ADR-016) : l'en-tête d'eau et les bacs dessinés. Il suit la palette : la rampe « scenery » est celle de la
+# palette (PALETTES), les matières (bâche, béton, terre) restent communes. Les tons, eux, ne changent pas.
+SCENERY = {
+    'light': {
+        'header': {'top': ('scenery', 20), 'bottom': ('scenery', 40), 'content': ('scenery', 98), 'fish': ('scenery', 6)},
+        'tank':   {'tarp': ('tarp', 40), 'concrete': ('concrete', 50), 'plastic': ('scenery', 30), 'pond': ('earth', 40), 'cage': ('concrete', 35),
+                   'shallow': ('scenery', 70), 'depth': ('scenery', 40), 'shine': ('scenery', 90), 'fish': ('scenery', 12)},
+        # Le même bac, posé sur l'en-tête d'eau.
+        'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 80), 'plastic': ('scenery', 87), 'pond': ('earth', 80), 'cage': ('concrete', 90),
+                   'shallow': ('scenery', 80), 'depth': ('scenery', 50), 'shine': ('scenery', 96), 'fish': ('scenery', 12)},
+    },
+    'dark': {
+        'header': {'top': ('scenery', 12), 'bottom': ('scenery', 30), 'content': ('scenery', 95), 'fish': ('scenery', 4)},
+        'tank':   {'tarp': ('tarp', 70), 'concrete': ('concrete', 60), 'plastic': ('scenery', 80), 'pond': ('earth', 60), 'cage': ('concrete', 80),
+                   'shallow': ('scenery', 50), 'depth': ('scenery', 30), 'shine': ('scenery', 80), 'fish': ('scenery', 6)},
+        'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 70), 'plastic': ('scenery', 87), 'pond': ('earth', 70), 'cage': ('concrete', 90),
+                   'shallow': ('scenery', 70), 'depth': ('scenery', 40), 'shine': ('scenery', 90), 'fish': ('scenery', 10)},
+    },
+}
+
+# Deux eaux doivent se distinguer d'un coup d'œil, et aucune ne doit se prendre pour l'alerte (la latérite).
+SCENERY_DISTINCTION = {'top': 0.04, 'bottom': 0.075}
+SCENERY_ALERT_MIN = 0.05
 
 SURFACES = ['surface', 'surfaceContainerLowest', 'surfaceContainerLow', 'surfaceContainer',
             'surfaceContainerHigh', 'surfaceContainerHighest']
@@ -365,7 +387,7 @@ def resolve(ramps, mapping):
     return {role: ramps[r][t] for role, (r, t) in mapping.items()}
 
 
-def checks(scheme, domain):
+def checks():
     """(premier plan, fond, seuil, usage) — toutes les paires que l'interface emploie."""
     c = []
     for base in ('primary', 'secondary', 'tertiary', 'error'):
@@ -398,12 +420,12 @@ def checks(scheme, domain):
     c.append(('onSurfaceVariant', 'tertiaryContainer', AA_TEXT, 'détail de la ligne « maintenant »'))
     c.append(('water.color', 'surface', NON_TEXT, 'niveau d\'eau du jumeau (objet graphique)'))
     c.append(('water.deep', 'water.band', NON_TEXT, 'limite de la fourchette sur le jumeau'))
-    for fond in ('water.headerTop', 'water.headerBottom'):
-        c.append(('water.onHeader', fond, AA_TEXT, 'texte sur l\'en-tête d\'eau'))
+    for fond in ('header.top', 'header.bottom'):
+        c.append(('header.content', fond, AA_TEXT, 'texte sur l\'en-tête d\'eau'))
     for m in ('tarp', 'concrete', 'plastic', 'pond', 'cage'):
         for s in ('surface', 'surfaceContainerHighest'):
             c.append((f'tank.{m}', s, NON_TEXT, 'bord du bac dessiné (objet graphique)'))
-        for fond in ('water.headerTop', 'water.headerBottom'):
+        for fond in ('header.top', 'header.bottom'):
             c.append((f'tankOnWater.{m}', fond, NON_TEXT, 'bord du bac dessiné sur l\'en-tête d\'eau'))
     return c
 
@@ -420,17 +442,18 @@ def kebab(n):
 
 
 def evaluate(ramps):
-    """Schémas, domaine et contrôles d'une palette (rampes de la palette + rampes communes)."""
-    schemes, domains, rows = {}, {}, []
+    """Schémas, domaine, décor et contrôles d'une palette (rampes de la palette + rampes communes)."""
+    schemes, domains, sceneries, rows = {}, {}, {}, []
     for mode, mapping in (('light', LIGHT), ('dark', DARK)):
         sch = resolve(ramps, mapping)
         dom = {d: {k: ramps[r][t] for k, (r, t) in spec.items()} for d, spec in DOMAIN[mode].items()}
-        schemes[mode], domains[mode] = sch, dom
-        for fg, bg, need, usage in checks(sch, dom):
-            a, b = lookup(fg, sch, dom), lookup(bg, sch, dom)
+        scn = {d: {k: ramps[r][t] for k, (r, t) in spec.items()} for d, spec in SCENERY[mode].items()}
+        schemes[mode], domains[mode], sceneries[mode] = sch, dom, scn
+        for fg, bg, need, usage in checks():
+            a, b = lookup(fg, sch, {**dom, **scn}), lookup(bg, sch, {**dom, **scn})
             ratio = contrast(a, b)
             rows.append((mode, fg, a, bg, b, ratio, need, ratio >= need, usage))
-    return schemes, domains, rows
+    return schemes, domains, sceneries, rows
 
 
 SEPARATION_MIN = 0.08
@@ -457,14 +480,14 @@ def separations_of(schemes, domains):
 def main():
     shared = build_shared()
     base = json.loads((ICI / 'base.json').read_text(encoding='utf-8'))
-    pal_ramps, pal_schemes, pal_rows, pal_seps, failures, domain_ref = {}, {}, {}, {}, 0, None
+    pal_ramps, pal_schemes, pal_sceneries, pal_rows, pal_seps, failures, domain_ref = {}, {}, {}, {}, {}, 0, None
     for name, spec in PALETTES.items():
         own = build_palette(spec)
-        schemes, domains, rows = evaluate({**own, **shared})
+        schemes, domains, sceneries, rows = evaluate({**own, **shared})
         if domain_ref is None:
             domain_ref = domains
         assert domains == domain_ref, 'les tokens de domaine doivent être identiques dans toutes les palettes'
-        pal_ramps[name], pal_schemes[name], pal_rows[name] = own, schemes, rows
+        pal_ramps[name], pal_schemes[name], pal_sceneries[name], pal_rows[name] = own, schemes, sceneries, rows
         pal_seps[name] = separations_of(schemes, domains)
         failures += sum(1 for r in rows if not r[7])
 
@@ -478,10 +501,21 @@ def main():
             failures += 0 if ok else 1
             distinct_rows.append((a, b, mode, d, ok))
 
+    # Les eaux du décor : distinctes entre elles, et jamais prises pour l'alerte.
+    water_rows = []
+    for mode in ('light', 'dark'):
+        for a, b in itertools.combinations(PALETTES, 2):
+            d = {k: oklab_distance(pal_sceneries[a][mode]['header'][k], pal_sceneries[b][mode]['header'][k]) for k in SCENERY_DISTINCTION}
+            water_rows.append((f'{PALETTES[a]["label"]} / {PALETTES[b]["label"]}', mode, d, all(d[k] >= v for k, v in SCENERY_DISTINCTION.items())))
+        for a in PALETTES:
+            d = {k: oklab_distance(pal_sceneries[a][mode]['header'][k], domain_ref[mode]['attention']['color']) for k in SCENERY_DISTINCTION}
+            water_rows.append((f'{PALETTES[a]["label"]} / alerte', mode, d, min(d.values()) >= SCENERY_ALERT_MIN))
+    failures += sum(1 for r in water_rows if not r[3])
+
     # Dynamique : balayage du cercle des teintes.
     dyn_pairs, dyn_fail, dyn_worst, dyn_min_sep = 0, [], None, None
     for hue, chroma in DYNAMIC_SWEEP:
-        _, doms, rows = evaluate({**build_palette(dynamic_spec(hue=hue, chroma=chroma)), **shared})
+        _, doms, _, rows = evaluate({**build_palette(dynamic_spec(hue=hue, chroma=chroma)), **shared})
         assert doms == domain_ref
         dyn_pairs += len(rows)
         for r in rows:
@@ -492,7 +526,7 @@ def main():
                 dyn_worst = (margin, hue, chroma, r)
     failures += len(dyn_fail)
     preview = build_palette(dynamic_spec(seed_hex=DYNAMIC_PREVIEW_SEED))
-    preview_schemes, _, preview_rows = evaluate({**preview, **shared})
+    preview_schemes, _, preview_sceneries, preview_rows = evaluate({**preview, **shared})
     preview_seps = separations_of(preview_schemes, domain_ref)
 
     tokens = {
@@ -505,7 +539,7 @@ def main():
             },
             'keys': {
                 'shared': {k: v['key'] for k, v in SHARED.items()},
-                **{n: {role: spec[role]['key'] for role in ('primary', 'secondary', 'neutral', 'neutralVariant')}
+                **{n: {role: spec[role]['key'] for role in ('primary', 'secondary', 'neutral', 'neutralVariant', 'scenery')}
                    for n, spec in PALETTES.items()},
             },
         },
@@ -516,13 +550,15 @@ def main():
                 'static': {n: {'label': s['label'], 'terrain': s['terrain']} for n, s in PALETTES.items()},
                 'dynamic': {'label': 'Dynamique', 'minSdk': 31,
                             'source': 'teinte et chroma de system_accent1 (primary et secondary) et system_neutral1 (neutres)',
-                            'generation': 'mêmes rampes et même table de rôles que les palettes statiques ; tertiary, error et domaine communs',
+                            'generation': 'mêmes rampes et même table de rôles que les palettes statiques ; tertiary, error et domaine communs ; le décor (scenery) prend la rampe primary',
                             'fallback': DEFAULT_PALETTE,
                             'sweep': {'hues': 24, 'chromas': [0.06, 0.16], 'pairs': dyn_pairs, 'failures': len(dyn_fail)}},
                 'invariant': ['tertiary', 'error', 'sys.domain', 'sys.typeface', 'sys.typescale', 'sys.numeric', 'sys.shape', 'sys.motion'],
             },
             'color': {n: {'light': s['light'], 'dark': s['dark']} for n, s in pal_schemes.items()},
             'domain': {'light': domain_ref['light'], 'dark': domain_ref['dark']},
+            # L'eau de l'en-tête et des bacs dessinés : une par palette.
+            'scenery': pal_sceneries,
             # Couleurs du monogramme et du logotype : fixes (rampes communes), identiques dans toutes
             # les palettes et les deux modes. C'est la marque, pas l'habillage de l'interface.
             'brand': {'mark': shared['tertiary'][40], 'onMark': shared['money'][98], 'gold': shared['money'][80],
@@ -536,10 +572,10 @@ def main():
         'comp': base['comp'],
     }
     (DESIGN / 'tokens.json').write_text(json.dumps(tokens, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    export_css(tokens, preview_schemes)
-    samples = [(seed, evaluate({**build_palette(dynamic_spec(seed_hex=seed)), **shared})[0]) for seed in DYNAMIC_PARITY_SEEDS]
-    export_kotlin(tokens, shared, pal_ramps, LIGHT, DARK, DYNAMIC_TEMPLATE, DYNAMIC_KEYS, TONES, samples,
-                  checks(preview_schemes['light'], domain_ref['light']), DYNAMIC_PREVIEW_SEED)
+    export_css(tokens, preview_schemes, preview_sceneries)
+    samples = [(seed, *evaluate({**build_palette(dynamic_spec(seed_hex=seed)), **shared})[0:3:2]) for seed in DYNAMIC_PARITY_SEEDS]
+    export_kotlin(tokens, shared, pal_ramps, LIGHT, DARK, SCENERY, DYNAMIC_TEMPLATE, DYNAMIC_KEYS, TONES, samples,
+                  checks(), DYNAMIC_PREVIEW_SEED)
 
     total = sum(len(r) for r in pal_rows.values())
     lines = ['# Contrastes vérifiés', '',
@@ -564,6 +600,11 @@ def main():
     for a, b, mode, d, ok in distinct_rows:
         lines.append(f'| {PALETTES[a]["label"]} / {PALETTES[b]["label"]} | {mode} | ' + ' | '.join(f'{d[r]:.3f}' for r in DISTINCTION_REPORT)
                      + f' | {"OK" if ok else "**ÉCHEC**"} |')
+    lines += ['', '## Différences entre eaux', '',
+              f'L\'en-tête d\'eau suit la palette (V5a). Contrôle bloquant : entre deux palettes, `header.top` ≥ {SCENERY_DISTINCTION["top"]:g} et `header.bottom` ≥ {SCENERY_DISTINCTION["bottom"]:g} (ΔE_ok) ; '
+              f'entre une eau et la couleur d\'alerte (`attention.color`), ≥ {SCENERY_ALERT_MIN:g}.', '',
+              '| Eaux | Mode | `header.top` | `header.bottom` | Verdict |', '|---|---|---:|---:|---|']
+    lines += [f'| {n} | {mode} | {d["top"]:.3f} | {d["bottom"]:.3f} | {"OK" if ok else "**ÉCHEC**"} |' for n, mode, d, ok in water_rows]
     lines += ['', '**Dynamique.** Les contrastes ne dépendent que de la luminance, donc du ton : la teinte du fond d\'écran ne les change pas. '
               'Le balayage le vérifie sur 24 teintes × 2 chromas. La séparation, elle, dépend de la teinte : un fond d\'écran vert '
               'rapproche la primaire du succès. C\'est accepté parce que la couleur ne porte jamais seule l\'information (ENF-5.6) ; '
@@ -594,6 +635,9 @@ def main():
     for a, b, mode, d, ok in distinct_rows:
         if not ok:
             print('DISTINCTION insuffisante', a, b, mode, {k: round(v, 3) for k, v in d.items()})
+    for n, mode, d, ok in water_rows:
+        if not ok:
+            print('EAUX trop proches', n, mode, {k: round(v, 3) for k, v in d.items()})
     for f in dyn_fail[:10]:
         print('ÉCHEC dynamique', f[:2], f[2:6], f'{f[7]:.2f} < {f[8]}')
     print('dynamique marge min', f'{dyn_worst[0]:.3f}', dyn_worst[1:3], dyn_worst[3][:2], dyn_worst[3][3])
@@ -625,12 +669,15 @@ def spring_curve(damping, stiffness, samples=48):
     return f'linear({pts})', round(settle * 1000)
 
 
-def export_css(tokens, preview):
+def export_css(tokens, preview, preview_scenery):
     """directions/commun/tokens.css : les mêmes tokens, en variables CSS, pour les maquettes.
 
     [data-theme] porte le domaine (invariant) et la palette par défaut ; [data-palette] sur le même
-    élément remplace les seuls rôles de la palette. « dynamic » est l'aperçu simulé des maquettes.
+    élément remplace les rôles et le décor (--s-…) de la palette. « dynamic » est l'aperçu simulé des maquettes.
     """
+    def decor(spec):
+        return [f'  --s-{kebab(d)}-{kebab(k)}: {v};' for d, tons in spec.items() for k, v in tons.items()]
+
     out = ['/* GÉNÉRÉ par docs/02-design/outils/tokens.py depuis tokens.json : ne pas modifier à la main. */']
     default = tokens['sys']['palettes']['default']
     for mode in ('light', 'dark'):
@@ -641,15 +688,18 @@ def export_css(tokens, preview):
         for d, spec in tokens['sys']['domain'][mode].items():
             for k, v in spec.items():
                 out.append(f'  --d-{d}-{kebab(k)}: {v};')
+        out += decor(tokens['sys']['scenery'][default][mode])
         out.append(f'  --shadow: {"0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(16,40,38,.10)" if mode == "light" else "none"};')
         out.append('}')
     palettes = dict(tokens['sys']['color'])
     palettes['dynamic'] = preview
+    sceneries = {**tokens['sys']['scenery'], 'dynamic': preview_scenery}
     for name, modes in palettes.items():
         for mode in ('light', 'dark'):
             out.append(f'[data-theme="{mode}"][data-palette="{kebab(name)}"] {{')
             for role, v in modes[mode].items():
                 out.append(f'  --c-{kebab(role)}: {v};')
+            out += decor(sceneries[name][mode])
             out.append('}')
     out.append(':root {')
     for k, v in tokens['sys']['shape'].items():
@@ -683,7 +733,7 @@ def export_css(tokens, preview):
                 out.append(f'  --comp-{kebab(name)}-{kebab(k)}: var(--shape-{kebab(v)});')
             else:
                 # Un rapport ou une opacité n'a pas d'unité ; seules les tailles entières sont des px.
-                unitless = isinstance(v, float) or any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes', 'ratio', 'labels'))
+                unitless = isinstance(v, float) or any(w in k.lower() for w in ('opacity', 'aspect', 'lanes', 'minutes', 'ratio', 'labels', 'columns'))
                 out.append(f'  --comp-{kebab(name)}-{kebab(k)}: {v}{"" if unitless else "px"};')
     faces = tokens['sys']['typeface']
     # Les rôles typographiques sont redéclarés sur chaque conteneur [data-police] : une variable

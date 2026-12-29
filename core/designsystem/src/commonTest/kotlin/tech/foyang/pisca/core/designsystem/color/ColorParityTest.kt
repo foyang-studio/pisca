@@ -5,10 +5,12 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
 import tech.foyang.pisca.core.designsystem.tokens.RampName
 import tech.foyang.pisca.core.designsystem.tokens.TokenFixtures
 import tech.foyang.pisca.core.designsystem.tokens.colorOf
+import tech.foyang.pisca.core.designsystem.tokens.sceneryFromRamp
 import tech.foyang.pisca.core.designsystem.tokens.schemeFromRamps
 import tech.foyang.pisca.core.designsystem.tokens.sharedErrorRamp
 import tech.foyang.pisca.core.designsystem.tokens.sharedTertiaryRamp
 import tech.foyang.pisca.core.designsystem.tokens.staticColorScheme
+import tech.foyang.pisca.core.designsystem.tokens.staticScenery
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -33,10 +35,12 @@ class ColorParityTest {
                         }
                     }
                 val expected = staticColorScheme(palette, dark)
+                val scenery = staticScenery(palette, dark)
+                val water = sceneryFromRamp(dark, TokenFixtures.sceneryRamps.getValue(palette)::getValue)
                 roles.forEach { role ->
                     assertEquals(
-                        colorOf(expected, domainColors(dark), role),
-                        colorOf(rebuilt, domainColors(dark), role),
+                        colorOf(expected, domainColors(dark), scenery, role),
+                        colorOf(rebuilt, domainColors(dark), water, role),
                         "$palette, sombre=$dark, $role",
                     )
                 }
@@ -49,10 +53,11 @@ class ColorParityTest {
         TokenFixtures.dynamicSamples.forEach { sample ->
             listOf(false to sample.light, true to sample.dark).forEach { (dark, expected) ->
                 val scheme = dynamicColorScheme(sample.seed, dark)
+                val scenery = dynamicScenery(sample.seed, dark)
                 expected.forEach { (role, color) ->
                     assertEquals(
                         hex(color),
-                        hex(colorOf(scheme, domainColors(dark), role)),
+                        hex(colorOf(scheme, domainColors(dark), scenery, role)),
                         "source ${hex(sample.seed)}, sombre=$dark, $role",
                     )
                 }
@@ -67,11 +72,12 @@ class ColorParityTest {
             SWEEP_CHROMAS.forEach { chroma ->
                 listOf(false, true).forEach { dark ->
                     val scheme = dynamicColorScheme(hue = radians(hue.toDouble()), chroma = chroma, dark = dark)
+                    val scenery = dynamicScenery(hue = radians(hue.toDouble()), chroma = chroma, dark = dark)
                     TokenFixtures.contrastChecks.forEach { check ->
                         val ratio =
                             contrast(
-                                colorOf(scheme, domainColors(dark), check.foreground),
-                                colorOf(scheme, domainColors(dark), check.background),
+                                colorOf(scheme, domainColors(dark), scenery, check.foreground),
+                                colorOf(scheme, domainColors(dark), scenery, check.background),
                             )
                         pairs++
                         assertTrue(
@@ -89,6 +95,7 @@ class ColorParityTest {
     fun `la Dynamique sans couleur source applique la palette par défaut`() {
         listOf(false, true).forEach { dark ->
             assertEquals(staticColorScheme(PiscaPalette.Default, dark), resolveColorScheme(PiscaPalette.Dynamic, dark, dynamicSeed = null))
+            assertEquals(staticScenery(PiscaPalette.Default, dark), resolveScenery(PiscaPalette.Dynamic, dark, dynamicSeed = null))
         }
     }
 
@@ -96,6 +103,7 @@ class ColorParityTest {
     fun `une palette statique ignore la couleur source`() {
         val seed = TokenFixtures.dynamicSamples.first().seed
         assertEquals(staticColorScheme(PiscaPalette.Lagune, false), resolveColorScheme(PiscaPalette.Lagune, false, seed))
+        assertEquals(staticScenery(PiscaPalette.Lagune, false), resolveScenery(PiscaPalette.Lagune, false, seed))
     }
 
     @Test
@@ -103,6 +111,17 @@ class ColorParityTest {
         val sample = TokenFixtures.dynamicSamples.first()
         val primary = resolveColorScheme(PiscaPalette.Dynamic, false, sample.seed).primary
         assertEquals(hex(sample.light.getValue("primary")), hex(primary))
+        val water = resolveScenery(PiscaPalette.Dynamic, false, sample.seed).header.bottom
+        assertEquals(hex(sample.light.getValue("header.bottom")), hex(water))
+    }
+
+    @Test
+    fun `chaque palette a son eau, en clair et en sombre`() {
+        val seed = TokenFixtures.dynamicSamples.first().seed
+        listOf(false, true).forEach { dark ->
+            val waters = PiscaPalette.entries.map { resolveScenery(it, dark, seed).header }
+            assertEquals(PiscaPalette.entries.size, waters.toSet().size, "sombre=$dark : $waters")
+        }
     }
 
     private fun hex(color: Color): String = color.channels().joinToString("") { (it * CHANNEL).toInt().toString(HEX).padStart(2, '0') }

@@ -20,7 +20,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.WaterHead
 
 /**
  * L'en-tête d'eau des écrans principaux (composants.md §15, ADR-016) : une eau profonde, des rais de lumière, deux silures et une
- * vague en bas. Il grandit avec son contenu, dont le texte prend la couleur `water.onHeader`.
+ * vague en bas. Il grandit avec son contenu, dont le texte prend la couleur `header.content`.
  *
  * Quand le texte est très grossi, les silures disparaissent : le dessin cède sa place au texte. TalkBack ne lit que le contenu.
  *
@@ -32,8 +32,8 @@ public fun WaterHeader(
     clock: WaterClock = rememberWaterClock(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = PiscaTheme.domain.water
-    val light = PiscaTheme.domain.tankOnWater.shine
+    val colors = PiscaTheme.scenery.header
+    val light = PiscaTheme.scenery.tankOnWater.shine
     val silure = remember { SideSilure() }
     val silures = !PiscaTheme.enlarged
     // L'app pose l'en-tête sous l'heure et la batterie ; son eau, elle, monte jusqu'au bord de l'écran.
@@ -47,6 +47,6 @@ public fun WaterHeader(
                     onDrawBehind { translate(top = -above) { with(drawing) { draw(clock.turn) } } }
                 }.padding(bottom = Tokens.wave),
     ) {
-        CompositionLocalProvider(LocalContentColor provides colors.onHeader) { content() }
+        CompositionLocalProvider(LocalContentColor provides colors.content) { content() }
     }
 }

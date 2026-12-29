@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Density
-import tech.foyang.pisca.core.designsystem.color.PiscaWaterColors
+import tech.foyang.pisca.core.designsystem.color.PiscaHeaderColors
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens.Vivier
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.WaterHeader
 import kotlin.math.PI
@@ -18,7 +18,7 @@ import kotlin.math.cos
 
 /** Le dessin de l'en-tête d'eau, gardé tant que sa taille et ses couleurs ne changent pas. */
 internal class WaterHeaderDrawing(
-    colors: PiscaWaterColors,
+    colors: PiscaHeaderColors,
     light: Color,
     private val silure: SideSilure,
     private val silures: Boolean,
@@ -30,13 +30,13 @@ internal class WaterHeaderDrawing(
     private val look =
         SideSilure.Look(
             length = minOf(with(density) { WaterHeader.fish.toPx() }, size.width * WaterHeader.FISH_SHARE),
-            color = colors.headerFish,
-            eye = colors.headerBottom,
+            color = colors.fish,
+            eye = colors.bottom,
             alpha = WaterHeader.FISH_OPACITY,
         )
     private val waveLength = size.width / WaterHeader.WAVES
     private val body = bodyPath()
-    private val gradient = Brush.verticalGradient(listOf(colors.headerTop, colors.headerBottom), endY = size.height)
+    private val gradient = Brush.verticalGradient(listOf(colors.top, colors.bottom), endY = size.height)
     private val deep = Rect(0f, 0f, size.width, size.height - wave)
 
     /** Les rais s'éteignent avant la vague : ils n'y laissent aucun trait. */

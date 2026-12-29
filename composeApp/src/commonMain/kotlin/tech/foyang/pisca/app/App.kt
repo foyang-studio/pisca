@@ -152,7 +152,7 @@ private fun AppContent(
                 Modifier
                     .fillMaxWidth()
                     .windowInsetsTopHeight(WindowInsets.safeDrawing)
-                    .background(PiscaTheme.domain.water.headerTop),
+                    .background(PiscaTheme.scenery.header.top),
             )
             Box(Modifier.safeDrawingPadding()) { Screens(stack, crashRecorder, firstScreen::read) }
         }

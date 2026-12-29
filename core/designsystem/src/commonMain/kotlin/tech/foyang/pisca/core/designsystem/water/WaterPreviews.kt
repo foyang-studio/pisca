@@ -125,7 +125,7 @@ internal fun DayDropsPreview(
 private fun day(vararg states: TaskState): List<DayDrop> =
     states.mapIndexed { i, state -> DayDrop("${7 + 2 * i} h", state, "${7 + 2 * i} heures, ${state.name}") }
 
-/** L'en-tête, un bac et la journée dans chaque palette : l'eau ne change pas, ce qui l'entoure change. */
+/** L'en-tête, un bac et la journée dans chaque palette : l'eau suit la palette, comme ce qui l'entoure. */
 @Preview
 @Composable
 internal fun WaterLightPreview(

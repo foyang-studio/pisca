@@ -130,6 +130,7 @@
     "welcome": {"compactBelow": 720, "keyboardBelow": 520, "pinnedFrom": 320, "picture": 208, "pictureCompact": 120, "pictureCard": 88},
     "dayDrop": {"size": 40, "icon": 20, "outline": 2, "minWidth": 56},
     "paletteSwatch": {"size": 52, "ring": 3, "shape": "full", "selectedShape": "large", "check": 28, "minHeight": 96, "disabledOpacity": 0.38, "wallpaperShare": 0.28},
+    "waterChoice": {"ring": 3, "gap": 3, "shape": "extraLarge", "selectedShape": "large", "check": 28, "minHeight": 96, "columns": 2},
     "growthChart": {"height": 240, "point": 8, "flaggedPoint": 12, "flaggedRing": 3, "guide": 1, "bandOpacity": 0.45, "axisLabels": 5, "axisLabelsLarge": 3, "sparseLabelsFromScale": 1.5}
   }
 }

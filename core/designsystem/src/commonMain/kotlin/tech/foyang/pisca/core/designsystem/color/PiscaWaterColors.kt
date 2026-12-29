@@ -4,16 +4,12 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * L'eau de Pisca : elle reste de l'eau, quelle que soit la palette. [color], [band] et [deep] servent aux fourchettes et aux
- * courbes ; les autres, à l'en-tête d'eau (ADR-016).
+ * L'eau des données : fourchettes et courbes. Une mesure garde sa couleur dans toutes les palettes. L'eau du décor, elle,
+ * suit la palette : voir [PiscaSceneryColors].
  */
 @Immutable
 public data class PiscaWaterColors(
     val color: Color,
     val band: Color,
     val deep: Color,
-    val headerTop: Color,
-    val headerBottom: Color,
-    val onHeader: Color,
-    val headerFish: Color,
 )

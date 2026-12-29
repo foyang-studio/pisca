@@ -1,5 +1,8 @@
 package tech.foyang.pisca.android
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.os.Looper
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -30,6 +33,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Les barres du système, l'encoche et le clavier ne recouvrent jamais l'app, et leur place n'est comptée qu'une fois.
@@ -115,6 +119,42 @@ class SystemMarginsTest {
         }
     }
 
+    /** L'eau de l'en-tête monte derrière l'heure, avec ses rais : sans elle, une bande unie s'arrêterait net dessous. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test
+    fun `l'eau de l'en-tete monte jusqu'au bord de l'ecran`() {
+        system(status = Insets.of(0, STATUS, 0, 0))
+        assertTrue("une bande unie derrière l'heure", behindClock().toSet().size > 1)
+    }
+
+    /** Texte très grossi, l'en-tête défile : l'heure claire garde une eau sombre derrière elle, même en thème clair. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test
+    fun `l'heure garde de l'eau derriere elle quand l'en-tete a defile`() {
+        RuntimeEnvironment.setFontScale(LARGEST)
+        rule.activityRule.scenario.recreate()
+        rule.waitForIdle()
+        system(status = Insets.of(0, STATUS, 0, 0))
+        rule.onNode(hasText("Continuer") and hasClickAction()).performScrollTo()
+        rule.waitForIdle()
+        val title = bounds(isHeading() and hasText(WELCOME))
+        assertTrue("l'en-tête n'a pas défilé : $title", title.height == 0f || title.bottom <= STATUS)
+        val lightest = behindClock().maxOf { Color.luminance(it) }
+        assertTrue("fond trop clair derrière l'heure : $lightest", lightest < DEEP)
+    }
+
+    /** Les couleurs d'une ligne de l'écran, au milieu de la barre de l'heure. */
+    private fun behindClock(): List<Int> {
+        lateinit var row: IntArray
+        rule.runOnUiThread {
+            val app = rule.activity.findViewById<ViewGroup>(android.R.id.content)
+            val image = Bitmap.createBitmap(app.width, app.height, Bitmap.Config.ARGB_8888)
+            app.draw(Canvas(image))
+            row = IntArray(image.width).also { image.getPixels(it, 0, image.width, 0, STATUS / 2, image.width, 1) }
+        }
+        return row.toList()
+    }
+
     private val searchIcon = hasContentDescription("Recherche") and hasClickAction()
     private val helpIcon = hasContentDescription("Aide sur cet écran") and hasClickAction()
 
@@ -174,6 +214,8 @@ class SystemMarginsTest {
         const val KEYBOARD = 300
         const val SMALL_KEYBOARD = 180
         const val ROUNDING = 1f
+        const val LARGEST = 2f
+        const val DEEP = 0.1f
         const val TIMEOUT = 15_000L
         const val FRAME_MILLIS = 5L
         const val OPENING = "Pisca"
