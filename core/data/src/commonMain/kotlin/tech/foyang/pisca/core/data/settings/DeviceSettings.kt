@@ -17,8 +17,9 @@ public class DeviceSettings private constructor(
             directory: String,
             scope: CoroutineScope,
             clock: FarmClock,
+            beforeOpening: () -> Unit = {},
         ): DeviceSettings {
-            val store = DataStoreAppearance.store(directory, scope)
+            val store = DataStoreAppearance.store(directory, scope, beforeOpening)
             return DeviceSettings(DataStoreAppearance(store, clock), DataStoreOpeningMemory(store), DataStoreWelcomeMemory(store))
         }
     }
