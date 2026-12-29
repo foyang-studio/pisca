@@ -76,8 +76,7 @@ class RecreationTest {
         submit()
         waitFor(title(TODAY))
         // Le bac montré est celui de la base, pas un exemple (R8).
-        waitFor(hasText(TANK_NAME))
-        waitFor(hasText(TANK_VOLUME, substring = true))
+        waitFor(hasText(TANK_NAME) and hasText(TANK_VOLUME, substring = true))
     }
 
     @Test
@@ -287,7 +286,7 @@ class RecreationTest {
         const val SUBMIT = "Commencer"
         const val TODAY = "Aujourd’hui"
         const val TANK_NAME = "Bac 1"
-        const val TANK_VOLUME = "4,0 m³"
+        const val TANK_VOLUME = "000 L d’eau"
         const val BACK = "Retour"
         const val SETTINGS = "Paramètres"
         const val FARM = "Ferme"

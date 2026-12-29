@@ -13,6 +13,7 @@ import tech.foyang.pisca.core.domain.welcome.CountryChoice
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.domain.welcome.SpeciesChoice
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
+import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
 import tech.foyang.pisca.core.domain.welcome.WelcomeProblem
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
@@ -76,7 +77,7 @@ class WelcomeViewModelTest {
     @Test
     fun `chaque question a sa reponse par defaut (CA-01_1)`() =
         runTest {
-            val state = WelcomeViewModel(catalog, complete).state.value
+            val state = WelcomeViewModel(catalog, complete, WelcomeMemory.None).state.value
             assertEquals("CM", state.countryCode)
             assertEquals("clarias-gariepinus", state.speciesId)
             assertFalse(state.cycleStarted)
@@ -88,7 +89,7 @@ class WelcomeViewModelTest {
     @Test
     fun `une espece provisoire est signalee (CA-01_4)`() =
         runTest {
-            val vm = WelcomeViewModel(catalog, complete)
+            val vm = WelcomeViewModel(catalog, complete, WelcomeMemory.None)
             vm.selectSpecies("hybride")
             assertEquals(
                 true,
@@ -102,7 +103,7 @@ class WelcomeViewModelTest {
     @Test
     fun `un nom de 60 caracteres passe, un nom de 61 donne un message et reste entier (CA-01_1)`() =
         runTest {
-            val vm = WelcomeViewModel(catalog, complete)
+            val vm = WelcomeViewModel(catalog, complete, WelcomeMemory.None)
             vm.addTank(tank)
 
             val tooLong = "x".repeat(61)
@@ -125,7 +126,7 @@ class WelcomeViewModelTest {
     @Test
     fun `les problemes s'affichent apres une tentative, puis suivent les corrections`() =
         runTest {
-            val vm = WelcomeViewModel(catalog, complete)
+            val vm = WelcomeViewModel(catalog, complete, WelcomeMemory.None)
             vm.addTank(tank.copy(shape = TankShape.Round(0, 100)))
             assertTrue(
                 vm.state.value.problems
@@ -154,7 +155,7 @@ class WelcomeViewModelTest {
     @Test
     fun `l'accueil complet est enregistre une fois`() =
         runTest {
-            val vm = WelcomeViewModel(catalog, complete)
+            val vm = WelcomeViewModel(catalog, complete, WelcomeMemory.None)
             vm.setFarmName("  Audrey Aqua Fish ")
             vm.setCycleStarted(true)
             vm.setMeasuringBox(180)
@@ -171,7 +172,7 @@ class WelcomeViewModelTest {
     @Test
     fun `le nom de la ferme se laisse vide (CA-01_1)`() =
         runTest {
-            val vm = WelcomeViewModel(catalog, complete)
+            val vm = WelcomeViewModel(catalog, complete, WelcomeMemory.None)
             vm.setFarmName("   ")
             vm.addTank(tank)
             vm.submit()
@@ -184,7 +185,7 @@ class WelcomeViewModelTest {
     fun `un enregistrement rate ne bloque pas l'ecran, et un second essai passe`() =
         runTest {
             val reported = mutableListOf<Throwable>()
-            val vm = WelcomeViewModel(catalog, complete, onSaveFailure = { reported += it })
+            val vm = WelcomeViewModel(catalog, complete, WelcomeMemory.None, onSaveFailure = { reported += it })
             vm.addTank(tank)
             failuresLeft = 1
 

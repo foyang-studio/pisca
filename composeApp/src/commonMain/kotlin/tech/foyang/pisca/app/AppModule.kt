@@ -27,6 +27,7 @@ import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmSetup
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
+import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
 import tech.foyang.pisca.core.packs.PackWelcomeCatalog
 import tech.foyang.pisca.feature.help.HelpSearchContributor
 import tech.foyang.pisca.feature.settings.search.SettingsSearchContributor
@@ -58,5 +59,6 @@ public fun appModule(storage: AppStorage): Module =
         single { DeviceSettings.inDirectory(storage.directory, get(), get()) }
         single<AppearanceStore> { get<DeviceSettings>().appearance }
         single<OpeningMemory> { get<DeviceSettings>().opening }
+        single<WelcomeMemory> { get<DeviceSettings>().welcome }
         single<List<SearchContributor>> { listOf(HelpSearchContributor(), SettingsSearchContributor()) }
     }
