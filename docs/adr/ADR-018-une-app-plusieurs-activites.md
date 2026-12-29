@@ -14,11 +14,11 @@ Une seule app. À l'accueil, chacun choisit une ou plusieurs **activités**, et 
 
 | Partie | Contenu |
 |---|---|
-| Commun à tous | ventes, clients, dettes, dépenses, stock, marge, rapports |
+| Commun à tous | ventes, achats, clients, fournisseurs, dettes, dépenses, caisse, stock, inventaire, marge, rapports, import CSV et PDF |
 | Poisson | bacs, eau, repas, pesées |
 | Poules | bâtiments, bandes, ponte, vaccins |
 | Porcs | loges, truies suivies une par une, naissances |
-| Commerce | articles et services, prix, caisse, réapprovisionnement |
+| Commerce | articles et services, prix, comptoir, réapprovisionnement |
 
 1. **Le commerce est de tout type** : boutique, alimentation, quincaillerie, vêtements, restauration, salon, services… Il n'y a pas un code par métier. Un article ou un service se vend à la pièce, au poids, au volume, à la longueur ou au forfait. Le type choisi à l'accueil ne fait que proposer un modèle (unités, catégories, options utiles), modifiable en entier.
 2. **Chaque activité a, par défaut, sa caisse, ses reçus et sa marge.** Les clients et les fournisseurs sont communs. L'utilisateur peut réunir les caisses. Un bilan rassemble toutes ses activités.
@@ -26,9 +26,23 @@ Une seule app. À l'accueil, chacun choisit une ou plusieurs **activités**, et 
 4. **Rien n'est imposé** : les valeurs proposées viennent de sources citées et se modifient. Aucun choix ne dépend des réponses d'un seul utilisateur.
 5. **Aucune activité n'est proposée avant de fonctionner.**
 
+## Comptabilité et import, pour toutes les activités
+
+Exigence du fondateur du 2026-12-28 : la comptabilité générale (inventaire, stock, ventes, achats…) est requise pour toute activité, et des CSV ou des PDF peuvent servir à entrer ces données.
+
+1. **Un seul journal de stock** pour l'aliment, les marchandises et les produits de la ferme : entrée, sortie, perte, transfert, écart d'inventaire. La quantité en stock et le coût moyen s'en déduisent ; ils ne se saisissent pas.
+2. **L'inventaire** compare le compté au théorique, montre l'écart et l'enregistre avec sa raison. Il peut être partiel et repris plus tard.
+3. **Lecture retenue** : une gestion complète et des états à remettre au comptable. La partie double (journal, grand livre, bilan) n'est pas promise ; le fondateur peut la demander. Les écritures gardent de quoi la produire plus tard : date, montant, nature, tiers, caisse.
+4. **Import CSV et PDF** : articles, clients et fournisseurs, stock de départ, inventaires, ventes, achats, dépenses. Mêmes garanties que l'ADR-015 : aperçu à corriger avant d'enregistrer, doublons écartés par défaut, annulation d'un import entier par écritures inverses.
+5. **PDF inconnu contenant du texte** : accepté, ce qui révise CA-111.3. L'utilisateur désigne les colonnes, comme pour un CSV, et l'app compare la somme des lignes au total du document. Sans total lisible, l'aperçu le dit. **Un PDF scanné ou une photo reste refusé**, avec l'explication (ADR-015).
+
 ## Ordre
 
-1. Poisson : M2 (repas et suivi), puis M3 (argent, socle commun à toutes les activités).
+1. Poisson : M2 (repas et suivi), puis M3, le socle commun à toutes les activités :
+   - **M3a** : ventes, achats, clients, fournisseurs, dettes, dépenses, caisse ;
+   - **M3b** : stock, inventaire, import CSV ;
+   - **M3c** : import des PDF contenant du texte, après l'essai des bibliothèques prévu par l'ADR-015.
+   Le stock d'aliment, prévu en M4, et l'import, prévu en M4b, sont donc avancés.
 2. Poulets de chair, puis pondeuses, puis porcs. Les truies suivies une par une viennent en dernier.
 3. Commerce.
 
@@ -46,7 +60,7 @@ Les dates des jalons après M3 sont à recalculer. Cet ordre reste celui du fond
 
 `sale_event` reste une **sortie de lot**, pas une vente commerciale. Une vente au comptoir n'y passe pas. Une ligne qui vend les animaux d'un lot écrit aussi sa sortie de lot, dans la même transaction.
 
-**Par migration, plus tard** : surface des bâtiments, production (œufs, lait), entrées et naissances, animaux suivis un par un, catalogue, stock de marchandises (un seul journal avec l'aliment de M4), type d'activité, auteur d'une vente.
+**Par migration, plus tard** : surface des bâtiments, production (œufs, lait), entrées et naissances, animaux suivis un par un, type d'activité, auteur d'une vente. Le catalogue minimal et le journal de stock arrivent avec M3b.
 
 **Packs** : les blocs propres à l'eau deviennent facultatifs, et le moteur de ration est choisi selon le pack.
 
@@ -57,5 +71,7 @@ Cette app de commerce existante sert de **source d'idées** seulement. Aucun cod
 ## Reste ouvert
 
 - **Le nom et l'identifiant** : « Pisca » évoque le poisson, et `tech.foyang.pisca` ne pourra plus changer après la première publication sur le Play Store. À trancher par le fondateur avant cette publication.
+- La partie double, si le fondateur la demande.
+- Le PRD, les jalons et la bibliothèque PDF (poids dans l'APK, Android 7) sont à revoir en détail avant M3.
 - Les sources zootechniques de la poule et du porc ne sont pas encore étudiées.
 - Les métiers réglementés (pharmacie, par exemple) ne sont pas couverts : leurs obligations sont à étudier avant toute promesse.
