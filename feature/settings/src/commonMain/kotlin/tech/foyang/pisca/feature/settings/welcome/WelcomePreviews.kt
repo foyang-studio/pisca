@@ -25,26 +25,84 @@ internal val welcomePreviewState =
         tanks = listOf(TankDraft("Bac 1", TankType.Tarp, TankShape.Rectangular(400, 300, 100))),
     )
 
-@Preview(widthDp = 360, heightDp = 1600)
+/** Un écran de l'accueil, dans l'état [state]. */
 @Composable
-internal fun WelcomePreview(
-    @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
+private fun WelcomeFrame(
+    mode: ScreenPreviewMode,
+    state: WelcomeUiState,
 ) {
-    ScreenPreviewFrame(mode) { WelcomeContent(welcomePreviewState, object : WelcomeActions {}) }
+    ScreenPreviewFrame(mode) { WelcomeContent(state, object : WelcomeActions {}, object : WelcomeMoves {}) }
 }
 
-/** Après « Commencer » : un bac rond sans diamètre, et l'enregistrement qui a échoué. */
-@Preview(widthDp = 360, heightDp = 1600)
+@Preview(widthDp = 360, heightDp = 780)
 @Composable
-internal fun WelcomeProblemsPreview(
+internal fun WelcomeFarmPreview(
+    @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
+) = WelcomeFrame(mode, welcomePreviewState)
+
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun WelcomeCyclePreview(
+    @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
+) = WelcomeFrame(mode, welcomePreviewState.copy(step = WelcomeStep.Cycle))
+
+/** Le jour où les packs offrent deux espèces, la question a son écran. */
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun WelcomeSpeciesPreview(
+    @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
+) {
+    val hybrid = SpeciesChoice("hybride", mapOf("fr" to "Hybride"), provisional = true)
+    WelcomeFrame(mode, welcomePreviewState.copy(species = welcomePreviewState.species + hybrid, step = WelcomeStep.Species))
+}
+
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun WelcomeTankPreview(
+    @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
+) = WelcomeFrame(mode, welcomePreviewState.copy(step = WelcomeStep.Tank))
+
+/** « Garder ce bac » sans diamètre : le dessin reste neutre, et l'écran dit quoi écrire. */
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun WelcomeTankProblemPreview(
+    @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
+) {
+    val tank = TankDraft("Bac 1", TankType.Pond, TankShape.Round(0, 80))
+    val problems = listOf(WelcomeProblem.Tank(0, listOf(TankProblem.DiameterNotPositive)))
+    WelcomeFrame(mode, welcomePreviewState.copy(step = WelcomeStep.Tank, tanks = listOf(tank), problems = problems, attempted = true))
+}
+
+/** La hauteur qui reste au-dessus du clavier : le bac se range à côté de son volume. */
+@Preview(widthDp = 360, heightDp = 400)
+@Composable
+internal fun WelcomeTankKeyboardPreview(
+    @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
+) = WelcomeFrame(mode, welcomePreviewState.copy(step = WelcomeStep.Tank))
+
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun WelcomeReadyPreview(
+    @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
+) {
+    val round = TankDraft("Bac 2", TankType.Concrete, TankShape.Round(80, 100))
+    WelcomeFrame(mode, welcomePreviewState.copy(step = WelcomeStep.Ready, tanks = welcomePreviewState.tanks + round))
+}
+
+/** Après « Commencer » : un bac sans dimensions, une boîte sans poids, et l'enregistrement qui a échoué. */
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun WelcomeReadyProblemsPreview(
     @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
 ) {
     val state =
         welcomePreviewState.copy(
+            step = WelcomeStep.Ready,
             tanks = listOf(TankDraft("Bac 1", TankType.Pond, TankShape.Round(0, 80))),
             measuringBoxGrams = 0,
             problems = listOf(WelcomeProblem.Tank(0, listOf(TankProblem.DiameterNotPositive)), WelcomeProblem.MeasuringBoxNotPositive),
             saveFailed = true,
+            attempted = true,
         )
-    ScreenPreviewFrame(mode) { WelcomeContent(state, object : WelcomeActions {}) }
+    WelcomeFrame(mode, state)
 }

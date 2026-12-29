@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -37,7 +36,9 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.search.SearchGroup
 import tech.foyang.pisca.core.model.Route
+import tech.foyang.pisca.core.ui.input.rememberTyping
 import tech.foyang.pisca.core.ui.screen.ListRow
+import tech.foyang.pisca.core.ui.screen.RowGroup
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.feature.help.resources.Res
 import tech.foyang.pisca.feature.help.resources.search_clear
@@ -81,23 +82,29 @@ internal fun SearchContent(
     focusField: Boolean = false,
 ) {
     val focus = remember { FocusRequester() }
+    val typing = rememberTyping(state.query)
+    val type: (String) -> Unit = {
+        typing.type(it, it)
+        onQueryChange(it)
+    }
     if (focusField) LaunchedEffect(Unit) { focus.requestFocus() }
     Column(modifier.fillMaxSize()) {
         ScreenHeader(stringResource(Res.string.search_title), onBack = onBack, onHelp = onHelp)
         OutlinedTextField(
-            value = state.query,
-            onValueChange = onQueryChange,
+            value = typing.text,
+            onValueChange = type,
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = PiscaLayout.marginCompact)
+                    .padding(top = PiscaSpacing.space2)
                     .focusRequester(focus),
             label = { Text(stringResource(Res.string.search_field)) },
             placeholder = { Text(stringResource(Res.string.search_placeholder)) },
             leadingIcon = { Icon(PiscaIcons.Search, contentDescription = null) },
             trailingIcon = {
-                if (state.query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
+                if (typing.text.isNotEmpty()) {
+                    IconButton(onClick = { type("") }) {
                         Icon(PiscaIcons.Close, contentDescription = stringResource(Res.string.search_clear))
                     }
                 }
@@ -128,12 +135,16 @@ private fun Suggestions(
 ) {
     LazyColumn(contentPadding = listPadding()) {
         item { GroupTitle(stringResource(Res.string.search_suggestions)) }
-        items(state.suggestions, key = { it.id }) { article ->
-            ListRow(
-                title = stringResource(article.title),
-                detail = stringResource(article.brief),
-                onClick = { onOpen(Route.HelpArticle(article.id)) },
-            )
+        item {
+            RowGroup {
+                state.suggestions.forEach { article ->
+                    ListRow(
+                        title = stringResource(article.title),
+                        detail = stringResource(article.brief),
+                        onClick = { onOpen(Route.HelpArticle(article.id)) },
+                    )
+                }
+            }
         }
     }
 }
@@ -155,8 +166,10 @@ private fun Results(
         }
         state.sections.forEach { section ->
             item(key = section.group) { GroupTitle(section.group.title()) }
-            items(section.entries, key = { it.id }) { entry ->
-                ListRow(title = entry.title, detail = entry.text, onClick = { onOpen(entry.route) })
+            item {
+                RowGroup {
+                    section.entries.forEach { ListRow(title = it.title, detail = it.text, onClick = { onOpen(it.route) }) }
+                }
             }
         }
     }

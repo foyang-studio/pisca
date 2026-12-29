@@ -41,7 +41,17 @@ class SilureTest {
     fun `la version courte les prend en route et les fait fuir moins loin`() {
         val short = choreography(short = true)
         assertTrue(short.siluresStartMillis > choreography(short = false).siluresStartMillis)
-        assertEquals(Silures.SCATTER_SHORT, short.scatter(1f))
+        assertTrue(short.scatter(1f) > 0f)
+        assertTrue(short.scatter(1f) < choreography(short = false).scatter(1f), "la version courte les fait fuir aussi loin")
+    }
+
+    @Test
+    fun `ils entrent peu à peu, dans les deux versions`() {
+        for (version in listOf(choreography(short = false), choreography(short = true))) {
+            val presence = listOf(0f, 0.05f, 0.1f).map(version::silures)
+            assertEquals(0f, presence.first())
+            assertEquals(presence.sorted().distinct(), presence, "leur présence ne monte pas peu à peu")
+        }
     }
 
     @Test

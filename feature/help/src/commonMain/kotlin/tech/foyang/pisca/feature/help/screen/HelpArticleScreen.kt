@@ -28,6 +28,7 @@ import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.SettingKey
 import tech.foyang.pisca.core.model.route
 import tech.foyang.pisca.core.ui.screen.ListRow
+import tech.foyang.pisca.core.ui.screen.RowGroup
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.feature.help.HelpArticle
 import tech.foyang.pisca.feature.help.HelpArticles
@@ -72,7 +73,7 @@ public fun HelpArticleScreen(
             modifier =
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space2)
+                    .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
                     .widthIn(max = PiscaLayout.proseMaxWidth),
             verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4),
         ) {
@@ -93,16 +94,20 @@ public fun HelpArticleScreen(
             article.tip?.let { Tip(stringResource(it)) }
             if (article.settings.isNotEmpty()) {
                 Section(stringResource(Res.string.help_article_settings)) {
-                    article.settings.forEach { key ->
-                        ListRow(title = key.label(), detail = null, onClick = { onOpen(key.route()) })
+                    RowGroup {
+                        article.settings.forEach { key ->
+                            ListRow(title = key.label(), detail = null, onClick = { onOpen(key.route()) })
+                        }
                     }
                 }
             }
             val related = article.seeAlso.mapNotNull(HelpArticles::article)
             if (related.isNotEmpty()) {
                 Section(stringResource(Res.string.help_article_see_also)) {
-                    related.forEach { other ->
-                        ListRow(title = stringResource(other.title), detail = null, onClick = { onOpen(Route.HelpArticle(other.id)) })
+                    RowGroup {
+                        related.forEach { other ->
+                            ListRow(title = stringResource(other.title), detail = null, onClick = { onOpen(Route.HelpArticle(other.id)) })
+                        }
                     }
                 }
             }

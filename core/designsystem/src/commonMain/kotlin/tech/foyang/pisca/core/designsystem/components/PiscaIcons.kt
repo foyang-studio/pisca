@@ -49,6 +49,12 @@ public object PiscaIcons {
     }
 
     /** Conseil `attention` : l'horloge. */
+    public val Contrast: ImageVector by lazy {
+        stroked(
+            "Contrast",
+            "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 3v18M12 8l6 -1M12 12h9M12 16l6 1",
+        )
+    }
     public val Clock: ImageVector by lazy { stroked("Clock", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 7.5V12l3 2") }
 
     /** Conseil `risk`, perte : le triangle. */
