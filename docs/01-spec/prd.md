@@ -146,10 +146,10 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 **US-20** — En tant qu'éleveuse, je vois chaque matin les repas du jour pour chaque bac.
 - CA-20.1 : pour chaque repas : l'heure, le bac, la ration en kg (et en boîtes), le granulé (mm). Calcul : `biomasse × %ration(W, T) × k_appétit / nb_repas(W)`, à partir des tables du pack (A §0.2-0.5).
 - CA-20.2 : golden, table FAO : aux points d'appui (milieux de classe), le % est exactement celui de la table ; entre deux points, interpolation bilinéaire (poids × température).
-- CA-20.3 : exemple de 05 §8 : 142,8 kg à 600 g et 28 °C → 2,93 % (raccord de l'ADR-012), 2 repas → **2,1 kg par repas** (4,19 kg par jour), soit 11,5 boîtes de 180 g (golden G1.9 et G1.11).
+- CA-20.3 : exemple de 05 §8 : 142,8 kg à 600 g et 28 °C, 2 repas. Table de terrain, proposée : 1,92 % → **1,4 kg par repas** (2,74 kg par jour), soit 7,5 boîtes de 180 g (golden G12.31). Table mélangée, au choix : 2,93 % (raccord de l'ADR-012) → 2,1 kg par repas (4,19 kg par jour), soit 11,5 boîtes (golden G1.9 et G1.11).
 - CA-20.4 : température : relevé du jour s'il existe, sinon la température par défaut de la ferme [pack: `water.defaultTempC` = 26, HYPOTHÈSE]. Au-dessus de 32 °C, la ligne 32 °C s'applique et une alerte s'affiche ; à 16 °C ou moins, « alimentation très réduite ».
 - CA-20.5 : horaires par défaut [pack: `meals.defaultTimes`], modifiables par bac.
-- CA-20.6 : de 550 à 900 g, la ration passe progressivement de la table FAO à la table de terrain (Oladele, A §0.3b), sans marche d'un jour à l'autre ; au-delà de 900 g, la table de terrain seule, ajustée à la température (ADR-012, pack `ration.blend`).
+- CA-20.6 : avec la table mélangée, de 550 à 900 g, la ration passe progressivement de la table FAO à la table de terrain (Oladele, A §0.3b), sans marche d'un jour à l'autre ; au-delà de 900 g, la table de terrain seule, ajustée à la température (ADR-012, pack `ration.blend`).
 
 **US-20b** — En tant qu'éleveuse qui nourrit « jusqu'à ce qu'ils soient rassasiés », je garde mon rythme et l'app apprend de ce que je donne réellement (décision du fondateur du 2026-12-10 : c'est la pratique d'Audrey, qui nourrit toutes les 4 h, de 7 h à 19 h, à satiété).
 - CA-20b.1 : **« À satiété »** est l'une des quatre méthodes d'alimentation d'un bac (CA-29.1), et le défaut pour la ferme d'Audrey. La méthode se choisit à la création du bac ou à la reprise du lot, et se change dans les paramètres du bac.
@@ -158,13 +158,13 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
   - on remonte de 7 jours au plus [pack: `meals.habitLookbackDays`, HYPOTHÈSE à créer], sans compter un jour de refus ni son lendemain réduit ;
   - un horaire déplacé garde l'habitude du repas de même rang, si le nombre de repas n'a pas changé ;
   - si le nombre de repas change, l'app partage **le total du dernier jour complet** à parts égales entre les nouveaux repas, marqué « à ajuster » : 8 000 g en 2 repas deviennent 4 fois 2 000 g (décision de la coordination du 2026-12-26). Dès qu'un nouveau repas a été donné, sa propre quantité le remplace, repas par repas. Un partage ne propose jamais zéro : une part nulle laisse la place à la référence, ou à un champ vide sans effectif ;
-  - une vente courante ne l'efface pas. Après une pêche prévue (US-24), ou sans historique, l'app propose la référence, marquée « à ajuster » ; sans effectif connu, le champ reste vide.
-- CA-20b.4 : la ration calculée (US-20, ADR-012) devient **une référence**, pas une consigne. L'app montre l'écart entre la quantité donnée sur 7 jours et la référence. Si elle dépasse la référence de plus de 25 % trois jours de suite, une carte du conseiller parle de l'IC et de l'eau, sans jamais bloquer [pack : seuils en HYPOTHÈSE].
+  - une vente courante ne l'efface pas. Après une pêche prévue (US-24), ou sans historique, l'app propose la ration calculée sur la table du bac, marquée « à ajuster » ; sans effectif connu, le champ reste vide.
+- CA-20b.4 : la ration calculée (US-20, ADR-012) devient **une référence**, pas une consigne. Cette référence se lit sur la table mélangée, même si l'app propose la table de terrain : une éleveuse à satiété verrait sinon la carte sans cesse. Une exception : quand la table du bac donne plus que la table mélangée (alevins de quelques grammes), la référence est la sienne, pour que l'app ne reproche jamais à l'éleveur de suivre sa proposition (golden G12.34) (décision de la Coordination du 2026-12-28, à revoir par le fondateur). L'app montre l'écart entre la quantité donnée sur 7 jours et la référence. Si elle dépasse la référence de plus de 25 % trois jours de suite, une carte du conseiller parle de l'IC et de l'eau, sans jamais bloquer [pack : seuils en HYPOTHÈSE].
 - CA-20b.5 : la quantité réelle alimente l'IC (US-26), le stock, le coût du lot, et l'innovation I10 (ration qui apprend).
 - CA-20b.6 : la notification « Nourri » (US-27) enregistre, en mode « À satiété », la quantité habituelle de ce repas ; elle se corrige ensuite dans l'app.
 
 **US-21** — En tant qu'éleveuse ou nourrisseur, je marque un repas « Nourri » en un seul geste.
-- CA-21.1 : un tap sur « Nourri » enregistre la ration conseillée (en mode « À satiété » : la quantité habituelle de ce repas, US-20b). Pas de dialogue ; retour haptique (mobile) et confirmation visuelle (« Nourri ✓ ») ; stock d'aliment décrémenté.
+- CA-21.1 : un tap sur « Nourri » enregistre la ration conseillée (en mode « À satiété » : la quantité habituelle de ce repas, US-20b). Pas de dialogue ; retour haptique (mobile) et confirmation visuelle (« Nourri ✓ »). **En M3**, avec les produits d'aliment et le stock (E8), il décrémente aussi le stock. En M2, le repas s'enregistre avec sa quantité, et aucun écran ne montre de stock, de jours d'autonomie ni d'alerte de rupture (décision de la Coordination du 2026-12-28 ; stock avancé de M4 à M3 par le fondateur le 2026-12-29).
 - CA-21.2 : un appui long (ou le menu, sur desktop) ouvre la correction de quantité, dans un seul champ prérempli.
 - CA-21.3 : un « Nourri » se défait pendant 10 secondes (« Annuler »). Passé ce délai, la correction se fait par un **événement inverse** visible dans l'historique, jamais par un effacement.
 - CA-21.4 : un repas déjà marqué ne peut pas être marqué une deuxième fois. Le bouton devient « Nourri ✓ », avec l'heure.
@@ -189,7 +189,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 - CA-26.2 : golden Oladele : 551,07 kg d'aliment pour 500 juvéniles et 498,75 kg produits → IC ≈ 1,11.
 
 **US-27** (innovation I1) — En tant qu'éleveuse, je marque « Nourri » depuis la notification du repas, sans ouvrir l'app.
-- CA-27.1 : sur Android, la notification du repas porte un bouton « Nourri » qui enregistre la ration conseillée et remplace la notification par une confirmation (« Nourri ✓ · stock 18,8 kg »).
+- CA-27.1 : sur Android, la notification du repas porte un bouton « Nourri » qui enregistre la ration conseillée et remplace la notification par une confirmation (« Nourri ✓ · 2,1 kg » en M2 ; « Nourri ✓ · stock 18,8 kg » à partir de M3, CA-21.1).
 - CA-27.2 : l'écriture passe par le même cas d'usage que l'écran (même transaction, outbox comprise). Un test vérifie que les deux chemins produisent le même événement.
 - CA-27.3 : sur desktop, la notification ouvre Aujourd'hui sur la tâche concernée (les actions de notification n'existent pas partout).
 
@@ -199,7 +199,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 **US-29** — En tant qu'éleveur, je nourris selon ma méthode, et l'app m'en propose une si je n'en ai pas (décision du fondateur du 2026-12-26, ENF-8.4).
 - CA-29.1 : quatre méthodes par bac, à changer à tout moment sans perdre l'historique :
   - **« À satiété »** (US-20b) ;
-  - **« Ration calculée »** (US-20), avec la table au choix : FAO raccordée au terrain (ADR-012), ou table de terrain seule. Elle s'ajuste à la température comme dans l'ADR-012, à tous les poids, et garde les alertes de CA-20.4 ;
+  - **« Ration calculée »** (US-20), avec la table au choix : FAO raccordée au terrain (ADR-012), ou table de terrain seule. Sans choix, l'app propose la table de terrain (décision de la Coordination du 2026-12-28, à revoir par le fondateur ; écart G6.1). Elle s'ajuste à la température comme dans l'ADR-012, à tous les poids, et garde les alertes de CA-20.4 ;
   - **« Mon pourcentage »** : un % du poids total du bac par jour. Ni l'appétit ni le mode économie ne le modifient ; après un refus, l'app propose la moitié le lendemain (CA-22.3) ;
   - **« Mes quantités »** : une quantité fixe par repas.
 - CA-29.2 : heures et nombre de repas libres, avec des préréglages (« toutes les 4 h de 7 h à 19 h »). Une première heure, un intervalle et une dernière heure suffisent à remplir la journée ; chaque heure se corrige ensuite. En « Ration calculée » et en « Mon pourcentage », la ration du jour se divise par le nombre de repas de l'éleveur ; `nb_repas(W)` (CA-20.1) n'est que la valeur proposée.

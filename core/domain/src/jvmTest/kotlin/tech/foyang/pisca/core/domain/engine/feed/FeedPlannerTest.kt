@@ -5,6 +5,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import tech.foyang.pisca.core.domain.engine.RealSpeciesPack
 import tech.foyang.pisca.core.domain.engine.ration.RationEngine
+import tech.foyang.pisca.core.domain.engine.ration.RationTable
 import tech.foyang.pisca.core.domain.engine.twin.HeldCurve
 import tech.foyang.pisca.core.domain.engine.twin.Weighing
 import tech.foyang.pisca.core.domain.engine.twin.WeightSignal
@@ -17,12 +18,14 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * A §0.6, méthodes 1 et 2 (CA-61.1), et G6.1. G6.1 est un écart ouvert (golden-tests.md) : 825,8 kg par la ration
- * contre 551 kg chez Oladele. Ces tests ne valident pas G6.1, ils figent le calcul contre les régressions.
+ * A §0.6, méthodes 1 et 2 (CA-61.1), et G6.1. G6.1 est un écart ouvert (golden-tests.md) : 611,7 kg par la table de
+ * terrain, proposée, et 825,8 kg par la table mélangée, contre 551 kg chez Oladele. Ces tests ne valident pas G6.1, ils
+ * figent le calcul contre les régressions.
  */
 class FeedPlannerTest {
     private val species = RealSpeciesPack.parameters
-    private val planner = FeedPlanner(RationEngine(species.ration, species.packVersion), temperatureC = 28.0)
+    private val engine = RationEngine(species.ration, species.packVersion)
+    private val planner = FeedPlanner(engine, temperatureC = 28.0, table = RationTable.Blended)
     private val curve = HeldCurve(species.growth.defaultCurve)
     private val stocked = LocalDate(2026, 6, 1)
 
@@ -53,6 +56,22 @@ class FeedPlannerTest {
         assertEquals(G6_1_BY_RATION_G, need.highG)
         assertEquals(1.941, need.impliedFcr!!, 0.001)
         assertEquals(setOf(FeedNeedSignal.ImpliedFcrAboveBad), need.signals)
+    }
+
+    @Test
+    fun `non-régression de G6_1, table de terrain proposée - 611,7 kg, encore 11 pour cent au-dessus d'Oladele, sans signal`() {
+        val proposed = FeedPlanner(engine, temperatureC = 28.0)
+        val plan = proposed.plan(stocked, 0 until G6_1_DAYS, 500.0, g61Mortality, curve)
+        assertEquals(
+            mapOf("2" to 10_061L, "3" to 18_054L, "4.5" to 57_769L, "6" to 525_830L),
+            plan.groupBy { it.pelletMm }.mapValues { (_, days) -> days.sumOf { it.grams } },
+        )
+        val need = FeedNeedEstimator(proposed, species.fcr).need(stocked, 0 until G6_1_DAYS, 500.0, g61Mortality, curve)
+        assertEquals(611_714L, need.byRationG)
+        assertEquals(510_516, need.lowG)
+        assertEquals(need.byRationG, need.highG)
+        assertEquals(1.438, need.impliedFcr!!, 0.001)
+        assertEquals(emptySet(), need.signals)
     }
 
     @Test
