@@ -29,9 +29,15 @@ L'eau occupe la tête de chaque écran, et elle était la même dans les cinq pa
 | Dynamique indisponible : un appui ne change rien | L'appui la choisit | `WaterChoiceTest` échoue |
 | Texte très grossi : l'en-tête d'Aujourd'hui défile | Il reste fixe | `TodayContentTest` échoue |
 | L'eau monte jusqu'au bord de l'écran | Elle s'arrête sous l'heure | `SystemMarginsTest` : « une bande unie derrière l'heure » |
+| Aucun silure derrière un texte ou une icône | L'eau libre commence au bord gauche, sous le texte | `FreeWaterTest` échoue |
+| Un silure tient dans son eau libre | Il peut faire deux fois sa hauteur permise | `FreeWaterTest` échoue |
+| Le second silure nage dans la place la plus haute | La plus basse est choisie | `FreeWaterTest` échoue |
+| Les bacs d'Argile gardent l'eau d'Eau profonde | Un ton redevient terre cuite | `ColorParityTest` échoue |
 | L'heure garde de l'eau derrière elle après défilement | Plus de bande d'eau | `SystemMarginsTest` : « fond trop clair derrière l'heure » |
 
 `tokens.py` s'arrête aussi si deux eaux se ressemblent trop, si une eau approche la couleur d'alerte, ou si un contraste manque.
+
+La garde sur la hauteur du silure a d'abord laissé passer sa violation : aucune eau essayée n'était assez large et basse. Ce cas est ajouté, et le refus vérifié.
 
 Deux de ces gardes viennent de la relecture de V4 : l'en-tête qui défile en texte très grossi, et l'eau derrière l'heure.
 
