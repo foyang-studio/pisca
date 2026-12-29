@@ -3,7 +3,9 @@ package tech.foyang.pisca.core.designsystem.water
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,6 +23,7 @@ import tech.foyang.pisca.core.designsystem.components.previews.PreviewMode
 import tech.foyang.pisca.core.designsystem.components.previews.PreviewModeProvider
 import tech.foyang.pisca.core.designsystem.gallery.PaletteProvider
 import tech.foyang.pisca.core.designsystem.tokens.DynamicColorTokens
+import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
@@ -93,7 +96,7 @@ internal fun WaterHeaderPreview(
 ) {
     val clock = rememberStillWater()
     PreviewFrame(mode) {
-        WaterHeader(clock = clock) { HeaderText() }
+        WaterHeader(clock = clock, leading = { IconRow() }) { HeaderText() }
         WaterHeader(clock = clock) {
             for (material in listOf(TankMaterial.Tarp, TankMaterial.Pond)) {
                 DrawnTank(farmTank, material, Modifier.padding(horizontal = PiscaSpacing.space16), onWater = true, clock = clock)
@@ -101,6 +104,10 @@ internal fun WaterHeaderPreview(
         }
     }
 }
+
+/** La place des icônes d'un écran, où nage le plus grand silure. */
+@Composable
+private fun IconRow() = Spacer(Modifier.height(PiscaLayout.touchTargetMin))
 
 @Composable
 private fun HeaderText() {
@@ -158,7 +165,7 @@ private fun WaterIn(
     ) {
         Surface(color = MaterialTheme.colorScheme.background) {
             Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4)) {
-                WaterHeader(clock = clock) { HeaderText() }
+                WaterHeader(clock = clock, leading = { IconRow() }) { HeaderText() }
                 Row(Modifier.padding(horizontal = PiscaSpacing.space4), horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space4)) {
                     DrawnTank(farmTank, TankMaterial.Tarp, Modifier.weight(1f), clock = clock)
                     DrawnTank(roundTank, TankMaterial.Concrete, Modifier.weight(1f), clock = clock)

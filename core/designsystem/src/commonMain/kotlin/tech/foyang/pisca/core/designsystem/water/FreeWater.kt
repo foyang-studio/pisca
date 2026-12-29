@@ -30,7 +30,9 @@ internal fun Density.freeWater(
                 Rect(lines.maxOf { it.right }, lines.first().top, edge.right, minOf(lines.last().bottom, edge.bottom))
             }
         }
-    return listOfNotNull(gap, beside.maxByOrNull { fishLength(it) }).filter { fishLength(it) > 0f }
+    // À silure égal, la place la plus haute : il y nage au milieu.
+    val widest = beside.maxWithOrNull(compareBy<Rect>({ fishLength(it) }, { it.height }))
+    return listOfNotNull(gap, widest).filter { fishLength(it) > 0f }
 }
 
 /** La longueur du silure qui tient dans [zone] et y garde de quoi avancer ; 0 si la place manque. */

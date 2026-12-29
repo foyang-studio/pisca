@@ -7,7 +7,7 @@ L'eau occupe la tête de chaque écran, et elle était la même dans les cinq pa
 
 ## Ce qui est livré
 - **Quatre eaux générées** par `tokens.py` : Eau profonde (inchangée), Lagune bleue, Basalte violette, Argile terre cuite. La Dynamique prend la couleur du fond d'écran.
-- **En-têtes, bacs dessinés et silures suivent la palette.**
+- **En-têtes, bacs dessinés et silures suivent la palette**, sauf les bacs d'Argile (voir plus bas).
 - **Apparence** : la palette se choisit sur des aperçus d'eau (`WaterChoice`), plus sur des pastilles. La phrase sous le groupe dit ce qui change et ce qui ne change pas.
 
 ## Décisions

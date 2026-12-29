@@ -56,11 +56,17 @@ class FreeWaterTest {
             assertEquals(1, zones.size, "$zones")
         }
 
+    @Test
+    fun `a silure egal, la place la plus haute est choisie`() {
+        val rows = listOf(Rect(0f, 48f, 180f, 88f), Rect(0f, 88f, 180f, 140f))
+        assertEquals(listOf(Rect(180f, 48f, 352f, 140f)), Density(1f).freeWater(null, rows, Rect(0f, 0f, 352f, 140f)))
+    }
+
     /** Mesuré sur l'image, à chaque instant du tour : moustaches et queue comprises. */
     @Test
     fun `un silure ne sort jamais de son eau libre`() =
         runDesktopComposeUiTest {
-            for (zone in listOf(Rect(60f, 40f, 230f, 140f), Rect(20f, 30f, 230f, 78f), Rect(100f, 60f, 190f, 90f))) {
+            for (zone in waters) {
                 for (step in 0 until STEPS) {
                     // Un pixel de marge : le bord d'un tracé est adouci.
                     val room = zone.inflate(1f)
@@ -118,6 +124,8 @@ class FreeWaterTest {
     }
 
     private companion object {
+        /** La dernière est large et basse : là, c'est la hauteur qui limite le silure. */
+        val waters = listOf(Rect(60f, 40f, 230f, 140f), Rect(20f, 30f, 230f, 78f), Rect(100f, 60f, 190f, 90f), Rect(10f, 60f, 250f, 85f))
         const val STEPS = 40
         val ICONS = listOf("retour", "aide")
     }
