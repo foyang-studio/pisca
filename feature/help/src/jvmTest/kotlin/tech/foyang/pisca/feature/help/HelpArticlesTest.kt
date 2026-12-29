@@ -6,6 +6,7 @@ import tech.foyang.pisca.core.domain.search.SearchGroup
 import tech.foyang.pisca.core.domain.search.SearchIndex
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.SettingKey
+import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.route
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,6 +42,7 @@ class HelpArticlesTest {
     fun `l'ecran de l'accueil ouvre son article, pas celui des bacs`() {
         assertEquals("welcome", HelpArticles.articleFor(Route.Welcome)?.id)
         assertEquals("appearance", HelpArticles.articleFor(Route.Appearance())?.id)
+        assertEquals("tanks", HelpArticles.articleFor(Route.TankDetail(TankId.new()))?.id)
         assertEquals("search", HelpArticles.articleFor(Route.Search)?.id)
         assertEquals("help", HelpArticles.articleFor(Route.HelpArticle("tank"))?.id)
     }

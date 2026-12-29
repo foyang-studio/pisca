@@ -16,6 +16,7 @@ kotlin {
             implementation(project(":core:platform"))
             implementation(project(":core:designsystem"))
             implementation(project(":core:ui"))
+            implementation(project(":feature:bacs"))
             implementation(project(":feature:help"))
             implementation(project(":feature:settings"))
             implementation(project(":feature:stocking"))

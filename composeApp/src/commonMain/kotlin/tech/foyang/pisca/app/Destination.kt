@@ -4,7 +4,7 @@ import tech.foyang.pisca.core.model.Route
 
 /**
  * Les grandes parties de l'app. Chacune garde sa pile d'écrans et reste où on l'a laissée. Une partie n'est ajoutée que quand
- * elle marche (ENF-0) : Bacs vient avec sa liste, Argent avec M3.
+ * elle marche (ENF-0) : Argent vient avec M3.
  *
  * @property root son premier écran.
  */
@@ -12,6 +12,7 @@ internal enum class Destination(
     val root: Route,
 ) {
     Today(Route.Today),
+    Tanks(Route.Tanks),
     Farm(Route.Settings),
 }
 
@@ -19,6 +20,7 @@ internal enum class Destination(
 internal fun Route.destination(): Destination? =
     when (this) {
         Route.Today -> Destination.Today
+        Route.Tanks, is Route.TankDetail, is Route.Stocking -> Destination.Tanks
         Route.Settings, is Route.FarmSettings, is Route.Appearance -> Destination.Farm
-        Route.Welcome, Route.NewerData, Route.Search, Route.Help, is Route.HelpArticle, is Route.Stocking -> null
+        Route.Welcome, Route.NewerData, Route.Search, Route.Help, is Route.HelpArticle -> null
     }

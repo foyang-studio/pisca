@@ -43,6 +43,8 @@ import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
 import tech.foyang.pisca.core.domain.stocking.OpenStocking
 import tech.foyang.pisca.core.domain.stocking.StockTank
+import tech.foyang.pisca.core.domain.tank.ReadTankSheet
+import tech.foyang.pisca.core.domain.tank.ReadTanks
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.StartDestination
@@ -50,10 +52,15 @@ import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
 import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
 import tech.foyang.pisca.core.model.Appearance
 import tech.foyang.pisca.core.model.Route
+import tech.foyang.pisca.core.model.SettingKey
 import tech.foyang.pisca.core.model.ThemeMode
 import tech.foyang.pisca.core.platform.SystemClocks
 import tech.foyang.pisca.core.ui.opening.Opening
 import tech.foyang.pisca.core.ui.start.NewerDataScreen
+import tech.foyang.pisca.feature.bacs.TankDetailScreen
+import tech.foyang.pisca.feature.bacs.TankDetailViewModel
+import tech.foyang.pisca.feature.bacs.TanksScreen
+import tech.foyang.pisca.feature.bacs.TanksViewModel
 import tech.foyang.pisca.feature.help.HelpArticles
 import tech.foyang.pisca.feature.help.screen.HelpArticleScreen
 import tech.foyang.pisca.feature.help.screen.HelpScreen
@@ -240,6 +247,29 @@ private fun Screen(
         is Route.Appearance -> {
             val store = koinInject<AppearanceStore>()
             AppearanceScreen(viewModel { AppearanceViewModel(store) }, route.highlight, stack::back, search, help)
+        }
+
+        Route.Tanks -> {
+            val readTanks = koinInject<ReadTanks>()
+            TanksScreen(
+                viewModel { TanksViewModel(readTanks, onFailure = { crashRecorder?.record(it) }) },
+                onOpen = { stack.open(Route.TankDetail(it)) },
+                onDescribeTank = { stack.open(Route.FarmSettings(SettingKey.Tanks)) },
+                onSearch = search,
+                onHelp = help,
+                contentPadding = underBar,
+            )
+        }
+
+        is Route.TankDetail -> {
+            val readSheet = koinInject<ReadTankSheet>()
+            TankDetailScreen(
+                viewModel { TankDetailViewModel(route.tankId, readSheet, onFailure = { crashRecorder?.record(it) }) },
+                onBack = stack::back,
+                onStock = { stack.open(Route.Stocking(route.tankId)) },
+                onSearch = search,
+                onHelp = help,
+            )
         }
 
         is Route.Stocking -> {

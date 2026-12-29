@@ -13,6 +13,8 @@ public object RouteCodec {
             Route.Settings -> SETTINGS
             is Route.FarmSettings -> listOfNotNull(FARM_SETTINGS, route.highlight?.name).joinToString(SEPARATOR)
             is Route.Appearance -> listOfNotNull(APPEARANCE, route.highlight?.name).joinToString(SEPARATOR)
+            Route.Tanks -> TANKS
+            is Route.TankDetail -> TANK_DETAIL + SEPARATOR + route.tankId.value
             is Route.Stocking -> STOCKING + SEPARATOR + route.tankId.value
             Route.Search -> SEARCH
             Route.Help -> HELP
@@ -29,6 +31,8 @@ public object RouteCodec {
             SETTINGS -> Route.Settings
             FARM_SETTINGS -> Route.FarmSettings(setting(argument))
             APPEARANCE -> Route.Appearance(setting(argument))
+            TANKS -> Route.Tanks
+            TANK_DETAIL -> tank(argument)?.let(Route::TankDetail)
             STOCKING -> tank(argument)?.let(Route::Stocking)
             SEARCH -> Route.Search
             HELP -> Route.Help
@@ -49,6 +53,8 @@ public object RouteCodec {
     private const val SETTINGS = "settings"
     private const val FARM_SETTINGS = "farm-settings"
     private const val APPEARANCE = "appearance"
+    private const val TANKS = "tanks"
+    private const val TANK_DETAIL = "tank"
     private const val STOCKING = "stocking"
     private const val SEARCH = "search"
     private const val HELP = "help"

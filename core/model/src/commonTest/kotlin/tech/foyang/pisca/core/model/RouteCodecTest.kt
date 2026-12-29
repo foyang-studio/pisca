@@ -13,6 +13,8 @@ class RouteCodecTest {
                 Route.Welcome,
                 Route.NewerData,
                 Route.Search,
+                Route.Tanks,
+                Route.TankDetail(TankId.new()),
                 Route.Stocking(TankId.new()),
                 Route.Help,
                 Route.HelpArticle("tank"),
@@ -29,6 +31,7 @@ class RouteCodecTest {
     fun uneRouteInconnueEstIgnoree() {
         assertNull(RouteCodec.decode("disparue"))
         assertNull(RouteCodec.decode("help-article:"))
+        assertNull(RouteCodec.decode("tank:"))
         assertNull(RouteCodec.decode("stocking:"))
         assertNull(RouteCodec.decode("stocking:pas-un-bac"))
         assertEquals(Route.Appearance(), RouteCodec.decode("appearance:ReglageDisparu"))

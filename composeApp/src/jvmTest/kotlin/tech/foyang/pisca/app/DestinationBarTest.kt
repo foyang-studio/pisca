@@ -53,6 +53,9 @@ class DestinationBarTest {
     fun `un onglet mene a sa destination, et la barre dit ou l'on est`() =
         app {
             onNode(tab and hasText("Aujourd’hui")).assertIsSelected()
+            onNode(tab and hasText("Bacs")).performClick()
+            waitForIdle()
+            assertEquals(Destination.Tanks, stack.current)
             onNode(tab and hasText("Ma ferme")).performClick()
             waitForIdle()
             assertEquals(Destination.Farm, stack.current)
@@ -62,11 +65,11 @@ class DestinationBarTest {
     @Test
     fun `la barre s'efface dans les ecrans profonds, et revient avec le retour`() =
         app {
-            bars(2)
+            bars(Destination.entries.size)
             runOnIdle { stack.open(Route.FarmSettings()) }
             bars(0)
             runOnIdle { stack.back() }
-            bars(2)
+            bars(Destination.entries.size)
         }
 
     @Test
@@ -77,18 +80,18 @@ class DestinationBarTest {
                 bars(0)
             }
             runOnIdle { stack.resetTo(Route.Today) }
-            bars(2)
+            bars(Destination.entries.size)
         }
 
     @Test
     fun `la barre s'efface devant le clavier, et rend sa place`() =
         app {
-            bars(2)
+            bars(Destination.entries.size)
             runOnIdle { typing = true }
             bars(0)
             assertEquals(0.dp, underBar.calculateBottomPadding())
             runOnIdle { typing = false }
-            bars(2)
+            bars(Destination.entries.size)
         }
 
     /** La place annoncée aux écrans va jusqu'au-dessus de la barre : rien de ce qui s'y arrête n'est dessous. */
