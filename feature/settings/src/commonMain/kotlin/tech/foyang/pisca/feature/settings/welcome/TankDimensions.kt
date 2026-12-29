@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
@@ -27,6 +29,7 @@ import tech.foyang.pisca.feature.settings.resources.welcome_empty_volume
 import tech.foyang.pisca.feature.settings.resources.welcome_empty_width
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_depth
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_diameter
+import tech.foyang.pisca.feature.settings.resources.welcome_tank_diameter_hint
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_length
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_shape_known
 import tech.foyang.pisca.feature.settings.resources.welcome_tank_shape_rectangular
@@ -38,7 +41,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun ShapeChoice(
     shape: TankShape,
-    onChange: (TankShape) -> Unit,
+    onChange: ((TankShape) -> TankShape) -> Unit,
 ) {
     val kinds = listOf(Res.string.welcome_tank_shape_rectangular, Res.string.welcome_tank_shape_round, Res.string.welcome_tank_shape_known)
     val current =
@@ -47,7 +50,7 @@ internal fun ShapeChoice(
             is TankShape.Round -> 1
             is TankShape.Known -> 2
         }
-    Chips(kinds.indices.toList(), current, { kind -> onChange(shape.convertedTo(kind)) }) { stringResource(kinds[it]) }
+    Chips(kinds.indices.toList(), current, { kind -> onChange { it.convertedTo(kind) } }) { stringResource(kinds[it]) }
 }
 
 /** Changer de forme garde la hauteur d'eau déjà saisie. */
@@ -65,6 +68,12 @@ private fun TankShape.convertedTo(kind: Int): TankShape {
     }
 }
 
+/** Une mesure ne change que la forme où elle a été écrite : si la forme a changé entre-temps, elle ne compte plus. */
+private fun TankShape.rectangular(change: TankShape.Rectangular.() -> TankShape): TankShape =
+    if (this is TankShape.Rectangular) change() else this
+
+private fun TankShape.round(change: TankShape.Round.() -> TankShape): TankShape = if (this is TankShape.Round) change() else this
+
 /**
  * Les dimensions de [shape]. Avec [sliders], un curseur donne l'ordre de grandeur d'un geste ; la valeur exacte s'écrit
  * toujours au clavier (ADR-016 §5).
@@ -74,7 +83,7 @@ internal fun Dimensions(
     shape: TankShape,
     problems: List<TankProblem>,
     sliders: Boolean = false,
-    onChange: (TankShape) -> Unit,
+    onChange: ((TankShape) -> TankShape) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2)) {
         when (shape) {
@@ -85,15 +94,15 @@ internal fun Dimensions(
                     SPAN_MAX_CM.takeIf { sliders },
                     problems.message(TankProblem.LengthNotPositive),
                     Res.string.welcome_empty_length,
-                ) { onChange(shape.copy(lengthCm = it)) }
+                ) { cm -> onChange { it.rectangular { copy(lengthCm = cm) } } }
                 Field(
                     shape.widthCm,
                     Res.string.welcome_tank_width,
                     SPAN_MAX_CM.takeIf { sliders },
                     problems.message(TankProblem.WidthNotPositive),
                     Res.string.welcome_empty_width,
-                ) { onChange(shape.copy(widthCm = it)) }
-                DepthField(shape.waterDepthCm, problems, sliders) { onChange(shape.copy(waterDepthCm = it)) }
+                ) { cm -> onChange { it.rectangular { copy(widthCm = cm) } } }
+                DepthField(shape.waterDepthCm, problems, sliders) { cm -> onChange { it.rectangular { copy(waterDepthCm = cm) } } }
             }
 
             is TankShape.Round -> {
@@ -103,10 +112,13 @@ internal fun Dimensions(
                     SPAN_MAX_CM.takeIf { sliders },
                     problems.message(TankProblem.DiameterNotPositive),
                     Res.string.welcome_empty_diameter,
-                ) {
-                    onChange(shape.copy(diameterCm = it))
-                }
-                DepthField(shape.waterDepthCm, problems, sliders) { onChange(shape.copy(waterDepthCm = it)) }
+                ) { cm -> onChange { it.round { copy(diameterCm = cm) } } }
+                Text(
+                    stringResource(Res.string.welcome_tank_diameter_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                DepthField(shape.waterDepthCm, problems, sliders) { cm -> onChange { it.round { copy(waterDepthCm = cm) } } }
             }
 
             is TankShape.Known -> {
@@ -118,9 +130,7 @@ internal fun Dimensions(
                         stringResource(problem.message())
                     },
                     Res.string.welcome_empty_volume,
-                ) {
-                    onChange(TankShape.Known(it.toLong()))
-                }
+                ) { liters -> onChange { if (it is TankShape.Known) TankShape.Known(liters.toLong()) else it } }
             }
         }
     }

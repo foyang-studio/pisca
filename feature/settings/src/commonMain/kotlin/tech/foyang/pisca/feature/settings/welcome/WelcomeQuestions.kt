@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -115,23 +114,23 @@ internal fun TankStep(
     val tank = state.tanks.getOrNull(state.tankIndex) ?: return
     val problems =
         state.problemsHere().filterIsInstance<WelcomeProblem.Tank>().flatMap { it.problems }
-    val change: (TankDraft) -> Unit = { changed -> actions.changeTanks { it.replaced(state.tankIndex, changed) } }
-    Choice(Res.string.welcome_tank_shape) { ShapeChoice(tank.shape) { change(tank.copy(shape = it)) } }
-    Dimensions(tank.shape, problems, sliders = true) { change(tank.copy(shape = it)) }
+    val change: ((TankDraft) -> TankDraft) -> Unit = { change -> actions.changeTanks { it.changed(state.tankIndex, change) } }
+    Choice(Res.string.welcome_tank_shape) { ShapeChoice(tank.shape) { to -> change { it.copy(shape = to(it.shape)) } } }
+    Dimensions(tank.shape, problems, sliders = true) { to -> change { it.copy(shape = to(it.shape)) } }
     if (tank.shape !is TankShape.Known) VolumeProblem(problems)
     Choice(Res.string.welcome_tank_type) {
-        Chips(TankType.entries, tank.type, { change(tank.copy(type = it)) }) { stringResource(it.label()) }
+        Chips(TankType.entries, tank.type, { type -> change { it.copy(type = type) } }) { stringResource(it.label()) }
     }
     Choice(Res.string.welcome_tank_feeding) {
-        Chips(offeredFeedingModes, tank.feedingMode, { change(tank.copy(feedingMode = it)) }) { stringResource(it.label()) }
+        Chips(offeredFeedingModes, tank.feedingMode, { mode -> change { it.copy(feedingMode = mode) } }) { stringResource(it.label()) }
     }
-    OutlinedTextField(
+    NameField(
         value = tank.name,
-        onValueChange = { change(tank.copy(name = it)) },
-        label = { Text(stringResource(Res.string.welcome_tank_name)) },
+        onValueChange = { name -> change { it.copy(name = name) } },
+        label = stringResource(Res.string.welcome_tank_name),
+        note = problems.message(TankProblem.NameBlank),
         isError = TankProblem.NameBlank in problems,
-        supportingText = problems.message(TankProblem.NameBlank)?.let { { Text(it) } },
-        singleLine = true,
+        enabled = !state.saving,
         modifier = Modifier.fillMaxWidth(),
     )
     if (state.tanks.size > 1) {

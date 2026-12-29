@@ -10,14 +10,14 @@ public fun FarmFormViewModel.addTank(tank: TankDraft): Unit = changeTanks { it +
 public fun FarmFormViewModel.replaceTank(
     index: Int,
     tank: TankDraft,
-): Unit = changeTanks { it.replaced(index, tank) }
+): Unit = changeTanks { it.changed(index) { tank } }
 
 public fun FarmFormViewModel.removeTank(index: Int): Unit = changeTanks { it.without(index) }
 
-internal fun List<TankDraft>.replaced(
+internal fun List<TankDraft>.changed(
     index: Int,
-    tank: TankDraft,
-): List<TankDraft> = mapIndexed { i, old -> if (i == index) tank else old }
+    change: (TankDraft) -> TankDraft,
+): List<TankDraft> = mapIndexed { i, tank -> if (i == index) change(tank) else tank }
 
 internal fun List<TankDraft>.without(index: Int): List<TankDraft> = filterIndexed { i, _ -> i != index }
 

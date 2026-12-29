@@ -18,6 +18,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,8 @@ import tech.foyang.pisca.feature.today.resources.today_tanks
 import tech.foyang.pisca.feature.today.resources.today_title
 
 /**
+ * [onRead] est appelé quand la ferme et ses bacs sont lus : avant, l'écran n'a que son titre.
+ *
  * Aujourd'hui, tel que M1 peut le tenir : la ferme et les bacs enregistrés à l'accueil, et une phrase qui
  * dit ce qui n'est pas encore là. La journée (repas, tâches, conseiller) arrive en M2.
  */
@@ -54,8 +57,10 @@ public fun TodayScreen(
     onHelp: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onRead: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.loaded) { if (state.loaded) onRead() }
     TodayContent(state, modifier, onSearch, onHelp, onSettings)
 }
 
@@ -75,25 +80,34 @@ public fun TodayContent(
         if (pinned) header()
         Column(Modifier.verticalScroll(rememberScrollState())) {
             if (!pinned) header()
-            Column(
-                modifier =
-                    Modifier
-                        .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
-                        .widthIn(max = PiscaLayout.proseMaxWidth),
-                verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
-            ) {
-                if (state.tanks.isNotEmpty()) Tanks(state.tanks, clock)
-                Text(
-                    stringResource(Res.string.today_next),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            // Rien tant que la ferme n'est pas lue : cette phrase seule se lirait comme « tu n'as encore rien ».
+            if (state.loaded) Farm(state.tanks, clock)
         }
     }
 }
 
-/** La ferme dans l'eau : son nom, et ce qu'elle a de bacs et d'eau. */
+@Composable
+private fun Farm(
+    tanks: List<Tank>,
+    clock: WaterClock,
+) {
+    Column(
+        modifier =
+            Modifier
+                .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
+                .widthIn(max = PiscaLayout.proseMaxWidth),
+        verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
+    ) {
+        if (tanks.isNotEmpty()) Tanks(tanks, clock)
+        Text(
+            stringResource(Res.string.today_next),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** La ferme dans l'eau : son nom, et ce qu'elle a de bacs et d'eau. Avant la lecture, l'eau et le titre seuls. */
 @Composable
 private fun TodayHeader(
     state: TodayUiState,
@@ -109,6 +123,7 @@ private fun TodayHeader(
         onSettings = onSettings,
         clock = clock,
     ) {
+        if (!state.loaded) return@ScreenHeader
         Column(
             Modifier.padding(horizontal = PiscaLayout.marginCompact).padding(bottom = PiscaSpacing.space4),
             verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
@@ -141,13 +156,7 @@ private fun Tanks(
         tanks.chunked(columns).forEach { row ->
             // Côte à côte, deux cartes ont la même hauteur, même si un nom passe à la ligne.
             Row(
-                if (columns >
-                    1
-                ) {
-                    Modifier.height(IntrinsicSize.Max)
-                } else {
-                    Modifier
-                },
+                if (columns > 1) Modifier.height(IntrinsicSize.Max) else Modifier,
                 horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3),
             ) {
                 row.forEach { TankCard(it, clock, Modifier.weight(1f).fillMaxHeight()) }

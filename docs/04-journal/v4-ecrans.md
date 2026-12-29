@@ -12,6 +12,7 @@
 - **Aucun repas, aucune goutte** : ils n'apparaissent qu'avec M2 (ENF-0). La phrase qui le dit reste.
 - **Les cartes d'Aujourd'hui ne se touchent pas** : la fiche du bac n'existe pas encore.
 - **Volume en litres seuls** dans Aujourd'hui, faute de place. Les m³ restent à l'accueil et dans Ferme.
+- **L'heure est toujours claire, les boutons du bas suivent le fond** : sombres sur l'app en clair, clairs sur l'ouverture et l'app en sombre, sans voile.
 - **Une bande d'eau profonde** reste derrière l'heure quand l'en-tête défile, en texte très grossi.
 - **Téléphone couché** : l'eau s'arrête à l'encoche, sur les côtés.
 
@@ -23,6 +24,11 @@
 | Titre lisible sur un en-tête bas, silures compris | Silures de la couleur des rais | 1,5:1 pour 4,5:1 |
 | L'en-tête additionne l'eau de tous les bacs | Seul le premier compté | `TodayContentTest` échoue |
 | Rien d'annoncé avant la lecture | « 0 bac » affiché | `TodayContentTest` échoue |
+| L'heure reste claire après l'ouverture | Elle suit le thème | `OpeningBarsTest` et `SystemMarginsTest` échouent |
+| Pas de voile sur les boutons du système | Réglage automatique d'Android | `OpeningBarsTest` : « le système voile la barre de navigation » |
+| Avant la lecture, l'eau et le titre seuls | Nom ou phrase affichés | `UnreadFarmTest` échoue |
+
+Les trois dernières lignes viennent de la réunion avec la #54, qui réglait l'heure sur le thème de l'app.
 
 ## Non vérifié à ce stade
 - **Sur un téléphone** : la couleur de l'heure et de la batterie, l'eau qui monte derrière elles, la fluidité avec plusieurs bacs (ENF-3.6), le plein soleil. Les images de la CI n'ont pas de barre d'état.

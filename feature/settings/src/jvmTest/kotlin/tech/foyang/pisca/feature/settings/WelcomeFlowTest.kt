@@ -36,6 +36,7 @@ import tech.foyang.pisca.core.domain.welcome.CountryChoice
 import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.domain.welcome.SpeciesChoice
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
+import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.TankShape
@@ -79,6 +80,7 @@ class WelcomeFlowTest {
                         saved += it
                         Farm(FarmId.new(), it.name, it.countryCode, it.timeZone, it.speciesId)
                     }),
+                    WelcomeMemory.None,
                 )
             setContent { ScreenPreviewFrame(ScreenPreviewMode.Light) { WelcomeScreen(viewModel, {}, {}, Modifier.height(available)) } }
             test()

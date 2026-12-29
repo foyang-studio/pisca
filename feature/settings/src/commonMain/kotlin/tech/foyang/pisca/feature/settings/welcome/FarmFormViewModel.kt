@@ -32,13 +32,16 @@ public open class FarmFormViewModel internal constructor(
             val countries = catalog.countries()
             val species = catalog.species()
             val stored = source.read()
-            mutableState.update {
+            val left = source.resume()
+            mutableState.update { current ->
+                val answers = if (left == null) current else current.resuming(left)
                 val ready =
-                    it.copy(
+                    answers.copy(
                         countries = countries,
                         species = species,
-                        countryCode = it.countryCode ?: countries.firstOrNull()?.code,
-                        speciesId = it.speciesId ?: species.firstOrNull()?.id,
+                        countryCode =
+                            answers.countryCode?.takeIf { code -> countries.any { it.code == code } } ?: countries.firstOrNull()?.code,
+                        speciesId = answers.speciesId?.takeIf { id -> species.any { it.id == id } } ?: species.firstOrNull()?.id,
                         missing = source.correcting && stored == null,
                     )
                 if (stored == null) ready else ready.showing(stored)

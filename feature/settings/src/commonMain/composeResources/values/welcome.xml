@@ -42,6 +42,7 @@
     <string name="welcome_tank_length">Longueur (cm)</string>
     <string name="welcome_tank_width">Largeur (cm)</string>
     <string name="welcome_tank_diameter">Diamètre (cm)</string>
+    <string name="welcome_tank_diameter_hint">D’un bord à l’autre, en passant par le milieu.</string>
     <string name="welcome_tank_depth">Hauteur d’eau (cm)</string>
     <string name="welcome_tank_volume_liters">Volume (litres)</string>
     <string name="welcome_tank_feeding">Repas</string>

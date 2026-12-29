@@ -11,7 +11,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,25 +35,28 @@ import tech.foyang.pisca.feature.settings.resources.welcome_tank_type
 /**
  * Un bac de l'accueil (US-02) : nom, type, forme et dimensions, mode des repas. Le volume s'affiche en
  * m³ arrondi au dixième et en litres (CA-02.1) ; chaque problème est dit sous le bac, en mots (CA-02.4).
+ *
+ * [onChange] reçoit ce qu'il faut changer, jamais un bac entier : celui de l'écran peut avoir une frappe de retard.
  */
 @Composable
 internal fun TankCard(
     tank: TankDraft,
     problems: List<TankProblem>,
-    onChange: (TankDraft) -> Unit,
+    enabled: Boolean,
+    onChange: ((TankDraft) -> TankDraft) -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     OutlinedCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(PiscaSpacing.space4), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space3)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
+                NameField(
                     value = tank.name,
-                    onValueChange = { onChange(tank.copy(name = it)) },
-                    label = { Text(stringResource(Res.string.welcome_tank_name)) },
+                    onValueChange = { name -> onChange { it.copy(name = name) } },
+                    label = stringResource(Res.string.welcome_tank_name),
+                    note = problems.message(TankProblem.NameBlank),
                     isError = TankProblem.NameBlank in problems,
-                    supportingText = problems.message(TankProblem.NameBlank)?.let { { Text(it) } },
-                    singleLine = true,
+                    enabled = enabled,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onRemove) {
@@ -62,16 +64,20 @@ internal fun TankCard(
                 }
             }
             Label(Res.string.welcome_tank_type)
-            Chips(TankType.entries, tank.type, { onChange(tank.copy(type = it)) }) { stringResource(it.label()) }
+            Chips(TankType.entries, tank.type, { type -> onChange { it.copy(type = type) } }) { stringResource(it.label()) }
             Label(Res.string.welcome_tank_shape)
-            ShapeChoice(tank.shape) { onChange(tank.copy(shape = it)) }
-            Dimensions(tank.shape, problems) { onChange(tank.copy(shape = it)) }
+            ShapeChoice(tank.shape) { change -> onChange { it.copy(shape = change(it.shape)) } }
+            Dimensions(tank.shape, problems) { change -> onChange { it.copy(shape = change(it.shape)) } }
             if (tank.shape !is TankShape.Known) VolumeProblem(problems)
             if (TankRules.liters(tank.shape) > 0) {
                 Text(volume(tank.shape), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             }
             Label(Res.string.welcome_tank_feeding)
-            Chips(offeredFeedingModes, tank.feedingMode, { onChange(tank.copy(feedingMode = it)) }) { stringResource(it.label()) }
+            Chips(
+                offeredFeedingModes,
+                tank.feedingMode,
+                { mode -> onChange { it.copy(feedingMode = mode) } },
+            ) { stringResource(it.label()) }
         }
     }
 }
