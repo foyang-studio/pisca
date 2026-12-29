@@ -65,7 +65,7 @@ Légende : **Must** = le jalon n'est pas clos sans ; **Should** = prévu, dépla
 
 **US-01a** — En tant qu'utilisatrice, je choisis l'une des 5 palettes de couleurs, dont une dynamique, et l'app change de couleurs aussitôt.
 - CA-01a.1 : 4 palettes de marque et « Dynamique » (Material You, Android 12+). Repli sur la palette par défaut ailleurs, avec une explication.
-- CA-01a.2 : les couleurs de domaine (argent, réussite, attention, eau) ne changent avec aucune palette.
+- CA-01a.2 : les couleurs de domaine (argent, réussite, attention, eau des mesures et des courbes) ne changent avec aucune palette. L'eau du décor (en-têtes, bacs dessinés) suit la palette (V5a, 2026-12-29).
 
 **US-01b** — En tant qu'utilisatrice, je lis l'app dans une typographie premium, je choisis ma police et j'ajuste la taille du texte.
 - CA-01b.1 : 3 à 4 **accords typographiques** au choix (titres et texte), sélectionnés parmi les meilleures familles sous licence libre (OFL ou équivalent, vérifiée et consignée). Chacun doit avoir les **chiffres tabulaires** (`tnum`) pour les montants, une couverture latine complète (français, anglais, noms propres camerounais) et une bonne lisibilité sur un petit écran d'entrée de gamme. L'accord actuel (Sora et Figtree) est le choix par défaut, sauf meilleure proposition justifiée.

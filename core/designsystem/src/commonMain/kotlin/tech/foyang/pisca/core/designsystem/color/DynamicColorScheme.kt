@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import tech.foyang.pisca.core.designsystem.tokens.DynamicColorTokens
 import tech.foyang.pisca.core.designsystem.tokens.RampName
+import tech.foyang.pisca.core.designsystem.tokens.sceneryFromRamp
 import tech.foyang.pisca.core.designsystem.tokens.schemeFromRamps
 import tech.foyang.pisca.core.designsystem.tokens.sharedErrorRamp
 import tech.foyang.pisca.core.designsystem.tokens.sharedTertiaryRamp
@@ -31,6 +32,24 @@ internal fun dynamicColorScheme(
 ): ColorScheme {
     val ramps = dynamicRamps(hue, chroma)
     return schemeFromRamps(dark) { ramp, tone -> ramps.getValue(ramp).getValue(tone) }
+}
+
+/** L'eau de la Dynamique : la rampe de sa primaire, donc la couleur du fond d'écran, aux tons des autres palettes. */
+internal fun dynamicScenery(
+    seed: Color,
+    dark: Boolean,
+): PiscaSceneryColors {
+    val source = seed.toOklch()
+    return dynamicScenery(hue = source.hue, chroma = source.chroma, dark = dark)
+}
+
+internal fun dynamicScenery(
+    hue: Double,
+    chroma: Double,
+    dark: Boolean,
+): PiscaSceneryColors {
+    val water = dynamicRamps(hue, chroma).getValue(RampName.Primary)
+    return sceneryFromRamp(dark, water::getValue)
 }
 
 internal fun dynamicRamps(

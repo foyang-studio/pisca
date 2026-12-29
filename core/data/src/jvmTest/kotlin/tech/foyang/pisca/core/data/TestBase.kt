@@ -19,14 +19,15 @@ import tech.foyang.pisca.core.data.repository.RoomTankRepository
 import tech.foyang.pisca.core.data.write.LocalWriter
 import tech.foyang.pisca.core.testing.FixedClock
 
-/** Une base réelle en mémoire, avec ses dépôts réels : aucune doublure entre l'écriture et la lecture. */
-class TestBase {
-    val clock = FixedClock()
+/** Une base réelle, en mémoire sauf demande contraire, avec ses dépôts réels : aucune doublure entre l'écriture et la lecture. */
+class TestBase(
     val db: PiscaDatabase =
         Room
             .inMemoryDatabaseBuilder<PiscaDatabase>()
             .setDriver(BundledSQLiteDriver())
-            .build()
+            .build(),
+) {
+    val clock = FixedClock()
     val writer = LocalWriter(db, clock)
     val farms = RoomFarmRepository(db, writer)
     val parties = RoomPartyRepository(db, writer)

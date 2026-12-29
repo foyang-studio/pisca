@@ -9,6 +9,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.datastore.preferences.core)
+            implementation(libs.okio)
         }
         jvmTest.dependencies {
             implementation(project(":core:testing"))

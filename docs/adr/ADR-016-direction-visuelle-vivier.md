@@ -23,7 +23,7 @@ Le fondateur a jugé les écrans de M1 « beaucoup trop simplistes » et l'ouver
 
 - **Le dessin ne ment pas.** Les silures d'un bac sont un décor, jamais un compte : leur nombre ne suit pas l'effectif, et TalkBack ne l'annonce pas. Un bac saisi par son volume a une forme inconnue : il reçoit un dessin neutre, sans proportions inventées.
 - **Aucune fonction promise avant d'exister** (ENF-0) : les repas des maquettes n'apparaissent qu'avec M2.
-- **Couleurs** : celles des tokens, dans les cinq palettes, en clair et en sombre. Contrastes d'ENF-5 mesurés sur l'eau, pas seulement sur fond uni.
+- **Couleurs** : celles des tokens, dans les cinq palettes, en clair et en sombre. Contrastes d'ENF-5 mesurés sur l'eau, pas seulement sur fond uni. L'eau du décor suit la palette (V5a, 2026-12-29) ; l'eau des mesures, l'argent, la réussite et les alertes ne changent jamais ; l'ouverture reste en Eau profonde, la marque.
 - **Coût** : l'animation s'arrête hors écran et suit la charte (`ambientLoops`). Le budget d'images d'ENF-3.6 se mesure sur un appareil d'entrée de gamme. S'il n'est pas tenu, on retire des silures avant de réduire la fluidité.
 - **Animations réduites** : même composition, immobile.
 - **200 % de texte** : le dessin cède sa place au texte, jamais l'inverse.

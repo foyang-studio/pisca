@@ -31,12 +31,14 @@ internal class SideSilure {
      * Le silure à sa place au tour [turn], dans [water].
      *
      * @param place son rang parmi les silures du décor : sa hauteur, sa phase et sa taille en dépendent.
+     * @param height sa hauteur dans l'eau, de 0 à 1. Il ne sort jamais de [water] par les côtés.
      */
     fun DrawScope.swim(
         place: Place,
         turn: Float,
         water: Rect,
         look: Look,
+        height: Float = place.height,
     ) {
         val length = look.length * place.size
         val color = look.color
@@ -46,7 +48,7 @@ internal class SideSilure {
         val at =
             Offset(
                 water.center.x + sin(angle) * reach,
-                water.top + water.height * (place.height + Vivier.BOB * sin(2 * angle)),
+                water.top + water.height * (height + Vivier.BOB * sin(2 * angle)),
             )
         // Il se retourne au bout de sa course : son corps se resserre, puis s'ouvre de l'autre côté.
         val facing = (cos(angle) * Vivier.TURN_SHARPNESS).coerceIn(-1f, 1f)

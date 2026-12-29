@@ -10,9 +10,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import tech.foyang.pisca.core.designsystem.color.PiscaDomainColors
+import tech.foyang.pisca.core.designsystem.color.PiscaSceneryColors
 import tech.foyang.pisca.core.designsystem.color.domainColors
 import tech.foyang.pisca.core.designsystem.color.rememberWallpaperSeed
 import tech.foyang.pisca.core.designsystem.color.resolveColorScheme
+import tech.foyang.pisca.core.designsystem.color.resolveScenery
 import tech.foyang.pisca.core.designsystem.motion.LocalReducedMotion
 import tech.foyang.pisca.core.designsystem.motion.PiscaMotion
 import tech.foyang.pisca.core.designsystem.motion.rememberSystemReducedMotion
@@ -21,6 +23,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
 import tech.foyang.pisca.core.designsystem.tokens.PiscaTypePairing
 import tech.foyang.pisca.core.designsystem.tokens.TextScaleTokens
 import tech.foyang.pisca.core.designsystem.tokens.domainLight
+import tech.foyang.pisca.core.designsystem.tokens.staticScenery
 import tech.foyang.pisca.core.designsystem.type.PiscaNumericStyles
 import tech.foyang.pisca.core.designsystem.type.appTextScale
 import tech.foyang.pisca.core.designsystem.type.piscaNumericStyles
@@ -69,12 +72,14 @@ internal fun ConfiguredPiscaTheme(
     content: @Composable () -> Unit,
 ) {
     val colorScheme = remember(palette, darkTheme, dynamicSeed) { resolveColorScheme(palette, darkTheme, dynamicSeed) }
+    val scenery = remember(palette, darkTheme, dynamicSeed) { resolveScenery(palette, darkTheme, dynamicSeed) }
     val families = rememberFontFamilies(typePairing)
     val motion = remember(reducedMotion) { PiscaMotion(reduced = reducedMotion) }
     val fontScale = LocalDensity.current.fontScale
     val scale = appTextScale(textScale, fontScale)
     CompositionLocalProvider(
         LocalPiscaDomainColors provides domainColors(darkTheme),
+        LocalPiscaScenery provides scenery,
         LocalPiscaNumericStyles provides remember(families, scale) { piscaNumericStyles(families, scale) },
         LocalPiscaMotion provides motion,
         LocalPiscaDark provides darkTheme,
@@ -91,11 +96,16 @@ internal fun ConfiguredPiscaTheme(
     }
 }
 
-/** Ce que Pisca ajoute à MaterialTheme : les couleurs du métier, les chiffres et le mouvement. */
+/** Ce que Pisca ajoute à MaterialTheme : les couleurs du métier, le décor, les chiffres et le mouvement. */
 public object PiscaTheme {
     public val domain: PiscaDomainColors
         @Composable @ReadOnlyComposable
         get() = LocalPiscaDomainColors.current
+
+    /** L'eau de l'en-tête et les bacs dessinés, à la couleur de la palette. */
+    public val scenery: PiscaSceneryColors
+        @Composable @ReadOnlyComposable
+        get() = LocalPiscaScenery.current
 
     public val numeric: PiscaNumericStyles
         @Composable @ReadOnlyComposable
@@ -117,6 +127,7 @@ public object PiscaTheme {
 }
 
 private val LocalPiscaDomainColors = staticCompositionLocalOf { domainLight }
+private val LocalPiscaScenery = staticCompositionLocalOf { staticScenery(PiscaPalette.Default, dark = false) }
 private val LocalPiscaNumericStyles =
     staticCompositionLocalOf<PiscaNumericStyles> { error("PiscaTheme absent : les styles des chiffres n'existent qu'à l'intérieur") }
 private val LocalPiscaMotion = staticCompositionLocalOf { PiscaMotion(reduced = false) }

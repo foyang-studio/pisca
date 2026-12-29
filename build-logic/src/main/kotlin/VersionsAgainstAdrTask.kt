@@ -63,6 +63,7 @@ abstract class VersionsAgainstAdrTask : DefaultTask() {
             "room3" to "Base de données locale",
             "sqlite" to "Pilote SQLite",
             "datastore" to "Préférences",
+            "okio" to "Fichier de sauvegarde",
             "navigation3" to "Navigation",
             "navigationevent" to "Retour du téléphone",
             "lifecycle" to "ViewModel et cycle de vie",

@@ -4,13 +4,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Density
-import tech.foyang.pisca.core.designsystem.color.PiscaWaterColors
+import tech.foyang.pisca.core.designsystem.color.PiscaHeaderColors
 import tech.foyang.pisca.core.designsystem.tokens.MotionTokens.Vivier
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.WaterHeader
 import kotlin.math.PI
@@ -23,29 +22,29 @@ import kotlin.math.cos
  *   jamais lire la taille du `DrawScope` ici.
  */
 internal class WaterHeaderDrawing(
-    colors: PiscaWaterColors,
-    light: Color,
+    colors: PiscaHeaderColors,
     private val silure: SideSilure,
-    private val silures: Boolean,
+    zones: List<Rect>,
     private val area: Size,
     density: Density,
 ) {
     private val wave = with(density) { WaterHeader.wave.toPx() }
     private val rayWidth = with(density) { WaterHeader.rayWidth.toPx() }
-    private val look =
-        SideSilure.Look(
-            length = minOf(with(density) { WaterHeader.fish.toPx() }, area.width * WaterHeader.FISH_SHARE),
-            color = colors.headerFish,
-            eye = colors.headerBottom,
-            alpha = WaterHeader.FISH_OPACITY,
-        )
+
+    /** Un silure par morceau d'eau libre, à sa mesure. */
+    private val swimmers =
+        SideSilure.Place.entries.zip(zones) { place, zone ->
+            val length = density.fishLength(zone)
+            Triple(place, zone, SideSilure.Look(length, colors.fish, eye = colors.bottom, alpha = WaterHeader.FISH_OPACITY))
+        }
     private val waveLength = area.width / WaterHeader.WAVES
     private val body = bodyPath()
-    private val gradient = Brush.verticalGradient(listOf(colors.headerTop, colors.headerBottom), endY = area.height)
+    private val gradient = Brush.verticalGradient(listOf(colors.top, colors.bottom), endY = area.height)
     private val deep = Rect(0f, 0f, area.width, area.height - wave)
 
     /** Les rais s'éteignent avant la vague : ils n'y laissent aucun trait. */
-    private val ray = Brush.verticalGradient(listOf(light, light.copy(alpha = 0f)), endY = deep.bottom * WaterHeader.RAY_REACH)
+    private val ray =
+        Brush.verticalGradient(listOf(colors.light, colors.light.copy(alpha = 0f)), endY = deep.bottom * WaterHeader.RAY_REACH)
 
     fun DrawScope.draw(turn: Float) {
         clipRect(right = area.width, bottom = area.height) {
@@ -61,12 +60,8 @@ internal class WaterHeaderDrawing(
                     drawRect(ray, Offset(x - rayWidth / 2, -rayWidth), Size(rayWidth, area.height + rayWidth), alpha)
                 }
             }
-            if (silures) {
-                for (place in SideSilure.Place.entries) {
-                    with(silure) {
-                        swim(place, turn, deep, look)
-                    }
-                }
+            for ((place, zone, look) in swimmers) {
+                with(silure) { swim(place, turn, zone, look, height = 0.5f) }
             }
         }
     }

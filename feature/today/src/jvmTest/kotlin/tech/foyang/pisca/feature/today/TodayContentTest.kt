@@ -2,7 +2,11 @@ package tech.foyang.pisca.feature.today
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
@@ -48,4 +52,19 @@ class TodayContentTest {
 
     @Test
     fun `avant la lecture, aucun bac n'est annonce`() = shows(TodayUiState(), "0 bac" to 0, "Tes bacs" to 0)
+
+    /** À 200 %, un en-tête fixe prendrait l'écran entier : il défile alors avec les bacs. */
+    @Test
+    fun `l'en-tete reste en place, sauf quand le texte est tres grossi`() {
+        val tanks = ('A'..'F').map { tank("Bac $it", 503) }
+        for ((mode, stays) in listOf(ScreenPreviewMode.Light to true, ScreenPreviewMode.Largest to false)) {
+            runDesktopComposeUiTest(width = 360, height = 780) {
+                setContent { ScreenPreviewFrame(mode) { TodayContent(TodayUiState(loaded = true, tanks = tanks)) } }
+                val title = onNode(isHeading() and hasText("Aujourd", substring = true))
+                title.assertIsDisplayed()
+                onNode(hasText("Bac F")).performScrollTo()
+                if (stays) title.assertIsDisplayed() else title.assertIsNotDisplayed()
+            }
+        }
+    }
 }
