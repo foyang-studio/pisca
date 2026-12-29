@@ -162,6 +162,7 @@ Ce qui la fait varier :
 - **Ventes :** vente rapide en 4 champs, prix conseillé et plancher, **reçu numéroté** (ADR-010), avoir, partage WhatsApp, crédit et relances, réservations.
 - **Caisses et dépenses** ; SMS MoMo (I6).
 - **Fournisseurs (P1)** : carnet, achats à crédit avec échéance, « ce que je dois » à côté de « ce qu'on me doit », prix du sac dans le temps.
+- **Stock et inventaire** (avancés de M4 par le fondateur le 2026-12-29) : un seul journal de mouvements, aliment compris (ADR-018). « Nourri » décrémente le stock (CA-21.1). L'estimation du jalon ne le compte pas encore.
 - **Verrouillage de l'app (P10)** : il arrive avec les premiers montants sensibles (ventes, caisses, créances).
 - **Plusieurs fermes, partie écran (US-100)** : création d'une autre ferme, sélecteur, bascule. **À confirmer avant M2 :** si Audrey tient déjà deux fermes, ce poste revient en M2 (§4.1).
 - **Raccourcis (I2).**
@@ -198,7 +199,7 @@ Ce qui la fait varier :
 - la prévision d'aliment, qu'on ne valide qu'avec deux semaines de données réelles ;
 - la trésorerie sur 12 mois, qui reçoit maintenant la paie, les prêts et les tontines.
 
-- **Fonctions :** stock par produit, jours d'autonomie, plan d'achat lié à la trésorerie, compte du lot, coût d'un poisson, trésorerie sur 12 mois, simulateur, « et si » sur le jumeau (I8).
+- **Fonctions :** jours d'autonomie sur le stock tenu depuis M3, plan d'achat lié à la trésorerie, compte du lot, coût d'un poisson, trésorerie sur 12 mois, simulateur, « et si » sur le jumeau (I8).
 - **Complétude :** paie en dépense récurrente avec avances déduites (P2) ; échéancier de prêt ou de tontine dans la trésorerie et les alertes (P5) ; budget prévisionnel par lot, prérempli par le simulateur (P6).
 - **Should :** photo d'étiquette (I7).
 - **Porte de remise de M4 :**
@@ -213,7 +214,7 @@ Ce qui la fait varier :
 
 ### M4b — Comptabilité et import
 
-**Estimation : 3,5 / 5,25 / 8,25 semaines.** Ce jalon regroupe tout ce qui lit ou produit des fichiers comptables. Le dossier comptable y sort d'un seul tenant, puisque le stock d'aliment existe depuis M4 (§4.1).
+**Estimation : 3,5 / 5,25 / 8,25 semaines.** Ce jalon regroupe tout ce qui lit ou produit des fichiers comptables. Le dossier comptable y sort d'un seul tenant, puisque le stock d'aliment existe depuis M3 (§4.1).
 
 | Poste | Basse | Probable | Haute |
 |---|---|---|---|
@@ -238,7 +239,7 @@ Ce qui la fait varier :
   - une pièce justificative jointe retrouvée dans le fichier de sauvegarde et dans le dossier ;
   - un dossier comptable produit sur une copie des données d'Audrey, avec le stock d'aliment, et contrôlé à la main ;
   - un relevé MoMo réel reconnu, si Audrey en a fourni un. Sinon, le modèle reste en HYPOTHÈSE et non proposé, et le journal le dit.
-- **Clôture de M4b** (usage réel) : le dossier comptable d'un mois réel, produit par Audrey, remis à un comptable, et son retour consigné. Le stock d'aliment existe depuis la remise de M4, environ cinq semaines plus tôt en probable : un mois complet est donc disponible à la remise de M4b.
+- **Clôture de M4b** (usage réel) : le dossier comptable d'un mois réel, produit par Audrey, remis à un comptable, et son retour consigné. Le stock d'aliment existe depuis la remise de M3, avant M4 : un mois complet est donc disponible à la remise de M4b.
 
 ### M5 — Conseiller, eau, santé, risques, toutes les fermes
 
@@ -275,7 +276,7 @@ Ce qui la fait varier :
   - ration qui apprend (I10) ;
   - **module Risques (E13)** : carte par ferme, impact chiffré en F, signaux, parade, tests de résistance de la trésorerie ;
   - **vue consolidée (US-101)** : les huit colonnes de CA-101.1, un total par devise, et les cartes du conseiller triées sur toutes les fermes.
-- **Pourquoi la vue consolidée arrive entière en M5.** Elle a besoin de données de M2 (biomasse, valeur sur pied), de M3 (ventes, créances), de M4 (trésorerie, stock) et de M5 (risques ouverts). La livrer colonne par colonne montrerait une fonction qui ne remplit pas CA-101.1, ce qu'ENF-0.1 interdit (§4.1).
+- **Pourquoi la vue consolidée arrive entière en M5.** Elle a besoin de données de M2 (biomasse, valeur sur pied), de M3 (ventes, créances, stock), de M4 (trésorerie) et de M5 (risques ouverts). La livrer colonne par colonne montrerait une fonction qui ne remplit pas CA-101.1, ce qu'ENF-0.1 interdit (§4.1).
 - **Dépendance de Risques à P4.** La carte des risques chiffre la « panne de matériel » (CA-120.1). Il lui faut donc l'inventaire du matériel critique et son coût de remplacement. Cette partie de P4 passe en **Must** avec le module Risques, et elle est livrée comme une fonction finie : créer, corriger, retirer un équipement, avec son aide et sa recherche. Le reste de P4 (rappels d'entretien, coût des pannes) reste Should : s'il glisse, il glisse entier, le risque « panne » se chiffre sur le coût de remplacement seul, et la carte le dit.
 - **Should :** score de la ferme ; reste de P4, P7, P9, P11, P13 et P14. Un Should qui manque de temps glisse en M7 par décision écrite au journal (§3), sans retarder la clôture de M5.
 - **Porte de remise de M5 :**
@@ -383,7 +384,7 @@ L'ordre B, retenu le 2026-12-15, garde en M2 ce dont Audrey a besoin chaque jour
 
 Les fonctions de M2 passent ainsi de 7,25 à **5 semaines probables**, puis à 5,75 avec les graphiques (2026-12-15). ENF-0 en rajoute 1 (§4.2) : **M2 fait 6,75 semaines probables.** Il ne peut être plus court qu'en retirant une fonction entière ; le seul candidat restant est l'écran du mode calculé (environ 0,5 semaine), que je ne recommande pas : c'est le seul mode que le PRD décrit pour les autres éleveuses.
 
-**Le jalon M4b « Comptabilité et import »** suit M4, qui complète le quotidien d'Audrey. Le dossier comptable (US-43, CA-43.2) contient « le stock d'aliment au début et à la fin de la période ». Le stock n'existe qu'en M4. Le dossier dépend aussi de P1 (M3) et de P3. M4b le livre d'un seul tenant, avec tout ce qui lit ou produit des fichiers comptables. Sans M4b, M3 durerait 9 semaines probables.
+**Le jalon M4b « Comptabilité et import »** suit M4, qui complète le quotidien d'Audrey. Le dossier comptable (US-43, CA-43.2) contient « le stock d'aliment au début et à la fin de la période ». Le stock existe depuis M3 (avancé de M4 par le fondateur le 2026-12-29). Le dossier dépend aussi de P1 (M3) et de P3. M4b le livre d'un seul tenant, avec tout ce qui lit ou produit des fichiers comptables. Sans M4b, M3 durerait 9 semaines probables.
 
 Le **spike PDF reste en ouverture de M3** (R-2) : la bibliothèque qui écrit les reçus de M3 doit aussi savoir écrire la pièce jointe de CA-111.1, livrée en M4b. On ne la choisit qu'une fois.
 
@@ -549,4 +550,4 @@ L'ordre A était l'ordre décidé avant le 2026-12-15. Le fondateur a retenu l'o
 - **Pas de M4b.** M5 : 6,75 / 9 / 12,5. M1, M6 et M7 étaient les mêmes.
 - **Total : 35,5 / 45,25 / 64 semaines.** Audrey recevait l'app vers le 2027-03-10 ; M4 finissait vers le 2027-06-23 ; M7 vers le 2027-11-08.
 
-**Ce qu'ENF-0 aurait changé dans A.** Le dossier comptable sortait en M3 sans le stock d'aliment, qui n'existe qu'en M4, et devait être repris en M4. ENF-0.1 interdit de remettre une fonction qui ne remplit pas tous ses critères (CA-43.2) : dans A, US-43 aurait dû attendre M4 en entier. La vue consolidée en M2 n'aurait montré que deux colonnes sur huit, ce qu'ENF-0.1 interdit aussi.
+**Ce qu'ENF-0 aurait changé dans A.** Le dossier comptable sortait en M3 sans le stock d'aliment, prévu alors en M4, et devait être repris en M4. ENF-0.1 interdit de remettre une fonction qui ne remplit pas tous ses critères (CA-43.2) : dans A, US-43 aurait dû attendre M4 en entier. La vue consolidée en M2 n'aurait montré que deux colonnes sur huit, ce qu'ENF-0.1 interdit aussi.

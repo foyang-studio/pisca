@@ -36,7 +36,7 @@ public class MealPlanner(
         val waterC = request.measuredWaterTempC ?: request.farmWaterTempC ?: species.meals.defaultWaterTempC.value
         // Sans effectif, la ration d'un bac vide donne encore le granulé, le nombre de repas et les alertes du poids.
         val byWeight = ration(request, waterC, request.feeding.table)
-        val reference = known(request, ration(request, waterC, RationTable.Blended))
+        val reference = known(request, listOfNotNull(byWeight, ration(request, waterC, RationTable.Blended)).maxByOrNull { it.dailyG })
         return MealPlan(
             date = request.date,
             meals =

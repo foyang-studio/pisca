@@ -23,8 +23,9 @@ import tech.foyang.pisca.core.model.species.FeedingMode
  * `consecutiveDays` derniers jours, sauf si les autres suffisent à la déclencher. Plus ancien, il sort de l'écart.
  *
  * La référence reste sur la table mélangée, même si l'app propose la table de terrain : sur celle-ci, une éleveuse à
- * satiété verrait la carte sans cesse. Peut-être trop forte au granulé de 6 mm (écart G6.1 ouvert), elle peut faire
- * parler la règle trop tard.
+ * satiété verrait la carte sans cesse. Pour les alevins de quelques grammes, c'est la table de terrain qui donne le
+ * plus : la référence la suit alors, sinon l'app reprocherait à l'éleveur d'avoir suivi sa proposition. Peut-être
+ * trop forte au granulé de 6 mm (écart G6.1 ouvert), elle peut faire parler la règle trop tard.
  */
 public class OverReferenceRule(
     proposed: OverReferenceParameters,

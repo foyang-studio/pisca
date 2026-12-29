@@ -116,7 +116,7 @@ G6.1, causes de l'écart (décision de la coordination du 2026-12-26, en l'absen
 - la courbe terrain finit à 895 g au jour 168, pas à 1,05 kg : la production est plus faible que chez Oladele pour une ration comparable ;
 - l'indice implicite de la méthode 1 sur tout le cycle, 1,94, dépasse `fcr.bad` (1,6) : les deux sources ne décrivent pas le même bac.
 
-**Décision de la Coordination du 2026-12-28, à revoir par le fondateur :** l'app propose la table de terrain à qui n'a pas choisi ; la table mélangée reste au choix. G6.1 garde ses nombres pour elle. La carte « au-dessus de la référence » compare toujours à la table mélangée. L'écart avec Oladele reste écrit ici, sans tolérance, mais il ne bloque plus la porte de M2 : le défaut vient d'une source du pack et reste modifiable (`jalons.md`).
+**Décision de la Coordination du 2026-12-28, à revoir par le fondateur :** l'app propose la table de terrain à qui n'a pas choisi ; la table mélangée reste au choix. G6.1 garde ses nombres pour elle. La carte « au-dessus de la référence » compare à la table mélangée, ou à la table du bac quand elle donne plus (alevins de quelques grammes, G12.34). L'écart avec Oladele reste écrit ici, sans tolérance, mais il ne bloque plus la porte de M2 : le défaut vient d'une source du pack et reste modifiable (`jalons.md`).
 
 Ni les valeurs des tables ni la formule de l'ADR-012 ne changent pour G6.1. Sacs, rupture et date de commande restent sur la méthode 1 ; la méthode 2 ne sert qu'à la fourchette du besoin jusqu'à la récolte.
 
@@ -200,7 +200,7 @@ La répartition mensuelle exacte de l'aliment et de l'énergie dans C §1.6 doit
 
 ## G12 — Plan de repas (US-20, US-20b, US-22 à US-24, règle A11)
 
-Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du jour injectée **2026-12-09**. Grammes entiers, un seul arrondi par repas. Prix de l'aliment : 1 300 F/kg (sac de 15 kg à 19 500 F). La table du bac est la table mélangée, choisie ; G12.17 et G12.31 à G12.33 disent la leur.
+Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du jour injectée **2026-12-09**. Grammes entiers, un seul arrondi par repas. Prix de l'aliment : 1 300 F/kg (sac de 15 kg à 19 500 F). La table du bac est la table mélangée, choisie ; G12.17 et G12.31 à G12.34 disent la leur.
 
 | # | Entrée | Attendu |
 |---|---|---|
@@ -237,6 +237,7 @@ Cas de base : 238 poissons de 600 g, eau à 28 °C (G1.9 : 4 185,4 g/j). Date du
 | G12.31 | Ration calculée, aucune table choisie (G6.1) | Table de terrain : 2 737 g/j, **1 369 g** par repas |
 | G12.32 | « À satiété », aucune table choisie, sans historique | **684 g** proposés (2 737 / 4), « à ajuster » ; référence de la carte inchangée, 4 185 g/j |
 | G12.33 | A11, sur l'une ou l'autre table du bac | Le seuil de G12.10 : 5 232 g trois jours de suite, carte ; 5 231 g, rien |
+| G12.34 | 10 000 alevins de 1 g, 28 °C, « À satiété », aucune table choisie | Terrain 13,5 %, mélangée 10,0 % : **338 g** proposés par repas (1 350 / 4), et référence **1 350 g/j**. Carte à 1 688 g trois jours de suite ; à 1 687 g, rien |
 
 ## G11 — Ferme d'Audrey (après le recueil)
 Ses chiffres réels (questionnaire `recueil-audrey.md`) deviennent un scénario complet de bout en bout : reprise → jumeau → ration → coût. Ce test part d'une **base vide sans doublure**, avec les vrais dépôts et les vrais cas d'usage (méthode FOYANG). Ajouté dès réception, au plus tard en M2.
