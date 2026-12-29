@@ -103,8 +103,10 @@ public object PiscaComponentTokens {
         public const val RAY_REACH: Float = 0.85f
         public const val RAY_TILT: Float = 16.0f
         public const val WAVES: Int = 2
-        public const val FISH_SHARE: Float = 0.42f
+        public const val FISH_SHARE: Float = 0.55f
+        public const val FISH_TALL: Float = 0.8f
         public val fish: Dp = 132.dp
+        public val fishMin: Dp = 40.dp
         public const val FISH_OPACITY: Float = 0.5f
     }
 

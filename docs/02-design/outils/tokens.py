@@ -259,6 +259,9 @@ def build_palette(spec):
     # La Dynamique n'a pas de rampe d'eau à elle : son eau prend sa primaire, donc la couleur du fond d'écran.
     w = spec.get('scenery')
     r['scenery'] = ramp(w['key'], w['peak'], w['floor'], w['shift'], w['cap'], w['taper']) if w else r['primary']
+    if 'tankWater' in spec:
+        w = spec['tankWater']
+        r['tankWater'] = ramp(w['key'], w['peak'], w['floor'], w['shift'], w['cap'], w['taper'])
     r.update({role: neutral_ramp(spec[role]['key'], spec[role]['chroma']) for role in ('neutral', 'neutralVariant')})
     return r
 
@@ -354,22 +357,23 @@ DOMAIN = {
 }
 
 # Le DÉCOR (ADR-016) : l'en-tête d'eau et les bacs dessinés. Il suit la palette : la rampe « scenery » est celle de la
-# palette (PALETTES), les matières (bâche, béton, terre) restent communes. Les tons, eux, ne changent pas.
+# palette (PALETTES), les matières (bâche, béton, terre) restent communes.
+# L'eau des bacs prend la même rampe, sauf si la palette en donne une autre : clé « tankWater », de la même forme. Les tons, eux, ne changent pas.
 SCENERY = {
     'light': {
         'header': {'top': ('scenery', 20), 'bottom': ('scenery', 40), 'content': ('scenery', 98), 'fish': ('scenery', 6)},
-        'tank':   {'tarp': ('tarp', 40), 'concrete': ('concrete', 50), 'plastic': ('scenery', 30), 'pond': ('earth', 40), 'cage': ('concrete', 35),
-                   'shallow': ('scenery', 70), 'depth': ('scenery', 40), 'shine': ('scenery', 90), 'fish': ('scenery', 12)},
+        'tank':   {'tarp': ('tarp', 40), 'concrete': ('concrete', 50), 'plastic': ('tankWater', 30), 'pond': ('earth', 40), 'cage': ('concrete', 35),
+                   'shallow': ('tankWater', 70), 'depth': ('tankWater', 40), 'shine': ('tankWater', 90), 'fish': ('tankWater', 12)},
         # Le même bac, posé sur l'en-tête d'eau.
-        'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 80), 'plastic': ('scenery', 87), 'pond': ('earth', 80), 'cage': ('concrete', 90),
-                   'shallow': ('scenery', 80), 'depth': ('scenery', 50), 'shine': ('scenery', 96), 'fish': ('scenery', 12)},
+        'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 80), 'plastic': ('tankWater', 87), 'pond': ('earth', 80), 'cage': ('concrete', 90),
+                   'shallow': ('tankWater', 80), 'depth': ('tankWater', 50), 'shine': ('tankWater', 96), 'fish': ('tankWater', 12)},
     },
     'dark': {
         'header': {'top': ('scenery', 12), 'bottom': ('scenery', 30), 'content': ('scenery', 95), 'fish': ('scenery', 4)},
-        'tank':   {'tarp': ('tarp', 70), 'concrete': ('concrete', 60), 'plastic': ('scenery', 80), 'pond': ('earth', 60), 'cage': ('concrete', 80),
-                   'shallow': ('scenery', 50), 'depth': ('scenery', 30), 'shine': ('scenery', 80), 'fish': ('scenery', 6)},
-        'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 70), 'plastic': ('scenery', 87), 'pond': ('earth', 70), 'cage': ('concrete', 90),
-                   'shallow': ('scenery', 70), 'depth': ('scenery', 40), 'shine': ('scenery', 90), 'fish': ('scenery', 10)},
+        'tank':   {'tarp': ('tarp', 70), 'concrete': ('concrete', 60), 'plastic': ('tankWater', 80), 'pond': ('earth', 60), 'cage': ('concrete', 80),
+                   'shallow': ('tankWater', 50), 'depth': ('tankWater', 30), 'shine': ('tankWater', 80), 'fish': ('tankWater', 6)},
+        'tankOnWater': {'tarp': ('tarp', 80), 'concrete': ('concrete', 70), 'plastic': ('tankWater', 87), 'pond': ('earth', 70), 'cage': ('concrete', 90),
+                   'shallow': ('tankWater', 70), 'depth': ('tankWater', 40), 'shine': ('tankWater', 90), 'fish': ('tankWater', 10)},
     },
 }
 
@@ -444,6 +448,7 @@ def kebab(n):
 def evaluate(ramps):
     """Schémas, domaine, décor et contrôles d'une palette (rampes de la palette + rampes communes)."""
     schemes, domains, sceneries, rows = {}, {}, {}, []
+    ramps = {'tankWater': ramps['scenery'], **ramps}
     for mode, mapping in (('light', LIGHT), ('dark', DARK)):
         sch = resolve(ramps, mapping)
         dom = {d: {k: ramps[r][t] for k, (r, t) in spec.items()} for d, spec in DOMAIN[mode].items()}

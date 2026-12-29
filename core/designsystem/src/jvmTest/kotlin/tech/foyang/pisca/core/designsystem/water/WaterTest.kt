@@ -2,6 +2,7 @@ package tech.foyang.pisca.core.designsystem.water
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -112,7 +113,7 @@ class WaterTest {
     ): Float {
         val pixels =
             render(header) {
-                with(WaterHeaderDrawing(scenery.header, scenery.tankOnWater.shine, SideSilure(), true, size, this)) { draw(turn) }
+                with(WaterHeaderDrawing(scenery.header, scenery.tankOnWater.shine, SideSilure(), wholeWater(size), size, this)) { draw(turn) }
             }
         val text = scenery.header.content.luminance()
         // Le contenu s'arrête au-dessus de la vague.
@@ -120,6 +121,9 @@ class WaterTest {
             (max(text, under.luminance()) + 0.05f) / (min(text, under.luminance()) + 0.05f)
         }
     }
+
+    /** Plus sévère que l'écran : les silures passent ici partout, alors que l'en-tête les écarte des textes. */
+    private fun wholeWater(size: Size) = List(2) { Rect(0f, 0f, size.width, size.height) }
 
     /** Les points qui changent franchement entre deux instants, en-tête et bac réunis. */
     private fun moved(
@@ -130,7 +134,7 @@ class WaterTest {
 
         fun at(turn: Float) =
             render(header) {
-                with(WaterHeaderDrawing(scenery.header, scenery.tankOnWater.shine, SideSilure(), true, size, this)) { draw(turn) }
+                with(WaterHeaderDrawing(scenery.header, scenery.tankOnWater.shine, SideSilure(), wholeWater(size), size, this)) { draw(turn) }
                 val tank = TankDrawing(TankOutline.Round(150, 100), TankMaterial.Cage, scenery.tank, SideSilure(), size, this)
                 with(tank) { draw(turn) }
             }

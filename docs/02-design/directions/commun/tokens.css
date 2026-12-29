@@ -1040,8 +1040,10 @@
   --comp-water-header-ray-reach: 0.85;
   --comp-water-header-ray-tilt: 16.0;
   --comp-water-header-waves: 2px;
-  --comp-water-header-fish-share: 0.42;
+  --comp-water-header-fish-share: 0.55;
+  --comp-water-header-fish-tall: 0.8;
   --comp-water-header-fish: 132px;
+  --comp-water-header-fish-min: 40px;
   --comp-water-header-fish-opacity: 0.5;
   --comp-welcome-compact-below: 720px;
   --comp-welcome-keyboard-below: 520px;

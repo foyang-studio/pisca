@@ -303,9 +303,13 @@ internal fun staticScenery(
 internal fun sceneryFromRamp(
     dark: Boolean,
     water: (Int) -> Color,
-): PiscaSceneryColors = if (dark) darkSceneryFromRamp(water) else lightSceneryFromRamp(water)
+    tankWater: (Int) -> Color = water,
+): PiscaSceneryColors = if (dark) darkSceneryFromRamp(water, tankWater) else lightSceneryFromRamp(water, tankWater)
 
-private fun lightSceneryFromRamp(water: (Int) -> Color): PiscaSceneryColors =
+private fun lightSceneryFromRamp(
+    water: (Int) -> Color,
+    tankWater: (Int) -> Color,
+): PiscaSceneryColors =
     PiscaSceneryColors(
         header =
             PiscaHeaderColors(
@@ -318,29 +322,32 @@ private fun lightSceneryFromRamp(water: (Int) -> Color): PiscaSceneryColors =
             PiscaTankColors(
                 tarp = Color(0xFF196396),
                 concrete = Color(0xFF717975),
-                plastic = water(30),
+                plastic = tankWater(30),
                 pond = Color(0xFF7C5528),
                 cage = Color(0xFF4D5550),
-                shallow = water(70),
-                depth = water(40),
-                shine = water(90),
-                fish = water(12),
+                shallow = tankWater(70),
+                depth = tankWater(40),
+                shine = tankWater(90),
+                fish = tankWater(12),
             ),
         tankOnWater =
             PiscaTankColors(
                 tarp = Color(0xFF9ACDF8),
                 concrete = Color(0xFFC2C8C5),
-                plastic = water(87),
+                plastic = tankWater(87),
                 pond = Color(0xFFE2BF9C),
                 cage = Color(0xFFDEE4E1),
-                shallow = water(80),
-                depth = water(50),
-                shine = water(96),
-                fish = water(12),
+                shallow = tankWater(80),
+                depth = tankWater(50),
+                shine = tankWater(96),
+                fish = tankWater(12),
             ),
     )
 
-private fun darkSceneryFromRamp(water: (Int) -> Color): PiscaSceneryColors =
+private fun darkSceneryFromRamp(
+    water: (Int) -> Color,
+    tankWater: (Int) -> Color,
+): PiscaSceneryColors =
     PiscaSceneryColors(
         header =
             PiscaHeaderColors(
@@ -353,24 +360,24 @@ private fun darkSceneryFromRamp(water: (Int) -> Color): PiscaSceneryColors =
             PiscaTankColors(
                 tarp = Color(0xFF73B2E5),
                 concrete = Color(0xFF8B938E),
-                plastic = water(80),
+                plastic = tankWater(80),
                 pond = Color(0xFFB2875B),
                 cage = Color(0xFFC2C8C5),
-                shallow = water(50),
-                depth = water(30),
-                shine = water(80),
-                fish = water(6),
+                shallow = tankWater(50),
+                depth = tankWater(30),
+                shine = tankWater(80),
+                fish = tankWater(6),
             ),
         tankOnWater =
             PiscaTankColors(
                 tarp = Color(0xFF9ACDF8),
                 concrete = Color(0xFFA6ADA9),
-                plastic = water(87),
+                plastic = tankWater(87),
                 pond = Color(0xFFCAA37B),
                 cage = Color(0xFFDEE4E1),
-                shallow = water(70),
-                depth = water(40),
-                shine = water(90),
-                fish = water(10),
+                shallow = tankWater(70),
+                depth = tankWater(40),
+                shine = tankWater(90),
+                fish = tankWater(10),
             ),
     )

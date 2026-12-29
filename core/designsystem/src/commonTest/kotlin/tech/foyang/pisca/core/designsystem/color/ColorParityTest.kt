@@ -36,7 +36,9 @@ class ColorParityTest {
                     }
                 val expected = staticColorScheme(palette, dark)
                 val scenery = staticScenery(palette, dark)
-                val water = sceneryFromRamp(dark, TokenFixtures.sceneryRamps.getValue(palette)::getValue)
+                val ramp = TokenFixtures.sceneryRamps.getValue(palette)
+                val tankRamp = TokenFixtures.tankWaterRamps.getValue(palette)
+                val water = sceneryFromRamp(dark, ramp::getValue, tankRamp::getValue)
                 roles.forEach { role ->
                     assertEquals(
                         colorOf(expected, domainColors(dark), scenery, role),

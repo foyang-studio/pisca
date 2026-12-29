@@ -114,7 +114,7 @@ Le réglage **Paramètres → Couleurs** : cinq eaux en groupe de boutons radio 
 | | |
 |---|---|
 | Tokens | `comp.waterChoice` : `ring` 3, `gap` 3, `shape` extraLarge, `selectedShape` large, `check` 28, `minHeight` 96, `columns` 2. Les tokens `comp.paletteSwatch` restent aux maquettes et aux cartes de police |
-| Anatomie | Un morceau de l'en-tête d'eau (§15), rais et silures compris, **peint avec le décor de la palette qu'il montre**, en clair ou en sombre selon le mode en cours. Le nom (`titleSmall`) est écrit dans l'eau, en `header.content`. Deux par ligne ; la cinquième prend la ligne entière. Une par ligne à partir de 150 % de texte |
+| Anatomie | Un morceau de l'en-tête d'eau (§15), avec ses rais et un silure au-dessus du nom, **peint avec le décor de la palette qu'il montre**, en clair ou en sombre selon le mode en cours. Le nom (`titleSmall`) est écrit dans l'eau, en `header.content`. Deux par ligne ; la cinquième prend la ligne entière. Une par ligne à partir de 150 % de texte |
 | Mouvement | Aucun : une seule eau vit à l'écran, celle de l'en-tête |
 | Cible | Toute la tuile, au moins 96 dp de haut |
 | Sélection | Les coins **se resserrent** (`shape.extraLarge` → `shape.large`, ressort `fastSpatial`), un anneau de 3 dp en `onSurface` apparaît à 3 dp de l'eau, et une coche dans l'eau. Le nom passe en gras. La forme et la coche disent la sélection : pas la couleur seule (ENF-5.6) |
@@ -233,9 +233,10 @@ Ajouté au lot V2 (ADR-016). Une page le dessine par `TankPicture` (`core:ui`), 
 
 ## 15. En-tête d'eau (`WaterHeader`)
 
-Une eau profonde, quatre rais de lumière, deux silures et une vague en bas. Il grandit avec son contenu, écrit en `header.content`.
+Une eau profonde, quatre rais de lumière, deux silures au plus et une vague en bas. Il grandit avec son contenu, écrit en `header.content`.
 
 - **Lisibilité :** 4,5:1 au moins, mesuré point par point sur l'image, rais et silures compris.
+- **Silures :** ils ne traversent aucun texte ni aucune icône. L'en-tête mesure ce qu'il contient : un silure nage entre les icônes, l'autre à droite des lignes. Une ligne qui prend toute la largeur ne laisse que le premier. Chacun prend la taille de sa place, de 40 à 132 dp.
 - **À partir de 150 % de texte :** les silures disparaissent. Le dessin cède sa place au texte.
 - **Tokens :** `comp.waterHeader`, `scenery.header`.
 

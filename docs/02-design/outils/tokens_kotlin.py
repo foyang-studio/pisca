@@ -150,13 +150,14 @@ def decor(tokens, shared, scenery):
         corps += f'        PiscaPalette.{pascal(nom)} -> if (dark) {nom}SceneryDark else {nom}SceneryLight\n'
     corps += f'        PiscaPalette.Dynamic -> if (dark) {defaut}SceneryDark else {defaut}SceneryLight\n    }}\n\n'
     corps += '/** Le décor depuis une rampe d\'eau : les tons sont ceux des palettes statiques, les matières sont communes. */\n'
-    corps += 'internal fun sceneryFromRamp(\n    dark: Boolean,\n    water: (Int) -> Color,\n'
-    corps += '): PiscaSceneryColors = if (dark) darkSceneryFromRamp(water) else lightSceneryFromRamp(water)\n\n'
+    corps += 'internal fun sceneryFromRamp(\n    dark: Boolean,\n    water: (Int) -> Color,\n    tankWater: (Int) -> Color = water,\n'
+    corps += '): PiscaSceneryColors = if (dark) darkSceneryFromRamp(water, tankWater) else lightSceneryFromRamp(water, tankWater)\n\n'
+    sources = {'scenery': 'water({})', 'tankWater': 'tankWater({})'}
     for mode, groupes in scenery.items():
-        corps += f'private fun {mode}SceneryFromRamp(water: (Int) -> Color): PiscaSceneryColors =\n    PiscaSceneryColors(\n'
+        corps += f'private fun {mode}SceneryFromRamp(\n    water: (Int) -> Color,\n    tankWater: (Int) -> Color,\n): PiscaSceneryColors =\n    PiscaSceneryColors(\n'
         for g, tons in groupes.items():
             corps += f'        {g} =\n            {DECOR[g]}(\n'
-            corps += ''.join(f'                {k} = {f"water({t})" if r == "scenery" else color(shared[r][t])},\n' for k, (r, t) in tons.items())
+            corps += ''.join(f'                {k} = {sources[r].format(t) if r in sources else color(shared[r][t])},\n' for k, (r, t) in tons.items())
             corps += '            ),\n'
         corps += '    )\n\n'
     imports = ['androidx.compose.ui.graphics.Color'] + [f'tech.foyang.pisca.core.designsystem.color.{c}'
@@ -397,18 +398,20 @@ def fixtures(pal_ramps, dyn_samples, checks, roles, domain_names, scenery_names)
     for nom, ramps in pal_ramps.items():
         corps += f'            PiscaPalette.{pascal(nom)} to\n                mapOf(\n'
         for role, r in ramps.items():
-            if role == 'scenery':
+            if role in ('scenery', 'tankWater'):
                 continue
             corps += f'                    RampName.{pascal(role)} to\n                        mapOf(\n'
             corps += ''.join(f'                            {t} to {color(h)},\n' for t, h in r.items())
             corps += '                        ),\n'
         corps += '                ),\n'
     corps += '        )\n\n'
-    corps += '    /** La rampe de l\'eau du décor, par palette. */\n    val sceneryRamps: Map<PiscaPalette, Map<Int, Color>> =\n        mapOf(\n'
-    for nom, ramps in pal_ramps.items():
-        corps += f'            PiscaPalette.{pascal(nom)} to\n                mapOf(\n'
-        corps += ''.join(f'                    {t} to {color(h)},\n' for t, h in ramps['scenery'].items()) + '                ),\n'
-    corps += '        )\n\n'
+    for val, quoi, role in (('sceneryRamps', 'l\'eau de l\'en-tête', 'scenery'), ('tankWaterRamps', 'l\'eau des bacs', 'tankWater')):
+        corps += f'    /** La rampe de {quoi}, par palette. */\n    val {val}: Map<PiscaPalette, Map<Int, Color>> =\n        mapOf(\n'
+        for nom, ramps in pal_ramps.items():
+            corps += f'            PiscaPalette.{pascal(nom)} to\n                mapOf(\n'
+            rampe = ramps.get(role, ramps['scenery'])
+            corps += ''.join(f'                    {t} to {color(h)},\n' for t, h in rampe.items()) + '                ),\n'
+        corps += '        )\n\n'
     corps += '    /** Couleur source, puis rôle → couleur attendue, en clair et en sombre. */\n'
     corps += '    val dynamicSamples: List<DynamicSample> =\n        listOf(\n'
     for seed, schemes, sceneries in dyn_samples:

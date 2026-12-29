@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -38,6 +39,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.color.resolveScenery
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
@@ -121,7 +123,7 @@ private fun WaterChoice(
     ChoiceTile(
         selected = selected,
         modifier = modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        fill = Modifier.stillWater(scenery),
+        fill = Modifier.stillWater(scenery) { aboveName(size.width, this) },
     ) {
         ChoiceName(label, selected, scenery.header.content)
         if (selected) {
@@ -134,6 +136,16 @@ private fun WaterChoice(
         }
     }
 }
+
+/** L'eau au-dessus du nom, à gauche de la coche : cette place reste libre à toutes les tailles de texte. */
+private fun aboveName(
+    width: Float,
+    density: Density,
+): Rect =
+    with(density) {
+        val check = (PiscaComponentTokens.WaterChoice.check + PiscaSpacing.space3).toPx()
+        Rect(PiscaSpacing.space3.toPx(), 0f, width - check, check)
+    }
 
 /** La Dynamique sans fond d'écran à lire : un bouton radio quand même, sans eau, désactivé, qui dit pourquoi. */
 @Composable
