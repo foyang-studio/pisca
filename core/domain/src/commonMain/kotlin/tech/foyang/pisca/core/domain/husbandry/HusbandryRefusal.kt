@@ -1,0 +1,35 @@
+package tech.foyang.pisca.core.domain.husbandry
+
+import tech.foyang.pisca.core.domain.engine.stock.TakeoverRefusal
+
+/** Pourquoi une écriture d'élevage est refusée. L'écran choisit le message ; rien n'est enregistré. */
+public sealed interface HusbandryRefusal {
+    /** Le bac n'existe pas dans cette ferme. */
+    public data object UnknownTank : HusbandryRefusal
+
+    /** Le lot n'existe pas dans cette ferme. */
+    public data object UnknownBatch : HusbandryRefusal
+
+    /** L'unité n'existe pas dans cette ferme. */
+    public data object UnknownUnit : HusbandryRefusal
+
+    /** L'événement visé n'existe pas dans ce lot, ou il est déjà annulé. */
+    public data object UnknownEvent : HusbandryRefusal
+
+    /** Le bac a un lot actif : il n'en reçoit pas un second (CA-11.2), et ne se retire pas (ADR-006 §1). */
+    public data object TankOccupied : HusbandryRefusal
+
+    /** Une date après maintenant. */
+    public data object InTheFuture : HusbandryRefusal
+
+    /** Une date avant l'empoissonnement. */
+    public data object BeforeStocking : HusbandryRefusal
+
+    /** Ce repas est déjà marqué (CA-21.4). */
+    public data object MealAlreadyFed : HusbandryRefusal
+
+    /** Plus de morts et de vendus que de poissons au départ (PRD §4). */
+    public data class ImpossibleTakeover(
+        val numbers: TakeoverRefusal,
+    ) : HusbandryRefusal
+}

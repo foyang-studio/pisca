@@ -1,12 +1,18 @@
 package tech.foyang.pisca.core.data
 
+import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import tech.foyang.pisca.core.data.dao.ActiveFarmDao
+import tech.foyang.pisca.core.data.dao.BatchDao
+import tech.foyang.pisca.core.data.dao.BatchWriteDao
 import tech.foyang.pisca.core.data.dao.DeviceDao
 import tech.foyang.pisca.core.data.dao.FarmDao
 import tech.foyang.pisca.core.data.dao.FarmWriteDao
+import tech.foyang.pisca.core.data.dao.HusbandryDao
+import tech.foyang.pisca.core.data.dao.HusbandryPurgeDao
+import tech.foyang.pisca.core.data.dao.HusbandryWriteDao
 import tech.foyang.pisca.core.data.dao.OutboxDao
 import tech.foyang.pisca.core.data.dao.OutboxWriteDao
 import tech.foyang.pisca.core.data.dao.PartyDao
@@ -14,13 +20,25 @@ import tech.foyang.pisca.core.data.dao.PartyWriteDao
 import tech.foyang.pisca.core.data.dao.PurgeDao
 import tech.foyang.pisca.core.data.dao.TankDao
 import tech.foyang.pisca.core.data.dao.TankWriteDao
+import tech.foyang.pisca.core.data.entity.AppetiteEventEntity
+import tech.foyang.pisca.core.data.entity.BatchEntity
+import tech.foyang.pisca.core.data.entity.BatchTotalsEntity
+import tech.foyang.pisca.core.data.entity.CountEventEntity
+import tech.foyang.pisca.core.data.entity.DeathEventEntity
 import tech.foyang.pisca.core.data.entity.FarmEntity
+import tech.foyang.pisca.core.data.entity.FeedingUnitEntity
 import tech.foyang.pisca.core.data.entity.InstallationEntity
 import tech.foyang.pisca.core.data.entity.LocalSequenceEntity
+import tech.foyang.pisca.core.data.entity.MealEventEntity
+import tech.foyang.pisca.core.data.entity.OpeningCostEventEntity
 import tech.foyang.pisca.core.data.entity.OutboxEntity
 import tech.foyang.pisca.core.data.entity.PartyEntity
 import tech.foyang.pisca.core.data.entity.PartyFarmEntity
+import tech.foyang.pisca.core.data.entity.SaleEventEntity
+import tech.foyang.pisca.core.data.entity.StockDeclarationEventEntity
 import tech.foyang.pisca.core.data.entity.TankEntity
+import tech.foyang.pisca.core.data.entity.UnitWeightEventEntity
+import tech.foyang.pisca.core.data.entity.WeighingEventEntity
 
 /**
  * La base locale, multi-fermes dès sa première version (ADR-006, ADR-009 §1, ADR-015 §1). Le schéma
@@ -35,11 +53,26 @@ import tech.foyang.pisca.core.data.entity.TankEntity
         OutboxEntity::class,
         LocalSequenceEntity::class,
         InstallationEntity::class,
+        BatchEntity::class,
+        BatchTotalsEntity::class,
+        FeedingUnitEntity::class,
+        MealEventEntity::class,
+        AppetiteEventEntity::class,
+        DeathEventEntity::class,
+        SaleEventEntity::class,
+        WeighingEventEntity::class,
+        CountEventEntity::class,
+        StockDeclarationEventEntity::class,
+        OpeningCostEventEntity::class,
+        UnitWeightEventEntity::class,
     ],
-    version = 1,
+    version = 2,
+    // 2 : lots et événements d'élevage (M2). Des tables ajoutées, rien de modifié dans celles de M1.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
     exportSchema = true,
 )
 @ConstructedBy(PiscaDatabaseConstructor::class)
+@Suppress("TooManyFunctions") // Room demande un accesseur par DAO, et lectures et écritures ont chacune le leur (ADR-009 §1).
 public abstract class PiscaDatabase : RoomDatabase() {
     public abstract fun farmDao(): FarmDao
 
@@ -48,6 +81,10 @@ public abstract class PiscaDatabase : RoomDatabase() {
     public abstract fun tankDao(): TankDao
 
     public abstract fun outboxDao(): OutboxDao
+
+    public abstract fun batchDao(): BatchDao
+
+    public abstract fun husbandryDao(): HusbandryDao
 
     public abstract fun activeFarmDao(): ActiveFarmDao
 
@@ -58,9 +95,15 @@ public abstract class PiscaDatabase : RoomDatabase() {
 
     public abstract fun tankWriteDao(): TankWriteDao
 
+    public abstract fun batchWriteDao(): BatchWriteDao
+
+    public abstract fun husbandryWriteDao(): HusbandryWriteDao
+
     public abstract fun outboxWriteDao(): OutboxWriteDao
 
     public abstract fun deviceDao(): DeviceDao
 
     public abstract fun purgeDao(): PurgeDao
+
+    public abstract fun husbandryPurgeDao(): HusbandryPurgeDao
 }
