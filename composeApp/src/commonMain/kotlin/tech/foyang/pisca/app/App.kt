@@ -42,6 +42,7 @@ import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.StartDestination
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
+import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
 import tech.foyang.pisca.core.model.Appearance
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.ThemeMode
@@ -158,13 +159,13 @@ private fun AppContent(
 private fun Screens(
     stack: RouteStack,
     crashRecorder: CrashRecorder?,
-    onTodayRead: () -> Unit,
+    onFirstRead: () -> Unit,
 ) {
     NavDisplay(
         backStack = stack.routes,
         onBack = stack::back,
         entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberEntryViewModels(stack)),
-        entryProvider = { route -> NavEntry(route, contentKey = route.screenKey()) { Screen(it, stack, crashRecorder, onTodayRead) } },
+        entryProvider = { route -> NavEntry(route, contentKey = route.screenKey()) { Screen(it, stack, crashRecorder, onFirstRead) } },
     )
 }
 
@@ -173,7 +174,7 @@ private fun Screen(
     route: Route,
     stack: RouteStack,
     crashRecorder: CrashRecorder?,
-    onTodayRead: () -> Unit,
+    onFirstRead: () -> Unit,
 ) {
     val search: () -> Unit = { stack.open(Route.Search) }
     // L'aide ouvre l'article de l'écran courant, ou le sommaire si l'écran n'en a pas.
@@ -190,15 +191,16 @@ private fun Screen(
                 onSearch = search,
                 onHelp = help,
                 onSettings = { stack.open(Route.Settings) },
-                onRead = onTodayRead,
+                onRead = onFirstRead,
             )
         }
 
         Route.Welcome -> {
             val catalog = koinInject<WelcomeCatalog>()
             val complete = koinInject<CompleteWelcome>()
-            val viewModel = viewModel { WelcomeViewModel(catalog, complete, onSaveFailure = { crashRecorder?.record(it) }) }
-            WelcomeScreen(viewModel, onSearch = search, onHelp = help)
+            val memory = koinInject<WelcomeMemory>()
+            val viewModel = viewModel { WelcomeViewModel(catalog, complete, memory, onSaveFailure = { crashRecorder?.record(it) }) }
+            WelcomeScreen(viewModel, onSearch = search, onHelp = help, onRead = onFirstRead)
         }
 
         Route.Settings -> {
@@ -233,13 +235,22 @@ private fun Screen(
         }
 
         is Route.HelpArticle -> {
-            val article = HelpArticles.article(route.id)
-            if (article == null) {
-                HelpScreen(onOpen = stack::open, onBack = stack::back)
-            } else {
-                HelpArticleScreen(article, onOpen = stack::open, onBack = stack::back)
-            }
+            Article(route.id, stack)
         }
+    }
+}
+
+/** L'article [id], ou le sommaire s'il n'existe pas. */
+@Composable
+private fun Article(
+    id: String,
+    stack: RouteStack,
+) {
+    val article = HelpArticles.article(id)
+    if (article == null) {
+        HelpScreen(onOpen = stack::open, onBack = stack::back)
+    } else {
+        HelpArticleScreen(article, onOpen = stack::open, onBack = stack::back)
     }
 }
 

@@ -11,7 +11,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -104,21 +103,18 @@ internal fun FarmName(
 ) {
     val tooLong = WelcomeProblem.FarmNameTooLong in state.problems
     Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
-        OutlinedTextField(
+        NameField(
             value = state.farmName,
             onValueChange = onChange,
-            label = { Text(stringResource(Res.string.welcome_farm_name_label)) },
-            supportingText = {
-                Text(
-                    if (tooLong) {
-                        stringResource(Res.string.welcome_farm_name_too_long, state.farmNameMaxLength)
-                    } else {
-                        stringResource(Res.string.welcome_farm_name_optional)
-                    },
-                )
-            },
+            label = stringResource(Res.string.welcome_farm_name_label),
+            note =
+                if (tooLong) {
+                    stringResource(Res.string.welcome_farm_name_too_long, state.farmNameMaxLength)
+                } else {
+                    stringResource(Res.string.welcome_farm_name_optional)
+                },
             isError = tooLong,
-            singleLine = true,
+            enabled = !state.saving,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
@@ -141,7 +137,8 @@ private fun Tanks(
             TankCard(
                 tank = tank,
                 problems = problems[index].orEmpty(),
-                onChange = { changed -> actions.changeTanks { it.replaced(index, changed) } },
+                enabled = !state.saving,
+                onChange = { change -> actions.changeTanks { it.changed(index, change) } },
                 onRemove = { actions.changeTanks { it.without(index) } },
             )
         }

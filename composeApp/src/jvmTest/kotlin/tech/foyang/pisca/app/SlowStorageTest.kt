@@ -22,6 +22,8 @@ import tech.foyang.pisca.core.domain.farm.ActiveFarm
 import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankRepository
+import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
+import tech.foyang.pisca.core.domain.welcome.WelcomeProgress
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankShape
@@ -70,7 +72,17 @@ class SlowStorageTest {
             assertEquals(0, count(nextText))
         }
 
-    /** Premier lancement : l'accueil n'a rien à lire dans la base, il n'attend jamais la borne. */
+    @Test
+    fun `l'ouverture attend aussi que l'accueil sache ou il s'etait arrete`() =
+        slowApp(farm = false, slowWelcome = true) { gate ->
+            tapUntilStill()
+            assertEquals(1, count(opening), "l'ouverture découvre un accueil encore vide")
+            gate.complete(Unit)
+            passes("l'accueil lu, l'ouverture reste") { count(opening) == 0 }
+            assertEquals(1, count(hasText(WELCOME)))
+        }
+
+    /** Premier lancement : l'accueil se lit aussitôt, il n'attend jamais la borne. */
     @Test
     fun `sans ferme, un toucher decouvre l'accueil tout de suite`() =
         slowApp(farm = false) { _ ->
@@ -84,6 +96,7 @@ class SlowStorageTest {
 
     private fun slowApp(
         farm: Boolean = true,
+        slowWelcome: Boolean = false,
         play: ComposeUiTest.(CompletableDeferred<Unit>) -> Unit,
     ) {
         val directory = Files.createTempDirectory("pisca")
@@ -98,12 +111,19 @@ class SlowStorageTest {
             }
         }
         val tanks = koin.get<TankRepository>()
-        graph.koin.modules(module { single<TankRepository> { SlowTanks(tanks, gate) } })
+        val welcome = koin.get<WelcomeMemory>()
+        graph.koin.modules(
+            module {
+                single<TankRepository> { SlowTanks(tanks, gate) }
+                if (slowWelcome) single<WelcomeMemory> { SlowWelcome(welcome, gate) }
+            },
+        )
         try {
             runDesktopComposeUiTest {
                 mainClock.autoAdvance = false
                 setContent { App(graph) }
-                passes("l'app ne démarre pas") { count(opening) == 1 && count(hasText(if (farm) TODAY else WELCOME)) == 1 }
+                val first = if (farm) TODAY else WELCOME
+                passes("l'app ne démarre pas") { count(opening) == 1 && (slowWelcome || count(hasText(first)) == 1) }
                 play(gate)
             }
         } finally {
@@ -147,6 +167,16 @@ class SlowStorageTest {
                 gate.await()
                 emitAll(tanks.observe(farmId))
             }
+    }
+
+    private class SlowWelcome(
+        private val memory: WelcomeMemory,
+        private val gate: CompletableDeferred<Unit>,
+    ) : WelcomeMemory by memory {
+        override suspend fun read(): WelcomeProgress? {
+            gate.await()
+            return memory.read()
+        }
     }
 
     private companion object {
