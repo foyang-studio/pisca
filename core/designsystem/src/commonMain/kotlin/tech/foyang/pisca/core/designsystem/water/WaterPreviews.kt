@@ -96,7 +96,7 @@ internal fun WaterHeaderPreview(
 ) {
     val clock = rememberStillWater()
     PreviewFrame(mode) {
-        WaterHeader(clock = clock, leading = { IconRow() }) { HeaderText() }
+        WaterHeader(clock = clock, leading = iconRow) { HeaderText() }
         WaterHeader(clock = clock) {
             for (material in listOf(TankMaterial.Tarp, TankMaterial.Pond)) {
                 DrawnTank(farmTank, material, Modifier.padding(horizontal = PiscaSpacing.space16), onWater = true, clock = clock)
@@ -106,8 +106,7 @@ internal fun WaterHeaderPreview(
 }
 
 /** La place des icônes d'un écran, où nage le plus grand silure. */
-@Composable
-private fun IconRow() = Spacer(Modifier.height(PiscaLayout.touchTargetMin))
+private val iconRow: @Composable () -> Unit = { Spacer(Modifier.height(PiscaLayout.touchTargetMin)) }
 
 @Composable
 private fun HeaderText() {
@@ -165,7 +164,7 @@ private fun WaterIn(
     ) {
         Surface(color = MaterialTheme.colorScheme.background) {
             Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4)) {
-                WaterHeader(clock = clock, leading = { IconRow() }) { HeaderText() }
+                WaterHeader(clock = clock, leading = iconRow) { HeaderText() }
                 Row(Modifier.padding(horizontal = PiscaSpacing.space4), horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space4)) {
                     DrawnTank(farmTank, TankMaterial.Tarp, Modifier.weight(1f), clock = clock)
                     DrawnTank(roundTank, TankMaterial.Concrete, Modifier.weight(1f), clock = clock)

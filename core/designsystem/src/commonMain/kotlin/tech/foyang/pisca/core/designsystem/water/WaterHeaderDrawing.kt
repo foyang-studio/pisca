@@ -38,7 +38,8 @@ internal class WaterHeaderDrawing(
     private val deep = Rect(0f, 0f, size.width, size.height - wave)
 
     /** Les rais s'éteignent avant la vague : ils n'y laissent aucun trait. */
-    private val ray = Brush.verticalGradient(listOf(colors.light, colors.light.copy(alpha = 0f)), endY = deep.bottom * WaterHeader.RAY_REACH)
+    private val ray =
+        Brush.verticalGradient(listOf(colors.light, colors.light.copy(alpha = 0f)), endY = deep.bottom * WaterHeader.RAY_REACH)
 
     fun DrawScope.draw(turn: Float) {
         clipRect {
