@@ -20,7 +20,7 @@ Un état enregistré par une version à une seule pile n'est pas relu : l'app re
 
 `RouteStackTest` (les règles), `StackDisplayTest` (état et ViewModels d'une destination cachée, aussi après une recréation), `RecreationTest` (l'app entière, vraie base).
 
-Témoin vert sur la CI : `composeApp:jvmTest`, `androidApp:testDebugUnitTest`, detekt et la mise en forme. Dix violations volontaires, chacune posée seule sur la CI et refusée par le test prévu :
+Témoin vert sur la CI : `composeApp:jvmTest`, `androidApp:testDebugUnitTest` et la mise en forme. L'analyse complète (detekt avec les types) est celle de la CI de la PR. Dix violations volontaires, chacune posée seule sur la CI et refusée par le test prévu :
 
 | Violation | Test qui la refuse |
 |---|---|
