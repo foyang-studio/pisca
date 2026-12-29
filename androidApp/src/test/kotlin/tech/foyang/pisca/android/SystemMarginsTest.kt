@@ -17,14 +17,17 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
@@ -97,6 +100,19 @@ class SystemMarginsTest {
         val visible = bounds(field)
         assertTrue("le champ $visible passe sous le clavier", visible.bottom <= screenHeight() - SMALL_KEYBOARD + ROUNDING)
         assertTrue("le champ $visible passe sous l'en-tête", visible.top >= header.bottom)
+    }
+
+    /** L'eau est sombre dans les deux thèmes : l'heure et la batterie restent claires, la barre du bas suit le thème. */
+    @Test
+    fun `l'heure et la batterie restent claires sur l'eau, en clair comme en sombre`() {
+        for (dark in listOf(false, true)) {
+            RuntimeEnvironment.setQualifiers(if (dark) "+night" else "+notnight")
+            rule.activityRule.scenario.recreate()
+            rule.waitForIdle()
+            val bars = WindowCompat.getInsetsController(rule.activity.window, rule.activity.window.decorView)
+            assertFalse("heure sombre sur l'eau (thème sombre : $dark)", bars.isAppearanceLightStatusBars)
+            assertEquals("barre du bas (thème sombre : $dark)", !dark, bars.isAppearanceLightNavigationBars)
+        }
     }
 
     private val searchIcon = hasContentDescription("Recherche") and hasClickAction()

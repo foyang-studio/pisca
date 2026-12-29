@@ -20,8 +20,8 @@ import org.robolectric.annotation.Config
 import tech.foyang.pisca.R
 
 /**
- * L'heure, la batterie et les boutons de navigation, sur un téléphone en clair : clairs pendant toute l'ouverture, qui est
- * sombre, puis sombres sur l'app. Le système ne pose aucun voile derrière eux.
+ * Un téléphone en clair. L'heure et la batterie sont claires, toujours : sous l'ouverture puis sous l'en-tête, il y a de
+ * l'eau sombre. Les boutons de navigation sont clairs sur l'ouverture, puis sombres sur l'app. Jamais de voile du système.
  */
 @RunWith(RobolectricTestRunner::class)
 class OpeningBarsTest {
@@ -56,7 +56,7 @@ class OpeningBarsTest {
     }
 
     @Test
-    fun `les barres restent claires jusqu'au bout de l'ouverture, puis suivent l'app`() {
+    fun `l'heure reste claire apres l'ouverture, les boutons suivent alors l'app`() {
         rule.mainClock.autoAdvance = false
         waitUntil { opened() }
         repeat(FRAMES) {
@@ -68,14 +68,18 @@ class OpeningBarsTest {
             assertOnDark()
             pump()
         }
-        waitUntil { bars().isAppearanceLightStatusBars }
-        assertTrue("des boutons blancs sur l'app en clair", bars().isAppearanceLightNavigationBars)
-        assertNoScrim()
+        waitUntil { bars().isAppearanceLightNavigationBars }
+        assertOnLightApp()
 
         // Une rotation ne repasse pas par les barres de l'ouverture.
         rule.activityRule.scenario.recreate()
         repeat(FRAMES) { pump() }
-        assertTrue(bars().isAppearanceLightStatusBars)
+        assertOnLightApp()
+    }
+
+    private fun assertOnLightApp() {
+        assertFalse("l'heure est sombre sur l'eau", bars().isAppearanceLightStatusBars)
+        assertTrue("des boutons blancs sur l'app en clair", bars().isAppearanceLightNavigationBars)
         assertNoScrim()
     }
 

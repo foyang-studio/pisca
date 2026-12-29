@@ -28,17 +28,14 @@ class MainActivity : ComponentActivity() {
     private fun versionCode(): Long = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
 
     /**
-     * L'heure, la batterie et les boutons de navigation, clairs sur un fond sombre (toute l'ouverture, l'app en sombre) et
-     * sombres sur un fond clair. Jamais `SystemBarStyle.auto` : avec trois boutons, il fait poser au système un voile
-     * blanc sur la barre de navigation. Avant Android 8, les boutons sont toujours blancs : seul leur fond s'assombrit.
+     * L'heure et la batterie sont toujours sur l'eau, sombre dans les deux thèmes : toujours claires. Les boutons de
+     * navigation, eux, sont clairs sur un fond sombre (toute l'ouverture, l'app en sombre) et sombres sur un fond clair.
+     * Jamais `SystemBarStyle.auto` : avec trois boutons, il fait poser au système un voile blanc sur leur barre. Avant
+     * Android 8, les boutons sont toujours blancs : seul leur fond s'assombrit.
      */
     private fun showBarsOn(dark: Boolean) {
-        val style =
-            if (dark) {
-                SystemBarStyle.dark(Color.TRANSPARENT)
-            } else {
-                SystemBarStyle.light(Color.TRANSPARENT, getColor(R.color.navigation_scrim))
-            }
-        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        val water = SystemBarStyle.dark(Color.TRANSPARENT)
+        val navigation = if (dark) water else SystemBarStyle.light(Color.TRANSPARENT, getColor(R.color.navigation_scrim))
+        enableEdgeToEdge(statusBarStyle = water, navigationBarStyle = navigation)
     }
 }
