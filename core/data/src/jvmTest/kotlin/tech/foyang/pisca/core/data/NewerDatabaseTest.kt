@@ -63,4 +63,20 @@ class NewerDatabaseTest {
             assertContentEquals(before, file.readBytes())
         }
     }
+
+    /** Personne d'autre ne tient la base : l'ouvrir en écriture verserait son journal dedans, puis l'effacerait. */
+    @Test
+    fun `le journal d'une app tuée reste tel quel, et la base aussi`() {
+        val killed = File(directory, "tuee").apply { mkdirs() }
+        val copies = listOf(PISCA_DATABASE_FILE, "$PISCA_DATABASE_FILE-wal").map { File(killed, it) }
+        write("PRAGMA journal_mode = WAL", "CREATE TABLE futur (x TEXT)")
+        BundledSQLiteDriver().open(file.path).use { open ->
+            open.execSQL("PRAGMA user_version = ${PISCA_SCHEMA_VERSION + 1}")
+            copies.forEach { File(directory, it.name).copyTo(it) }
+        }
+        val before = copies.map { it.readBytes() }
+        assertTrue(before.last().isNotEmpty())
+        assertTrue(newerPiscaDatabase(killed.path))
+        copies.zip(before).forEach { (copy, bytes) -> assertContentEquals(bytes, copy.readBytes()) }
+    }
 }
