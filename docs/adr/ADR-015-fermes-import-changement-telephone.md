@@ -114,6 +114,8 @@ Le prix d'une deuxième ferme est une décision commerciale de M7.
 
 **Copies gardées avant une restauration** (décisions de la Coordination, 2026-12-29) :
 - **Copies de sûreté : les deux dernières**, comme avant une migration (§5). Leur ordre vient d'un numéro croissant, pas de l'heure : la copie qui vient d'être prise n'est jamais effacée, même si l'horloge du téléphone a reculé.
+- **Base actuelle illisible : la restauration reste possible**, après une copie brute de ses fichiers (base, `-wal`, `-shm`, réglages, journal de plantage), octet par octet, relue et comparée. Elle demande un accord distinct : l'écran dit que la ferme actuelle ne s'ouvre plus et qu'une copie est mise de côté. Une seule copie brute est gardée, et elle ne compte pas parmi les deux copies saines. Si cette copie échoue aussi, la restauration est refusée et rien ne change.
+- **Une base plus récente que l'app n'est pas illisible** : elle n'est jamais remplacée.
 
 **Limites, dites à l'utilisatrice.**
 - La sauvegarde automatique passe au plus une fois par 24 h, quand le téléphone est inactif et **en Wi-Fi**. Sans Wi-Fi, et sans autorisation des données mobiles dans les réglages de sauvegarde du téléphone, **elle ne part jamais**. Pour une éleveuse qui n'a que la donnée mobile, c'est le cas courant : l'aide l'explique, et le rappel hebdomadaire du fichier (CA-40.3) reste le filet principal.

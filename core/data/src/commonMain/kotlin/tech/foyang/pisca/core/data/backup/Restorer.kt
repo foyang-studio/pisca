@@ -39,11 +39,13 @@ public class Restorer(
     public suspend fun prepare(path: String): PreparedRestore =
         withContext(ioContext) {
             val backup = reader.check(path.toPath())
+            val current = current()
+            if (current == CurrentData.Newer) throw RestoreRefusedException(RestoreRefusal.CurrentNewer)
             val work = folder.newWork()
             var prepared: PreparedRestore? = null
             try {
                 CONTENTS.forEach { reader.extract(backup, it, work / it) }
-                prepared = adopt(work, backup.header)
+                prepared = adopt(work, backup.header, current == CurrentData.Unreadable)
                 files.list(work).forEach(files::sync)
                 prepared
             } finally {
@@ -52,21 +54,43 @@ public class Restorer(
         }
 
     /**
-     * Garde une copie des données actuelles, puis décide la restauration. Rend le fichier de cette copie, s'il y avait des
-     * données. Un échec laisse tout en l'état.
+     * Garde une copie des données actuelles, puis décide la restauration. Rend le chemin de cette copie, s'il y avait des
+     * données : un fichier de sauvegarde ou, si elles ne se lisent plus, un dossier de leurs fichiers bruts. Un échec laisse
+     * les données actuelles en l'état.
+     *
+     * @param acceptRawCopy l'éleveur sait que ses données actuelles ne se lisent plus
+     *   ([PreparedRestore.currentUnreadable]) et accepte que seule une copie brute en soit gardée. Sans effet si elles se
+     *   lisent.
+     * @throws RestoreRefusedException si elles ne se lisent plus et que [acceptRawCopy] est faux.
      */
-    public suspend fun commit(prepared: PreparedRestore): String? =
+    public suspend fun commit(
+        prepared: PreparedRestore,
+        acceptRawCopy: Boolean = false,
+    ): String? =
         withContext(ioContext) {
+            // L'état est relu : il a pu changer depuis la préparation.
             val safety =
-                folder.current.database.takeIf { files.exists(it.toPath()) }?.let {
-                    folder.safety
-                        .sound()
-                        .toString()
-                        .also { target -> backups.write(target) }
+                when (current()) {
+                    CurrentData.None -> {
+                        null
+                    }
+
+                    CurrentData.Sound -> {
+                        folder.safety.sound().also { backups.write(it.toString()) }
+                    }
+
+                    CurrentData.Unreadable -> {
+                        if (!acceptRawCopy) throw RestoreRefusedException(RestoreRefusal.CurrentUnreadable)
+                        folder.safety.raw()
+                    }
+
+                    CurrentData.Newer -> {
+                        throw RestoreRefusedException(RestoreRefusal.CurrentNewer)
+                    }
                 }
             folder.decide(prepared.work)
             folder.safety.trim()
-            safety
+            safety?.toString()
         }
 
     /** Abandonne une restauration préparée. */
@@ -74,10 +98,13 @@ public class Restorer(
         withContext(ioContext) { files.deleteRecursively(prepared.work) }
     }
 
+    private fun current(): CurrentData = CurrentData.of(folder.current.database, files)
+
     /** Fait de la base extraite dans [work] celle de cet appareil : schéma de l'app, nouveau `deviceId`, totaux recalculés. */
     private suspend fun adopt(
         work: Path,
         header: BackupHeader,
+        currentUnreadable: Boolean,
     ): PreparedRestore {
         val path = (work / BackupFormat.DATABASE).toString()
         if (!sound(path)) throw RestoreRefusedException(RestoreRefusal.Damaged)
@@ -87,30 +114,19 @@ public class Restorer(
             writer.renewDevice()
             val farms = RoomFarmRepository(db, writer).farms()
             val corrected = farms.sumOf { RoomProjections(writer).rebuild(it.id) }
-            return PreparedRestore(header, farms.map { it.name }, corrected, work)
+            return PreparedRestore(header, farms.map { it.name }, corrected, currentUnreadable, work)
         } finally {
             db.close()
             // En un seul fichier : l'échange n'en déplace qu'un. Room vide son journal en se fermant ; sortir du mode WAL le garantit.
-            pragma(path, "journal_mode = DELETE")
+            BundledSQLiteDriver().open(path).use { open -> open.prepare("PRAGMA journal_mode = DELETE").use { it.step() } }
         }
     }
 
     private fun sound(path: String): Boolean =
         try {
-            pragma(path, "integrity_check") == "ok"
+            isIntact(path)
         } catch (_: SQLiteException) {
             false
-        }
-
-    private fun pragma(
-        path: String,
-        statement: String,
-    ): String =
-        BundledSQLiteDriver().open(path).use { connection ->
-            connection.prepare("PRAGMA $statement").use {
-                it.step()
-                it.getText(0)
-            }
         }
 
     private companion object {

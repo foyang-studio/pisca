@@ -24,7 +24,7 @@ public class RestoreFolder internal constructor(
     private val root = directory.toPath()
     private val decided = root / DECIDED
 
-    internal val safety = SafetyCopies(root, files)
+    internal val safety = SafetyCopies(root, current, files)
 
     /** Un dossier de travail neuf. */
     internal fun newWork(): Path = workName().also { files.createDirectories(it) }
