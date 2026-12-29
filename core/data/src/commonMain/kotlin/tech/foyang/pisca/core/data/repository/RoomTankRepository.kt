@@ -34,28 +34,44 @@ public class RoomTankRepository(
         tank: TankDraft,
     ): Tank = writer.write { insertTank(farmId, tank) }
 
-    override suspend fun tanks(farmId: FarmId): List<Tank> = db.tankDao().tanks(farmId.value).map { it.toTank() }
+    override suspend fun tanks(farmId: FarmId): List<Tank> = db.activeTanks(farmId).map { it.toTank() }
 
     override fun observe(farmId: FarmId): Flow<List<Tank>> =
-        db.tankDao().observeTanks(farmId.value).map { rows -> rows.map { it.toTank() } }
-
-    private fun TankEntity.toTank(): Tank {
-        val shape =
-            when (shape) {
-                RECTANGULAR -> TankShape.Rectangular(checkNotNull(lengthCm), checkNotNull(widthCm), checkNotNull(waterDepthCm))
-                ROUND -> TankShape.Round(checkNotNull(diameterCm), checkNotNull(waterDepthCm))
-                KNOWN -> TankShape.Known(volumeLiters)
-                else -> error("Forme de bac inconnue : $shape")
-            }
-        val mode = checkNotNull(FeedingMode.of(feedingMode)) { "Mode d'alimentation inconnu : $feedingMode" }
-        return Tank(TankId.of(id), FarmId.of(farmId), name, TankType.of(type), shape, volumeLiters, mode)
-    }
+        db.tankDao().observeTanks(farmId.value).map { rows -> rows.filter { it.archivedAt == null }.map { it.toTank() } }
 }
 
 private const val TANK_ENTITY = "tank"
 private const val RECTANGULAR = "rectangular"
 private const val ROUND = "round"
 private const val KNOWN = "known"
+
+/** Les bacs en service : ni retirés, ni archivés. */
+internal suspend fun PiscaDatabase.activeTanks(farmId: FarmId): List<TankEntity> =
+    tankDao().tanks(farmId.value).filter { it.archivedAt == null }
+
+/** Un bac de la ferme, archivé ou non. */
+internal suspend fun WriteScope.anyTank(
+    farmId: FarmId,
+    tankId: String,
+): TankEntity = db.tankDao().tanks(farmId.value).find { it.id == tankId } ?: refuse(HusbandryRefusal.UnknownTank)
+
+/** Le bac, s'il est en service. */
+internal suspend fun WriteScope.activeTank(
+    farmId: FarmId,
+    tankId: String,
+): TankEntity = anyTank(farmId, tankId).also { if (it.archivedAt != null) refuse(HusbandryRefusal.TankArchived) }
+
+internal fun TankEntity.toTank(): Tank {
+    val shape =
+        when (shape) {
+            RECTANGULAR -> TankShape.Rectangular(checkNotNull(lengthCm), checkNotNull(widthCm), checkNotNull(waterDepthCm))
+            ROUND -> TankShape.Round(checkNotNull(diameterCm), checkNotNull(waterDepthCm))
+            KNOWN -> TankShape.Known(volumeLiters)
+            else -> error("Forme de bac inconnue : $shape")
+        }
+    val mode = checkNotNull(FeedingMode.of(feedingMode)) { "Mode d'alimentation inconnu : $feedingMode" }
+    return Tank(TankId.of(id), FarmId.of(farmId), name, TankType.of(type), shape, volumeLiters, mode)
+}
 
 /**
  * Le bac et sa ligne d'outbox, dans la transaction de l'appelant. Le volume est calculé ici, une
@@ -133,7 +149,7 @@ internal suspend fun WriteScope.tankOutbox(
     upsertOutbox(OutboxScope.Farm(FarmId.of(after.farmId)), TANK_ENTITY, after.id, before?.payload(), after.payload())
 }
 
-/** `deletedAt` n'y figure que si le bac est retiré. */
+/** `deletedAt` et `archivedAt` n'y figurent que si le bac est retiré ou archivé. */
 private fun TankEntity.payload(): JsonObject =
     buildJsonObject {
         put("v", ENTITY_PAYLOAD_VERSION)
@@ -149,4 +165,5 @@ private fun TankEntity.payload(): JsonObject =
         put("feedingMode", feedingMode)
         put("seq", seq)
         deletedAt?.let { put("deletedAt", it) }
+        archivedAt?.let { put("archivedAt", it) }
     }

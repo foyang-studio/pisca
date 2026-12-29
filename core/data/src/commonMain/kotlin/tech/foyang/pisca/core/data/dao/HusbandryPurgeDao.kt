@@ -35,4 +35,7 @@ public interface HusbandryPurgeDao {
 
     @Query("DELETE FROM unit_weight_event WHERE farmId = :farmId")
     public suspend fun unitWeightEvents(farmId: String)
+
+    @Query("DELETE FROM closure_event WHERE farmId = :farmId")
+    public suspend fun closureEvents(farmId: String)
 }

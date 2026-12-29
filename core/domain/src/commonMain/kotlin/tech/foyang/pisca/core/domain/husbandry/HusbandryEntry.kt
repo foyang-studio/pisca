@@ -107,4 +107,14 @@ public sealed interface HusbandryEntry {
 
         override val kind: EntryKind get() = EntryKind.OpeningCosts
     }
+
+    /**
+     * Le lot est clôturé (US-13) ; [remainder] est `null` si l'éleveur ne dit pas ce qui reste. L'effectif n'est pas
+     * remis à zéro. S'écrit par [BatchRepository.close] ; la réouverture est son événement inverse.
+     */
+    public data class Closure(
+        val remainder: BatchRemainder? = null,
+    ) : HusbandryEntry {
+        override val kind: EntryKind get() = EntryKind.Closure
+    }
 }

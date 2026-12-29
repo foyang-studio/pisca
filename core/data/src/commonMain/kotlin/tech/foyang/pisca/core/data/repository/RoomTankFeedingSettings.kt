@@ -44,7 +44,7 @@ public class RoomTankFeedingSettings(
         choices: FeedingChoices,
     ) {
         writer.write {
-            val tank = db.tankDao().tanks(farmId.value).find { it.id == tankId.value } ?: refuse(HusbandryRefusal.UnknownTank)
+            val tank = activeTank(farmId, tankId.value)
             if (!choices.fits(mode)) refuse(HusbandryRefusal.IncompleteFeeding)
             val units = db.batchDao().units(farmId.value).map { it.id }
             val cited = choices.ownQuantities.filterIsInstance<FeedQuantity.Units>().map { it.unitId }

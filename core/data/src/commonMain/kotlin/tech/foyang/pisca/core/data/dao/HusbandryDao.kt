@@ -3,6 +3,7 @@ package tech.foyang.pisca.core.data.dao
 import androidx.room3.Dao
 import androidx.room3.Query
 import tech.foyang.pisca.core.data.entity.AppetiteEventEntity
+import tech.foyang.pisca.core.data.entity.ClosureEventEntity
 import tech.foyang.pisca.core.data.entity.CountEventEntity
 import tech.foyang.pisca.core.data.entity.DeathEventEntity
 import tech.foyang.pisca.core.data.entity.MealEventEntity
@@ -62,6 +63,10 @@ public interface HusbandryDao {
         farmId: String,
         batchId: String,
     ): List<OpeningCostEventEntity>
+
+    /** Peu nombreuses : lues pour toute la ferme, elles disent aussi quels bacs sont libres. */
+    @Query("SELECT * FROM closure_event WHERE farmId = :farmId ORDER BY seq")
+    public suspend fun closures(farmId: String): List<ClosureEventEntity>
 
     @Query("SELECT * FROM unit_weight_event WHERE farmId = :farmId ORDER BY seq")
     public suspend fun unitWeights(farmId: String): List<UnitWeightEventEntity>

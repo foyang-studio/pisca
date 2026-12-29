@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import tech.foyang.pisca.core.data.entity.AppetiteEventEntity
+import tech.foyang.pisca.core.data.entity.ClosureEventEntity
 import tech.foyang.pisca.core.data.entity.CountEventEntity
 import tech.foyang.pisca.core.data.entity.DeathEventEntity
 import tech.foyang.pisca.core.data.entity.EventMeta
@@ -143,6 +144,10 @@ private suspend fun WriteScope.insertRow(
                     meta,
                 ),
             )
+        }
+
+        is HusbandryEntry.Closure -> {
+            husbandryWrites.insert(ClosureEventEntity(id, farmId, batchId, entry.remainder?.code, meta))
         }
     }
 }

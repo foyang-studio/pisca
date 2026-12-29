@@ -13,6 +13,7 @@ import tech.foyang.pisca.core.data.repository.RoomFeedingUnits
 import tech.foyang.pisca.core.data.repository.RoomHusbandryJournal
 import tech.foyang.pisca.core.data.repository.RoomPartyRepository
 import tech.foyang.pisca.core.data.repository.RoomProjections
+import tech.foyang.pisca.core.data.repository.RoomTankArchive
 import tech.foyang.pisca.core.data.repository.RoomTankFeedingSettings
 import tech.foyang.pisca.core.data.repository.RoomTankRepository
 import tech.foyang.pisca.core.data.write.LocalWriter
@@ -30,6 +31,7 @@ class TestBase {
     val farms = RoomFarmRepository(db, writer)
     val parties = RoomPartyRepository(db, writer)
     val tanks = RoomTankRepository(db, writer)
+    val archive = RoomTankArchive(db, writer)
     val setup = RoomFarmSetup(writer)
     val batches = RoomBatchRepository(db, writer)
     val journal = RoomHusbandryJournal(db, writer)

@@ -44,5 +44,6 @@ public class RoomFarmPurge(
         stockDeclarationEvents(farmId)
         openingCostEvents(farmId)
         unitWeightEvents(farmId)
+        closureEvents(farmId)
     }
 }

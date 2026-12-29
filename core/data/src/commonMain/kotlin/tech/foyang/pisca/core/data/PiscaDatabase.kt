@@ -23,6 +23,7 @@ import tech.foyang.pisca.core.data.dao.TankWriteDao
 import tech.foyang.pisca.core.data.entity.AppetiteEventEntity
 import tech.foyang.pisca.core.data.entity.BatchEntity
 import tech.foyang.pisca.core.data.entity.BatchTotalsEntity
+import tech.foyang.pisca.core.data.entity.ClosureEventEntity
 import tech.foyang.pisca.core.data.entity.CountEventEntity
 import tech.foyang.pisca.core.data.entity.DeathEventEntity
 import tech.foyang.pisca.core.data.entity.FarmEntity
@@ -67,11 +68,14 @@ import tech.foyang.pisca.core.data.entity.WeighingEventEntity
         StockDeclarationEventEntity::class,
         OpeningCostEventEntity::class,
         UnitWeightEventEntity::class,
+        ClosureEventEntity::class,
     ],
-    version = 3,
+    version = 4,
+    // Un schéma est figé dès qu'il entre dans main (ADR-006 §6) : tout changement prend le numéro suivant.
     // 2 : lots et événements d'élevage (M2). Des tables ajoutées, rien de modifié dans celles de M1.
     // 3 : réglages d'alimentation du bac ; la boîte de l'accueil devient une unité.
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    // 4 : clôture d'un lot, archivage d'un bac.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
     exportSchema = true,
 )
 @ConstructedBy(PiscaDatabaseConstructor::class)

@@ -16,8 +16,10 @@ import tech.foyang.pisca.core.data.write.upsertOutbox
 import tech.foyang.pisca.core.domain.engine.stock.TakeoverRefusal
 import tech.foyang.pisca.core.domain.husbandry.Batch
 import tech.foyang.pisca.core.domain.husbandry.BatchDraft
+import tech.foyang.pisca.core.domain.husbandry.BatchRemainder
 import tech.foyang.pisca.core.domain.husbandry.BatchRepository
 import tech.foyang.pisca.core.domain.husbandry.BatchTotals
+import tech.foyang.pisca.core.domain.husbandry.EntryKind
 import tech.foyang.pisca.core.domain.husbandry.HusbandryEntry
 import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
 import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusedException
@@ -56,12 +58,40 @@ public class RoomBatchRepository(
             batch
         }
 
+    override suspend fun close(
+        farmId: FarmId,
+        batchId: BatchId,
+        remainder: BatchRemainder?,
+    ): Batch =
+        writer.write {
+            val batch = openBatch(farmId, batchId)
+            val closure = insertEvent(batch, HusbandryEntry.Closure(remainder), EventOrigin(now, RecordSource.Entry))
+            batch.copy(closedOn = closure.date)
+        }
+
+    override suspend fun reopen(
+        farmId: FarmId,
+        batchId: BatchId,
+    ): Batch =
+        writer.write {
+            val batch = anyBatch(farmId, batchId)
+            val closure =
+                db
+                    .husbandryDao()
+                    .events(farmId.value, batchId.value, setOf(EntryKind.Closure))
+                    .find { !it.reversed } ?: refuse(HusbandryRefusal.BatchNotClosed)
+            if (occupied(farmId, batch.details.tankId.value)) refuse(HusbandryRefusal.TankOccupied)
+            activeTank(farmId, batch.details.tankId.value)
+            insertEvent(batch, closure.entry, EventOrigin(now, RecordSource.Entry, reversesId = closure.id.value))
+            batch.copy(closedOn = null)
+        }
+
     override suspend fun batch(
         farmId: FarmId,
         batchId: BatchId,
-    ): Batch? = db.batchDao().batch(farmId.value, batchId.value)?.toBatch()
+    ): Batch? = db.batchesOf(farmId).find { it.id == batchId }
 
-    override suspend fun batches(farmId: FarmId): List<Batch> = db.batchDao().batches(farmId.value).map { it.toBatch() }
+    override suspend fun batches(farmId: FarmId): List<Batch> = db.batchesOf(farmId)
 
     override suspend fun totals(
         farmId: FarmId,
@@ -90,14 +120,31 @@ internal fun refuse(refusal: HusbandryRefusal): Nothing = throw HusbandryRefused
 internal suspend fun WriteScope.zoneOf(farmId: FarmId): String =
     checkNotNull(db.farmDao().farm(farmId.value)) { "Ferme inconnue : ${farmId.value}" }.timeZone
 
+internal suspend fun WriteScope.anyBatch(
+    farmId: FarmId,
+    batchId: BatchId,
+): Batch = db.batchesOf(farmId).find { it.id == batchId } ?: refuse(HusbandryRefusal.UnknownBatch)
+
+/** Le lot, s'il accepte encore une écriture (CA-13.2). */
+internal suspend fun WriteScope.openBatch(
+    farmId: FarmId,
+    batchId: BatchId,
+): Batch = anyBatch(farmId, batchId).also { if (it.closedOn != null) refuse(HusbandryRefusal.BatchClosed) }
+
+/** Le bac a un lot actif. */
+internal suspend fun WriteScope.occupied(
+    farmId: FarmId,
+    tankId: String,
+): Boolean = db.batchesOf(farmId).any { it.details.tankId.value == tankId && it.closedOn == null }
+
 private suspend fun WriteScope.insertBatch(
     farmId: FarmId,
     draft: BatchDraft,
     source: RecordSource,
 ): Batch {
     val tankId = draft.tankId.value
-    if (db.tankDao().tanks(farmId.value).none { it.id == tankId }) refuse(HusbandryRefusal.UnknownTank)
-    if (db.batchDao().batches(farmId.value).any { it.tankId == tankId }) refuse(HusbandryRefusal.TankOccupied)
+    activeTank(farmId, tankId)
+    if (occupied(farmId, tankId)) refuse(HusbandryRefusal.TankOccupied)
     if (draft.stockedOn > localDate(now, zoneOf(farmId))) refuse(HusbandryRefusal.InTheFuture)
     val batch = Batch(BatchId.new(), farmId, draft)
     val stamp = stamp(source)

@@ -52,6 +52,10 @@ internal fun JsonObjectBuilder.put(entry: HusbandryEntry) {
             put("otherMinor", entry.otherSpending.minor)
             put("currency", entry.bagPrice.currency.code)
         }
+
+        is HusbandryEntry.Closure -> {
+            put("remainder", entry.remainder?.code)
+        }
     }
 }
 

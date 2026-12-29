@@ -3,6 +3,7 @@ package tech.foyang.pisca.core.data.dao
 import androidx.room3.Dao
 import androidx.room3.Insert
 import tech.foyang.pisca.core.data.entity.AppetiteEventEntity
+import tech.foyang.pisca.core.data.entity.ClosureEventEntity
 import tech.foyang.pisca.core.data.entity.CountEventEntity
 import tech.foyang.pisca.core.data.entity.DeathEventEntity
 import tech.foyang.pisca.core.data.entity.MealEventEntity
@@ -41,4 +42,7 @@ public interface HusbandryWriteDao {
 
     @Insert
     public suspend fun insert(event: UnitWeightEventEntity)
+
+    @Insert
+    public suspend fun insert(event: ClosureEventEntity)
 }

@@ -12,9 +12,9 @@ public interface TankRepository {
         tank: TankDraft,
     ): Tank
 
-    /** Les bacs de la ferme, dans l'ordre de leur création. */
+    /** Les bacs en service de la ferme, dans l'ordre de leur création. Les archivés se lisent dans [TankArchive]. */
     public suspend fun tanks(farmId: FarmId): List<Tank>
 
-    /** Les mêmes, relus à chaque bac ajouté, corrigé ou retiré. */
+    /** Les mêmes, relus à chaque bac ajouté, corrigé, retiré ou archivé. */
     public fun observe(farmId: FarmId): Flow<List<Tank>>
 }

@@ -98,6 +98,12 @@ private suspend fun HusbandryDao.rows(
         EntryKind.OpeningCosts -> {
             openingCosts(farmId, batchId).map { EventRow(it.id, it.toEntry(), it.meta) }
         }
+
+        EntryKind.Closure -> {
+            closures(farmId).filter { it.batchId == batchId }.map {
+                EventRow(it.id, HusbandryEntry.Closure(it.remainder?.let(::remainderOf)), it.meta)
+            }
+        }
     }
 
 private fun MealEventEntity.toEntry(): HusbandryEntry.Meal {
