@@ -5,13 +5,16 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.StateRestorationTester
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
@@ -67,12 +70,15 @@ class StackDisplayTest {
     @Test
     fun `une destination cachee pendant la recreation garde son etat`() =
         runDesktopComposeUiTest {
-            val restoration = StateRestorationTester(this)
-            restoration.setContent { Screens() }
+            // Ce que fait Android : tout est enregistré, l'affichage est détruit, puis refait à partir de l'enregistrement.
+            var registry by mutableStateOf(SaveableStateRegistry(restoredValues = null) { true })
+            setContent {
+                key(registry) { CompositionLocalProvider(LocalSaveableStateRegistry provides registry) { Screens() } }
+            }
             tap("today 0 0")
             runOnIdle { stack.select(Destination.Farm) }
             sees("settings 0 0")
-            restoration.emulateSaveAndRestore()
+            runOnIdle { registry = SaveableStateRegistry(registry.performSave()) { true } }
             sees("settings 0 0")
             runOnIdle { stack.back() }
             sees("today 1 1")

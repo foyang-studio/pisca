@@ -214,7 +214,9 @@ class RouteStackTest {
         listOf(Route.Appearance(SettingKey.TextSize), Route.HelpArticle("appearance")).forEach(stack::open)
         val again = saved(stack)
         assertEquals(Destination.Farm, again.current)
-        for (destination in Destination.entries) assertEquals(stack.routesOf(destination), again.routesOf(destination))
+        for (destination in Destination.entries) {
+            assertEquals(stack.routesOf(destination).toList(), again.routesOf(destination).toList())
+        }
     }
 
     /** Une mise à jour de l'app peut rouvrir un état écrit par la version d'avant, à une seule pile. */
