@@ -53,6 +53,9 @@ public object PiscaIcons {
     /** Conseil `risk`, perte : le triangle. */
     public val Warning: ImageVector by lazy { stroked("Warning", "M12 3.5L2.5 20h19zM12 10v4M12 17v.01") }
 
+    /** Destination « Bacs » : un bac et son eau. */
+    public val Tank: ImageVector by lazy { stroked("Tank", "M4 6v9a5 5 0 0 0 5 5h6a5 5 0 0 0 5-5V6M4 11c3-2 5 2 8 0s5 2 8 0") }
+
     /** Destination « Ma ferme » : la maison. */
     public val Farm: ImageVector by lazy { stroked("Farm", "M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM10 20v-6h4v6") }
 

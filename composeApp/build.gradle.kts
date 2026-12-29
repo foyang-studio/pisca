@@ -2,6 +2,10 @@ plugins {
     id("pisca.kmp.compose")
 }
 
+compose.resources {
+    packageOfResClass = "tech.foyang.pisca.app.resources"
+}
+
 kotlin {
     sourceSets {
         commonMain.dependencies {

@@ -14,8 +14,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
-import kotlin.test.Test
-import kotlin.test.assertTrue
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.model.FarmId
@@ -24,6 +22,8 @@ import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.core.model.species.FeedingMode
+import kotlin.test.Test
+import kotlin.test.assertTrue
 
 /** Aujourd'hui ne dit que ce qui est enregistré (R8), et rien tant que rien n'est lu. */
 @OptIn(ExperimentalTestApi::class)

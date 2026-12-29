@@ -5,7 +5,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import io.github.takahirom.roborazzi.captureRoboImage
-import kotlin.test.Test
 import tech.foyang.pisca.core.designsystem.components.previews.AdvisorCardLevelsPreview
 import tech.foyang.pisca.core.designsystem.components.previews.AdvisorCardPreview
 import tech.foyang.pisca.core.designsystem.components.previews.CostGaugePreview
@@ -17,6 +16,7 @@ import tech.foyang.pisca.core.designsystem.components.previews.QuickEntryPreview
 import tech.foyang.pisca.core.designsystem.components.previews.RangeFigurePreview
 import tech.foyang.pisca.core.designsystem.components.previews.TaskRowPreview
 import tech.foyang.pisca.core.designsystem.components.previews.WaterChoicePreview
+import kotlin.test.Test
 
 /**
  * R9 : chaque preview de composant (composants.md §1 à §8), en clair, en sombre et à 200 %.

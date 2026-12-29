@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -46,12 +45,13 @@ class FloatingBarTest {
 
     private fun bar(
         fontScale: Float = 1f,
+        shown: List<String> = names,
         check: ComposeUiTest.() -> Unit,
     ) = runDesktopComposeUiTest(width = 360, height = 640) {
         var selected by mutableIntStateOf(0)
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
-                val items = names.map { FloatingBarItem(PiscaIcons.Water, it) }
+                val items = shown.map { FloatingBarItem(PiscaIcons.Water, it) }
                 PiscaTheme { FloatingBar(items, selected, { selected = it }, Modifier.width(328.dp)) }
             }
         }
@@ -68,6 +68,19 @@ class FloatingBarTest {
             }
         }
 
+    /** Aujourd'hui et Ma ferme d'abord, Bacs ensuite, Argent en M3 : la barre grandit sans rien refaire. */
+    @Test
+    fun `deux, trois ou quatre destinations se partagent la largeur a parts egales`() {
+        for (shown in listOf(names - listOf("Bacs", "Argent"), names - "Argent", names)) {
+            bar(shown = shown) {
+                val cells = shown.map { onNode(hasText(it)).getUnclippedBoundsInRoot() }
+                assertEquals(1, cells.map { it.top }.toSet().size, "$shown : une seule rangée")
+                assertEquals(1, cells.map { it.right - it.left }.toSet().size, "$shown : des cases égales")
+                assertEquals(cells.sortedBy { it.left }, cells, "$shown : dans l'ordre")
+            }
+        }
+    }
+
     @Test
     fun `a 200 pour cent, deux rangees, et aucun nom coupe`() =
         bar(fontScale = 2f) {
@@ -77,7 +90,8 @@ class FloatingBarTest {
             for (name in names) {
                 val layout = mutableListOf<TextLayoutResult>()
                 val node = onNode(hasText(name)).fetchSemanticsNode()
-                node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layout)
+                val read = checkNotNull(node.config[SemanticsActions.GetTextLayoutResult].action)
+                assertTrue(read(layout))
                 assertEquals(1, layout.single().lineCount, name)
                 assertFalse(layout.single().hasVisualOverflow, name)
             }

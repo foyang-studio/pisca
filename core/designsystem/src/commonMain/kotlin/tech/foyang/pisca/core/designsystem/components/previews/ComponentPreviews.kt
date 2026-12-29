@@ -304,18 +304,20 @@ internal fun WaterChoicePreview(
     }
 }
 
-/** Les deux destinations d'aujourd'hui, puis les quatre à venir (ADR-017). */
+/** Deux destinations, puis trois avec Bacs, puis quatre avec Argent (ADR-017). */
 @Preview
 @Composable
 internal fun FloatingBarPreview(
     @PreviewParameter(PreviewModeProvider::class) mode: PreviewMode,
 ) {
     val today = FloatingBarItem(PiscaIcons.Water, "Aujourd’hui")
+    val tanks = FloatingBarItem(PiscaIcons.Tank, "Bacs")
     val farm = FloatingBarItem(PiscaIcons.Farm, "Ma ferme")
     PreviewFrame(mode) {
         FloatingBar(listOf(today, farm), selected = 0, onSelect = {})
+        FloatingBar(listOf(today, tanks, farm), selected = 1, onSelect = {})
         FloatingBar(
-            listOf(today, FloatingBarItem(PiscaIcons.Feed, "Bacs"), FloatingBarItem(PiscaIcons.Coin, "Argent"), farm),
+            listOf(today, tanks, FloatingBarItem(PiscaIcons.Coin, "Argent"), farm),
             selected = 3,
             onSelect = {},
         )
