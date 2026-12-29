@@ -7,11 +7,12 @@ L'eau occupe la tête de chaque écran, et elle était la même dans les cinq pa
 
 ## Ce qui est livré
 - **Quatre eaux générées** par `tokens.py` : Eau profonde (inchangée), Lagune bleue, Basalte violette, Argile terre cuite. La Dynamique prend la couleur du fond d'écran.
-- **En-têtes, bacs dessinés et silures suivent la palette.** Les gouttes de la journée la suivaient déjà.
+- **En-têtes, bacs dessinés et silures suivent la palette.**
 - **Apparence** : la palette se choisit sur des aperçus d'eau (`WaterChoice`), plus sur des pastilles. La phrase sous le groupe dit ce qui change et ce qui ne change pas.
 
 ## Décisions
 - **Deux eaux séparées** : `scenery` est le décor, une par palette ; `domain.water` est l'eau des mesures et des courbes, commune. Une fourchette garde sa couleur partout.
+- **Les gouttes de la journée ne suivent pas la palette** : vert « fait », latérite « maintenant ». Ce sont des couleurs qui portent un sens, elles restent donc les mêmes.
 - **L'ouverture reste en Eau profonde** : c'est la marque.
 - **Argile a sa propre teinte d'eau**, car sa primaire presque grise ferait une eau morte. Elle est plus terne que la latérite, la couleur des alertes.
 - **Les aperçus sont immobiles** : une seule eau vit à l'écran, celle de l'en-tête.
