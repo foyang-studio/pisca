@@ -1,0 +1,26 @@
+# ADR-017 : une barre flottante et des destinations stables
+
+- **Statut** : accepté le 2026-12-28 par le fondateur (« un peu comme celle de la nouvelle Netflix », verticale à gauche sur tablette)
+- **Remplace** : les quatre destinations de la direction A (Aujourd'hui, Bacs, Ventes, Argent), citées par l'ADR-005
+- **Maquette** : « navigation et vivier », lot V5
+
+## Décision
+
+1. **Quatre destinations, toujours dans cet ordre** : Aujourd'hui, Bacs, Argent, Ma ferme. Argent réunit ventes, dépenses et marge. Ma ferme réunit la ferme, l'apparence, l'aide, puis les rapports.
+2. **On ne montre que ce qui marche** (ENF-0). Aujourd'hui et Ma ferme d'abord ; Bacs avec sa liste ; Argent en M3. Chacune prend alors sa place définitive.
+3. **La barre est un composant de Pisca** (`FloatingBar`), pas une `NavigationBar` recolorée : une pilule d'eau sombre aux couleurs de la palette, un filet clair, une ombre. Une pilule plus claire passe derrière l'icône **et** le nom de la destination active.
+4. **Chaque destination garde sa pile, sa saisie et son défilement.** Le retour revient à Aujourd'hui, puis quitte l'app. Toucher la destination où l'on est ramène à son premier écran.
+5. **Où elle se montre.** Au téléphone : sur le premier écran de chaque destination, jamais à l'accueil, ni pendant l'ouverture, ni sur le refus d'une base trop récente ; elle s'efface devant le clavier. Sur grand écran (V5c) : à gauche, verticale, toujours là.
+6. **« Noter » (+) est séparé de la barre**, au-dessus d'elle à droite. Il arrive en M2 avec ses premiers gestes, pas avant.
+7. **La recherche reste en haut** de chaque écran, avec l'aide.
+
+## Conséquences
+
+- L'icône Paramètres quitte l'en-tête d'Aujourd'hui, et l'écran Paramètres s'appelle **Ma ferme**. Chercher « paramètres » le trouve toujours.
+- Un premier écran ajoute au bout de son défilement la place que la barre lui cache.
+- Un texte à 150 % ou plus passe la barre sur deux rangées de deux. Aucun nom n'est coupé.
+- Aucun flou : le fond est opaque à 96 %, ce qui marche dès Android 7.
+
+## Non vérifié
+
+- La sensation du ressort et la lecture en plein soleil, à voir sur un téléphone.

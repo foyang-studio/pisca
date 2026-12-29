@@ -3,6 +3,7 @@ package tech.foyang.pisca.feature.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -45,7 +46,8 @@ import tech.foyang.pisca.feature.today.resources.today_tanks
 import tech.foyang.pisca.feature.today.resources.today_title
 
 /**
- * [onRead] est appelé quand la ferme et ses bacs sont lus : avant, l'écran n'a que son titre.
+ * [onRead] est appelé quand la ferme et ses bacs sont lus : avant, l'écran n'a que son titre. [contentPadding] est la place que
+ * la barre cache : le bout du défilement s'arrête au-dessus d'elle.
  *
  * Aujourd'hui, tel que M1 peut le tenir : la ferme et les bacs enregistrés à l'accueil, et une phrase qui
  * dit ce qui n'est pas encore là. La journée (repas, tâches, conseiller) arrive en M2.
@@ -55,13 +57,13 @@ public fun TodayScreen(
     viewModel: TodayViewModel,
     onSearch: () -> Unit,
     onHelp: () -> Unit,
-    onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onRead: () -> Unit = {},
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.loaded) { if (state.loaded) onRead() }
-    TodayContent(state, modifier, onSearch, onHelp, onSettings)
+    TodayContent(state, modifier, onSearch, onHelp, contentPadding)
 }
 
 @Composable
@@ -70,15 +72,15 @@ public fun TodayContent(
     modifier: Modifier = Modifier,
     onSearch: (() -> Unit)? = null,
     onHelp: (() -> Unit)? = null,
-    onSettings: (() -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     val clock = rememberWaterClock()
     // Un texte très grossi a besoin de tout l'écran : l'en-tête défile alors avec le reste.
     val pinned = !PiscaTheme.enlarged
-    val header = @Composable { TodayHeader(state, clock, onSearch, onHelp, onSettings) }
+    val header = @Composable { TodayHeader(state, clock, onSearch, onHelp) }
     Column(modifier.fillMaxSize()) {
         if (pinned) header()
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
             if (!pinned) header()
             // Rien tant que la ferme n'est pas lue : cette phrase seule se lirait comme « tu n'as encore rien ».
             if (state.loaded) Farm(state.tanks, clock)
@@ -114,13 +116,11 @@ private fun TodayHeader(
     clock: WaterClock,
     onSearch: (() -> Unit)?,
     onHelp: (() -> Unit)?,
-    onSettings: (() -> Unit)?,
 ) {
     ScreenHeader(
         stringResource(Res.string.today_title),
         onSearch = onSearch,
         onHelp = onHelp,
-        onSettings = onSettings,
         clock = clock,
     ) {
         if (!state.loaded) return@ScreenHeader

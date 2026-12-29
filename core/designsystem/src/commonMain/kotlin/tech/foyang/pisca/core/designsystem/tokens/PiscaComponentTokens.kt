@@ -49,11 +49,17 @@ public object PiscaComponentTokens {
         public const val BAND_OPACITY: Float = 0.28f
     }
 
-    public object FloatingToolbar {
-        public val height: Dp = 64.dp
+    public object FloatingBar {
+        public val itemHeight: Dp = 56.dp
+        public val inset: Dp = 4.dp
         public val shape: PiscaShapeToken = PiscaShapeToken.Full
-        public val offsetBottom: Dp = 16.dp
-        public val itemSize: Dp = 48.dp
+        public val stackedShape: PiscaShapeToken = PiscaShapeToken.ExtraLarge
+        public val margin: Dp = 16.dp
+        public val maxWidth: Dp = 480.dp
+        public val border: Dp = 1.dp
+        public const val BORDER_OPACITY: Float = 0.14f
+        public const val FILL_OPACITY: Float = 0.96f
+        public const val COLUMNS: Int = 2
     }
 
     public object DayRibbon {

@@ -51,6 +51,9 @@ internal class RouteStack(
 
     val top: Route? get() = routes.lastOrNull()
 
+    /** Vrai sur le premier écran d'une destination, jamais à l'accueil ni sur le refus d'une base trop récente. */
+    val atRoot: Boolean get() = started && routes.size == 1
+
     /** Ce que le retour traverse, dans l'ordre : on sort toujours par Aujourd'hui. */
     val shown: List<Destination> get() = listOf(Destination.Today, current).distinct()
 

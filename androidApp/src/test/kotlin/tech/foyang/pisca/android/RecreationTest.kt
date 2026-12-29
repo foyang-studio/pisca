@@ -1,6 +1,7 @@
 package tech.foyang.pisca.android
 
 import android.os.Looper
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertTextContains
@@ -109,7 +110,7 @@ class RecreationTest {
         describeTank()
         submit()
         waitFor(title(TODAY))
-        rule.onNode(hasContentDescription(SETTINGS)).performClick()
+        openFarmDestination()
         waitFor(title(SETTINGS))
         rule.onNode(hasText(FARM) and hasClickAction()).performClick()
         waitFor(hasText(FARM_NAME) and hasSetTextAction())
@@ -128,7 +129,7 @@ class RecreationTest {
 
         rule.onNode(hasContentDescription(BACK)).performClick()
         waitFor(title(SETTINGS))
-        rule.onNode(hasContentDescription(BACK)).performClick()
+        back()
         waitFor(title(TODAY))
         waitFor(hasText("Ferme du puits"))
         recreate()
@@ -143,13 +144,13 @@ class RecreationTest {
         waitFor(title(TODAY))
         editFarmName("Nom abandonné")
 
-        // Paramètres, ouvert depuis la recherche, fermerait Ferme : la question est posée, et rester garde la saisie.
+        // Ma ferme, ouvert depuis la recherche, fermerait Ferme : la question est posée, et rester garde la saisie.
         openSettingsFromSearch()
         waitFor(hasText(LEAVE))
         rule.onNode(hasText(STAY)).performClick()
         waitFor(hasText("Nom abandonné"))
 
-        // La même chose, puis quitter : Paramètres s'ouvre, et le nom n'a pas changé.
+        // La même chose, puis quitter : Ma ferme s'ouvre, et le nom n'a pas changé.
         openSettingsFromSearch()
         waitFor(hasText(LEAVE))
         rule.onNode(hasText(QUIT)).performClick()
@@ -157,7 +158,7 @@ class RecreationTest {
         assertEquals(0, count(hasText(LEAVE)))
 
         // Par le retour aussi, on sort vraiment.
-        rule.onNode(hasContentDescription(BACK)).performClick()
+        back()
         waitFor(title(TODAY))
         assertEquals(0, count(hasText("Nom abandonné")))
         editFarmName("Autre abandon")
@@ -167,9 +168,9 @@ class RecreationTest {
         waitFor(title(SETTINGS))
     }
 
-    /** Paramètres vit dans une autre destination : la recherche qui y a mené reste ouverte derrière, avec sa saisie. */
+    /** Ma ferme est une autre destination : la recherche qui y a mené reste ouverte derrière, avec sa saisie. */
     @Test
-    fun `le retour des Parametres retrouve la recherche, meme apres une recreation, puis Aujourd'hui`() {
+    fun `le retour de Ma ferme retrouve la recherche, meme apres une recreation, puis Aujourd'hui`() {
         describeTank()
         submit()
         waitFor(title(TODAY))
@@ -186,12 +187,19 @@ class RecreationTest {
 
     /** Depuis Aujourd'hui : un nouveau nom dans la rubrique Ferme, pas encore enregistré. */
     private fun editFarmName(name: String) {
-        rule.onNode(hasContentDescription(SETTINGS)).performClick()
+        openFarmDestination()
         waitFor(title(SETTINGS))
         rule.onNode(hasText(FARM) and hasClickAction()).performClick()
         waitFor(hasText(FARM_NAME) and hasSetTextAction())
         rule.onNode(hasText(FARM_NAME) and hasSetTextAction()).performTextInput(name)
         waitFor(hasText(name))
+    }
+
+    /** Par la barre, dont l'onglet porte le même nom que l'écran. */
+    private fun openFarmDestination() {
+        val tab = hasText(SETTINGS) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+        waitFor(tab)
+        rule.onNode(tab).performClick()
     }
 
     private fun openSettingsFromSearch() {
@@ -305,7 +313,7 @@ class RecreationTest {
         const val TANK_NAME = "Bac 1"
         const val TANK_VOLUME = "000 L d’eau"
         const val BACK = "Retour"
-        const val SETTINGS = "Paramètres"
+        const val SETTINGS = "Ma ferme"
         const val FARM = "Ferme"
         const val FARM_NAME = "Nom de ta ferme"
         const val SAVE = "Enregistrer"

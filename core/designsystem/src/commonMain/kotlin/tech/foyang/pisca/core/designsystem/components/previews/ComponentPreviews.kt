@@ -12,6 +12,8 @@ import tech.foyang.pisca.core.designsystem.components.CostGauge
 import tech.foyang.pisca.core.designsystem.components.CostPart
 import tech.foyang.pisca.core.designsystem.components.FeedButton
 import tech.foyang.pisca.core.designsystem.components.FeedState
+import tech.foyang.pisca.core.designsystem.components.FloatingBar
+import tech.foyang.pisca.core.designsystem.components.FloatingBarItem
 import tech.foyang.pisca.core.designsystem.components.MoneyFigure
 import tech.foyang.pisca.core.designsystem.components.MoneyStyle
 import tech.foyang.pisca.core.designsystem.components.MoneyTone
@@ -298,6 +300,24 @@ internal fun WaterChoicePreview(
             unavailableState = "indisponible",
             invariantsNote = "Le rouge des pertes et le vert des gains ne changent pas.",
             onUnavailable = {},
+        )
+    }
+}
+
+/** Les deux destinations d'aujourd'hui, puis les quatre à venir (ADR-017). */
+@Preview
+@Composable
+internal fun FloatingBarPreview(
+    @PreviewParameter(PreviewModeProvider::class) mode: PreviewMode,
+) {
+    val today = FloatingBarItem(PiscaIcons.Water, "Aujourd’hui")
+    val farm = FloatingBarItem(PiscaIcons.Farm, "Ma ferme")
+    PreviewFrame(mode) {
+        FloatingBar(listOf(today, farm), selected = 0, onSelect = {})
+        FloatingBar(
+            listOf(today, FloatingBarItem(PiscaIcons.Feed, "Bacs"), FloatingBarItem(PiscaIcons.Coin, "Argent"), farm),
+            selected = 3,
+            onSelect = {},
         )
     }
 }
