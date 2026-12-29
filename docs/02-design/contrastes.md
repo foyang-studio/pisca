@@ -4,17 +4,17 @@
 > Seuils : 4,5 texte (AA), 7 chiffres critiques et texte de carte (AAA), 3 objets graphiques et bordures (WCAG 1.4.11).
 > Séparation (ΔE_ok, informative, comme au lot 1) : sous 0.08, deux aplats voisins se confondent facilement. La couleur ne porte jamais seule l’information (ENF-5.6). La dernière colonne du sommaire donne, pour chaque palette, l’écart minimal entre sa primaire et une teinte qui porte un sens.
 
-**4 palettes statiques : 480 paires. Dynamique : 5760 paires simulées sur 48 couleurs sources. 0 échec(s) au total.**
+**4 palettes statiques : 656 paires. Dynamique : 7872 paires simulées sur 48 couleurs sources. 0 échec(s) au total.**
 
 ## Sommaire
 
 | Palette | Paires | Échecs | Plus petite marge | Primaire ↔ teintes de sens, ΔE_ok min |
 |---|---:|---:|---|---:|
-| Eau profonde | 120 | 0 | dark `onSecondaryContainer` sur `secondaryContainer` : 7.16 pour 7 | 0.058 |
-| Lagune | 120 | 0 | dark `success.onContainer` sur `success.container` : 7.19 pour 7 | 0.126 |
-| Basalte | 120 | 0 | dark `success.onContainer` sur `success.container` : 7.19 pour 7 | 0.082 |
-| Argile | 120 | 0 | dark `onSecondaryContainer` sur `secondaryContainer` : 7.18 pour 7 | 0.079 |
-| Dynamique (simulée) | 5760 | 0 | dark `onPrimaryContainer` sur `primaryContainer` : 7.06 pour 7 (teinte 150°, chroma 0.16) | voir la note |
+| Eau profonde | 164 | 0 | dark `onSecondaryContainer` sur `secondaryContainer` : 7.16 pour 7 | 0.058 |
+| Lagune | 164 | 0 | dark `success.onContainer` sur `success.container` : 7.19 pour 7 | 0.126 |
+| Basalte | 164 | 0 | dark `success.onContainer` sur `success.container` : 7.19 pour 7 | 0.082 |
+| Argile | 164 | 0 | dark `onSecondaryContainer` sur `secondaryContainer` : 7.18 pour 7 | 0.079 |
+| Dynamique (simulée) | 7872 | 0 | dark `onPrimaryContainer` sur `primaryContainer` : 7.06 pour 7 (teinte 150°, chroma 0.16) | voir la note |
 
 ## Différences entre palettes
 
@@ -103,6 +103,28 @@ Deux palettes doivent se distinguer d'un coup d'œil, en clair comme en sombre. 
 | light | `onSurfaceVariant` #3A4B48 | `tertiaryContainer` #FADBD0 | 7.07 | 4.5 | OK | détail de la ligne « maintenant » |
 | light | `water.color` #208883 | `surface` #F6FBFA | 4.09 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | light | `water.deep` #16514C | `water.band` #89D7D6 | 5.51 | 3 | OK | limite de la fourchette sur le jumeau |
+| light | `water.onHeader` #EDFDFE | `water.headerTop` #113834 | 12.25 | 4.5 | OK | texte sur l'en-tête d'eau |
+| light | `water.onHeader` #EDFDFE | `water.headerBottom` #1B6C67 | 5.93 | 4.5 | OK | texte sur l'en-tête d'eau |
+| light | `tank.tarp` #196396 | `surface` #F6FBFA | 6.15 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.tarp` #196396 | `surfaceContainerHighest` #DAE5E3 | 4.99 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.tarp` #9ACDF8 | `water.headerTop` #113834 | 7.60 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.tarp` #9ACDF8 | `water.headerBottom` #1B6C67 | 3.68 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.concrete` #717975 | `surface` #F6FBFA | 4.28 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.concrete` #717975 | `surfaceContainerHighest` #DAE5E3 | 3.47 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.concrete` #C2C8C5 | `water.headerTop` #113834 | 7.54 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.concrete` #C2C8C5 | `water.headerBottom` #1B6C67 | 3.65 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.plastic` #16514C | `surface` #F6FBFA | 8.68 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.plastic` #16514C | `surfaceContainerHighest` #DAE5E3 | 7.04 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.plastic` #A7E8E9 | `water.headerTop` #113834 | 9.37 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.plastic` #A7E8E9 | `water.headerBottom` #1B6C67 | 4.54 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.pond` #7C5528 | `surface` #F6FBFA | 6.31 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.pond` #7C5528 | `surfaceContainerHighest` #DAE5E3 | 5.11 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.pond` #E2BF9C | `water.headerTop` #113834 | 7.42 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.pond` #E2BF9C | `water.headerBottom` #1B6C67 | 3.59 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.cage` #4D5550 | `surface` #F6FBFA | 7.36 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.cage` #4D5550 | `surfaceContainerHighest` #DAE5E3 | 5.97 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.cage` #DEE4E1 | `water.headerTop` #113834 | 9.94 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.cage` #DEE4E1 | `water.headerBottom` #1B6C67 | 4.81 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
 | dark | `onPrimary` #113834 | `primary` #89D7D6 | 7.78 | 4.5 | OK | libellé sur bouton plein |
 | dark | `onPrimaryContainer` #B4F0F0 | `primaryContainer` #16514C | 7.20 | 7 | OK | texte de carte |
 | dark | `onSecondary` #203531 | `secondary` #ACCFCA | 7.76 | 4.5 | OK | libellé sur bouton plein |
@@ -163,6 +185,28 @@ Deux palettes doivent se distinguer d'un coup d'œil, en clair comme en sombre. 
 | dark | `onSurfaceVariant` #B8CBC8 | `tertiaryContainer` #7C2412 | 5.86 | 4.5 | OK | détail de la ligne « maintenant » |
 | dark | `water.color` #208883 | `surface` #0D1514 | 4.33 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | dark | `water.deep` #113834 | `water.band` #5ABEBC | 5.81 | 3 | OK | limite de la fourchette sur le jumeau |
+| dark | `water.onHeader` #CEFBFC | `water.headerTop` #0B2521 | 14.47 | 4.5 | OK | texte sur l'en-tête d'eau |
+| dark | `water.onHeader` #CEFBFC | `water.headerBottom` #16514C | 8.13 | 4.5 | OK | texte sur l'en-tête d'eau |
+| dark | `tank.tarp` #73B2E5 | `surface` #0D1514 | 8.13 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.tarp` #73B2E5 | `surfaceContainerHighest` #2E3735 | 5.38 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.tarp` #9ACDF8 | `water.headerTop` #0B2521 | 9.58 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.tarp` #9ACDF8 | `water.headerBottom` #16514C | 5.38 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.concrete` #8B938E | `surface` #0D1514 | 5.87 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.concrete` #8B938E | `surfaceContainerHighest` #2E3735 | 3.89 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.concrete` #A6ADA9 | `water.headerTop` #0B2521 | 7.05 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.concrete` #A6ADA9 | `water.headerBottom` #16514C | 3.96 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.plastic` #89D7D6 | `surface` #0D1514 | 11.24 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.plastic` #89D7D6 | `surfaceContainerHighest` #2E3735 | 7.44 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.plastic` #A7E8E9 | `water.headerTop` #0B2521 | 11.81 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.plastic` #A7E8E9 | `water.headerBottom` #16514C | 6.63 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.pond` #B2875B | `surface` #0D1514 | 5.74 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.pond` #B2875B | `surfaceContainerHighest` #2E3735 | 3.80 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.pond` #CAA37B | `water.headerTop` #0B2521 | 6.95 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.pond` #CAA37B | `water.headerBottom` #16514C | 3.90 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.cage` #C2C8C5 | `surface` #0D1514 | 10.90 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.cage` #C2C8C5 | `surfaceContainerHighest` #2E3735 | 7.21 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.cage` #DEE4E1 | `water.headerTop` #0B2521 | 12.52 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.cage` #DEE4E1 | `water.headerBottom` #16514C | 7.04 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
 
 Séparation (Eau profonde)
 
@@ -251,6 +295,28 @@ Séparation (Eau profonde)
 | light | `onSurfaceVariant` #3B4661 | `tertiaryContainer` #FADBD0 | 7.21 | 4.5 | OK | détail de la ligne « maintenant » |
 | light | `water.color` #208883 | `surface` #F7F9FF | 4.06 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | light | `water.deep` #16514C | `water.band` #89D7D6 | 5.51 | 3 | OK | limite de la fourchette sur le jumeau |
+| light | `water.onHeader` #EDFDFE | `water.headerTop` #113834 | 12.25 | 4.5 | OK | texte sur l'en-tête d'eau |
+| light | `water.onHeader` #EDFDFE | `water.headerBottom` #1B6C67 | 5.93 | 4.5 | OK | texte sur l'en-tête d'eau |
+| light | `tank.tarp` #196396 | `surface` #F7F9FF | 6.11 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.tarp` #196396 | `surfaceContainerHighest` #D8E3FA | 4.99 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.tarp` #9ACDF8 | `water.headerTop` #113834 | 7.60 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.tarp` #9ACDF8 | `water.headerBottom` #1B6C67 | 3.68 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.concrete` #717975 | `surface` #F7F9FF | 4.25 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.concrete` #717975 | `surfaceContainerHighest` #D8E3FA | 3.47 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.concrete` #C2C8C5 | `water.headerTop` #113834 | 7.54 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.concrete` #C2C8C5 | `water.headerBottom` #1B6C67 | 3.65 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.plastic` #16514C | `surface` #F7F9FF | 8.62 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.plastic` #16514C | `surfaceContainerHighest` #D8E3FA | 7.03 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.plastic` #A7E8E9 | `water.headerTop` #113834 | 9.37 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.plastic` #A7E8E9 | `water.headerBottom` #1B6C67 | 4.54 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.pond` #7C5528 | `surface` #F7F9FF | 6.26 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.pond` #7C5528 | `surfaceContainerHighest` #D8E3FA | 5.11 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.pond` #E2BF9C | `water.headerTop` #113834 | 7.42 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.pond` #E2BF9C | `water.headerBottom` #1B6C67 | 3.59 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.cage` #4D5550 | `surface` #F7F9FF | 7.31 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.cage` #4D5550 | `surfaceContainerHighest` #D8E3FA | 5.96 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.cage` #DEE4E1 | `water.headerTop` #113834 | 9.94 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.cage` #DEE4E1 | `water.headerBottom` #1B6C67 | 4.81 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
 | dark | `onPrimary` #0A2F5F | `primary` #ABC7FA | 7.75 | 4.5 | OK | libellé sur bouton plein |
 | dark | `onPrimaryContainer` #D6E3FB | `primaryContainer` #0D448B | 7.33 | 7 | OK | texte de carte |
 | dark | `onSecondary` #253145 | `secondary` #BBC7DD | 7.69 | 4.5 | OK | libellé sur bouton plein |
@@ -311,6 +377,28 @@ Séparation (Eau profonde)
 | dark | `onSurfaceVariant` #B8C7E7 | `tertiaryContainer` #7C2412 | 5.84 | 4.5 | OK | détail de la ligne « maintenant » |
 | dark | `water.color` #208883 | `surface` #0C1323 | 4.33 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | dark | `water.deep` #113834 | `water.band` #5ABEBC | 5.81 | 3 | OK | limite de la fourchette sur le jumeau |
+| dark | `water.onHeader` #CEFBFC | `water.headerTop` #0B2521 | 14.47 | 4.5 | OK | texte sur l'en-tête d'eau |
+| dark | `water.onHeader` #CEFBFC | `water.headerBottom` #16514C | 8.13 | 4.5 | OK | texte sur l'en-tête d'eau |
+| dark | `tank.tarp` #73B2E5 | `surface` #0C1323 | 8.14 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.tarp` #73B2E5 | `surfaceContainerHighest` #2D3447 | 5.45 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.tarp` #9ACDF8 | `water.headerTop` #0B2521 | 9.58 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.tarp` #9ACDF8 | `water.headerBottom` #16514C | 5.38 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.concrete` #8B938E | `surface` #0C1323 | 5.88 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.concrete` #8B938E | `surfaceContainerHighest` #2D3447 | 3.93 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.concrete` #A6ADA9 | `water.headerTop` #0B2521 | 7.05 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.concrete` #A6ADA9 | `water.headerBottom` #16514C | 3.96 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.plastic` #89D7D6 | `surface` #0C1323 | 11.26 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.plastic` #89D7D6 | `surfaceContainerHighest` #2D3447 | 7.53 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.plastic` #A7E8E9 | `water.headerTop` #0B2521 | 11.81 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.plastic` #A7E8E9 | `water.headerBottom` #16514C | 6.63 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.pond` #B2875B | `surface` #0C1323 | 5.75 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.pond` #B2875B | `surfaceContainerHighest` #2D3447 | 3.84 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.pond` #CAA37B | `water.headerTop` #0B2521 | 6.95 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.pond` #CAA37B | `water.headerBottom` #16514C | 3.90 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.cage` #C2C8C5 | `surface` #0C1323 | 10.91 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.cage` #C2C8C5 | `surfaceContainerHighest` #2D3447 | 7.30 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.cage` #DEE4E1 | `water.headerTop` #0B2521 | 12.52 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.cage` #DEE4E1 | `water.headerBottom` #16514C | 7.04 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
 
 Séparation (Lagune)
 
@@ -399,6 +487,28 @@ Séparation (Lagune)
 | light | `onSurfaceVariant` #4C415B | `tertiaryContainer` #FADBD0 | 7.27 | 4.5 | OK | détail de la ligne « maintenant » |
 | light | `water.color` #208883 | `surface` #FBF8FF | 4.07 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | light | `water.deep` #16514C | `water.band` #89D7D6 | 5.51 | 3 | OK | limite de la fourchette sur le jumeau |
+| light | `water.onHeader` #EDFDFE | `water.headerTop` #113834 | 12.25 | 4.5 | OK | texte sur l'en-tête d'eau |
+| light | `water.onHeader` #EDFDFE | `water.headerBottom` #1B6C67 | 5.93 | 4.5 | OK | texte sur l'en-tête d'eau |
+| light | `tank.tarp` #196396 | `surface` #FBF8FF | 6.11 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.tarp` #196396 | `surfaceContainerHighest` #E7DEF4 | 4.94 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.tarp` #9ACDF8 | `water.headerTop` #113834 | 7.60 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.tarp` #9ACDF8 | `water.headerBottom` #1B6C67 | 3.68 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.concrete` #717975 | `surface` #FBF8FF | 4.25 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.concrete` #717975 | `surfaceContainerHighest` #E7DEF4 | 3.44 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.concrete` #C2C8C5 | `water.headerTop` #113834 | 7.54 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.concrete` #C2C8C5 | `water.headerBottom` #1B6C67 | 3.65 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.plastic` #16514C | `surface` #FBF8FF | 8.63 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.plastic` #16514C | `surfaceContainerHighest` #E7DEF4 | 6.98 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.plastic` #A7E8E9 | `water.headerTop` #113834 | 9.37 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.plastic` #A7E8E9 | `water.headerBottom` #1B6C67 | 4.54 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.pond` #7C5528 | `surface` #FBF8FF | 6.27 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.pond` #7C5528 | `surfaceContainerHighest` #E7DEF4 | 5.07 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.pond` #E2BF9C | `water.headerTop` #113834 | 7.42 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.pond` #E2BF9C | `water.headerBottom` #1B6C67 | 3.59 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.cage` #4D5550 | `surface` #FBF8FF | 7.31 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.cage` #4D5550 | `surfaceContainerHighest` #E7DEF4 | 5.91 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.cage` #DEE4E1 | `water.headerTop` #113834 | 9.94 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.cage` #DEE4E1 | `water.headerBottom` #1B6C67 | 4.81 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
 | dark | `onPrimary` #411068 | `primary` #DAB4FA | 7.93 | 4.5 | OK | libellé sur bouton plein |
 | dark | `onPrimaryContainer` #ECDAFB | `primaryContainer` #5A2886 | 7.68 | 7 | OK | texte de carte |
 | dark | `onSecondary` #352B41 | `secondary` #CCC1D8 | 7.75 | 4.5 | OK | libellé sur bouton plein |
@@ -459,6 +569,28 @@ Séparation (Lagune)
 | dark | `onSurfaceVariant` #CDC0DF | `tertiaryContainer` #7C2412 | 5.76 | 4.5 | OK | détail de la ligne « maintenant » |
 | dark | `water.color` #208883 | `surface` #17101F | 4.34 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | dark | `water.deep` #113834 | `water.band` #5ABEBC | 5.81 | 3 | OK | limite de la fourchette sur le jumeau |
+| dark | `water.onHeader` #CEFBFC | `water.headerTop` #0B2521 | 14.47 | 4.5 | OK | texte sur l'en-tête d'eau |
+| dark | `water.onHeader` #CEFBFC | `water.headerBottom` #16514C | 8.13 | 4.5 | OK | texte sur l'en-tête d'eau |
+| dark | `tank.tarp` #73B2E5 | `surface` #17101F | 8.16 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.tarp` #73B2E5 | `surfaceContainerHighest` #383142 | 5.47 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.tarp` #9ACDF8 | `water.headerTop` #0B2521 | 9.58 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.tarp` #9ACDF8 | `water.headerBottom` #16514C | 5.38 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.concrete` #8B938E | `surface` #17101F | 5.89 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.concrete` #8B938E | `surfaceContainerHighest` #383142 | 3.95 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.concrete` #A6ADA9 | `water.headerTop` #0B2521 | 7.05 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.concrete` #A6ADA9 | `water.headerBottom` #16514C | 3.96 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.plastic` #89D7D6 | `surface` #17101F | 11.28 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.plastic` #89D7D6 | `surfaceContainerHighest` #383142 | 7.56 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.plastic` #A7E8E9 | `water.headerTop` #0B2521 | 11.81 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.plastic` #A7E8E9 | `water.headerBottom` #16514C | 6.63 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.pond` #B2875B | `surface` #17101F | 5.76 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.pond` #B2875B | `surfaceContainerHighest` #383142 | 3.86 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.pond` #CAA37B | `water.headerTop` #0B2521 | 6.95 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.pond` #CAA37B | `water.headerBottom` #16514C | 3.90 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.cage` #C2C8C5 | `surface` #17101F | 10.94 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.cage` #C2C8C5 | `surfaceContainerHighest` #383142 | 7.33 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.cage` #DEE4E1 | `water.headerTop` #0B2521 | 12.52 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.cage` #DEE4E1 | `water.headerBottom` #16514C | 7.04 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
 
 Séparation (Basalte)
 
@@ -547,6 +679,28 @@ Séparation (Basalte)
 | light | `onSurfaceVariant` #4B4640 | `tertiaryContainer` #FADBD0 | 7.16 | 4.5 | OK | détail de la ligne « maintenant » |
 | light | `water.color` #208883 | `surface` #FBF9F7 | 4.07 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | light | `water.deep` #16514C | `water.band` #89D7D6 | 5.51 | 3 | OK | limite de la fourchette sur le jumeau |
+| light | `water.onHeader` #EDFDFE | `water.headerTop` #113834 | 12.25 | 4.5 | OK | texte sur l'en-tête d'eau |
+| light | `water.onHeader` #EDFDFE | `water.headerBottom` #1B6C67 | 5.93 | 4.5 | OK | texte sur l'en-tête d'eau |
+| light | `tank.tarp` #196396 | `surface` #FBF9F7 | 6.12 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.tarp` #196396 | `surfaceContainerHighest` #E6E2DD | 4.99 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.tarp` #9ACDF8 | `water.headerTop` #113834 | 7.60 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.tarp` #9ACDF8 | `water.headerBottom` #1B6C67 | 3.68 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.concrete` #717975 | `surface` #FBF9F7 | 4.26 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.concrete` #717975 | `surfaceContainerHighest` #E6E2DD | 3.47 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.concrete` #C2C8C5 | `water.headerTop` #113834 | 7.54 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.concrete` #C2C8C5 | `water.headerBottom` #1B6C67 | 3.65 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.plastic` #16514C | `surface` #FBF9F7 | 8.64 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.plastic` #16514C | `surfaceContainerHighest` #E6E2DD | 7.03 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.plastic` #A7E8E9 | `water.headerTop` #113834 | 9.37 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.plastic` #A7E8E9 | `water.headerBottom` #1B6C67 | 4.54 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.pond` #7C5528 | `surface` #FBF9F7 | 6.27 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.pond` #7C5528 | `surfaceContainerHighest` #E6E2DD | 5.11 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.pond` #E2BF9C | `water.headerTop` #113834 | 7.42 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.pond` #E2BF9C | `water.headerBottom` #1B6C67 | 3.59 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tank.cage` #4D5550 | `surface` #FBF9F7 | 7.32 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tank.cage` #4D5550 | `surfaceContainerHighest` #E6E2DD | 5.96 | 3 | OK | bord du bac dessiné (objet graphique) |
+| light | `tankOnWater.cage` #DEE4E1 | `water.headerTop` #113834 | 9.94 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| light | `tankOnWater.cage` #DEE4E1 | `water.headerBottom` #1B6C67 | 4.81 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
 | dark | `onPrimary` #352F2A | `primary` #CAC6C0 | 7.76 | 4.5 | OK | libellé sur bouton plein |
 | dark | `onPrimaryContainer` #E5E2DD | `primaryContainer` #4B4640 | 7.23 | 7 | OK | texte de carte |
 | dark | `onSecondary` #31302E | `secondary` #C7C6C4 | 7.72 | 4.5 | OK | libellé sur bouton plein |
@@ -607,6 +761,28 @@ Séparation (Basalte)
 | dark | `onSurfaceVariant` #CCC5BE | `tertiaryContainer` #7C2412 | 5.81 | 4.5 | OK | détail de la ligne « maintenant » |
 | dark | `water.color` #208883 | `surface` #161310 | 4.33 | 3 | OK | niveau d'eau du jumeau (objet graphique) |
 | dark | `water.deep` #113834 | `water.band` #5ABEBC | 5.81 | 3 | OK | limite de la fourchette sur le jumeau |
+| dark | `water.onHeader` #CEFBFC | `water.headerTop` #0B2521 | 14.47 | 4.5 | OK | texte sur l'en-tête d'eau |
+| dark | `water.onHeader` #CEFBFC | `water.headerBottom` #16514C | 8.13 | 4.5 | OK | texte sur l'en-tête d'eau |
+| dark | `tank.tarp` #73B2E5 | `surface` #161310 | 8.13 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.tarp` #73B2E5 | `surfaceContainerHighest` #383430 | 5.42 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.tarp` #9ACDF8 | `water.headerTop` #0B2521 | 9.58 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.tarp` #9ACDF8 | `water.headerBottom` #16514C | 5.38 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.concrete` #8B938E | `surface` #161310 | 5.87 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.concrete` #8B938E | `surfaceContainerHighest` #383430 | 3.91 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.concrete` #A6ADA9 | `water.headerTop` #0B2521 | 7.05 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.concrete` #A6ADA9 | `water.headerBottom` #16514C | 3.96 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.plastic` #89D7D6 | `surface` #161310 | 11.24 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.plastic` #89D7D6 | `surfaceContainerHighest` #383430 | 7.49 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.plastic` #A7E8E9 | `water.headerTop` #0B2521 | 11.81 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.plastic` #A7E8E9 | `water.headerBottom` #16514C | 6.63 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.pond` #B2875B | `surface` #161310 | 5.74 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.pond` #B2875B | `surfaceContainerHighest` #383430 | 3.82 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.pond` #CAA37B | `water.headerTop` #0B2521 | 6.95 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.pond` #CAA37B | `water.headerBottom` #16514C | 3.90 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tank.cage` #C2C8C5 | `surface` #161310 | 10.89 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tank.cage` #C2C8C5 | `surfaceContainerHighest` #383430 | 7.26 | 3 | OK | bord du bac dessiné (objet graphique) |
+| dark | `tankOnWater.cage` #DEE4E1 | `water.headerTop` #0B2521 | 12.52 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
+| dark | `tankOnWater.cage` #DEE4E1 | `water.headerBottom` #16514C | 7.04 | 3 | OK | bord du bac dessiné sur l'en-tête d'eau |
 
 Séparation (Argile)
 
@@ -631,5 +807,5 @@ Séparation (Argile)
 
 ## Aperçu Dynamique des maquettes (fond d'écran d'exemple #6E5A8A)
 
-120 paires, 0 échec(s). Primaire ↔ teintes de sens, ΔE_ok min : 0.078.
+164 paires, 0 échec(s). Primaire ↔ teintes de sens, ΔE_ok min : 0.078.
 

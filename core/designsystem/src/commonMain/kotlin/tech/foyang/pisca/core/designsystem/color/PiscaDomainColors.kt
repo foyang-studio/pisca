@@ -12,4 +12,6 @@ public data class PiscaDomainColors(
     val success: PiscaDomainRole,
     val attention: PiscaDomainRole,
     val water: PiscaWaterColors,
+    val tank: PiscaTankColors,
+    val tankOnWater: PiscaTankColors,
 )

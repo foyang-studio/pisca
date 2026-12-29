@@ -73,7 +73,7 @@ internal fun FarmSettingsContent(
             modifier =
                 Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space2)
+                    .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
                     .widthIn(max = PiscaLayout.proseMaxWidth),
             verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
         ) {

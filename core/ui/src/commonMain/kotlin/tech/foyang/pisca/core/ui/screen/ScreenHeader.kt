@@ -1,6 +1,6 @@
 package tech.foyang.pisca.core.ui.screen
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +20,9 @@ import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.components.PiscaIcons
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.water.WaterClock
+import tech.foyang.pisca.core.designsystem.water.WaterHeader
+import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
 import tech.foyang.pisca.core.ui.resources.Res
 import tech.foyang.pisca.core.ui.resources.screen_back
 import tech.foyang.pisca.core.ui.resources.screen_help
@@ -27,22 +30,27 @@ import tech.foyang.pisca.core.ui.resources.screen_search
 import tech.foyang.pisca.core.ui.resources.screen_settings
 
 /**
- * L'en-tête de chaque écran : une rangée d'icônes (le retour s'il y a où revenir, puis la loupe de la
+ * L'en-tête d'eau de chaque écran (ADR-016) : une rangée d'icônes (le retour s'il y a où revenir, puis la loupe de la
  * recherche unique et le « ? » de l'aide contextuelle, CA-04.1, CA-05.1), et le titre dessous, sur
  * toute la largeur. Un titre long passe ainsi à la ligne entre deux mots. Quand le texte est très grossi, le
  * titre prend un cran de moins : « Aujourd'hui » à 200 % se couperait au milieu du mot. Un rappel nul cache
- * son bouton.
+ * son bouton. Sans [title], la rangée d'icônes reste seule : l'écran dit alors son nom à TalkBack par `paneTitle`.
+ *
+ * @param clock le temps de l'eau, à partager avec les bacs dessinés de l'écran.
+ * @param content ce que l'écran dit encore dans l'eau, sous son titre.
  */
 @Composable
 public fun ScreenHeader(
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
     onHelp: (() -> Unit)? = null,
     onSettings: (() -> Unit)? = null,
+    clock: WaterClock = rememberWaterClock(),
+    content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    Column(modifier.fillMaxWidth()) {
+    WaterHeader(modifier, clock) {
         Row(
             modifier =
                 Modifier
@@ -67,14 +75,17 @@ public fun ScreenHeader(
                 IconButton(onClick = onHelp) { Icon(PiscaIcons.Help, contentDescription = stringResource(Res.string.screen_help)) }
             }
         }
-        Text(
-            title,
-            style = if (PiscaTheme.enlarged) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
-            modifier =
-                Modifier
-                    .padding(horizontal = PiscaLayout.marginCompact)
-                    .padding(bottom = PiscaSpacing.space2)
-                    .semantics { heading() },
-        )
+        if (title != null) {
+            Text(
+                title,
+                style = if (PiscaTheme.enlarged) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                modifier =
+                    Modifier
+                        .padding(horizontal = PiscaLayout.marginCompact)
+                        .padding(bottom = PiscaSpacing.space2)
+                        .semantics { heading() },
+            )
+        }
+        content()
     }
 }

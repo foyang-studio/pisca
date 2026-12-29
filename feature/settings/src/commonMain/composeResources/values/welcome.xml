@@ -2,7 +2,18 @@
 <resources>
     <!-- Accueil de configuration E1 (US-01 à US-03). -->
     <string name="welcome_title">Bienvenue</string>
-    <string name="welcome_intro">Trois questions et un bac : ta ferme est prête. Tout se corrige plus tard dans les paramètres.</string>
+    <string name="welcome_intro">Quelques questions, un bac, et ta ferme est prête. Tout se corrige plus tard dans les paramètres.</string>
+    <string name="welcome_step">Étape %1$d sur %2$d</string>
+    <string name="welcome_next">Continuer</string>
+    <string name="welcome_settled">Déjà réglé pour toi</string>
+    <string name="welcome_tank_first">Ton premier bac</string>
+    <string name="welcome_tank_again">Ton bac</string>
+    <string name="welcome_tank_measure">Donne ses dimensions : il prend forme ici.</string>
+    <string name="welcome_tank_done">Garder ce bac</string>
+    <string name="welcome_tank_edit">Modifier %1$s</string>
+    <string name="welcome_tank_unmeasured">Ses dimensions manquent encore.</string>
+    <string name="welcome_ready">Ta ferme est prête</string>
+    <string name="welcome_ready_intro">Vérifie tes bacs, puis commence.</string>
     <string name="welcome_country">Ton pays</string>
     <string name="welcome_country_cm">Cameroun</string>
     <string name="welcome_country_cm_detail">Franc CFA, français, IGS, espèces et Mobile Money</string>
@@ -15,6 +26,7 @@
     <string name="welcome_tanks_none">Décris au moins un bac pour commencer.</string>
     <string name="welcome_tank_default_name">Bac %1$d</string>
     <string name="welcome_tank_add">Ajouter un bac</string>
+    <string name="welcome_tank_add_other">Ajouter un autre bac</string>
     <string name="welcome_tank_remove">Retirer ce bac</string>
     <string name="welcome_tank_name">Nom du bac</string>
     <string name="welcome_tank_type">Type</string>
@@ -30,6 +42,7 @@
     <string name="welcome_tank_length">Longueur (cm)</string>
     <string name="welcome_tank_width">Largeur (cm)</string>
     <string name="welcome_tank_diameter">Diamètre (cm)</string>
+    <string name="welcome_tank_diameter_hint">D’un bord à l’autre, en passant par le milieu.</string>
     <string name="welcome_tank_depth">Hauteur d’eau (cm)</string>
     <string name="welcome_tank_volume_liters">Volume (litres)</string>
     <string name="welcome_tank_feeding">Repas</string>

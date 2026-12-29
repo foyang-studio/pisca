@@ -10,6 +10,7 @@ import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.StartDestination
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
+import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,6 +33,7 @@ class KoinGraphTest {
             koin.get<ReadFarmName>()
             koin.get<AppearanceStore>()
             assertNull(runBlocking { koin.get<OpeningMemory>().lastSeen() })
+            assertNull(runBlocking { koin.get<WelcomeMemory>().read() })
             assertEquals(2, koin.get<List<SearchContributor>>().size)
             val start = runBlocking { koin.get<ResolveStart>().destination.first { it != StartDestination.Loading } }
             assertEquals(StartDestination.Welcome, start)
