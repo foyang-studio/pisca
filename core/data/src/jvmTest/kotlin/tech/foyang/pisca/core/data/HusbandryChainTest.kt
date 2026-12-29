@@ -98,7 +98,7 @@ class HusbandryChainTest {
                 val engaged =
                     EngagedCost.of(
                         checkNotNull(batch.details.stockedCount),
-                        checkNotNull(batch.details.fingerlingPrice),
+                        checkNotNull(batch.details.unitPrice),
                         read.feedBags,
                         read.bagPrice,
                         read.otherSpending,

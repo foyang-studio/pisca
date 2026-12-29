@@ -11,12 +11,13 @@ import tech.foyang.pisca.core.model.species.MealParameters
 
 /**
  * Ce que l'éleveur a réglé pour nourrir un bac, sans la méthode, que porte le bac (CA-29.1). Les réglages d'une méthode
- * restent quand il en change. Tout est facultatif : une liste d'heures vide laisse l'app proposer.
+ * restent quand il en change. Tout est facultatif : une liste d'heures vide ou une
+ * [table] `null` laisse l'app proposer.
  */
 public data class FeedingChoices(
     val times: List<LocalTime> = emptyList(),
     val pace: FeedingPace = FeedingPace.Normal,
-    val table: RationTable = RationTable.Blended,
+    val table: RationTable? = null,
     val ownPct: Double? = null,
     val ownQuantities: List<FeedQuantity> = emptyList(),
     val overReference: OverReferenceSettings = OverReferenceSettings(),
@@ -43,5 +44,9 @@ public data class FeedingChoices(
     private fun toFeeding(
         mode: FeedingMode,
         times: List<LocalTime>,
-    ) = TankFeeding(mode, times, pace, table, ownPct, ownQuantities)
+    ): TankFeeding {
+        // Sans choix, la table que propose le moteur : elle n'est écrite nulle part, donc elle peut changer.
+        val proposed = TankFeeding(mode, times, pace, ownPct = ownPct, ownQuantities = ownQuantities)
+        return if (table == null) proposed else proposed.copy(table = table)
+    }
 }

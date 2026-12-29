@@ -27,6 +27,7 @@ internal fun JsonObjectBuilder.put(entry: HusbandryEntry) {
 
         is HusbandryEntry.Sale -> {
             put("count", entry.count)
+            put("countEstimated", entry.countEstimated)
             put("weightG", entry.weightG)
             put("totalMinor", entry.total?.minor)
             put("currency", entry.total?.currency?.code)
@@ -79,7 +80,7 @@ private fun JsonObjectBuilder.putMeal(entry: HusbandryEntry.Meal) {
 private fun JsonObjectBuilder.putSample(sample: WeighingSample) {
     when (sample) {
         is WeighingSample.Together -> {
-            put("fish", sample.fish)
+            put("count", sample.count)
             put("totalG", sample.totalG)
         }
 

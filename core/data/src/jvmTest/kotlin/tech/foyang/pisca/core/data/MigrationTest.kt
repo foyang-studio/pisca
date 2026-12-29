@@ -14,18 +14,28 @@ import kotlinx.serialization.json.jsonPrimitive
 import tech.foyang.pisca.core.data.repository.RoomBatchRepository
 import tech.foyang.pisca.core.data.repository.RoomFarmRepository
 import tech.foyang.pisca.core.data.repository.RoomFeedingUnits
+import tech.foyang.pisca.core.data.repository.RoomHusbandryJournal
 import tech.foyang.pisca.core.data.repository.RoomTankArchive
 import tech.foyang.pisca.core.data.repository.RoomTankFeedingSettings
 import tech.foyang.pisca.core.data.repository.RoomTankRepository
 import tech.foyang.pisca.core.data.write.LocalWriter
+import tech.foyang.pisca.core.domain.engine.meal.OverReferenceSettings
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
 import tech.foyang.pisca.core.domain.engine.ration.RationTable
 import tech.foyang.pisca.core.domain.husbandry.BatchDraft
+import tech.foyang.pisca.core.domain.husbandry.EntryKind
 import tech.foyang.pisca.core.domain.husbandry.FeedingUnit
+import tech.foyang.pisca.core.domain.husbandry.HusbandryEntry
+import tech.foyang.pisca.core.domain.husbandry.WeighingSample
+import tech.foyang.pisca.core.domain.tank.FeedingChoices
+import tech.foyang.pisca.core.model.CurrencyCode
+import tech.foyang.pisca.core.model.ExactDecimal
 import tech.foyang.pisca.core.model.FarmId
+import tech.foyang.pisca.core.model.Money
 import tech.foyang.pisca.core.model.PiscaId
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.TankShape
+import tech.foyang.pisca.core.model.species.FeedingMode
 import tech.foyang.pisca.core.testing.FixedClock
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -99,6 +109,7 @@ class MigrationTest {
                 val batches = RoomBatchRepository(db, writer)
                 val batch = batches.start(farm.id, BatchDraft(tanks.first().id, HusbandryFixture.STOCKED_ON, 300))
                 assertEquals(listOf(batch), batches.batches(farm.id))
+                assertEquals("clarias-gariepinus", batch.speciesId)
                 assertEquals(HusbandryFixture.TODAY, batches.close(farm.id, batch.id).closedOn)
                 assertEquals(batch, batches.reopen(farm.id, batch.id))
                 // La boîte de l'accueil, enregistrée avant les unités, devient une unité avec son poids, une seule fois.
@@ -196,6 +207,92 @@ class MigrationTest {
                 RoomTankArchive(db, writer).archive(farm, TankId.of(tankId))
                 assertEquals(listOf(otherId), tanks.tanks(farm).map { it.id.value })
                 assertEquals(listOf(open.id), batches.batches(farm).map { it.id })
+            } finally {
+                db.close()
+            }
+        }
+
+    @Test
+    fun `une base de la version 4 garde ses lignes, donne au lot l'espèce de sa ferme et renomme ses champs`() =
+        runTest {
+            val connection = BundledSQLiteDriver().open(File(directory, PISCA_DATABASE_FILE).path)
+            connection.createAt(schema(4))
+            val farmId = "0194527e-6c80-7000-8000-000000000001"
+            val tankId = "0194527e-6c80-7000-8000-000000000002"
+            val batchId = "0194527e-6c80-7000-8000-000000000004"
+            val saleId = "0194527e-6c80-7000-8000-000000000005"
+            val weighingId = "0194527e-6c80-7000-8000-000000000006"
+            connection.execSQL(
+                "INSERT INTO farm VALUES ('$farmId', 'A', 'CM', 'Africa/Douala', 'clarias', 1, NULL, 1, 1, 'd', 'saisie', NULL, NULL)",
+            )
+            connection.execSQL(
+                "INSERT INTO tank (id, farmId, name, type, shape, volumeLiters, feedingMode, recordedAt, seq, deviceId, source) " +
+                    "VALUES ('$tankId', '$farmId', 'Bac 1', 'tarp', 'known', 4000, 'satiety', 1, 2, 'd', 'saisie')",
+            )
+            connection.execSQL(
+                "INSERT INTO tank_feeding VALUES ('$tankId', '$farmId', '[\"06:30\"]', 'economy', 'blended', 2.5, '[]', " +
+                    "0, '30.5', 4, 1, 3, 'd', 'saisie', NULL, NULL)",
+            )
+            connection.execSQL(
+                "INSERT INTO batch VALUES ('$batchId', '$farmId', '$tankId', '2026-07-20', 300, NULL, NULL, NULL, NULL, " +
+                    "1, 4, 'd', 'saisie', NULL, NULL)",
+            )
+            connection.execSQL(
+                "INSERT INTO sale_event (id, farmId, batchId, count, weightG, occurredAt, zoneId, recordedAt, seq, deviceId, source) " +
+                    "VALUES ('$saleId', '$farmId', '$batchId', 40, 24000, 1790000000000, 'Africa/Douala', 1, 5, 'd', 'saisie')",
+            )
+            connection.execSQL("UPDATE batch SET fingerlingPriceMinor = 50, currency = 'XAF'")
+            connection.execSQL(
+                "INSERT INTO weighing_event (id, farmId, batchId, fish, totalG, occurredAt, zoneId, recordedAt, seq, deviceId, source) " +
+                    "VALUES ('$weighingId', '$farmId', '$batchId', 10, 6000, 1790000000000, 'Africa/Douala', 1, 6, 'd', 'saisie')",
+            )
+            val waiting =
+                listOf(
+                    Triple("batch", batchId, """{"v":2,"fingerlingPriceMinor":50,"changedFields":["farmId","fingerlingPriceMinor"]}"""),
+                    Triple("weighing_event", weighingId, """{"v":1,"fish":10,"totalG":6000}"""),
+                    Triple("feeding_unit", "u", """{"v":2,"name":"\"fish\": 1"}"""),
+                )
+            waiting.forEachIndexed { index, (type, id, payload) ->
+                connection.execSQL(
+                    "INSERT INTO outbox (opId, seq, scope, entityType, entityId, kind, payload, occurredAt, attempts) " +
+                        "VALUES ('op$index', ${index + 101}, 'farm:$farmId', '$type', '$id', 'upsert', '$payload', 1, 0)",
+                )
+            }
+            connection.close()
+
+            val db = piscaDatabase(directory.path, Dispatchers.IO)
+            try {
+                val writer = LocalWriter(db, FixedClock())
+                val farm = FarmId.of(farmId)
+                val tank = TankId.of(tankId)
+                val feeding = RoomTankFeedingSettings(db, writer)
+                val choices = feeding.choices(farm, tank)
+                val expected =
+                    FeedingChoices(
+                        times = listOf(LocalTime(6, 30)),
+                        pace = FeedingPace.Economy,
+                        table = RationTable.Blended,
+                        ownPct = 2.5,
+                        overReference = OverReferenceSettings(false, ExactDecimal.parse("30.5"), 4),
+                    )
+                assertEquals(expected, choices)
+                val batch = RoomBatchRepository(db, writer).batches(farm).single()
+                val sales = RoomHusbandryJournal(db, writer).events(farm, batch.id, setOf(EntryKind.Sale))
+                assertEquals(listOf(saleId to HusbandryEntry.Sale(40, 24_000)), sales.map { it.id.value to it.entry })
+                assertEquals("clarias" to Money(50, CurrencyCode.of("XAF")), batch.speciesId to batch.details.unitPrice)
+                val weighing = RoomHusbandryJournal(db, writer).events(farm, batch.id, setOf(EntryKind.Weighing)).single()
+                assertEquals(HusbandryEntry.Weighing(WeighingSample.Together(10, 6_000)), weighing.entry)
+                assertEquals(
+                    listOf(
+                        """{"v":2,"unitPriceMinor":50,"changedFields":["farmId","unitPriceMinor","speciesId"],"speciesId":"clarias"}""",
+                        """{"v":1,"count":10,"totalG":6000}""",
+                        waiting.last().third,
+                    ),
+                    db.outboxDao().forScope("farm:$farmId").map { it.payload },
+                )
+
+                feeding.save(farm, tank, FeedingMode.Satiety, choices.copy(table = null))
+                assertEquals(null, feeding.choices(farm, tank).table)
             } finally {
                 db.close()
             }

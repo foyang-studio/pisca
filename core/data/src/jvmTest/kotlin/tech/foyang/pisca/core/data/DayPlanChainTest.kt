@@ -3,6 +3,8 @@ package tech.foyang.pisca.core.data
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 import tech.foyang.pisca.core.data.HusbandryFixture.Companion.TODAY
 import tech.foyang.pisca.core.data.HusbandryFixture.Companion.assertRefused
 import tech.foyang.pisca.core.domain.engine.Reading
@@ -11,6 +13,8 @@ import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import tech.foyang.pisca.core.domain.engine.meal.MealBasis
 import tech.foyang.pisca.core.domain.engine.meal.MealPlanSignal
 import tech.foyang.pisca.core.domain.engine.meal.MealSlot
+import tech.foyang.pisca.core.domain.engine.stock.StockReading
+import tech.foyang.pisca.core.domain.engine.stock.StockSignal
 import tech.foyang.pisca.core.domain.husbandry.Batch
 import tech.foyang.pisca.core.domain.husbandry.DayPlan
 import tech.foyang.pisca.core.domain.husbandry.HusbandryEntry
@@ -18,6 +22,7 @@ import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
 import tech.foyang.pisca.core.domain.husbandry.MarkFed
 import tech.foyang.pisca.core.domain.husbandry.MealReference
 import tech.foyang.pisca.core.domain.husbandry.ReadDayPlan
+import tech.foyang.pisca.core.domain.husbandry.RecordSale
 import tech.foyang.pisca.core.domain.husbandry.WeighingSample
 import tech.foyang.pisca.core.domain.tank.FeedingChoices
 import tech.foyang.pisca.core.domain.tank.ReadTankFeeding
@@ -193,6 +198,46 @@ class DayPlanChainTest {
                 base.journal.reverse(farm.id, batch.id, mistake)
                 assertEquals(Appetite.AteFast, day(batch).meals[0].appetite)
                 assertEquals(setOf(MealPlanSignal.AssumedTemperature), day(batch).plan.signals)
+            }
+        }
+
+    @Test
+    fun `une vente au kilo sans nombre s'enregistre avec un nombre estimé, et l'effectif reste estimé`() =
+        runTest {
+            with(HusbandryFixture.create()) {
+                val batch = weighed()
+                val sell = RecordSale(base.journal)
+                val morning = day(batch)
+                // 24 700 g à 600 g pièce : 41,2 poissons.
+                assertEquals(listOf(41L, 1L), listOf(24_700L, 200L).map { sell.proposedCount(morning, it) })
+                assertFailsWith<IllegalArgumentException> { sell.proposedCount(morning, 0) }
+
+                val estimated = sell(morning, 24_700)
+                assertEquals(HusbandryEntry.Sale(41, 24_700, countEstimated = true), estimated.entry)
+                val after = day(batch).stock as StockReading.Known
+                assertEquals(259, after.estimate.fish.value)
+                assertEquals(setOf(StockSignal.EstimatedSale), after.estimate.signals)
+                val sent =
+                    base.db
+                        .outboxDao()
+                        .forScope("farm:${farm.id.value}")
+                        .last { it.entityType == "sale_event" }
+                assertEquals(
+                    "true",
+                    Json
+                        .parseToJsonElement(sent.payload)
+                        .jsonObject
+                        .getValue("countEstimated")
+                        .toString(),
+                )
+
+                base.journal.reverse(farm.id, batch.id, estimated)
+                assertEquals(emptySet(), (day(batch).stock as StockReading.Known).estimate.signals)
+
+                // Le même nombre, mais donné par l'éleveur : il fait foi.
+                val counted = sell(day(batch), 24_700, 41)
+                assertEquals(HusbandryEntry.Sale(41, 24_700), counted.entry)
+                assertEquals(emptySet(), (day(batch).stock as StockReading.Known).estimate.signals)
             }
         }
 }

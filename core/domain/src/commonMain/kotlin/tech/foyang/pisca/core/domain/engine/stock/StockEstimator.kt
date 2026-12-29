@@ -22,7 +22,8 @@ import kotlin.math.pow
  * - `min` est la plus haute des preuves (la base, chaque comptage partiel), diminuée de ses propres morts non vues :
  *   `m − ⌈m × u × j⌉`, `u` = `mortality.undeclaredDailyRate`, `j` jours depuis cette preuve, le plafond calculé
  *   exactement (140 poissons, 100 jours : 7, pas 8) ;
- * - [StockSignal.CountAdvised] dès que `S > max(a, P)` ou `P > b`.
+ * - [StockSignal.CountAdvised] dès que `S > max(a, P)` ou `P > b` ;
+ * - [StockSignal.EstimatedSale] dès qu'une vente de `S` n'a qu'un nombre estimé.
  *
  * Au jour le jour, une vente ou des morts au-dessus de l'effectif estimé ne sont jamais refusés : les poissons
  * existaient, c'est l'estimation qui était trop basse (décision de la coordination du 2026-12-26, PRD §4).
@@ -94,7 +95,11 @@ public class StockEstimator(
                 ),
             basis = base.basis,
             daysSinceCount = days,
-            signals = if (out > maxOf(range.first, seen) || seen > range.last) setOf(StockSignal.CountAdvised) else emptySet(),
+            signals =
+                buildSet {
+                    if (out > maxOf(range.first, seen) || seen > range.last) add(StockSignal.CountAdvised)
+                    if (evidence.estimatedSale) add(StockSignal.EstimatedSale)
+                },
         )
     }
 
@@ -111,6 +116,7 @@ public class StockEstimator(
             out = out,
             seen = proofs.maxOfOrNull { it.second } ?: 0,
             floor = proofs.maxOfOrNull { (date, proof) -> afterUnseen((proof - out).coerceAtLeast(0), date.daysUntil(today)) },
+            estimatedSale = after.any { it is StockEvent.Sale && it.estimated },
         )
     }
 
@@ -171,5 +177,7 @@ public class StockEstimator(
         val out: Long,
         val seen: Long,
         val floor: Long?,
+        /** Une vente de `S` n'a qu'un nombre estimé. */
+        val estimatedSale: Boolean,
     )
 }

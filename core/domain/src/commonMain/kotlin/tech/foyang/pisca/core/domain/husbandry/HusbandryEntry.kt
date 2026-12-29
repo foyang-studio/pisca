@@ -47,16 +47,19 @@ public sealed interface HusbandryEntry {
 
     /**
      * Des poissons vendus. [count] peut manquer pour des ventes d'avant la reprise, connues en kg seulement (CA-10.1) :
-     * l'effectif devient alors inconnu. Une vente du jour au kilo n'est pas encore acceptée : la règle est à trancher.
+     * l'effectif devient alors inconnu. Une vente du jour au kilo a toujours un nombre : celui de l'éleveur, ou celui
+     * que [RecordSale] déduit du poids moyen, et [countEstimated] le dit.
      * [total] n'existe qu'à la reprise ; l'argent des ventes arrive en M3.
      */
     public data class Sale(
         val count: Long?,
         val weightG: Long? = null,
         val total: Money? = null,
+        val countEstimated: Boolean = false,
     ) : HusbandryEntry {
         init {
             require(count != null || weightG != null) { "une vente a un nombre ou un poids" }
+            require(!countEstimated || (count != null && weightG != null)) { "un nombre estimé vient d'un poids" }
             require(count == null || count > 0) { "nombre vendu positif attendu : $count" }
             require(weightG == null || weightG > 0) { "poids vendu positif attendu : $weightG" }
             require(total == null || !total.isNegative) { "total négatif" }

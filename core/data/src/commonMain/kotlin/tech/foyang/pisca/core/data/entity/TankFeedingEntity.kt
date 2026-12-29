@@ -8,7 +8,8 @@ import androidx.room3.PrimaryKey
 /**
  * Les réglages d'alimentation d'un bac (US-29) ; sa méthode est dans [TankEntity.feedingMode]. Sans ligne, l'app propose.
  * [times] et [ownQuantities] sont des tableaux JSON : ils se lisent et se remplacent toujours en entier. `null` dans
- * [overReferencePct] et [overReferenceDays] garde la valeur du pack.
+ * [overReferencePct] et [overReferenceDays] garde la valeur du pack ; dans [rationTable], l'éleveur n'a pas choisi, et la
+ * table suit la proposition de l'app.
  */
 @Entity(
     tableName = "tank_feeding",
@@ -23,7 +24,7 @@ public data class TankFeedingEntity(
     val farmId: String,
     val times: String,
     val pace: String,
-    val rationTable: String,
+    val rationTable: String?,
     val ownPct: Double?,
     val ownQuantities: String,
     val overReferenceEnabled: Boolean,

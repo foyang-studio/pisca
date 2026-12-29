@@ -47,7 +47,7 @@ class HusbandryRulesTest {
             listOf(
                 { BatchDraft(tank, start, stockedCount = 0) },
                 { BatchDraft(tank, start, stockedWeightG = 0) },
-                { BatchDraft(tank, start, fingerlingPrice = minus) },
+                { BatchDraft(tank, start, unitPrice = minus) },
                 { BatchDraft(tank, start, targetWeightG = 0) },
                 { HusbandryEntry.Meal(meal.copy(appetite = Appetite.AteFast)) },
                 { MealReference(-1, "2.5.0") },
@@ -56,6 +56,8 @@ class HusbandryRulesTest {
                 { HusbandryEntry.Sale(0) },
                 { HusbandryEntry.Sale(1, weightG = 0) },
                 { HusbandryEntry.Sale(1, total = minus) },
+                { HusbandryEntry.Sale(1, countEstimated = true) },
+                { HusbandryEntry.Sale(null, 1_800, countEstimated = true) },
                 { HusbandryEntry.Count(-1) },
                 { HusbandryEntry.StockDeclared(-1L..5L) },
                 { HusbandryEntry.StockDeclared(5L..4L) },
@@ -78,6 +80,7 @@ class HusbandryRulesTest {
             listOf(
                 HusbandryEntry.Deaths(2),
                 HusbandryEntry.Sale(3, 1_800),
+                HusbandryEntry.Sale(4, 1_800, countEstimated = true),
                 HusbandryEntry.Sale(null, 1_800),
                 HusbandryEntry.Count(100),
                 HusbandryEntry.Count(90, partial = true),
@@ -92,6 +95,7 @@ class HusbandryRulesTest {
             listOf(
                 StockEvent.Deaths(today, 2),
                 StockEvent.Sale(today, 3),
+                StockEvent.Sale(today, 4, estimated = true),
                 StockEvent.DeclaredUnknown(today),
                 StockEvent.Count(today, 100),
                 StockEvent.PartialCount(today, 90),

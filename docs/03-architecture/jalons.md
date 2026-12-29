@@ -112,12 +112,12 @@ Ce qui la fait varier :
   - **méthode d'alimentation au choix (US-29) et effectif approximatif ou inconnu (CA-10.6)**, décision du fondateur du 2026-12-26. Poste non chiffré : il entre dans le recalage des dates à la fin de M1 ;
   - morts, pesées, comptages ;
   - **clôture d'un lot et réouverture explicite, tracée (US-13)**, sans bilan : le bilan de fin de cycle (US-64) arrive en M4. Décision de la Coordination du 2026-12-28, **à revoir par le fondateur** : sans clôture, un bac dont le lot est vendu ne peut pas en recevoir un nouveau (CA-11.2). Côté données d'abord ; poste non chiffré.
-    - **Question ouverte : le transfert d'un lot vers un autre bac.** CA-11.2 le cite, aucun critère ne le décrit. Deux cas à trancher avant de l'écrire : le bac d'arrivée porte déjà un lot ; une partie seulement des poissons change de bac ;
+    - **Question ouverte : le transfert d'un lot vers un autre bac.** CA-11.2 le cite, aucun critère ne le décrit. Deux cas à trancher avant de l'écrire : le bac d'arrivée porte déjà un lot ; une partie seulement des poissons change de bac. **Hors de M2** (décision de la Coordination du 2026-12-28, à revoir par le fondateur) ;
   - sauvegarde, restauration (chiffrée en option, ADR-014) et export CSV ;
   - **plusieurs fermes, partie données (E11)** : le modèle, l'isolation et la sauvegarde multi-fermes. Rien n'est visible tant que l'écran de création d'une autre ferme n'est pas livré (M3) ;
   - **sauvegarde automatique Android (US-44)** et détection d'une restauration sur un autre appareil (ADR-015 §4).
 - **Préalable levé :** le raccord de la ration (ADR-012) est accepté (option 1), et ses golden tests sont modifiés (G1.5 à G1.12, lot 3b).
-- **Licence pilote d'Audrey :** un code permanent (ADR-011). L'outil d'émission minimal est prêt en M2, même si les paliers payants viennent en M7.
+- **Licence pilote d'Audrey :** un code permanent (ADR-011). L'outil d'émission minimal est prêt en M2, même si les paliers payants viennent en M7. Ses tables, comme `audit_log`, viennent après le gel du schéma, par une migration (décision de la Coordination du 2026-12-28, à revoir par le fondateur).
 - **Porte de remise de M2 :**
   - `GrowthChart` conforme à ENF-5.7 (phrase-titre, résumé TalkBack, « Voir en tableau »), joué avec TalkBack sur l'appareil de référence ;
   - Q1, Q2, Q3, Q6, Q13 et Q15 bloquants ;
