@@ -12,8 +12,8 @@ import androidx.navigation3.runtime.NavEntryDecorator
 import tech.foyang.pisca.core.model.Route
 
 /**
- * Un magasin de ViewModels par écran de la pile. Porté par l'activité (lui-même un ViewModel), il survit à
- * sa recréation ; chaque magasin est vidé quand son écran quitte la pile.
+ * Un magasin de ViewModels par écran ouvert, destinations cachées comprises. Porté par l'activité (lui-même un ViewModel),
+ * il survit à sa recréation ; chaque magasin est vidé quand son écran se ferme.
  */
 internal class EntryViewModelStores : ViewModel() {
     private val owners = mutableMapOf<Any, ViewModelStoreOwner>()
