@@ -7,7 +7,7 @@
 ## Contexte
 
 - L'ADR-001 §5 impose un module d'application Android séparé : AGP 9 ne laisse pas `com.android.application` cohabiter avec le plugin KMP.
-- La phase 2 a retenu la navigation de la direction A : quatre destinations, plus la saisie et deux entrées transverses.
+- La phase 2 a retenu la navigation de la direction A : quatre destinations, plus la saisie et deux entrées transverses. **L'ADR-017 change ces destinations** (Aujourd'hui, Bacs, Argent, Ma ferme) ; le découpage en modules ne change pas.
 - La méthode exige qu'aucune feature ne dépende d'une autre (R3), avec une garde outillée.
 
 ## Options

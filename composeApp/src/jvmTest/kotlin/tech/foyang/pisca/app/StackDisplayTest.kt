@@ -22,8 +22,14 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEventDispatcher
+import androidx.navigationevent.NavigationEventDispatcherOwner
+import androidx.navigationevent.OnBackCompletedFallback
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import tech.foyang.pisca.core.model.Route
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** Un écran caché par une autre destination garde ce qu'on y a fait ; un écran fermé repart de zéro. */
 @OptIn(ExperimentalTestApi::class)
@@ -65,6 +71,39 @@ class StackDisplayTest {
             runOnIdle { stack.select(Destination.Today) }
             sees("search 1 1")
         }
+
+    /** Le retour du système : sans écran où revenir, NavDisplay le lui laisse, et l'app se quitte. */
+    @Test
+    fun `le retour ne quitte pas l'app tant qu'une saisie est retenue ailleurs`() {
+        var left = 0
+        val system = NavigationEventDispatcher(OnBackCompletedFallback { left++ })
+        val button = DirectNavigationEventInput().also(system::addInput)
+        val phone =
+            object : NavigationEventDispatcherOwner {
+                override val navigationEventDispatcher = system
+            }
+        runDesktopComposeUiTest {
+            setContent { CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides phone) { Screens() } }
+            runOnIdle {
+                stack.select(Destination.Farm)
+                stack.hold(Route.Settings, unsaved = true)
+                stack.select(Destination.Today)
+            }
+            sees("today 0 0")
+            runOnIdle { button.backCompleted() }
+            sees("settings 0 0")
+            assertEquals(0, left, "l'app s'est quittée sur une saisie")
+
+            runOnIdle {
+                stack.hold(Route.Settings, unsaved = false)
+                stack.select(Destination.Today)
+            }
+            sees("today 0 0")
+            runOnIdle { button.backCompleted() }
+            waitForIdle()
+            assertEquals(1, left, "sans saisie, le retour quitte l'app")
+        }
+    }
 
     @Test
     fun `une destination cachee pendant la recreation garde son etat`() =

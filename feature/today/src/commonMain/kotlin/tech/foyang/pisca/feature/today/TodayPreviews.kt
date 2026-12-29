@@ -20,7 +20,7 @@ import tech.foyang.pisca.core.model.species.FeedingMode
 internal fun TodayPreview(
     @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
 ) {
-    ScreenPreviewFrame(mode) { TodayContent(previewState, onSearch = {}, onHelp = {}, onSettings = {}) }
+    ScreenPreviewFrame(mode) { TodayContent(previewState, onSearch = {}, onHelp = {}) }
 }
 
 /** Aujourd'hui dans les cinq palettes : son eau, ses bacs et ses surfaces changent ensemble. */
@@ -29,7 +29,7 @@ internal fun TodayPreview(
 internal fun TodayLightPalettePreview(
     @PreviewParameter(ScreenPreviewPaletteProvider::class) palette: PiscaPalette,
 ) {
-    ScreenPreviewFrame(ScreenPreviewMode.Light, palette) { TodayContent(previewState, onSearch = {}, onHelp = {}, onSettings = {}) }
+    ScreenPreviewFrame(ScreenPreviewMode.Light, palette) { TodayContent(previewState, onSearch = {}, onHelp = {}) }
 }
 
 @Preview(widthDp = 360, heightDp = 780)
@@ -37,7 +37,7 @@ internal fun TodayLightPalettePreview(
 internal fun TodayDarkPalettePreview(
     @PreviewParameter(ScreenPreviewPaletteProvider::class) palette: PiscaPalette,
 ) {
-    ScreenPreviewFrame(ScreenPreviewMode.Dark, palette) { TodayContent(previewState, onSearch = {}, onHelp = {}, onSettings = {}) }
+    ScreenPreviewFrame(ScreenPreviewMode.Dark, palette) { TodayContent(previewState, onSearch = {}, onHelp = {}) }
 }
 
 private val previewFarm = FarmId.new()

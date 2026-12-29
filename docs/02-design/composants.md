@@ -244,6 +244,17 @@ Une eau profonde, quatre rais de lumière, deux silures au plus et une vague en 
 
 Une goutte par moment, dans l'ordre. L'état se lit à la forme et à l'icône autant qu'à la couleur : pleine et cochée (fait), pleine avec un bol (maintenant), pleine avec une horloge (en retard), vide (plus tard), vide avec un trait (sauté). Les gouttes passent à la ligne quand la place manque. **Aucun écran ne l'emploie avant M2** : il n'y a pas encore de repas à montrer.
 
+## 17. Barre de navigation (`FloatingBar`)
+
+Ajoutée au lot V5b (ADR-017). Une pilule flottante, au-dessus du contenu ; chaque case a une icône **et** un nom.
+
+- **Couleurs :** celles de l'en-tête d'eau. Fond `header.top` opaque à 96 %, pilule active `header.bottom`, textes et filet `header.content`. Les noms gardent 4,5:1 même si la page dessous est blanche.
+- **Active :** la pilule glisse (`fastSpatial`) et le nom passe en gras. En mouvement réduit, elle change de place d'un coup.
+- **Cibles :** toute la case se touche, 56 dp de haut au moins.
+- **Aucun nom coupé :** la barre mesure ses noms. Quand ils ne tiennent plus côte à côte, ils passent sur deux rangées, coins `extraLarge` ; une rangée incomplète est centrée.
+- **TalkBack :** un groupe d'onglets ; l'onglet choisi est annoncé.
+- **Tokens :** `comp.floatingBar`, `scenery.header`.
+
 ## Non vérifié à ce stade
 
 - Disponibilité dans Material3 1.5.0 (Compose Multiplatform 1.13) de `FloatingToolbar`, `FloatingActionButtonMenu`, `ButtonGroup` et `MaterialShapes` : **à vérifier au spike M1**. S'il en manque, ils s'écrivent dans `core:designsystem` d'après cette spécification.

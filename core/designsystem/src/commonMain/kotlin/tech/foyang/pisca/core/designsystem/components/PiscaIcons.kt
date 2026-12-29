@@ -25,13 +25,6 @@ public object PiscaIcons {
         stroked("Help", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4V14M12 17v.01")
     }
 
-    /** Paramètres : deux curseurs. */
-    public val Settings: ImageVector by lazy {
-        stroked(
-            "Settings",
-            "M4 8h8M17 8h3M4 16h3M12 16h8M14.5 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5zM9.5 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z",
-        )
-    }
     public val Back: ImageVector by lazy { stroked("Back", "M19 12H5M11 6l-6 6 6 6") }
     public val ChevronRight: ImageVector by lazy { stroked("ChevronRight", "M9 6l6 6-6 6") }
 
@@ -59,6 +52,12 @@ public object PiscaIcons {
 
     /** Conseil `risk`, perte : le triangle. */
     public val Warning: ImageVector by lazy { stroked("Warning", "M12 3.5L2.5 20h19zM12 10v4M12 17v.01") }
+
+    /** Destination « Bacs » : un bac et son eau. */
+    public val Tank: ImageVector by lazy { stroked("Tank", "M4 6v9a5 5 0 0 0 5 5h6a5 5 0 0 0 5-5V6M4 11c3-2 5 2 8 0s5 2 8 0") }
+
+    /** Destination « Ma ferme » : la maison. */
+    public val Farm: ImageVector by lazy { stroked("Farm", "M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM10 20v-6h4v6") }
 
     /** Saisie « Nourri » : le bol de granulés. */
     public val Feed: ImageVector by lazy { stroked("Feed", "M3.5 12h17a8.5 8.5 0 0 1-17 0zM8 8.5v.01M12 7v.01M16 8.5v.01") }

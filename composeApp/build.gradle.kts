@@ -2,6 +2,10 @@ plugins {
     id("pisca.kmp.compose")
 }
 
+compose.resources {
+    packageOfResClass = "tech.foyang.pisca.app.resources"
+}
+
 kotlin {
     sourceSets {
         commonMain.dependencies {
@@ -25,6 +29,7 @@ kotlin {
         jvmTest.dependencies {
             implementation(project(":core:testing"))
             implementation(libs.koin.test)
+            implementation(libs.navigationevent.compose)
         }
     }
 }

@@ -135,6 +135,7 @@ class RouteStackTest {
         stack.resetTo(Route.Welcome)
         assertRoutes(stack, Route.Welcome)
         assertNull(stack.leaving)
+        assertEquals(listOf<Route>(Route.Settings), stack.routesOf(Destination.Farm).toList(), "l'ancienne ferme reste ouverte derrière")
 
         // Une nouvelle ferme, plus tard : rien ne retient plus son écran.
         stack.resetTo(Route.Today)
@@ -184,6 +185,31 @@ class RouteStackTest {
     }
 
     @Test
+    fun `le retour qui quitterait l'app ramene a la saisie retenue ailleurs et pose sa question`() {
+        val stack = farmStack(Route.Search)
+        stack.hold(Route.FarmSettings(), unsaved = true)
+        stack.select(Destination.Today)
+        stack.open(Route.HelpArticle("today"))
+        stack.select(Destination.Today)
+        assertRoutes(stack, Route.Today)
+        assertNull(stack.leaving)
+
+        val again = saved(stack)
+        again.back()
+        assertRoutes(again, *farm)
+        assertEquals(RouteStack.Leaving(to = null), again.leaving)
+
+        // Rester : la saisie est là. Quitter : elle est abandonnée, et l'app peut se quitter.
+        again.stay()
+        assertRoutes(again, *farm)
+        again.back()
+        again.quit()
+        assertRoutes(again, Route.Settings)
+        again.back()
+        assertEquals(listOf(Destination.Today), again.shown)
+    }
+
+    @Test
     fun `la meme recherche dans deux destinations fait deux ecrans`() {
         val stack = stack(Route.Today, Route.Search)
         stack.select(Destination.Farm)
@@ -215,7 +241,12 @@ class RouteStackTest {
         stack.resetTo(Route.NewerData)
         assertRoutes(stack, Route.NewerData)
         listOf(Route.Today, Route.Settings, Route.Search, Route.Help).forEach(stack::open)
-        Destination.entries.forEach(stack::select)
+        // Vérifié avant le retour, qui ramènerait à Aujourd'hui et cacherait la faute.
+        for (destination in Destination.entries) {
+            stack.select(destination)
+            assertRoutes(stack, Route.NewerData)
+            assertEquals(listOf(Destination.Today), stack.shown)
+        }
         stack.back()
         assertRoutes(stack, Route.NewerData)
         assertEquals(listOf(Destination.Today), stack.shown)
