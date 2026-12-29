@@ -1,5 +1,8 @@
 package tech.foyang.pisca.android
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.os.Looper
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -30,6 +33,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Les barres du système, l'encoche et le clavier ne recouvrent jamais l'app, et leur place n'est comptée qu'une fois.
@@ -115,6 +119,31 @@ class SystemMarginsTest {
         }
     }
 
+    /** L'eau monte derrière l'heure sans rien perdre en bas : sa vague entière finit sous la dernière ligne de l'en-tête. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test
+    fun `avec une barre d'etat, l'en-tete garde toute son eau et sa vague`() {
+        system(status = Insets.of(0, STATUS, 0, 0))
+        val text = bounds(hasText(FIRST_STEP)).bottom.toInt()
+        val screen = screenshot()
+        val depths =
+            (0 until screen.width).map { x ->
+                (text until screen.height).first { y -> Color.luminance(screen.getPixel(x, y)) > LIGHT } - text
+            }
+        assertTrue("l'eau s'arrête à $depths px sous le texte", depths.min() > 0)
+        assertTrue("pas de vague : ${depths.min()} à ${depths.max()} px", depths.max() - depths.min() >= WAVE)
+    }
+
+    private fun screenshot(): Bitmap {
+        lateinit var image: Bitmap
+        rule.runOnUiThread {
+            val app = rule.activity.findViewById<ViewGroup>(android.R.id.content)
+            image = Bitmap.createBitmap(app.width, app.height, Bitmap.Config.ARGB_8888)
+            app.draw(Canvas(image))
+        }
+        return image
+    }
+
     private val searchIcon = hasContentDescription("Recherche") and hasClickAction()
     private val helpIcon = hasContentDescription("Aide sur cet écran") and hasClickAction()
 
@@ -178,5 +207,12 @@ class SystemMarginsTest {
         const val FRAME_MILLIS = 5L
         const val OPENING = "Pisca"
         const val WELCOME = "Bienvenue"
+        const val FIRST_STEP = "Étape 1 sur 4"
+
+        /** Plus clair que l'eau, plus sombre que le fond du thème clair. */
+        const val LIGHT = 0.5f
+
+        /** La vague ondule de 12 dp, soit 12 px ici ; un peu moins, car ses bords sont adoucis. */
+        const val WAVE = 9
     }
 }
