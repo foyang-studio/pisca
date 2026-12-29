@@ -107,21 +107,22 @@ Les six saisies du quotidien en deux gestes : Nourri, Mort, Vente, Dépense, Pes
 
 ---
 
-## 8. Pastille de choix des couleurs (`PaletteSwatch`)
+## 8. Choix des couleurs (`WaterChoice`)
 
-Le réglage **Paramètres → Couleurs** : cinq pastilles en groupe de boutons radio (Eau profonde, Lagune, Basalte, Argile, Dynamique). Le détail des palettes est dans `tokens.md` §2.4.
+Le réglage **Paramètres → Couleurs** : cinq eaux en groupe de boutons radio (Eau profonde, Lagune, Basalte, Argile, Dynamique). Il remplace les pastilles au lot V5a : on choisit ce qu'on verra en tête de chaque écran. Le détail des palettes est dans `tokens.md` §2.4.
 
 | | |
 |---|---|
-| Tokens | `comp.paletteSwatch` : `size` 52, `ring` 3, `selectedShape` large, `check` 28, `minHeight` 96 |
-| Anatomie | Disque de 52 dp, coupé en trois : la moitié haute en `primary`, le quart bas gauche en `primaryContainer`, le quart bas droit en `secondary`. **Chaque pastille est peinte avec les tokens de la palette qu'elle montre**, pas avec ceux du thème courant, et suit le mode clair ou sombre en cours. Libellé dessous (`labelMedium`, 2 lignes au plus). La pastille Dynamique porte en plus un petit carré « fond d'écran » |
-| Cible | Toute la colonne (pastille et libellé), au moins 52 × 96 dp, au-dessus du minimum de 48 dp. Les cinq tiennent sur une ligne d'un téléphone de 360 dp de large |
-| Sélection | Le disque **se transforme en carré arrondi** (`shape.full` → `shape.large`, ressort `fastSpatial`), avec un anneau de 3 dp en `primary`, et une coche apparaît au centre (`fastEffects`). Le libellé passe en gras. La forme et la coche disent la sélection : pas la couleur seule (ENF-5.6) |
-| Application | Immédiate, sans redémarrage : toute l'interface passe à la nouvelle palette par un fondu de `defaultEffects`. Dans les maquettes, c'est le fondu de l'API View Transitions. Préférence enregistrée par appareil (`tokens.md` §2.4) |
-| Indisponible | « Dynamique » sur Android 11 et moins, desktop et web : pastille à 38 % d'opacité, libellé en `onSurfaceVariant`, `aria-disabled`. Une note sous le groupe explique : « les couleurs du fond d'écran existent sur Android 12 et plus ; Pisca affiche Eau profonde ». Un appui montre le même message ; rien ne change |
-| Sous le groupe | Le nom et le terrain de la palette choisie, puis la phrase fixe : « L'argent, les alertes, la réussite et l'eau gardent toujours leurs couleurs ». Elle explique les invariants sans jargon |
-| TalkBack | « Couleurs, groupe de boutons radio. Lagune, bouton radio, sélectionné, 2 sur 5 ». Dynamique indisponible : « …, désactivé, disponible sur Android 12 et plus » |
-| Clavier | Les flèches parcourent le groupe ; Espace ou Entrée choisit ; la pastille indisponible est sautée |
+| Tokens | `comp.waterChoice` : `ring` 3, `gap` 3, `shape` extraLarge, `selectedShape` large, `check` 28, `minHeight` 96, `columns` 2. Les tokens `comp.paletteSwatch` restent aux maquettes et aux cartes de police |
+| Anatomie | Un morceau de l'en-tête d'eau (§15), avec ses rais et un silure au-dessus du nom, **peint avec le décor de la palette qu'il montre**, en clair ou en sombre selon le mode en cours. Le nom (`titleSmall`) est écrit dans l'eau, en `header.content`. Deux par ligne ; la cinquième prend la ligne entière. Une par ligne à partir de 150 % de texte |
+| Mouvement | Aucun : une seule eau vit à l'écran, celle de l'en-tête |
+| Cible | Toute la tuile, au moins 96 dp de haut |
+| Sélection | Les coins **se resserrent** (`shape.extraLarge` → `shape.large`, ressort `fastSpatial`), un anneau de 3 dp en `onSurface` apparaît à 3 dp de l'eau, et une coche dans l'eau. Le nom passe en gras. La forme et la coche disent la sélection : pas la couleur seule (ENF-5.6) |
+| Application | Immédiate, sans redémarrage. Préférence enregistrée par appareil (`tokens.md` §2.4) |
+| Indisponible | « Dynamique » sur Android 11 et moins, desktop et web : une tuile **sans eau**, en `surfaceVariant`, désactivée. Une note sous le groupe en dit la raison ; un appui ne change rien |
+| Sous le groupe | La phrase fixe : « L'eau de tes écrans prend cette couleur. L'argent, la réussite et les alertes gardent toujours les leurs. » |
+| TalkBack | « Lagune, bouton radio, sélectionné, 2 sur 5 ». Dynamique indisponible : « …, désactivé, disponible sur Android 12 et plus » |
+| Clavier | Les flèches parcourent le groupe ; Espace ou Entrée choisit ; l'eau indisponible est sautée |
 
 ---
 
@@ -182,7 +183,7 @@ Lot 1b, US-01b. Tête de l'écran Paramètres (`identite.md` §6.3).
 
 | | |
 |---|---|
-| Ordre | Aperçu en direct, Couleurs (`PaletteSwatch`, §8), Police, Taille du texte |
+| Ordre | Aperçu en direct, Couleurs (`WaterChoice`, §8), Police, Taille du texte |
 | Aperçu | Une carte bordée (`outlineVariant`) avec une tâche (`titleMedium` et l'heure), une phrase (`bodyMedium`) et un montant (`moneyMedium`). Elle montre le résultat de chaque réglage sans quitter l'écran. TalkBack annonce le changement par une région polie |
 | Police | Un groupe de boutons radio : quatre cartes, deux par ligne. **Chaque carte est écrite dans l'accord qu'elle propose** : « Aa », « 1 240 F », le nom, les familles et le poids. La carte choisie : anneau `primary`, coin `extraLarge` (ressort `fastSpatial`). Application immédiate, par le même fondu que les couleurs |
 | Taille | Un curseur à six crans (85 à 130 %), entre un petit et un grand « A », avec le pourcentage à droite. Sous le curseur : « Taille réelle : 130 % dans Pisca × 150 % du téléphone = 195 % ». Au-delà de 200 % : « (plafonnée à 200 %) ». TalkBack lit le pourcentage (`aria-valuetext`) |
@@ -228,15 +229,16 @@ Ajouté au lot V2 (ADR-016). Une page le dessine par `TankPicture` (`core:ui`), 
 - **Matière :** la couleur **et** un signe. Bâche : plis. Béton : blocs. Plastique : cannelures. Étang : berge et herbe. Cage : filet et flotteurs.
 - **Silures :** toujours deux, vus de côté. C'est un décor, jamais un compte. TalkBack ignore le dessin.
 - **Sur l'eau :** `onWater` prend des bords clairs, à 3:1 au moins sur l'en-tête.
-- **Tokens :** `comp.tankTwin`, `domain.tank`, `domain.tankOnWater`.
+- **Tokens :** `comp.tankTwin`, `scenery.tank`, `scenery.tankOnWater`.
 
 ## 15. En-tête d'eau (`WaterHeader`)
 
-Une eau profonde, quatre rais de lumière, deux silures et une vague en bas. Il grandit avec son contenu, écrit en `water.onHeader`.
+Une eau profonde, quatre rais de lumière, deux silures au plus et une vague en bas. Il grandit avec son contenu, écrit en `header.content`.
 
 - **Lisibilité :** 4,5:1 au moins, mesuré point par point sur l'image, rais et silures compris.
+- **Silures :** ils ne traversent aucun texte ni aucune icône. L'en-tête mesure ce qu'il contient : un silure nage entre les icônes, l'autre à droite des lignes. Une ligne qui prend toute la largeur ne laisse que le premier. Chacun prend la taille de sa place, de 40 à 132 dp.
 - **À partir de 150 % de texte :** les silures disparaissent. Le dessin cède sa place au texte.
-- **Tokens :** `comp.waterHeader`, `domain.water.header*`.
+- **Tokens :** `comp.waterHeader`, `scenery.header`.
 
 ## 16. Journée en gouttes (`DayDrops`)
 
@@ -247,9 +249,9 @@ Une goutte par moment, dans l'ordre. L'état se lit à la forme et à l'icône a
 - Disponibilité dans Material3 1.5.0 (Compose Multiplatform 1.13) de `FloatingToolbar`, `FloatingActionButtonMenu`, `ButtonGroup` et `MaterialShapes` : **à vérifier au spike M1**. S'il en manque, ils s'écrivent dans `core:designsystem` d'après cette spécification.
 - Lecture en toutes lettres des montants par TalkBack en français : dépend du moteur de synthèse ; un `contentDescription` explicite est prévu, son rendu sur un téléphone d'Audrey n'est pas testé.
 - Cibles de 56 dp avec des mains mouillées : à observer chez Audrey (M2).
-- `PaletteSwatch` : la Dynamique n'est vue qu'en **aperçu simulé** (fond d'écran d'exemple `#6E5A8A`). La lecture des rampes `system_accent1` et `system_neutral1`, puis leur régénération en Kotlin, sont à éprouver sur un vrai Android 12+ en M1. Le fondu global au changement de palette n'est pas mesuré sur un téléphone d'entrée de gamme.
+- `WaterChoice` : la Dynamique n'est vue qu'en **aperçu simulé** (fond d'écran d'exemple `#6E5A8A`). La lecture des rampes `system_accent1` et `system_neutral1`, puis leur régénération en Kotlin, sont à éprouver sur un vrai Android 12+ en M1. Le fondu global au changement de palette n'est pas mesuré sur un téléphone d'entrée de gamme.
 - Graphiques (§13) : Vico 3.4.0 compile avec CMP 1.13 et Kotlin 2.5.0 (ADR-001), le résumé TalkBack et la vue en tableau sont joués en test sur JVM. Restent à voir : le repère au toucher et le tracé progressif sur un vrai téléphone, la lecture du résumé par TalkBack lui-même, et le contraste de la bande sur l'écran d'Audrey au soleil.
-- La navigation au clavier par flèches dans le groupe de pastilles n'est pas encore jouée dans les maquettes HTML (seulement Tab, puis Entrée).
+- La navigation au clavier par flèches dans le choix des couleurs n'est pas encore jouée dans les maquettes HTML (seulement Tab, puis Entrée).
 - Recherche unique (§9) : le classement et la tolérance aux fautes sont joués dans la maquette sur un index d'une cinquantaine d'entrées. Leur coût sur un vrai index Room (plusieurs milliers de ventes) n'est pas mesuré ; une table FTS4 est l'hypothèse à éprouver en M1.
 - Aide (§11) : les onze articles de la maquette sont des exemples, ni relus par Audrey ni traduits.
 - Apparence (§12) : les accords autres que Pisca sont chargés depuis Google Fonts dans la maquette. Dans l'app, ils sont embarqués, et leur poids après sous-ensemble n'est pas encore mesuré (`identite.md` §6.1).

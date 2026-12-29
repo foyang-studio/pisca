@@ -15,7 +15,6 @@ import tech.foyang.pisca.core.designsystem.components.FeedState
 import tech.foyang.pisca.core.designsystem.components.MoneyFigure
 import tech.foyang.pisca.core.designsystem.components.MoneyStyle
 import tech.foyang.pisca.core.designsystem.components.MoneyTone
-import tech.foyang.pisca.core.designsystem.components.PaletteSwatchGroup
 import tech.foyang.pisca.core.designsystem.components.PiscaIcons
 import tech.foyang.pisca.core.designsystem.components.QuickEntry
 import tech.foyang.pisca.core.designsystem.components.QuickEntryItem
@@ -24,6 +23,7 @@ import tech.foyang.pisca.core.designsystem.components.RangeFigure
 import tech.foyang.pisca.core.designsystem.components.SatietyFeedControl
 import tech.foyang.pisca.core.designsystem.components.TaskRow
 import tech.foyang.pisca.core.designsystem.components.TaskState
+import tech.foyang.pisca.core.designsystem.components.WaterChoiceGroup
 import tech.foyang.pisca.core.designsystem.tokens.DynamicColorTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
@@ -267,7 +267,7 @@ internal fun QuickEntryPreview(
 
 @Preview
 @Composable
-internal fun PaletteSwatchPreview(
+internal fun WaterChoicePreview(
     @PreviewParameter(PreviewModeProvider::class) mode: PreviewMode,
 ) {
     PreviewFrame(mode) {
@@ -279,7 +279,7 @@ internal fun PaletteSwatchPreview(
                 PiscaPalette.Argile to "Argile",
                 PiscaPalette.Dynamic to "Dynamique",
             )
-        PaletteSwatchGroup(
+        WaterChoiceGroup(
             selected = PiscaPalette.EauProfonde,
             onSelect = {},
             label = { names.getValue(it) },
@@ -289,7 +289,7 @@ internal fun PaletteSwatchPreview(
             invariantsNote = "Le rouge des pertes et le vert des gains ne changent pas.",
             onUnavailable = {},
         )
-        PaletteSwatchGroup(
+        WaterChoiceGroup(
             selected = PiscaPalette.Argile,
             onSelect = {},
             label = { names.getValue(it) },

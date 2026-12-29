@@ -36,4 +36,4 @@ Les trois lignes sur l'heure, le voile et la lecture viennent de la réunion ave
 
 ## Non vérifié à ce stade
 - **Sur un téléphone** : la couleur de l'heure et de la batterie, l'eau qui monte derrière elles, la fluidité avec plusieurs bacs (ENF-3.6), le plein soleil. Les images de la CI n'ont pas de barre d'état.
-- **La bande d'eau derrière l'heure** n'est gardée par aucun test : seul le réglage des icônes claires l'est.
+- **La bande d'eau derrière l'heure** n'était gardée par aucun test. Elle l'est depuis V5a (`v5a-eau-palette.md`).

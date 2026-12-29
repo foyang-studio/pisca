@@ -4,7 +4,6 @@ package tech.foyang.pisca.core.designsystem.tokens
 import androidx.compose.ui.graphics.Color
 import tech.foyang.pisca.core.designsystem.color.PiscaDomainColors
 import tech.foyang.pisca.core.designsystem.color.PiscaDomainRole
-import tech.foyang.pisca.core.designsystem.color.PiscaTankColors
 import tech.foyang.pisca.core.designsystem.color.PiscaWaterColors
 
 internal val domainLight: PiscaDomainColors =
@@ -35,34 +34,6 @@ internal val domainLight: PiscaDomainColors =
                 color = Color(0xFF208883),
                 band = Color(0xFF89D7D6),
                 deep = Color(0xFF16514C),
-                headerTop = Color(0xFF113834),
-                headerBottom = Color(0xFF1B6C67),
-                onHeader = Color(0xFFEDFDFE),
-                headerFish = Color(0xFF061714),
-            ),
-        tank =
-            PiscaTankColors(
-                tarp = Color(0xFF196396),
-                concrete = Color(0xFF717975),
-                plastic = Color(0xFF16514C),
-                pond = Color(0xFF7C5528),
-                cage = Color(0xFF4D5550),
-                shallow = Color(0xFF5ABEBC),
-                depth = Color(0xFF1B6C67),
-                shine = Color(0xFFB4F0F0),
-                fish = Color(0xFF0B2521),
-            ),
-        tankOnWater =
-            PiscaTankColors(
-                tarp = Color(0xFF9ACDF8),
-                concrete = Color(0xFFC2C8C5),
-                plastic = Color(0xFFA7E8E9),
-                pond = Color(0xFFE2BF9C),
-                cage = Color(0xFFDEE4E1),
-                shallow = Color(0xFF89D7D6),
-                depth = Color(0xFF208883),
-                shine = Color(0xFFD9FCFC),
-                fish = Color(0xFF0B2521),
             ),
     )
 
@@ -94,34 +65,6 @@ internal val domainDark: PiscaDomainColors =
                 color = Color(0xFF208883),
                 band = Color(0xFF5ABEBC),
                 deep = Color(0xFF113834),
-                headerTop = Color(0xFF0B2521),
-                headerBottom = Color(0xFF16514C),
-                onHeader = Color(0xFFCEFBFC),
-                headerFish = Color(0xFF04110F),
-            ),
-        tank =
-            PiscaTankColors(
-                tarp = Color(0xFF73B2E5),
-                concrete = Color(0xFF8B938E),
-                plastic = Color(0xFF89D7D6),
-                pond = Color(0xFFB2875B),
-                cage = Color(0xFFC2C8C5),
-                shallow = Color(0xFF208883),
-                depth = Color(0xFF16514C),
-                shine = Color(0xFF89D7D6),
-                fish = Color(0xFF061714),
-            ),
-        tankOnWater =
-            PiscaTankColors(
-                tarp = Color(0xFF9ACDF8),
-                concrete = Color(0xFFA6ADA9),
-                plastic = Color(0xFFA7E8E9),
-                pond = Color(0xFFCAA37B),
-                cage = Color(0xFFDEE4E1),
-                shallow = Color(0xFF5ABEBC),
-                depth = Color(0xFF1B6C67),
-                shine = Color(0xFFB4F0F0),
-                fish = Color(0xFF09201D),
             ),
     )
 

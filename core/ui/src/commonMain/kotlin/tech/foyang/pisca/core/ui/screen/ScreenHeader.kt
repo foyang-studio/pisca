@@ -1,9 +1,7 @@
 package tech.foyang.pisca.core.ui.screen
 
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -48,33 +46,22 @@ public fun ScreenHeader(
     onHelp: (() -> Unit)? = null,
     onSettings: (() -> Unit)? = null,
     clock: WaterClock = rememberWaterClock(),
-    content: @Composable ColumnScope.() -> Unit = {},
+    content: @Composable () -> Unit = {},
 ) {
-    WaterHeader(modifier, clock) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = PiscaLayout.touchTargetMin)
-                    .padding(horizontal = PiscaSpacing.space1),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBack != null) {
-                IconButton(onClick = onBack) { Icon(PiscaIcons.Back, contentDescription = stringResource(Res.string.screen_back)) }
+    WaterHeader(
+        modifier = modifier,
+        clock = clock,
+        leading = {
+            if (onBack != null) HeaderIcons { IconButton(onBack) { Icon(PiscaIcons.Back, stringResource(Res.string.screen_back)) } }
+        },
+        trailing = {
+            HeaderIcons {
+                if (onSearch != null) IconButton(onSearch) { Icon(PiscaIcons.Search, stringResource(Res.string.screen_search)) }
+                if (onSettings != null) IconButton(onSettings) { Icon(PiscaIcons.Settings, stringResource(Res.string.screen_settings)) }
+                if (onHelp != null) IconButton(onHelp) { Icon(PiscaIcons.Help, stringResource(Res.string.screen_help)) }
             }
-            Spacer(Modifier.weight(1f))
-            if (onSearch != null) {
-                IconButton(onClick = onSearch) { Icon(PiscaIcons.Search, contentDescription = stringResource(Res.string.screen_search)) }
-            }
-            if (onSettings != null) {
-                IconButton(
-                    onClick = onSettings,
-                ) { Icon(PiscaIcons.Settings, contentDescription = stringResource(Res.string.screen_settings)) }
-            }
-            if (onHelp != null) {
-                IconButton(onClick = onHelp) { Icon(PiscaIcons.Help, contentDescription = stringResource(Res.string.screen_help)) }
-            }
-        }
+        },
+    ) {
         if (title != null) {
             Text(
                 title,
@@ -88,4 +75,13 @@ public fun ScreenHeader(
         }
         content()
     }
+}
+
+@Composable
+private fun HeaderIcons(icons: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier.heightIn(min = PiscaLayout.touchTargetMin).padding(horizontal = PiscaSpacing.space1),
+        verticalAlignment = Alignment.CenterVertically,
+        content = icons,
+    )
 }

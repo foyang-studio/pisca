@@ -27,7 +27,7 @@ public fun DrawnTank(
     onWater: Boolean = false,
     clock: WaterClock = rememberWaterClock(),
 ) {
-    val colors = if (onWater) PiscaTheme.domain.tankOnWater else PiscaTheme.domain.tank
+    val colors = if (onWater) PiscaTheme.scenery.tankOnWater else PiscaTheme.scenery.tank
     val silure = remember { SideSilure() }
     Spacer(
         modifier
