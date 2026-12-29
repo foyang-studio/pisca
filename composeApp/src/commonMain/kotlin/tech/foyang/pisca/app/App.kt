@@ -243,13 +243,21 @@ private fun Screen(
         }
 
         is Route.HelpArticle -> {
-            val article = HelpArticles.article(route.id)
-            if (article == null) {
-                HelpScreen(onOpen = stack::open, onBack = stack::back)
-            } else {
-                HelpArticleScreen(article, onOpen = stack::open, onBack = stack::back)
-            }
+            HelpArticleOrSummary(route.id, stack)
         }
+    }
+}
+
+@Composable
+private fun HelpArticleOrSummary(
+    id: String,
+    stack: RouteStack,
+) {
+    val article = HelpArticles.article(id)
+    if (article == null) {
+        HelpScreen(onOpen = stack::open, onBack = stack::back)
+    } else {
+        HelpArticleScreen(article, onOpen = stack::open, onBack = stack::back)
     }
 }
 

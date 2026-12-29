@@ -13,9 +13,9 @@ import tech.foyang.pisca.core.domain.welcome.StartDestination
  * plantage ni perte (`tests.md` §2.5). [resolveStart] n'est demandé qu'ensuite, car il lit la base.
  */
 internal class StartGate(
-    private val newerDatabase: () -> Boolean,
-    private val io: CoroutineDispatcher,
-    private val resolveStart: () -> ResolveStart,
+    newerDatabase: () -> Boolean,
+    io: CoroutineDispatcher,
+    resolveStart: () -> ResolveStart,
 ) {
     val destination: Flow<StartDestination> =
         flow {

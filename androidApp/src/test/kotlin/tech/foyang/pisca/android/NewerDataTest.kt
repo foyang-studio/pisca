@@ -16,6 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import kotlin.concurrent.thread
 
 /** La vraie activité, sur une base d'une version future dans le dossier des bases d'Android : un message, le fichier intact. */
 @RunWith(RobolectricTestRunner::class)
@@ -30,7 +31,8 @@ class NewerDataTest {
     fun `une base plus recente que l'app est refusee sans etre touchee`() {
         val file = ApplicationProvider.getApplicationContext<Context>().getDatabasePath("pisca.db")
         file.parentFile?.mkdirs()
-        SQLiteDatabase.openOrCreateDatabase(file, null).use { it.version = FUTURE }
+        // Hors du fil principal : l'app y interdit le disque.
+        thread { SQLiteDatabase.openOrCreateDatabase(file, null).use { it.version = FUTURE } }.join()
         val before = file.readBytes()
         rule.mainClock.autoAdvance = false
         ActivityScenario.launch(MainActivity::class.java).use {

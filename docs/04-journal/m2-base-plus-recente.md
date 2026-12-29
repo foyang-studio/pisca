@@ -7,6 +7,7 @@ Date : 2026-12-28. Critère : ENF-0.3, `tests.md` §2.5, porte de remise de M2 (
 Avant d'ouvrir la base, l'app lit son numéro de schéma, en lecture seule. S'il dépasse le sien, Room n'est jamais ouvert : l'app montre « Mets Pisca à jour ». Le message dit d'abord que la ferme est toujours là, puis pourquoi elle ne s'ouvre pas, puis quoi faire, et de **ne pas désinstaller** : sur Android, désinstaller efface la ferme (R-16).
 
 L'écran n'a aucun bouton, ni recherche ni aide : tous mènent à des écrans qui ouvriraient la base.
+Un article d'aide, « Mets Pisca à jour », explique le message : il se trouve par la recherche une fois l'app à jour.
 
 Le numéro que l'app sait lire est `PISCA_SCHEMA_VERSION`, celui que Room utilise aussi : ils ne peuvent pas diverger. **La pile de M2 (#40, #45, #47, #50, puis le schéma 5) devra le porter à sa valeur** en intégrant `main`.
 
