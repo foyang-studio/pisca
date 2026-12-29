@@ -12,3 +12,9 @@ public fun piscaDatabase(
     File(directory).mkdirs()
     return Room.databaseBuilder<PiscaDatabase>(name = File(directory, PISCA_DATABASE_FILE).path).onDisk(queryContext)
 }
+
+/** La base de [directory] est-elle plus récente que l'app ? Sans base, non. */
+public fun newerPiscaDatabase(directory: String): Boolean {
+    val file = File(directory, PISCA_DATABASE_FILE)
+    return file.exists() && isNewerThanApp(file.path)
+}

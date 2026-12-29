@@ -16,3 +16,12 @@ public fun piscaDatabase(
     val path = app.getDatabasePath(PISCA_DATABASE_FILE).absolutePath
     return { Room.databaseBuilder<PiscaDatabase>(app, path).onDisk(queryContext) }
 }
+
+/**
+ * La base du téléphone est-elle plus récente que l'app ? Le chemin est trouvé tout de suite ; la lecture, à l'appel. Sans
+ * base, non.
+ */
+public fun newerPiscaDatabase(context: Context): () -> Boolean {
+    val file = context.applicationContext.getDatabasePath(PISCA_DATABASE_FILE)
+    return { file.exists() && isNewerThanApp(file.path) }
+}

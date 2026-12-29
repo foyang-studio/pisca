@@ -51,6 +51,7 @@ public fun appModule(storage: AppStorage): Module =
         single<WelcomeCatalog> { PackWelcomeCatalog() }
         factory { CompleteWelcome(get()) }
         single { ResolveStart(get(), get()) }
+        single { StartGate(storage.newerDatabase, AppDispatchers.io) { get<ResolveStart>() } }
         factory { ReadFarmName(get(), get()) }
         factory { ReadFarmDraft(get(), get(), get()) }
         single<FarmCorrection> { RoomFarmCorrection(get()) }

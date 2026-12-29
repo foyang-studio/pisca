@@ -5,7 +5,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import io.github.takahirom.roborazzi.captureRoboImage
+import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
+import tech.foyang.pisca.core.ui.start.NewerDataScreen
 import tech.foyang.pisca.feature.help.screen.HelpArticlePreview
 import tech.foyang.pisca.feature.help.screen.HelpPreview
 import tech.foyang.pisca.feature.help.search.SearchEmptyPreview
@@ -30,6 +32,10 @@ class ScreenScreenshotTest {
 
     @Test
     fun searchNothing() = captureAll("search_nothing", 780) { SearchNothingPreview(it) }
+
+    /** L'écran vit dans core:ui, son article ici. */
+    @Test
+    fun newerData() = captureAll("newer_data", 780) { ScreenPreviewFrame(it) { NewerDataScreen() } }
 
     private fun captureAll(
         name: String,
