@@ -30,4 +30,4 @@ Date : 2026-12-28. Empilée sur `m2-cloture-lot.md`. Aucun écran. Décisions de
 ## 4. Dehors, pour la suite
 
 - L'écran de vente, et l'affichage « estimé » de l'effectif.
-- **Ne sont pas dans ce schéma**, sur décision de la Coordination : la licence pilote et `audit_log`, après le gel ; le transfert d'un lot vers un autre bac, hors de M2 ; le stock d'aliment, en M4.
+- **Ne sont pas dans ce schéma**, sur décision de la Coordination : la licence pilote et `audit_log`, après le gel ; le transfert d'un lot vers un autre bac, hors de M2 ; le stock d'aliment, en M3 (avancé par le fondateur le 2026-12-29), dans un journal de mouvements que ce schéma ne gêne pas : un repas peut déjà citer son aliment (`feedId`).

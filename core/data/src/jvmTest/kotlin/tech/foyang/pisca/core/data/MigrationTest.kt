@@ -1,8 +1,5 @@
 package tech.foyang.pisca.core.data
 
-import tech.foyang.pisca.core.model.Money
-import tech.foyang.pisca.core.model.CurrencyCode
-import tech.foyang.pisca.core.domain.husbandry.WeighingSample
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
@@ -29,9 +26,12 @@ import tech.foyang.pisca.core.domain.husbandry.BatchDraft
 import tech.foyang.pisca.core.domain.husbandry.EntryKind
 import tech.foyang.pisca.core.domain.husbandry.FeedingUnit
 import tech.foyang.pisca.core.domain.husbandry.HusbandryEntry
+import tech.foyang.pisca.core.domain.husbandry.WeighingSample
 import tech.foyang.pisca.core.domain.tank.FeedingChoices
+import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.ExactDecimal
 import tech.foyang.pisca.core.model.FarmId
+import tech.foyang.pisca.core.model.Money
 import tech.foyang.pisca.core.model.PiscaId
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.TankShape
@@ -109,6 +109,7 @@ class MigrationTest {
                 val batches = RoomBatchRepository(db, writer)
                 val batch = batches.start(farm.id, BatchDraft(tanks.first().id, HusbandryFixture.STOCKED_ON, 300))
                 assertEquals(listOf(batch), batches.batches(farm.id))
+                assertEquals("clarias-gariepinus", batch.speciesId)
                 assertEquals(HusbandryFixture.TODAY, batches.close(farm.id, batch.id).closedOn)
                 assertEquals(batch, batches.reopen(farm.id, batch.id))
                 // La boîte de l'accueil, enregistrée avant les unités, devient une unité avec son poids, une seule fois.
@@ -254,7 +255,7 @@ class MigrationTest {
             waiting.forEachIndexed { index, (type, id, payload) ->
                 connection.execSQL(
                     "INSERT INTO outbox (opId, seq, scope, entityType, entityId, kind, payload, occurredAt, attempts) " +
-                        "VALUES ('op$index', ${index + 1}, 'farm:$farmId', '$type', '$id', 'upsert', '$payload', 1, 0)",
+                        "VALUES ('op$index', ${index + 101}, 'farm:$farmId', '$type', '$id', 'upsert', '$payload', 1, 0)",
                 )
             }
             connection.close()
