@@ -15,7 +15,7 @@ Le numéro que l'app sait lire est `PISCA_SCHEMA_VERSION`, celui que Room utilis
 
 - **Une base illisible ou abîmée** n'est pas traitée ici : l'échec reste celui d'avant. L'écran de secours arrive en M3 (ADR-015 §5).
 - **Une sauvegarde d'une version future** (CA-41.2) suivra la même règle, avec la restauration.
-- L'écran n'a pas encore d'image de référence, et n'a pas été joué sur un téléphone.
+- L'écran n'a pas été joué sur un téléphone.
 
 ## 3. Les tests
 
