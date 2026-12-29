@@ -14,6 +14,7 @@ kotlin {
             implementation(project(":core:ui"))
             implementation(project(":feature:help"))
             implementation(project(":feature:settings"))
+            implementation(project(":feature:stocking"))
             implementation(project(":feature:today"))
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.lifecycle.viewmodel.compose)

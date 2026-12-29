@@ -13,7 +13,7 @@ Le socle de versions est celui de l'ADR-001 ; il n'est pas répété ici, car le
         \               |               /
          +------- composeApp ----------+        assemblage : DI, navigation, thème ; seul à voir core:data
                         |
-   feature:today · feature:bacs · feature:sales · feature:money · feature:entry · feature:settings · feature:help · feature:onboarding (M7)
+   feature:today · feature:stocking · feature:bacs · feature:sales · feature:money · feature:entry · feature:settings · feature:help · feature:onboarding (M7)
                         |   chaque feature dépend de : core:ui, core:designsystem, core:domain, core:model, core:platform
                         |   + core:charts (créé en M2) pour feature:bacs et feature:money (trésorerie, stock d'aliment), puis les écrans Risques et Toutes mes fermes (M5, module nommé avec eux)
                         v
@@ -43,6 +43,7 @@ Le socle de versions est celui de l'ADR-001 ; il n'est pas répété ici, car le
 | `webApp` (M6) | `pisca.web.application` | wasmJs | Point d'entrée, `worker.js` de `sqlite-web` | Logique, écrans |
 | `composeApp` | `pisca.kmp.compose` | les trois | Graphe Koin, `NavDisplay` (Navigation 3) et pile typée, coquilles adaptatives (barre d'outils flottante au téléphone, rail large au desktop : direction A de la phase 2), écran d'ouverture (étage 2) | Écran métier |
 | `feature:today` | `pisca.kmp.feature` | les trois | Aujourd'hui : tuile « Prochain repas », ruban de la journée, fil du conseiller (3 cartes) | Accès direct à la base |
+| `feature:stocking` | `pisca.kmp.feature` | les trois | Mettre un lot dans un bac : nouveau, ou déjà en cours avec les totaux connus (US-10, US-11) | Calcul : l'aperçu vient de `core:domain` |
 | `feature:bacs` | idem | idem | Bacs, fiche bac, lot, jumeau vivant, reprise en cours de cycle, courbe | idem |
 | `feature:sales` | idem | idem | Ventes, clients, reçus et avoirs, crédit, réservations | idem |
 | `feature:money` | idem | idem | Argent : caisses, dépenses, trésorerie, simulateur, bilan, stock d'aliment et plan d'achat | idem |

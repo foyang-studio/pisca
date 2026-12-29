@@ -6,6 +6,8 @@ import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
+import tech.foyang.pisca.core.domain.stocking.OpenStocking
+import tech.foyang.pisca.core.domain.stocking.StockTank
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.StartDestination
@@ -32,6 +34,8 @@ class KoinGraphTest {
             koin.get<CompleteWelcome>()
             koin.get<ReadFarmName>()
             koin.get<AppearanceStore>()
+            koin.get<OpenStocking>()
+            koin.get<StockTank>()
             assertNull(runBlocking { koin.get<OpeningMemory>().lastSeen() })
             assertNull(runBlocking { koin.get<WelcomeMemory>().read() })
             assertEquals(2, koin.get<List<SearchContributor>>().size)
