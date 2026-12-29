@@ -251,7 +251,7 @@ Ajoutée au lot V5b (ADR-017). Une pilule flottante, au-dessus du contenu ; chaq
 - **Couleurs :** celles de l'en-tête d'eau. Fond `header.top` opaque à 96 %, pilule active `header.bottom`, textes et filet `header.content`. Les noms gardent 4,5:1 même si la page dessous est blanche.
 - **Active :** la pilule glisse (`fastSpatial`) et le nom passe en gras. En mouvement réduit, elle change de place d'un coup.
 - **Cibles :** toute la case se touche, 56 dp de haut au moins.
-- **À partir de 150 % de texte :** deux rangées de deux, coins `extraLarge`.
+- **Aucun nom coupé :** la barre mesure ses noms. Quand ils ne tiennent plus côte à côte, ils passent sur deux rangées, coins `extraLarge` ; une rangée incomplète est centrée.
 - **TalkBack :** un groupe d'onglets ; l'onglet choisi est annoncé.
 - **Tokens :** `comp.floatingBar`, `scenery.header`.
 

@@ -18,7 +18,7 @@
 
 - L'icône Paramètres quitte l'en-tête d'Aujourd'hui, et l'écran Paramètres s'appelle **Ma ferme**. Chercher « paramètres » le trouve toujours.
 - Un premier écran ajoute au bout de son défilement la place que la barre lui cache.
-- Un texte à 150 % ou plus passe la barre sur deux rangées de deux. Aucun nom n'est coupé.
+- La barre mesure ses noms : s'ils ne tiennent plus côte à côte (texte grossi, écran étroit), elle passe sur deux rangées. Aucun nom n'est coupé.
 - Aucun flou : le fond est opaque à 96 %, ce qui marche dès Android 7.
 
 ## Non vérifié

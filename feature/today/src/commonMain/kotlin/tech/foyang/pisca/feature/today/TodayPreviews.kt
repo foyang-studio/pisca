@@ -40,23 +40,6 @@ internal fun TodayDarkPalettePreview(
     ScreenPreviewFrame(ScreenPreviewMode.Dark, palette) { TodayContent(previewState, onSearch = {}, onHelp = {}) }
 }
 
-/** Aujourd'hui dans les cinq palettes : son eau, ses bacs et ses surfaces changent ensemble. */
-@Preview(widthDp = 360, heightDp = 780)
-@Composable
-internal fun TodayLightPalettePreview(
-    @PreviewParameter(ScreenPreviewPaletteProvider::class) palette: PiscaPalette,
-) {
-    ScreenPreviewFrame(ScreenPreviewMode.Light, palette) { TodayContent(previewState, onSearch = {}, onHelp = {}, onSettings = {}) }
-}
-
-@Preview(widthDp = 360, heightDp = 780)
-@Composable
-internal fun TodayDarkPalettePreview(
-    @PreviewParameter(ScreenPreviewPaletteProvider::class) palette: PiscaPalette,
-) {
-    ScreenPreviewFrame(ScreenPreviewMode.Dark, palette) { TodayContent(previewState, onSearch = {}, onHelp = {}, onSettings = {}) }
-}
-
 private val previewFarm = FarmId.new()
 
 private val previewState =

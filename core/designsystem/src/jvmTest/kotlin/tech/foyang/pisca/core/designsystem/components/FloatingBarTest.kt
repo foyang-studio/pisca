@@ -46,13 +46,14 @@ class FloatingBarTest {
     private fun bar(
         fontScale: Float = 1f,
         shown: List<String> = names,
+        width: Int = WIDTH,
         check: ComposeUiTest.() -> Unit,
-    ) = runDesktopComposeUiTest(width = 360, height = 640) {
+    ) = runDesktopComposeUiTest(width = 480, height = 640) {
         var selected by mutableIntStateOf(0)
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
                 val items = shown.map { FloatingBarItem(PiscaIcons.Water, it) }
-                PiscaTheme { FloatingBar(items, selected, { selected = it }, Modifier.width(328.dp)) }
+                PiscaTheme { FloatingBar(items, selected, { selected = it }, Modifier.width(width.dp)) }
             }
         }
         check()
@@ -82,20 +83,41 @@ class FloatingBarTest {
     }
 
     @Test
-    fun `a 200 pour cent, deux rangees, et aucun nom coupe`() =
+    fun `a 200 pour cent, deux rangees, et la derniere centree si elle est incomplete`() {
         bar(fontScale = 2f) {
-            val rows = names.map { onNode(hasText(it)).getUnclippedBoundsInRoot().top }
-            assertEquals(2, rows.toSet().size)
-            assertEquals(rows[0], rows[1])
-            for (name in names) {
-                val layout = mutableListOf<TextLayoutResult>()
-                val node = onNode(hasText(name)).fetchSemanticsNode()
-                val read = checkNotNull(node.config[SemanticsActions.GetTextLayoutResult].action)
-                assertTrue(read(layout))
-                assertEquals(1, layout.single().lineCount, name)
-                assertFalse(layout.single().hasVisualOverflow, name)
+            val cells = names.map { onNode(hasText(it)).getUnclippedBoundsInRoot() }
+            assertEquals(listOf(cells[0].top, cells[0].top, cells[2].top, cells[2].top), cells.map { it.top })
+            assertTrue(cells[2].top >= cells[0].bottom)
+        }
+        bar(fontScale = 2f, shown = names - "Argent") {
+            val last = onNode(hasText("Ma ferme")).getUnclippedBoundsInRoot()
+            assertEquals(WIDTH / 2f, (last.left + last.right).value / 2, 1f)
+        }
+    }
+
+    /** La taille de l'app va jusqu'à 130 % sans que le texte compte comme « très grossi » : c'est la largeur qui décide. */
+    @Test
+    fun `aucun nom n'est coupe, quels que soient le nombre, la taille du texte et la largeur`() {
+        for (shown in listOf(names - listOf("Bacs", "Argent"), names - "Argent", names)) {
+            for (scale in listOf(1f, 1.3f, 1.5f, 2f)) {
+                for (width in listOf(288, WIDTH, 480)) {
+                    bar(scale, shown, width) {
+                        for (name in shown) {
+                            onNode(hasText(name)).performClick()
+                            waitForIdle()
+                            val layout = mutableListOf<TextLayoutResult>()
+                            val node = onNode(hasText(name)).fetchSemanticsNode()
+                            assertTrue(checkNotNull(node.config[SemanticsActions.GetTextLayoutResult].action)(layout))
+                            val text = layout.single()
+                            val where = "$name, ${shown.size} à $scale sur $width : ${text.size} dans ${node.size}"
+                            assertEquals(1, text.lineCount, where)
+                            assertFalse(text.hasVisualOverflow, where)
+                        }
+                    }
+                }
             }
         }
+    }
 
     /** La barre laisse deviner le contenu : au pire, une page blanche dessous ne doit pas rendre ses noms illisibles. */
     @Test
@@ -113,6 +135,8 @@ class FloatingBarTest {
     }
 
     private companion object {
+        /** La place de la barre sur un téléphone de 360 dp. */
+        const val WIDTH = 328
         const val FLARE = 0.05f
         const val READABLE = 4.5f
     }
