@@ -66,11 +66,21 @@ public class DataStoreAppearance(
         /** Le fichier DataStore de l'apparence, à inclure dans la sauvegarde. */
         public const val FILE_NAME: String = "appearance.preferences_pb"
 
-        /** Un seul DataStore par fichier tant que [scope] vit : l'app le crée une fois. */
+        /**
+         * Un seul DataStore par fichier tant que [scope] vit : l'app le crée une fois. [beforeOpening] s'exécute avant la
+         * première lecture du fichier, hors du fil de l'interface.
+         */
         public fun store(
             directory: String,
             scope: CoroutineScope,
+            beforeOpening: () -> Unit = {},
         ): DataStore<Preferences> =
-            PreferenceDataStoreFactory.createWithPath(scope = scope, produceFile = { "$directory/$FILE_NAME".toPath() })
+            PreferenceDataStoreFactory.createWithPath(
+                scope = scope,
+                produceFile = {
+                    beforeOpening()
+                    "$directory/$FILE_NAME".toPath()
+                },
+            )
     }
 }
