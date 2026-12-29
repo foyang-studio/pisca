@@ -9,7 +9,7 @@ Avant d'ouvrir la base, l'app lit son numéro de schéma, en lecture seule. S'il
 L'écran n'a aucun bouton, ni recherche ni aide : tous mènent à des écrans qui ouvriraient la base.
 Un article d'aide, « Mets Pisca à jour », explique le message : il se trouve par la recherche une fois l'app à jour.
 
-Le numéro que l'app sait lire est `PISCA_SCHEMA_VERSION`, celui que Room utilise aussi : ils ne peuvent pas diverger. **La pile de M2 (#40, #45, #47, #50, puis le schéma 5) devra le porter à sa valeur** en intégrant `main`.
+Le numéro que l'app sait lire est `PISCA_SCHEMA_VERSION`, celui que Room utilise aussi : ils ne peuvent pas diverger. Il vaut 5 depuis l'intégration de la pile de M2 ; chaque nouveau schéma le porte à son numéro.
 
 ## 2. Limites
 

@@ -173,4 +173,17 @@ class DeclaredStockTest {
         assertFailsWith<IllegalArgumentException> { read(seen(-1)) }
         assertFailsWith<IllegalArgumentException> { estimator.estimate(start, 10, listOf(StockEvent.DeclaredUnknown(start)), start) }
     }
+
+    @Test
+    fun `une vente au nombre estimé laisse l'effectif estimé, jusqu'au comptage ou à la déclaration qui suit`() {
+        val byWeight = StockEvent.Sale(day(1), 40, estimated = true)
+        val sale = known(byWeight, on = 1, stocked = 300)
+        assertEquals(setOf(StockSignal.EstimatedSale), sale.signals)
+        assertEquals(known(sold(40, on = 1), on = 1, stocked = 300).fish, sale.fish)
+        assertEquals(emptySet(), known(sold(40, on = 1), on = 1, stocked = 300).signals)
+        assertEquals(setOf(StockSignal.EstimatedSale), known(byWeight, seen(100, on = 2), on = 2, stocked = 300).signals)
+        assertEquals(emptySet(), known(byWeight, StockEvent.Count(day(2), 255), on = 2, stocked = 300).signals)
+        assertEquals(emptySet(), known(byWeight, StockEvent.Declared(day(2), 200, 280), on = 2, stocked = 300).signals)
+        assertEquals(advised + StockSignal.EstimatedSale, known(byWeight, on = 1, stocked = 30).signals)
+    }
 }

@@ -9,7 +9,7 @@ import kotlin.coroutines.CoroutineContext
 public const val PISCA_DATABASE_FILE: String = "pisca.db"
 
 /** Le schéma que cette version de l'app sait lire. */
-internal const val PISCA_SCHEMA_VERSION: Int = 1
+internal const val PISCA_SCHEMA_VERSION: Int = 5
 
 /**
  * La base à [path] vient-elle d'une version plus récente de Pisca ? Room planterait en l'ouvrant : à demander avant lui

@@ -20,7 +20,7 @@ public sealed interface MealBasis {
         val on: LocalDate,
     ) : MealBasis
 
-    /** « À satiété », sans quantité habituelle ou après une pêche : la référence sert de première proposition, « à ajuster ». */
+    /** « À satiété », sans quantité habituelle ou après une pêche : la ration calculée sert de première proposition, « à ajuster ». */
     public data object ReferenceToAdjust : MealBasis
 
     /** « Mon pourcentage » du poids du bac (CA-29.1). */

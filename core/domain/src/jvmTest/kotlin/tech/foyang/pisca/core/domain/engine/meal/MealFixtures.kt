@@ -7,16 +7,20 @@ import kotlinx.datetime.plus
 import tech.foyang.pisca.core.domain.engine.Reading
 import tech.foyang.pisca.core.domain.engine.RealSpeciesPack
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
+import tech.foyang.pisca.core.domain.engine.ration.RationTable
 import tech.foyang.pisca.core.domain.engine.valueOrNull
 import tech.foyang.pisca.core.model.species.FeedingMode
 
-/** Le cas de base de G12 : 238 poissons de 600 g, eau à 28 °C, le 9 décembre 2026, sur le pack réel. */
+/**
+ * Le cas de base de G12 : 238 poissons de 600 g, eau à 28 °C, le 9 décembre 2026, sur le pack réel. Les deux réglages
+ * choisissent la table mélangée ; `ProposedTableGoldenTest` couvre l'éleveur qui n'a rien choisi.
+ */
 internal object MealFixtures {
     val species = RealSpeciesPack.parameters
     val planner = MealPlanner(species)
     val today = LocalDate(2026, 12, 9)
-    val audrey = TankFeeding(FeedingMode.Satiety, species.meals.defaultPreset.times)
-    val calculated = TankFeeding(FeedingMode.Calculated)
+    val audrey = TankFeeding(FeedingMode.Satiety, species.meals.defaultPreset.times, table = RationTable.Blended)
+    val calculated = TankFeeding(FeedingMode.Calculated, table = RationTable.Blended)
     val yesterdayAtSatiety = listOf(7 to 2_070L, 11 to 1_980L, 15 to 2_160L, 19 to 1_890L)
 
     fun day(offset: Int): LocalDate = today.plus(offset, DateTimeUnit.DAY)

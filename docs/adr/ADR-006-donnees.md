@@ -20,6 +20,8 @@ Pisca tient une comptabilité : ventes, reçus, caisses, dettes. Elle tient auss
 | **Événements**, en ajout seul | Repas, mort, pesée, comptage, relevé d'eau, vente, paiement, avoir, dépense, achat et mouvement d'aliment, transfert entre caisses, événements d'ouverture (reprise) | `INSERT` seulement | **Événement inverse** qui cite l'original (`reversesId`). L'original n'est jamais modifié |
 | **Entités de référence**, modifiables | Ferme, bac, lot (en-tête), client, produit d'aliment, caisse, réglages | `INSERT` ou `UPDATE` champ par champ | Modification libre. Suppression **logique** (`deletedAt`) si rien n'y renvoie, archivage sinon |
 
+**`sale_event` est une sortie de lot, pas une vente commerciale** (décision de la Coordination du 2026-12-28, à revoir par le fondateur). Elle dit combien d'animaux ont quitté le lot, et l'effectif en dépend ; le client, le prix, le reçu et le paiement iront dans les tables de vente de M3.
+
 **L'annulation dans les 10 secondes** (« Annuler » après « Nourri ») écrit elle aussi un événement inverse, mais l'historique masque la paire. Il n'y a donc jamais de `DELETE` physique sur un événement. Le seul `DELETE` est la purge d'une ferme demandée par l'utilisatrice (ENF-7.6).
 
 **Projections.** Effectif, stock, soldes de caisse et reste dû par client sont des tables dérivées. Elles sont mises à jour **dans la même transaction** que l'événement, et l'outbox aussi (ENF-2.2). Elles peuvent toujours être reconstruites depuis les événements, et un test le prouve : reconstruire puis comparer.
@@ -40,7 +42,7 @@ Pisca tient une comptabilité : ventes, reçus, caisses, dettes. Elle tient auss
 | `packVersion` | texte | Version du pack ayant servi à un calcul figé (ration conseillée, prix plancher) |
 | `deletedAt` | instant, nullable | Entités seulement |
 
-Un **journal d'audit** (`audit_log`) trace les actions sensibles : réouverture d'un lot, modification d'un réglage fiscal, restauration, surcharge d'un pack, activation de licence. Il est en ajout seul, inclus dans la sauvegarde, et visible en M6 (domaine M).
+Un **journal d'audit** (`audit_log`) tracera les actions sensibles : réouverture d'un lot, modification d'un réglage fiscal, restauration, surcharge d'un pack, activation de licence. **En M2, la table n'existe pas encore : la réouverture d'un lot est tracée par l'événement inverse de sa clôture** (`closure_event`), en ajout seul, avec son heure et son appareil (décision de la Coordination, 2026-12-28). Il est en ajout seul, inclus dans la sauvegarde, et visible en M6 (domaine M).
 
 ### 3. Argent
 
@@ -147,6 +149,12 @@ Sauf mention contraire, tout se passe le même jour. Chaque ligne est un golden 
 **Date au poids cible :** lue sur la même courbe que le poids et le plan (sous le premier point comprise, G4bis.8), au jour le plus proche de celui qu'elle donne. 176,2 donne le jour 176, où le poids prévu est encore un peu sous le poids visé : l'écran dit « vers le 12 janvier », jamais « le 12 janvier ». Vue d'aujourd'hui (`CycleCalendar.targetDate`), elle n'est jamais passée : si le poids estimé du jour atteint déjà le poids visé, le moteur rend « déjà atteint », sans date (G4bis.9).
 
 Les clés de pack nommées ci-dessus sont **créées** dans le SpeciesPack 2.3.0 (lot du jumeau, M2).
+
+### 6. Schémas de la base
+
+**Un schéma est figé dès qu'il entre dans `main`. Tout changement prend le numéro suivant, avec sa migration** (décision de la Coordination, 2026-12-28). Être absent des APK remis ne suffit pas : l'app de bureau et tout APK construit depuis `main` laissent des bases à ce numéro, et Room refuse d'ouvrir une base dont le schéma a changé sans changer de numéro.
+
+Une garde de la CI le vérifie à chaque PR (`verifier-schemas-figes.sh`) : un fichier de `core/data/schemas` déjà dans `main` ne change plus et ne disparaît plus. Deux PR empilées ne partagent pas un numéro : la garde ne le voit qu'une fois la première fusionnée.
 
 ## Options écartées
 
