@@ -19,7 +19,7 @@ Date : 2026-12-29. Aucun écran : ils viennent au lot S6. Critère visé : CA-40
 
 - Vingt copies prises pendant que Room écrivait sans arrêt : toutes intègres, chaque ferme avec sa ligne d'outbox. Un test en garde cinq.
 - Le test relit le fichier avec un lecteur écrit d'après le format, sans le code qui l'écrit, et compare toutes les tables ligne à ligne.
-- Sept mutations, sept détectées.
+- Huit mutations, huit détectées.
 
 ## 4. Non vérifié, et suite
 

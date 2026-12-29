@@ -129,6 +129,21 @@ class BackupWriterTest {
             typing.cancelAndJoin()
         }
 
+    /** Personne d'autre ne tient la base : l'ouvrir en écriture verserait son journal dedans, puis l'effacerait. */
+    @Test
+    fun `sauvegarder la base d'une app tuée ne la touche pas, et prend ce que dit son journal`() =
+        runTest {
+            base.farms.create("Ferme A", "CM", "Africa/Douala")
+            val killed = File(directory, "tuee").apply { mkdirs() }
+            val copies = listOf(database.name, "${database.name}-wal").map { File(directory, it).copyTo(File(killed, it)) }
+            val before = copies.map { it.readBytes() }
+            assertTrue(before.last().isNotEmpty())
+            val sources = BackupSources(copies.first().path, settings.path, crashes.path)
+            BackupWriter(sources, "1.2.0", base.clock, Dispatchers.IO).write(target.path)
+            copies.zip(before).forEach { (copy, bytes) -> assertContentEquals(bytes, copy.readBytes()) }
+            open(BackupFileReader(target).extracted("database")) { assertEquals(listOf("Ferme A"), it.rows("SELECT name FROM farm")) }
+        }
+
     @Test
     fun `une nouvelle sauvegarde remplace l'ancienne, sans rien laisser d'autre`() =
         runTest {
