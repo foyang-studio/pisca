@@ -250,6 +250,33 @@ class RouteStackTest {
         assertNull(stack.leaving)
     }
 
+    /** « Mettre un lot » depuis une autre partie de l'app y mène : la saisie du second bac est au-dessus. */
+    @Test
+    fun `rouvrir la saisie du premier bac ne ferme pas celle du second sans question`() {
+        val stack = twoBatches()
+        stack.open(Route.Stocking(firstTank))
+        assertEquals(Route.Stocking(secondTank), stack.top)
+        assertEquals(RouteStack.Leaving(Route.Stocking(firstTank)), stack.leaving)
+        stack.quit()
+        assertRoutes(stack, Route.Tanks, Route.TankDetail(firstTank), Route.Stocking(firstTank))
+        assertNull(stack.leaving)
+    }
+
+    @Test
+    fun `un ecran cache qui n'a plus rien a perdre n'est plus retenu, et lui seul`() {
+        val stack = twoBatches()
+        stack.hold(Route.Stocking(firstTank), unsaved = false)
+        assertEquals(Route.Stocking(secondTank), stack.top)
+        stack.back()
+        assertEquals(RouteStack.Leaving(to = null), stack.leaving, "celle du second bac est oubliée")
+        stack.quit()
+        stack.back()
+        assertEquals(Route.Stocking(firstTank), stack.top)
+        stack.back()
+        assertRoutes(stack, Route.Tanks, Route.TankDetail(firstTank))
+        assertNull(stack.leaving, "celle du premier bac retient encore")
+    }
+
     @Test
     fun `une saisie dans Ma ferme ne fait pas oublier celle d'un bac`() {
         val stack = stack(Route.Today)

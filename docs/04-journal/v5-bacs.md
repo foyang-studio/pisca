@@ -56,7 +56,16 @@ Huit violations de plus, toutes refusées, témoin vert :
 | La question posée par les deux écrans à la fois | `StackStockingNavigationTest` |
 | Un bouton qui n'ouvre pas l'écran du lot, une fiche lue une seule fois, une fiche sans poissons | `StockFromTankTest` |
 
-Une neuvième ne prouvait rien : relire la fiche à sa création plutôt qu'à son affichage ne change rien sur ce parcours, car l'écran est recréé en y revenant. Le retour depuis une autre app, lui, est gardé par `FreshOnReturnTest`.
+Cinq autres viennent de la relecture, qui les avait vues passer. Elles ont maintenant leur test :
+
+| Ce qu'on a cassé | Ce qui le refuse |
+|---|---|
+| Rouvrir la saisie du premier bac ferme celle du second ; un écran caché qui n'a plus rien à perdre oublie toutes les saisies, ou reste retenu | `RouteStackTest` |
+| Une reprise datée comme une saisie, plus de cinq événements | `BacsContentTest` |
+
+L'image de la fiche montrait une fourchette écrite à la main, au-dessus du nombre de départ. Elle montre ce que l'app calcule de ses événements, et `PreviewNumbersTest` refait le calcul.
+
+Une autre violation, dans la première série, ne prouvait rien : relire la fiche à sa création plutôt qu'à son affichage ne change rien sur ce parcours, car l'écran est recréé en y revenant. Le retour depuis une autre app, lui, est gardé par `FreshOnReturnTest`.
 
 ## Non vérifié
 
