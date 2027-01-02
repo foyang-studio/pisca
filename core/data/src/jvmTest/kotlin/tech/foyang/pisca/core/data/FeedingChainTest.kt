@@ -202,6 +202,64 @@ class FeedingChainTest {
             assertEquals(listOf(7 to 100L, 11 to 200L, 15 to 300L, 19 to 400L), own.amounts())
         }
 
+    /** Deux bols à 7 h, tapés aux heures que l'app propose, et rien d'autre encore. */
+    private fun FeedingDesk.typed(bowl: String) = choose(start, FeedingMode.OwnQuantities).withUnit(bowl).withAmount(usual.first(), 4)
+
+    private val typedAmounts = listOf(7 to 4L, 11 to null, 15 to null, 19 to null)
+
+    @Test
+    fun `les quantités tapées aux heures proposées restent quand la méthode change`() =
+        runTest {
+            val desk = desk(tank())
+            val entry = desk.typed("bol")
+            for (mode in FeedingMode.entries) {
+                assertEquals(typedAmounts, desk.choose(entry, mode).amounts(), "$mode")
+                assertEquals(typedAmounts, desk.choose(desk.choose(entry, mode), FeedingMode.OwnQuantities).amounts(), "$mode, puis retour")
+            }
+            val auto = desk.choose(entry, FeedingMode.Calculated).withAppTimes()
+            assertEquals(emptyList(), auto.meals)
+            assertEquals(auto, auto.withAppTimes())
+            assertEquals(typedAmounts, desk.withOwnTimes(auto).amounts())
+            assertEquals(entry, desk.choose(auto, FeedingMode.OwnQuantities))
+        }
+
+    @Test
+    fun `des quantités incomplètes s'enregistrent sous une autre méthode, même si Pisca choisit les heures`() =
+        runTest {
+            for (auto in listOf(false, true)) {
+                val tank = tank()
+                val bowl =
+                    base.units
+                        .add(tank.farmId, "bol")
+                        .id.value
+                val desk = desk(tank)
+                val calculated = desk.choose(desk.typed(bowl), FeedingMode.Calculated)
+                save(desk, if (auto) calculated.withAppTimes() else calculated)
+                val stored = base.feeding.choices(tank.farmId, tank.id)
+                assertEquals(mapOf<LocalTime, FeedQuantity>(usual.first() to FeedQuantity.Units(4, bowl)), stored.ownQuantities)
+                assertEquals(if (auto) emptyList() else usual, stored.times)
+            }
+        }
+
+    @Test
+    fun `des quantités incomplètes dans une autre unité laissent celles enregistrées`() =
+        runTest {
+            val tank = tank()
+            fourQuantities(tank)
+            val bowl =
+                base.units
+                    .add(tank.farmId, "bol")
+                    .id.value
+            val before = base.feeding.choices(tank.farmId, tank.id).ownQuantities
+            val desk = desk(tank)
+            save(desk, desk.choose(desk.typed(bowl), FeedingMode.Satiety))
+            assertEquals(before, base.feeding.choices(tank.farmId, tank.id).ownQuantities)
+            val reopened = desk(tank)
+            save(reopened, reopened.typed(bowl).evenly())
+            val bowls = usual.associateWith<LocalTime, FeedQuantity> { FeedQuantity.Units(4, bowl) }
+            assertEquals(bowls, base.feeding.choices(tank.farmId, tank.id).ownQuantities)
+        }
+
     @Test
     fun `le lot donne l'espèce, pas la ferme, et un bac d'une autre ferme ne s'ouvre pas`() =
         runTest {

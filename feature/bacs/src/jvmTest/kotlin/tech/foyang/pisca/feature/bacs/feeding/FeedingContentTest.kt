@@ -105,6 +105,24 @@ class FeedingContentTest {
         }
 
     @Test
+    fun `laisser Pisca choisir les heures ne perd pas les quantites tapees`() =
+        on { form ->
+            tap("Mes quantités")
+            tap("bol")
+            onAllNodesWithText("Quantité")[0].performTextInput("2,5")
+            form.choose(FeedingMode.Calculated)
+            waitForIdle()
+            onNodeWithText("Pisca choisit", substring = true).performScrollTo().performClick()
+            assertEquals(emptyList(), form.hours())
+            tap("Mes quantités")
+            assertEquals(
+                listOf(5L, null, null, null),
+                form.state.entry.meals
+                    .map { it.amount },
+            )
+        }
+
+    @Test
     fun `un repas se retire, et la journee se remplit`() =
         on { form ->
             onNodeWithContentDescription("Retirer le repas de 11\u00a0h").performClick()

@@ -70,7 +70,7 @@ internal fun TimesQuestion(
                 stringResource(Res.string.feeding_times_auto_detail),
                 entry.meals.isEmpty(),
             ) {
-                actions.edit { it.withTimes(emptyList()) }
+                actions.edit { it.withAppTimes() }
             }
             AnswerRow(
                 stringResource(Res.string.feeding_times_own),

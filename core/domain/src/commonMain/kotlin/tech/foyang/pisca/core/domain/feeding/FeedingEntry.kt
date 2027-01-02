@@ -9,6 +9,7 @@ import tech.foyang.pisca.core.model.species.FeedingMode
  * Ce que l'éleveur règle pour nourrir un bac (US-29). Changer de méthode n'efface pas les réponses d'une autre.
  *
  * @property meals dans l'ordre des heures, sans doublon ; vide, l'app choisit les heures d'après le poids.
+ * @property aside les repas laissés en passant à « Pisca choisit » : ils reviennent tels quels, et leurs quantités s'enregistrent.
  * @property unitId l'unité des quantités ; `null` pour des grammes.
  * @property percentHundredths « Mon pourcentage » en centièmes : 250 pour 2,5 %.
  * @property table `null` tant que l'éleveur laisse l'app proposer.
@@ -20,6 +21,7 @@ public data class FeedingEntry(
     val percentHundredths: Long? = null,
     val pace: FeedingPace = FeedingPace.Normal,
     val table: RationTable? = null,
+    val aside: List<MealEntry> = emptyList(),
 ) {
     /** Un repas passe de [from] à [to] en gardant sa quantité ; sans [from], il s'ajoute. Une heure déjà prise ne change rien. */
     public fun withTime(
@@ -36,6 +38,9 @@ public data class FeedingEntry(
     /** Ces heures-là, chacune avec sa quantité si elle en avait une. */
     public fun withTimes(times: List<LocalTime>): FeedingEntry =
         copy(meals = times.map { time -> meals.find { it.time == time } ?: MealEntry(time) })
+
+    /** L'app choisit les heures ; celles de l'éleveur et leurs quantités attendent qu'il les reprenne. */
+    public fun withAppTimes(): FeedingEntry = if (meals.isEmpty()) this else copy(meals = emptyList(), aside = meals)
 
     public fun withAmount(
         time: LocalTime,

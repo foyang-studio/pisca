@@ -158,7 +158,8 @@ class BacsContentTest {
             FeedingChoices(
                 times = hours,
                 ownPct = 2.5,
-                ownQuantities = hours.zip(listOf(FeedQuantity.Units(3, "u"), FeedQuantity.Grams(300))).toMap(),
+                // Écrites dans un autre ordre que les heures : chacune se relit à la sienne, pas à son rang.
+                ownQuantities = mapOf(hours.last() to FeedQuantity.Grams(300), hours.first() to FeedQuantity.Units(3, "u")),
             )
         assertEquals("7 h, 17 h 30", written { timesText(FeedingMode.Satiety, own, emptyMap()) }.plainSpaces())
         assertEquals(

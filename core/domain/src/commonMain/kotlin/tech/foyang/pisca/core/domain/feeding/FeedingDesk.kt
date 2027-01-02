@@ -66,10 +66,14 @@ public class FeedingDesk(
         }
     }
 
-    /** Les heures de ses quantités déjà enregistrées, chacune avec la sienne ; sans elles, celles que l'app propose. */
+    /**
+     * Les repas qu'il vient de laisser ; sinon les heures de ses quantités déjà enregistrées, chacune avec la sienne ; sinon les
+     * heures que l'app propose.
+     */
     public fun withOwnTimes(entry: FeedingEntry): FeedingEntry {
         val hours = saved.ownQuantities.keys.sorted()
         return when {
+            entry.aside.isNotEmpty() -> entry.copy(meals = entry.aside, aside = emptyList())
             hours.isEmpty() -> entry.withTimes(usualTimes)
             entry.unitId == savedUnit -> entry.copy(meals = hours.map { MealEntry(it, savedAmount(it)) })
             else -> entry.withTimes(hours)
@@ -104,8 +108,8 @@ public class FeedingDesk(
         }
 
     /**
-     * Ce qui s'enregistre. Une réponse incomplète d'une autre méthode ne remplace pas celle déjà enregistrée, et l'alerte de
-     * dépassement reste telle qu'elle était.
+     * Ce qui s'enregistre. Des quantités incomplètes dans une autre unité ne remplacent pas celles déjà enregistrées ; sans rien
+     * d'enregistré, elles se gardent. L'alerte de dépassement reste telle qu'elle était.
      */
     public fun choices(entry: FeedingEntry): FeedingChoices =
         saved.copy(
@@ -117,9 +121,11 @@ public class FeedingDesk(
         )
 
     private fun quantities(entry: FeedingEntry): Map<LocalTime, FeedQuantity> {
-        val said = entry.meals.filter { it.isSaid }
-        val complete = said.size == entry.meals.size
-        return if (said.isEmpty() || (!complete && entry.unitId != savedUnit)) {
+        val meals = entry.meals.ifEmpty { entry.aside }
+        val said = meals.filter { it.isSaid }
+        val partial = said.size < meals.size
+        val replaces = saved.ownQuantities.isNotEmpty() && entry.unitId != savedUnit
+        return if (said.isEmpty() || (partial && replaces)) {
             saved.ownQuantities
         } else {
             said.mapNotNull { meal -> meal.quantity(entry.unitId)?.let { meal.time to it } }.toMap()

@@ -8,7 +8,7 @@ Date : 2027-01-02. US-29 (CA-29.1, 29.2, 29.4, 29.5 ; CA-29.3 en partie). Aucun 
 - **Quatre méthodes et « Je ne sais pas »**, qui pose trois questions au plus et dit pourquoi elle propose.
 - **Une proposition reste une proposition.** Tant que l'éleveur n'a rien enregistré, l'écran le dit. Enregistrer tel quel est un choix : les heures s'écrivent, et l'app ne parle plus de proposition.
 - **Les heures sont libres** : une par une, à la minute près, ou « Remplir la journée » (premier repas, dernier, intervalle). Avec les deux méthodes qui calculent, Pisca peut aussi choisir les heures d'après le poids.
-- **Changer de méthode n'efface rien** : ni les heures de l'éleveur, ni ses quantités, ni son pourcentage. Chaque quantité est enregistrée avec l'heure de son repas : un repas ajouté reste vide, et une quantité dont l'heure disparaît n'est jamais donnée à un autre. Elle est oubliée avec l'heure retirée, mais « Pisca choisit » garde tout.
+- **Changer de méthode n'efface rien** : ni les heures de l'éleveur, ni ses quantités, ni son pourcentage. Chaque quantité est enregistrée avec l'heure de son repas : un repas ajouté reste vide, et une quantité dont l'heure disparaît n'est jamais donnée à un autre. Elle est oubliée avec l'heure retirée, mais « Pisca choisit » garde tout, même ce qui vient d'être tapé. Des quantités incomplètes s'enregistrent aussi sous une autre méthode ; seule exception, elles ne remplacent pas celles déjà enregistrées dans une autre unité.
 - **Un effectif inconnu n'interdit aucune méthode** (CA-29.5) : l'écran dit que Pisca ne proposera pas de quantité.
 - Les pièces de formulaire de la mise d'un lot (question, réponse, message, « Quitter sans enregistrer ? ») sont passées dans `core:ui/form` : les deux écrans les partagent.
 
@@ -42,7 +42,7 @@ Date : 2027-01-02. US-29 (CA-29.1, 29.2, 29.4, 29.5 ; CA-29.3 en partie). Aucun 
 
 ## 5. Les tests mordent
 
-Neuf violations volontaires au premier jet, toutes refusées. La Revue en a joué vingt-six : quatre passaient, chacune a maintenant son test. Elle a aussi trouvé les quantités qui glissaient d'un repas à l'autre ; son essai est dans `FeedingChainTest`.
+Neuf violations volontaires au premier jet, toutes refusées. La Revue en a joué vingt-six : quatre passaient, chacune a maintenant son test. Elle a aussi trouvé les quantités qui glissaient d'un repas à l'autre ; son essai est dans `FeedingChainTest`. À sa deuxième lecture, trois violations passaient encore : chacune a son test, pas encore rejoué contre elle. En les écrivant, deux vraies pertes de saisie sont apparues et sont corrigées : « Pisca choisit » oubliait les quantités tapées, et des premières quantités incomplètes, en unités de l'éleveur, n'étaient pas enregistrées.
 
 Une limite connue : `proposed` se déduit de l'absence de réglage. Pour une espèce dont la méthode par défaut n'aurait pas d'heures, enregistrer tel quel ne se distinguerait pas d'une proposition. Le pack actuel n'est pas dans ce cas.
 
