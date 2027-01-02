@@ -3,21 +3,15 @@ package tech.foyang.pisca.feature.bacs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import tech.foyang.pisca.core.domain.farm.ActiveFarm
-import tech.foyang.pisca.core.domain.farm.ActiveFarmState
-import tech.foyang.pisca.core.domain.tank.ReadCurrentBatches
 import tech.foyang.pisca.core.domain.tank.ReadTankSheet
-import tech.foyang.pisca.core.domain.tank.ReadTanks
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.TankId
-import tech.foyang.pisca.core.testing.FixedClock
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -31,19 +25,7 @@ class BacsViewModelTest {
 
     /** La ferme active, première lecture de tout écran : sans ferme, il n'y a aucun bac. */
     private var activeFarm: suspend () -> FarmId? = { null }
-    private val readTanks =
-        ReadTanks(
-            object : ActiveFarm {
-                override val state = MutableStateFlow(ActiveFarmState.Loading)
-
-                override suspend fun current() = activeFarm()
-
-                override suspend fun select(farmId: FarmId) = Unit
-            },
-            untouched(),
-            untouched(),
-            ReadCurrentBatches(untouched(), untouched(), untouched(), FixedClock()),
-        )
+    private val readTanks = readTanks { activeFarm() }
 
     @BeforeTest
     fun before() = Dispatchers.setMain(main)
