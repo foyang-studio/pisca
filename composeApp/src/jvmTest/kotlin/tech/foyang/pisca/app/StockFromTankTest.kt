@@ -70,6 +70,8 @@ class StockFromTankTest {
 
             tap(hasContentDescription("Retour"))
             sees(isHeading() and hasText("Tes bacs"))
+            // La liste est relue : rien ne lit plus la base quand le test la ferme.
+            sees(hasText(TANK, substring = true) and hasText("dans le bac", substring = true))
             assertEquals(0, count(hasText("Aucun lot en cours", substring = true)), "la liste montre encore un bac vide")
         }
 
