@@ -12,6 +12,45 @@ jobs:
   record:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        include:
+          - {"nom": "temoin", "f": "docs/adr/README.md", "s": "$a x", "t": ":feature:stocking:jvmTest :feature:settings:jvmTest :composeApp:jvmTest :androidApp:testDebugUnitTest --tests *FoldTest --tests *.BigScreenTest"}
+          - {"nom": "bouton-au-bout", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/StockingScreen.kt", "s": "s/val anchored = .*/val anchored = false/", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "bouton-perdu-au-clavier", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/StockingScreen.kt", "s": "s#sideBarBelowHeight / 2#sideBarBelowHeight#", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "titre-long", "f": "feature/stocking/src/commonMain/composeResources/values/stocking.xml", "s": "s/>Mettre un lot</>Mettre un lot dans ce bac</", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "probleme-pas-montre", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/StockingScreen.kt", "s": "s/\\?\\.let \\{ spots\\.show\\(it\\) \\}/?.let { }/", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "probleme-montre-une-fois", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/StockingScreen.kt", "s": "s/^( +)tries\\+\\+/\\1tries = 1/", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "repli-ferme", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/Spots.kt", "s": "s/Spent\\(folded = true\\)/Spent/", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "calcul-mal-place", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/Spots.kt", "s": "s/MoreGoneThanStocked -> Spot\\.Summary/MoreGoneThanStocked -> Spot.Gone/", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "silures-sans-reponse", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/StockingUiState.kt", "s": "s/\\|\\| preview\\.stock != null/|| desk != null/", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "silures-jamais", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/StockingUiState.kt", "s": "s/ \\|\\| preview\\.stock != null//", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "trop-plein-tu", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/StockingFooter.kt", "s": "s/preview\\.load\\?\\.tooDense == true/preview.load?.tooDense == false/", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "rubriques-qui-sautent", "f": "feature/settings/src/commonMain/kotlin/tech/foyang/pisca/feature/settings/SettingsScreen.kt", "s": "s/if \\(state\\.answered\\) Rows/Rows/", "t": ":feature:settings:jvmTest"}
+          - {"nom": "panne-sans-rubriques", "f": "feature/settings/src/commonMain/kotlin/tech/foyang/pisca/feature/settings/FarmGlanceViewModel.kt", "s": "s/it\\.copy\\(answered = true\\)/it/", "t": ":feature:settings:jvmTest"}
+          - {"nom": "panne-tue", "f": "feature/settings/src/commonMain/kotlin/tech/foyang/pisca/feature/settings/FarmGlanceViewModel.kt", "s": "s/^ +onFailure\\(failure\\)$//", "t": ":feature:settings:jvmTest"}
+          - {"nom": "lots-mal-comptes", "f": "feature/settings/src/commonMain/kotlin/tech/foyang/pisca/feature/settings/FarmGlance.kt", "s": "s/it\\.current != null/it.current == null/", "t": ":feature:settings:jvmTest"}
+          - {"nom": "volume-d-un-bac", "f": "feature/settings/src/commonMain/kotlin/tech/foyang/pisca/feature/settings/FarmGlance.kt", "s": "s/tanks\\.sumOf/tanks.take(1).sumOf/", "t": ":feature:settings:jvmTest"}
+          - {"nom": "bac-sourd", "f": "feature/settings/src/commonMain/kotlin/tech/foyang/pisca/feature/settings/FarmHead.kt", "s": "s/\\{ onOpenTank\\(one\\.tank\\.id\\) \\}/{ }/", "t": ":feature:settings:jvmTest"}
+          - {"nom": "fiche-sur-la-question", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/TankPanes.kt", "s": "s/if \\(stack\\.leaving == null\\) stack/stack/", "t": ":composeApp:jvmTest"}
+          - {"nom": "ferme-jamais-lue", "f": "feature/settings/src/commonMain/kotlin/tech/foyang/pisca/feature/settings/SettingsScreen.kt", "s": "s/LifecycleEventEffect\\(Lifecycle\\.Event\\.ON_START\\) \\{ viewModel\\.refresh\\(\\) \\}//", "t": ":composeApp:jvmTest"}
+          - {"nom": "un-volet-oublie", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/TankPanes.kt", "s": "s/window\\.twoPanes \\&\\& !PiscaTheme\\.enlarged/window.twoPanes/", "t": ":composeApp:jvmTest"}
+          - {"nom": "fleche-sur-la-fiche", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/TankScreens.kt", "s": "s/stack::back\\.takeIf \\{ !panes\\.together\\(stack\\) \\}/stack::back/", "t": ":androidApp:testDebugUnitTest --tests *FoldTest --tests *.BigScreenTest"}
+          - {"nom": "ecran-entre-deux", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/TankPanes.kt", "s": "s/\\.size <= 2/.size <= 3/", "t": ":composeApp:jvmTest"}
+          - {"nom": "liste-sous-la-barre", "f": "feature/bacs/src/commonMain/kotlin/tech/foyang/pisca/feature/bacs/TanksScreen.kt", "s": "s/Row\\(Modifier\\.besideBar\\(\\)\\)/Row(Modifier)/", "t": ":composeApp:jvmTest"}
+          - {"nom": "fiche-sous-la-barre", "f": "feature/bacs/src/commonMain/kotlin/tech/foyang/pisca/feature/bacs/TankDetailScreen.kt", "s": "s/^( +)\\.besideBar\\(\\)$//", "t": ":composeApp:jvmTest"}
+          - {"nom": "vide-sous-la-barre", "f": "feature/bacs/src/commonMain/kotlin/tech/foyang/pisca/feature/bacs/Notice.kt", "s": "s/\\.besideBar\\(\\)//", "t": ":composeApp:jvmTest"}
+          - {"nom": "place-en-trop", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/DestinationBar.kt", "s": "s/ - clear\\.left\\)/)/", "t": ":composeApp:jvmTest"}
+          - {"nom": "barre-comptee-deux-fois", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/TankPanesScene.kt", "s": "s/LocalSideInset provides PiscaSpacing\\.space0/LocalSideInset provides LocalSideInset.current/", "t": ":composeApp:jvmTest"}
+          - {"nom": "barre-des-deux-cotes", "f": "core/ui/src/commonMain/kotlin/tech/foyang/pisca/core/ui/screen/AcrossFold.kt", "s": "s/if \\(barAfter\\) bar else none/bar/", "t": ":composeApp:jvmTest"}
+          - {"nom": "coin-oublie", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/WindowShape.kt", "s": "s/\\.translate\\(-corner\\.x, -corner\\.y\\)//", "t": ":androidApp:testDebugUnitTest --tests *FoldTest --tests *.BigScreenTest"}
+          - {"nom": "deux-loupes", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/TankPanes.kt", "s": "s/stacked \\|\\| sheetOf\\(stack\\) == null/true/", "t": ":composeApp:jvmTest :androidApp:testDebugUnitTest --tests *FoldTest --tests *.BigScreenTest"}
+          - {"nom": "loupe-de-la-fiche-a-plat", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/TankScreens.kt", "s": "s/takeIf \\{ icons \\}/takeIf { true }/", "t": ":androidApp:testDebugUnitTest --tests *FoldTest --tests *.BigScreenTest"}
+          - {"nom": "petit-bac-dans-la-fiche", "f": "feature/bacs/src/commonMain/kotlin/tech/foyang/pisca/feature/bacs/TankDetailScreen.kt", "s": "s/TankPanes\\.listMax/Welcome.picture/", "t": ":composeApp:jvmTest"}
+          - {"nom": "ferme-d-un-seul-cote", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/TankPanes.kt", "s": "s/across != null \\&\\& stack\\.top == Route\\.Settings/false/", "t": ":composeApp:jvmTest"}
+          - {"nom": "bacs-un-par-rangee", "f": "feature/bacs/src/commonMain/kotlin/tech/foyang/pisca/feature/bacs/TanksScreen.kt", "s": "s/chunked\\(columns\\)/chunked(1)/", "t": ":composeApp:jvmTest"}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-java@v6.3.0
@@ -19,9 +58,12 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v6.4.1
-      - run: ./gradlew recordRoborazziJvm
-      - uses: actions/upload-artifact@v7.0.2
-        with:
-          name: images-de-reference
-          path: '**/src/jvmTest/snapshots/**/*.png'
-          retention-days: 14
+      - name: violation
+        env: {F: "${{ matrix.f }}", S: "${{ matrix.s }}"}
+        run: |
+          sed -E -i "$S" "$F"
+          git diff --exit-code && exit 9; true
+      - name: epreuve
+        run: ./gradlew ${{ matrix.t }} --continue
+      - if: always()
+        run: grep -rhoE '<failure message="[^"]{0,300}' --include='TEST-*.xml' . | sed 's/^/ECHEC /' | sort -u || true
