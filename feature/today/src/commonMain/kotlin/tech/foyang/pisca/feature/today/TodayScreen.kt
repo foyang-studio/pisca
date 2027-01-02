@@ -1,6 +1,8 @@
 package tech.foyang.pisca.feature.today
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -40,6 +42,7 @@ import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.ui.format.waterLiters
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.core.ui.tank.TankPicture
 import tech.foyang.pisca.feature.today.resources.Res
 import tech.foyang.pisca.feature.today.resources.today_next
@@ -92,26 +95,35 @@ public fun TodayContent(
     }
 }
 
+/** Les bacs, puis ce qui vient. Sur un grand écran, deux colonnes ; en très gros texte, toujours une seule. */
 @Composable
 private fun Farm(
     tanks: List<Tank>,
     stocked: Set<TankId>,
     clock: WaterClock,
 ) {
-    Column(
-        modifier =
-            Modifier
-                .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
-                .widthIn(max = PiscaLayout.proseMaxWidth),
-        verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
-    ) {
-        if (tanks.isNotEmpty()) Tanks(tanks, stocked, clock)
-        Text(
-            stringResource(Res.string.today_next),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    BoxWithConstraints(Modifier.besideBar().padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)) {
+        if (tanks.isNotEmpty() && !PiscaTheme.enlarged && maxWidth >= PiscaLayout.columnsFrom) {
+            Row(horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space6)) {
+                Box(Modifier.weight(1f)) { Tanks(tanks, stocked, clock) }
+                Box(Modifier.weight(1f)) { Next() }
+            }
+        } else {
+            Column(Modifier.widthIn(max = PiscaLayout.proseMaxWidth), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6)) {
+                if (tanks.isNotEmpty()) Tanks(tanks, stocked, clock)
+                Next()
+            }
+        }
     }
+}
+
+@Composable
+private fun Next() {
+    Text(
+        stringResource(Res.string.today_next),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** La ferme dans l'eau : son nom, et ce qu'elle a de bacs et d'eau. Avant la lecture, l'eau et le titre seuls. */

@@ -3,19 +3,14 @@ package tech.foyang.pisca.feature.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.components.PiscaIcons
-import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
-import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.ui.screen.ListRow
 import tech.foyang.pisca.core.ui.screen.RowGroup
+import tech.foyang.pisca.core.ui.screen.ScreenBody
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.feature.settings.resources.Res
 import tech.foyang.pisca.feature.settings.resources.appearance_title
@@ -40,13 +35,7 @@ public fun SettingsScreen(
 ) {
     Column(modifier.fillMaxSize()) {
         ScreenHeader(stringResource(Res.string.settings_title), onSearch = onSearch, onHelp = onHelp)
-        Column(
-            Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(contentPadding)
-                .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
-                .widthIn(max = PiscaLayout.proseMaxWidth),
-        ) {
+        ScreenBody(contentPadding = contentPadding) {
             RowGroup {
                 ListRow(
                     title = stringResource(Res.string.farm_title),

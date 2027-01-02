@@ -83,6 +83,7 @@ abstract class VersionsAgainstAdrTask : DefaultTask() {
             "robolectric" to "Robolectric",
             "androidx-test-core" to "AndroidX Test Core",
             "androidx-compose-ui-test" to "Compose UI Test (Android)",
+            "androidx-window" to "AndroidX Window Testing",
             "junit4" to "JUnit 4",
             "vico" to "Graphiques",
         )

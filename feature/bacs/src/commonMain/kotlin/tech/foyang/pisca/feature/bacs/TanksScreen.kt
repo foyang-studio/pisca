@@ -1,5 +1,6 @@
 package tech.foyang.pisca.feature.bacs
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +19,8 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,12 +28,14 @@ import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.tokens.PiscaStroke
 import tech.foyang.pisca.core.designsystem.water.WaterScene
 import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
 import tech.foyang.pisca.core.domain.tank.TankOverview
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.ui.format.waterVolume
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.core.ui.tank.TankPicture
 import tech.foyang.pisca.feature.bacs.resources.Res
 import tech.foyang.pisca.feature.bacs.resources.bacs_no_batch
@@ -41,7 +46,11 @@ import tech.foyang.pisca.feature.bacs.resources.bacs_retry
 import tech.foyang.pisca.feature.bacs.resources.bacs_title
 import tech.foyang.pisca.feature.bacs.resources.bacs_unreadable
 
-/** La liste des bacs. [contentPadding] est la place que la barre cache : le bout du défilement s'arrête au-dessus d'elle. */
+/**
+ * La liste des bacs. [contentPadding] est la place que la barre cache : le bout du défilement s'arrête au-dessus d'elle.
+ *
+ * @param beside sur un grand écran, le bac dont la fiche est ouverte à côté de la liste ; sa vue est marquée.
+ */
 @Composable
 public fun TanksScreen(
     viewModel: TanksViewModel,
@@ -51,11 +60,12 @@ public fun TanksScreen(
     onHelp: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    beside: TankId? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Aussi au retour dans l'app : le jour a pu changer.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.refresh() }
-    TanksContent(state, modifier, onOpen, onDescribeTank, viewModel::refresh, onSearch, onHelp, contentPadding)
+    TanksContent(state, modifier, onOpen, onDescribeTank, viewModel::refresh, onSearch, onHelp, contentPadding, beside)
 }
 
 @Composable
@@ -68,6 +78,7 @@ public fun TanksContent(
     onSearch: (() -> Unit)? = null,
     onHelp: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(),
+    beside: TankId? = null,
 ) {
     // Un texte très grossi a besoin de tout l'écran : l'en-tête défile alors avec le reste.
     val pinned = !PiscaTheme.enlarged
@@ -92,7 +103,9 @@ public fun TanksContent(
                 is TanksUiState.Ready -> {
                     if (state.tanks.isEmpty()) item { NoTank(onDescribeTank) }
                     items(state.tanks, key = { it.tank.id.value }) { overview ->
-                        TankView(overview, alive = overview.tank.id == central, onClick = { onOpen(overview.tank.id) })
+                        val id = overview.tank.id
+                        // À côté d'une fiche, c'est elle qui vit : la liste attend.
+                        TankView(overview, alive = beside == null && id == central, shown = id == beside, onClick = { onOpen(id) })
                     }
                 }
             }
@@ -115,6 +128,7 @@ private fun NoTank(onDescribeTank: () -> Unit) {
 private fun TankView(
     overview: TankOverview,
     alive: Boolean,
+    shown: Boolean,
     onClick: () -> Unit,
 ) {
     val tank = overview.tank
@@ -123,10 +137,13 @@ private fun TankView(
         onClick = onClick,
         modifier =
             Modifier
+                .besideBar()
                 .fillMaxWidth()
-                .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space2),
+                .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space2)
+                .semantics { if (shown) selected = true },
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurface),
+        border = if (shown) BorderStroke(PiscaStroke.emphasis, MaterialTheme.colorScheme.primary) else null,
     ) {
         WaterScene(clock, Modifier.fillMaxWidth()) {
             Column(Modifier.padding(PiscaSpacing.space4), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {

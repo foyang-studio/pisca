@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -36,12 +37,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import kotlin.math.roundToInt
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaElevation
 import tech.foyang.pisca.core.designsystem.tokens.PiscaShapeToken
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
-import kotlin.math.roundToInt
 
 /**
  * La barre de navigation (ADR-017, composants.md §17) : une pilule d'eau sombre, posée sur le contenu. La destination [selected]
@@ -51,7 +52,7 @@ import kotlin.math.roundToInt
  * Ses couleurs sont celles de l'en-tête d'eau : elles suivent la palette, avec les mêmes contrastes vérifiés.
  *
  * Aucun nom n'est coupé : quand ils ne tiennent plus côte à côte, à cause de leur nombre, de la taille du texte ou d'un écran
- * étroit, ils passent sur deux rangées.
+ * étroit, ils passent sur deux rangées. [vertical], elle les empile, aussi large que le plus long en gras.
  *
  * Elle ne prend aucune marge du système : l'appelant la place.
  */
@@ -61,11 +62,13 @@ public fun FloatingBar(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    vertical: Boolean = false,
 ) {
     val tokens = PiscaComponentTokens.FloatingBar
     val water = PiscaTheme.scenery.header
-    BoxWithConstraints(modifier.widthIn(max = tokens.maxWidth).fillMaxWidth()) {
-        val grid = BarGrid(items.size, columnsFor(items, maxWidth - tokens.inset * 2))
+    val width = if (vertical) Modifier.width(columnWidth(items)) else Modifier.widthIn(max = tokens.maxWidth).fillMaxWidth()
+    BoxWithConstraints(modifier.then(width)) {
+        val grid = BarGrid(items.size, if (vertical) 1 else columnsFor(items, maxWidth - tokens.inset * 2))
         val shape = (if (grid.rows > 1) tokens.stackedShape else tokens.shape).outline()
         val column by animateFloatAsState(grid.column(selected), PiscaTheme.motion.morph())
         val row by animateFloatAsState(grid.row(selected).toFloat(), PiscaTheme.motion.morph())
@@ -78,6 +81,7 @@ public fun FloatingBar(
         ) {
             EqualCells(
                 grid = grid,
+                least = if (vertical) tokens.sideItemHeight else tokens.itemHeight,
                 modifier =
                     Modifier
                         .padding(tokens.inset)
@@ -115,11 +119,20 @@ private fun columnsFor(
     items: List<FloatingBarItem>,
     width: Dp,
 ): Int {
+    val cell = widestLabel(items) + PiscaSpacing.space1 * 2
+    return listOf(items.size, PiscaComponentTokens.FloatingBar.COLUMNS).firstOrNull { it <= items.size && cell * it <= width } ?: 1
+}
+
+/** La largeur de la barre verticale : ses coins ronds ne touchent aucun nom. */
+@Composable
+private fun columnWidth(items: List<FloatingBarItem>): Dp =
+    widestLabel(items) + PiscaSpacing.space3 * 2 + PiscaComponentTokens.FloatingBar.inset * 2
+
+@Composable
+private fun widestLabel(items: List<FloatingBarItem>): Dp {
     val measurer = rememberTextMeasurer()
     val style = labelStyle(selected = true)
-    val widest = with(LocalDensity.current) { items.maxOf { measurer.measure(it.label, style, softWrap = false).size.width }.toDp() }
-    val cell = widest + PiscaSpacing.space1 * 2
-    return listOf(items.size, PiscaComponentTokens.FloatingBar.COLUMNS).firstOrNull { it <= items.size && cell * it <= width } ?: 1
+    return with(LocalDensity.current) { items.maxOf { measurer.measure(it.label, style, softWrap = false).size.width }.toDp() }
 }
 
 private fun PiscaShapeToken.outline(): Shape = radius?.let(::RoundedCornerShape) ?: CircleShape
@@ -161,13 +174,13 @@ private fun labelStyle(selected: Boolean): TextStyle {
 @Composable
 private fun EqualCells(
     grid: BarGrid,
+    least: Dp,
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
     Layout(content, modifier) { cells, constraints ->
         val width = constraints.maxWidth / grid.columns
-        val least = PiscaComponentTokens.FloatingBar.itemHeight.roundToPx()
-        val height = maxOf(least, cells.maxOfOrNull { it.maxIntrinsicHeight(width) } ?: 0)
+        val height = maxOf(least.roundToPx(), cells.maxOfOrNull { it.maxIntrinsicHeight(width) } ?: 0)
         val placeables = cells.map { it.measure(Constraints.fixed(width, height)) }
         layout(constraints.maxWidth, height * grid.rows) {
             placeables.forEachIndexed { index, cell -> cell.place((grid.column(index) * width).roundToInt(), grid.row(index) * height) }

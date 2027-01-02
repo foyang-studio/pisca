@@ -74,6 +74,13 @@ internal class RouteStack(
         show(route, stacks.getValue(destination))
     }
 
+    /** Ouvre [route] juste au-dessus du premier écran, à la place de ce qui y était : un bac choisi dans la liste à côté. */
+    fun openOverRoot(route: Route) {
+        if (route.screenKey() == top?.screenKey()) return
+        while (routes.size > 1 && top?.screenKey() != held) back()
+        open(route)
+    }
+
     private fun show(
         route: Route,
         routes: MutableList<Route>,
@@ -186,7 +193,8 @@ internal class RouteStack(
 
     private val first: Route? get() = routesOf(Destination.Today).firstOrNull()
 
-    private val started: Boolean get() = first == Route.Today
+    /** Vrai une fois l'accueil fini, si la base se lit : il y a des destinations où aller. */
+    val started: Boolean get() = first == Route.Today
 
     companion object {
         /** Les piles, chacune derrière le nom de sa destination, la courante, l'écran retenu, puis ce qui attend une réponse. */

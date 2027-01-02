@@ -1,13 +1,15 @@
 package tech.foyang.pisca.app
 
 import androidx.compose.runtime.saveable.SaverScope
-import tech.foyang.pisca.core.model.Route
-import tech.foyang.pisca.core.model.SettingKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import tech.foyang.pisca.core.model.Route
+import tech.foyang.pisca.core.model.SettingKey
+import tech.foyang.pisca.core.model.TankId
 
 class RouteStackTest {
     private fun stack(vararg routes: Route) = RouteStack(mapOf(Destination.Today to routes.toList()))
@@ -270,5 +272,33 @@ class RouteStackTest {
         val again = RouteStack.Saver.restore(old)!!
         again.resetTo(Route.Today)
         assertRoutes(again, Route.Today)
+    }
+
+    @Test
+    fun `dans la liste a cote, un bac remplace l'autre`() {
+        val (first, second) = List(2) { Route.TankDetail(TankId.new()) }
+        val stack = stack(Route.Today)
+        stack.select(Destination.Tanks)
+        stack.openOverRoot(first)
+        stack.openOverRoot(second)
+        assertRoutes(stack, Route.Tanks, second)
+        stack.openOverRoot(second)
+        assertRoutes(stack, Route.Tanks, second)
+    }
+
+    /** Changer de destination ne répond pas à la question : elle se reposera au prochain retour, pas ici. */
+    @Test
+    fun `changer de destination retire la question en attente, et garde la saisie`() {
+        val stack = farmStack()
+        stack.hold(Route.FarmSettings(), unsaved = true)
+        stack.back()
+        assertNotNull(stack.leaving)
+        stack.select(Destination.Today)
+        assertNull(stack.leaving)
+        stack.select(Destination.Farm)
+        assertNull(stack.leaving)
+        assertEquals(Route.FarmSettings().screenKey(), stack.top?.screenKey())
+        stack.back()
+        assertNotNull(stack.leaving)
     }
 }

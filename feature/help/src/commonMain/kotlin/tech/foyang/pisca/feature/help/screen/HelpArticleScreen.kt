@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -22,13 +19,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.components.PiscaIcons
-import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.SettingKey
 import tech.foyang.pisca.core.model.route
 import tech.foyang.pisca.core.ui.screen.ListRow
 import tech.foyang.pisca.core.ui.screen.RowGroup
+import tech.foyang.pisca.core.ui.screen.ScreenBody
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.feature.help.HelpArticle
 import tech.foyang.pisca.feature.help.HelpArticles
@@ -69,14 +66,7 @@ public fun HelpArticleScreen(
             onSearch = { onOpen(Route.Search) },
             onHelp = { onOpen(Route.Help) },
         )
-        Column(
-            modifier =
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
-                    .widthIn(max = PiscaLayout.proseMaxWidth),
-            verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4),
-        ) {
+        ScreenBody(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4)) {
             Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
                 Text(
                     stringResource(article.topic.title),

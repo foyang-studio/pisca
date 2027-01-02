@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,6 +41,7 @@ import tech.foyang.pisca.core.ui.input.rememberTyping
 import tech.foyang.pisca.core.ui.screen.ListRow
 import tech.foyang.pisca.core.ui.screen.RowGroup
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.feature.help.resources.Res
 import tech.foyang.pisca.feature.help.resources.search_clear
 import tech.foyang.pisca.feature.help.resources.search_field
@@ -95,6 +97,8 @@ internal fun SearchContent(
             onValueChange = type,
             modifier =
                 Modifier
+                    .besideBar()
+                    .widthIn(max = PiscaLayout.proseMaxWidth)
                     .fillMaxWidth()
                     .padding(horizontal = PiscaLayout.marginCompact)
                     .padding(top = PiscaSpacing.space2)
@@ -133,7 +137,7 @@ private fun Suggestions(
     state: SearchUiState,
     onOpen: (Route) -> Unit,
 ) {
-    LazyColumn(contentPadding = listPadding()) {
+    LazyColumn(Modifier.besideBar().widthIn(max = PiscaLayout.proseMaxWidth), contentPadding = listPadding()) {
         item { GroupTitle(stringResource(Res.string.search_suggestions)) }
         item {
             RowGroup {
@@ -154,7 +158,7 @@ private fun Results(
     state: SearchUiState,
     onOpen: (Route) -> Unit,
 ) {
-    LazyColumn(contentPadding = listPadding()) {
+    LazyColumn(Modifier.besideBar().widthIn(max = PiscaLayout.proseMaxWidth), contentPadding = listPadding()) {
         item {
             // Région polie : TalkBack annonce le nombre de résultats à chaque frappe (composants.md §9).
             Text(
@@ -181,7 +185,7 @@ private fun NothingFound(
     onOpenHelp: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(PiscaLayout.marginCompact),
+        modifier = Modifier.besideBar().widthIn(max = PiscaLayout.proseMaxWidth).fillMaxWidth().padding(PiscaLayout.marginCompact),
         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
     ) {
         Text(stringResource(Res.string.search_nothing, query), style = MaterialTheme.typography.titleMedium)
