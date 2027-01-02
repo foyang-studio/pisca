@@ -26,12 +26,12 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.OnBackCompletedFallback
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.ui.screen.WindowFold
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Sur un grand écran, la liste des bacs et une fiche sont côte à côte, et plier l'appareil ne perd rien. */
 @OptIn(ExperimentalTestApi::class)
@@ -121,7 +121,7 @@ class TankPanesTest {
         }
     }
 
-    private fun ComposeUiTest.choose(tank: TankId) = runOnIdle { stack.openOverRoot(Route.TankDetail(tank)) }
+    private fun ComposeUiTest.choose(tank: TankId) = runOnIdle { panes.choose(stack, tank) }
 
     private fun ComposeUiTest.tap(text: String) {
         waitForIdle()

@@ -16,9 +16,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import tech.foyang.pisca.core.designsystem.PiscaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import tech.foyang.pisca.core.designsystem.PiscaTheme
 
 /** Une seule vue vit à la fois : le téléphone le plus modeste n'anime jamais plus d'une eau (V5, Bacs). */
 @OptIn(ExperimentalTestApi::class)

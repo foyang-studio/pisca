@@ -11,9 +11,9 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.roundToIntRect
-import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.TankPanes as Tokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.ui.screen.WindowFold
+import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.TankPanes as Tokens
 
 /**
  * Ce que la fenêtre permet (ADR-017).

@@ -16,11 +16,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
-import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.TankPanes as Tokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.ui.screen.LocalSideInset
 import tech.foyang.pisca.core.ui.screen.WindowFold
+import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.TankPanes as Tokens
 
 /** La liste des bacs, et la fiche [sheet] à sa droite quand il y en a une. Changer de bac ne change que la fiche. */
 internal data class TankPanesScene(
@@ -60,7 +60,9 @@ internal fun tankPanesStrategy(panes: TankPanes): SceneStrategy<Route> =
     SceneStrategy { entries ->
         val at = entries.indexOfFirst { it.contentKey == listKey }
         val sheet = entries.last().takeIf { TANK_SHEET in it.metadata }
-        if (!panes.beside || at < 0 || (sheet == null && at != entries.lastIndex)) {
+        // Bacs est à l'écran : la liste au-dessus de tout, ou une fiche.
+        val shown = at >= 0 && (sheet != null || at == entries.lastIndex)
+        if (!panes.beside || !shown) {
             null
         } else {
             // Rien entre les deux : le retour quitte la liste avec la fiche.

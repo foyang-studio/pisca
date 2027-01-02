@@ -20,8 +20,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import tech.foyang.pisca.core.designsystem.PiscaTheme
-import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.WaterHeader as Tokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.WaterHeader as Tokens
 
 /**
  * L'en-tête d'eau des écrans principaux (composants.md §15, ADR-016) : une eau profonde, des rais de lumière, deux silures au plus
@@ -48,7 +48,14 @@ public fun WaterHeader(
     val colors = PiscaTheme.scenery.header
     CompositionLocalProvider(LocalContentColor provides colors.content) {
         val free = remember { FreeWater() }
-        HeaderLayout(free, modifier.fillMaxWidth().livingWater(clock, free).padding(bottom = Tokens.wave), leading, trailing, content, inset)
+        HeaderLayout(
+            free,
+            modifier.fillMaxWidth().livingWater(clock, free).padding(bottom = Tokens.wave),
+            leading,
+            trailing,
+            content,
+            inset,
+        )
     }
 }
 

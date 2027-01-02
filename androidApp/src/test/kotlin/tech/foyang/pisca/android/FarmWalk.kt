@@ -9,7 +9,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
-import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -17,7 +17,7 @@ import org.robolectric.Shadows.shadowOf
 
 /** L'app entière, de l'ouverture à Aujourd'hui avec un bac de 4 000 L, puis d'une destination à l'autre. */
 internal class FarmWalk(
-    private val rule: AndroidComposeTestRule<*, MainActivity>,
+    private val rule: ComposeTestRule,
 ) {
     fun toToday() {
         rule.mainClock.autoAdvance = false
@@ -47,7 +47,7 @@ internal class FarmWalk(
     ) {
         val tab = tab and hasText(name)
         waitFor(tab)
-        rule.onNode(tab).performScrollTo().performClick()
+        rule.onNode(tab).performClick()
         waitFor(title(title))
     }
 
@@ -57,7 +57,7 @@ internal class FarmWalk(
 
     fun tap(text: String) {
         waitFor(hasText(text) and hasClickAction())
-        rule.onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
+        rule.onNode(hasText(text) and hasClickAction()).performClick()
     }
 
     fun waitFor(matcher: SemanticsMatcher) = waitUntil(matcher.description) { count(matcher) > 0 }

@@ -41,10 +41,13 @@ internal fun TankList(
     val readTanks = koinInject<ReadTanks>()
     val viewModel = viewModel { TanksViewModel(readTanks, onFailure = { crashRecorder?.record(it) }) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state, panes) { (state as? TanksUiState.Ready)?.let { panes.noteFirst(it.tanks.firstOrNull()?.tank?.id) } }
+    LaunchedEffect(state, panes) {
+        val tanks = (state as? TanksUiState.Ready)?.tanks ?: return@LaunchedEffect
+        panes.noteFirst(tanks.firstOrNull()?.run { tank.id })
+    }
     TanksScreen(
         viewModel,
-        onOpen = { stack.openOverRoot(Route.TankDetail(it)) },
+        onOpen = { panes.choose(stack, it) },
         onDescribeTank = { stack.open(Route.FarmSettings(SettingKey.Tanks)) },
         onSearch = onSearch,
         onHelp = onHelp,

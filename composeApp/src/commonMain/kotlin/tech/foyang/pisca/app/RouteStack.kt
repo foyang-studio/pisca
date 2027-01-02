@@ -74,13 +74,6 @@ internal class RouteStack(
         show(route, stacks.getValue(destination))
     }
 
-    /** Ouvre [route] juste au-dessus du premier écran, à la place de ce qui y était : un bac choisi dans la liste à côté. */
-    fun openOverRoot(route: Route) {
-        if (route.screenKey() == top?.screenKey()) return
-        while (routes.size > 1 && top?.screenKey() != held) back()
-        open(route)
-    }
-
     private fun show(
         route: Route,
         routes: MutableList<Route>,

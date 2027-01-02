@@ -18,12 +18,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.ui.screen.LocalSideInset
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** La barre se montre sur le premier écran d'une destination, et nulle part ailleurs (ADR-017). */
 @OptIn(ExperimentalTestApi::class)

@@ -185,7 +185,12 @@ private fun NothingFound(
     onOpenHelp: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.besideBar().widthIn(max = PiscaLayout.proseMaxWidth).fillMaxWidth().padding(PiscaLayout.marginCompact),
+        modifier =
+            Modifier
+                .besideBar()
+                .widthIn(max = PiscaLayout.proseMaxWidth)
+                .fillMaxWidth()
+                .padding(PiscaLayout.marginCompact),
         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
     ) {
         Text(stringResource(Res.string.search_nothing, query), style = MaterialTheme.typography.titleMedium)
