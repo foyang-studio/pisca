@@ -26,7 +26,7 @@ internal class TankDrawing(
     outline: TankOutline,
     private val material: TankMaterial,
     private val colors: PiscaTankColors,
-    private val silure: SideSilure,
+    silure: SideSilure,
     size: Size,
     density: Density,
 ) {
@@ -43,14 +43,7 @@ internal class TankDrawing(
 
     /** Où ils nagent : sous l'ellipse de la surface, qui passe devant l'eau d'un bac rond. */
     private val swim = if (shape is TankOutline.Round) Rect(water.left, water.top + lip, water.right, water.bottom + lip) else water
-    private val fishLength =
-        minOf(
-            water.width * TankTwin.FISH_WIDTH_SHARE,
-            water.height * TankTwin.FISH_HEIGHT_SHARE / SideSilure.ASPECT,
-            with(density) { TankTwin.maxFish.toPx() },
-        )
-    private val look = look(1f)
-    private val bubble = with(density) { TankTwin.bubble.toPx() }
+    private val life = TankLife(swim, colors, silure, density)
 
     private val face = facePath(water)
     private val surface = openingPath(water.top)
@@ -61,10 +54,10 @@ internal class TankDrawing(
     private val sideStroke = sideStroke()
     private val rimStroke = Stroke(minOf(wall, with(density) { TankTwin.wallThin.toPx() }) * TankTwin.RIM_SHARE, join = StrokeJoin.Round)
 
-    /** @param life la présence des silures : 1 dans un bac qui a un lot, 0 dans une eau seule, entre les deux pendant le fondu. */
+    /** @param presence celle des silures : 1 dans un bac qui a un lot, 0 dans une eau seule, entre les deux pendant le fondu. */
     fun DrawScope.draw(
         turn: Float,
-        life: Float = 1f,
+        presence: Float = 1f,
     ) {
         drawPath(inner, wallColor, TankTwin.INNER_WALL_OPACITY)
         drawPath(face, gradient)
@@ -75,41 +68,13 @@ internal class TankDrawing(
             glints(turn)
         }
         clipPath(face) {
-            if (life < 1f) bubbles(turn, 1f - life)
-            if (life > 0f) fish(turn, life)
+            with(life) { live(turn, presence) }
             if (material == TankMaterial.Cage && shape != TankOutline.Unknown) net()
         }
         drawPath(side, wallColor, style = sideStroke)
         if (shape != TankOutline.Unknown) {
             drawPath(opening, wallColor, style = rimStroke)
             texture()
-        }
-    }
-
-    private fun look(alpha: Float) = SideSilure.Look(fishLength, colors.fish, colors.shine, alpha)
-
-    private fun DrawScope.fish(
-        turn: Float,
-        life: Float,
-    ) {
-        val shown = if (life < 1f) look(life) else look
-        for (place in SideSilure.Place.entries) {
-            with(silure) { swim(place, turn, swim, shown) }
-        }
-    }
-
-    /** Les bulles d'une eau seule : elles montent du fond et s'effacent avant la surface. L'image à 1 est celle à 0. */
-    private fun DrawScope.bubbles(
-        turn: Float,
-        presence: Float,
-    ) {
-        for (i in 0 until Vivier.BUBBLES) {
-            val rise = (turn * Vivier.BUBBLE_RISES + i.toFloat() / Vivier.BUBBLES) % 1f
-            // Des colonnes prises dans le désordre, sinon les bulles dessinent une diagonale.
-            val column = (i * 2 % Vivier.BUBBLES + 0.5f) / Vivier.BUBBLES
-            val at = Offset(swim.left + swim.width * column, swim.bottom - swim.height * rise)
-            val radius = bubble * (if (i % 2 == 0) 1f else 0.6f)
-            drawCircle(colors.shine, radius, at, sin(PI.toFloat() * rise) * presence * TankTwin.BUBBLE_OPACITY)
         }
     }
 

@@ -35,6 +35,9 @@ public class PiscaMotion internal constructor(
      */
     public fun <T> morph(): FiniteAnimationSpec<T> = if (reduced) snap() else fastSpatial()
 
+    /** L'arrivée d'un décor, comme les silures d'un lot : un fondu, ou l'état final d'un coup en mouvement réduit. */
+    public fun <T> arrival(): FiniteAnimationSpec<T> = if (reduced) snap() else slowEffects()
+
     /** Le retard de l'élément [index] d'une cascade : nul en mouvement réduit et au-delà de [staggerMaxItems]. */
     public fun staggerDelayMillis(index: Int): Long = if (reduced) 0L else (index.coerceIn(0, staggerMaxItems - 1) * staggerMillis).toLong()
 

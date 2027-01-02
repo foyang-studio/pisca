@@ -1,7 +1,6 @@
 package tech.foyang.pisca.core.designsystem.water
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
@@ -34,8 +33,7 @@ public fun DrawnTank(
 ) {
     val colors = if (onWater) PiscaTheme.scenery.tankOnWater else PiscaTheme.scenery.tank
     val silure = remember { SideSilure() }
-    val motion = PiscaTheme.motion
-    val life = animateFloatAsState(if (stocked) 1f else 0f, if (motion.reduced) snap() else motion.slowEffects())
+    val life = animateFloatAsState(if (stocked) 1f else 0f, PiscaTheme.motion.arrival())
     Spacer(
         modifier
             .aspectRatio(TankTwin.ASPECT)

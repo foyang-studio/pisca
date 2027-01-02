@@ -29,7 +29,11 @@ class FishOnlyWithBatchTest {
     @Test
     fun `sur la fiche, les silures viennent avec le lot`() =
         fishOnlyIn({ TankDetailContent(TankDetailUiState.Ready(it.sheet())) }) {
-            val volume = onNodeWithText("L d’eau", substring = true).fetchSemanticsNode().boundsInRoot.bottom.toInt()
+            val volume =
+                onNodeWithText("L d’eau", substring = true)
+                    .fetchSemanticsNode()
+                    .boundsInRoot.bottom
+                    .toInt()
             volume until volume + PICTURE
         }
 
@@ -44,7 +48,10 @@ class FishOnlyWithBatchTest {
     }
 
     private fun ComposeUiTest.top(text: String): Int =
-        onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top.toInt()
+        onNodeWithText(text, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .boundsInRoot.top
+            .toInt()
 
     /** La clarté de chaque point des lignes [rows] : celles du dessin, sans les mots du lot. */
     private fun picture(
