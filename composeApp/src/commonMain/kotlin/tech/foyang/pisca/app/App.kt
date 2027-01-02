@@ -3,6 +3,7 @@ package tech.foyang.pisca.app
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -179,7 +180,9 @@ private fun Screens(
     crashRecorder: CrashRecorder?,
     onFirstRead: () -> Unit,
 ) {
-    StackDisplay(stack) { Screen(it, stack, crashRecorder, onFirstRead) }
+    WithDestinationBar(stack) { underBar ->
+        StackDisplay(stack) { Screen(it, stack, crashRecorder, underBar, onFirstRead) }
+    }
 }
 
 @Composable
@@ -187,6 +190,7 @@ private fun Screen(
     route: Route,
     stack: RouteStack,
     crashRecorder: CrashRecorder?,
+    underBar: PaddingValues,
     onFirstRead: () -> Unit,
 ) {
     val search: () -> Unit = { stack.open(Route.Search) }
@@ -203,8 +207,8 @@ private fun Screen(
                 },
                 onSearch = search,
                 onHelp = help,
-                onSettings = { stack.open(Route.Settings) },
                 onRead = onFirstRead,
+                contentPadding = underBar,
             )
         }
 
@@ -222,7 +226,7 @@ private fun Screen(
         }
 
         Route.Settings -> {
-            SettingsScreen(onOpen = stack::open, onBack = stack::back, onSearch = search, onHelp = help)
+            SettingsScreen(onOpen = stack::open, onSearch = search, onHelp = help, contentPadding = underBar)
         }
 
         is Route.FarmSettings -> {

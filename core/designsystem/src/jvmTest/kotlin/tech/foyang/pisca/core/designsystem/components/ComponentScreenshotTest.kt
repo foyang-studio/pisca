@@ -9,6 +9,7 @@ import tech.foyang.pisca.core.designsystem.components.previews.AdvisorCardLevels
 import tech.foyang.pisca.core.designsystem.components.previews.AdvisorCardPreview
 import tech.foyang.pisca.core.designsystem.components.previews.CostGaugePreview
 import tech.foyang.pisca.core.designsystem.components.previews.FeedButtonPreview
+import tech.foyang.pisca.core.designsystem.components.previews.FloatingBarPreview
 import tech.foyang.pisca.core.designsystem.components.previews.MoneyFigurePreview
 import tech.foyang.pisca.core.designsystem.components.previews.PreviewMode
 import tech.foyang.pisca.core.designsystem.components.previews.QuickEntryPreview
@@ -46,6 +47,9 @@ class ComponentScreenshotTest {
 
     @Test
     fun quickEntry() = captureAll("quick-entry", height = TALL) { QuickEntryPreview(it) }
+
+    @Test
+    fun floatingBar() = captureAll("floating-bar") { FloatingBarPreview(it) }
 
     @Test
     fun waterChoice() = captureAll("water-choice", height = TWO_GROUPS) { WaterChoicePreview(it) }

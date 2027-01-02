@@ -37,6 +37,15 @@ internal fun describe(
         )
     }
 
+/** SQLite trouve-t-il la base [path] intacte ? */
+internal fun isIntact(path: String): Boolean =
+    readOnly(path) { connection ->
+        connection.prepare("PRAGMA integrity_check").use {
+            it.step()
+            it.getText(0) == "ok"
+        }
+    }
+
 private fun <T> readOnly(
     path: String,
     block: (SQLiteConnection) -> T,

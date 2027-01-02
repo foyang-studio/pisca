@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Les réglages dans la recherche unique (composants.md §9 et §12), avec leurs mots anglais. -->
-    <string name="settings_search_where">Paramètres · Apparence</string>
+    <string name="settings_search_where">Ma ferme · Apparence</string>
     <string name="settings_search_theme">Thème clair ou sombre</string>
     <string name="settings_search_theme_keywords">thème sombre clair nuit mode theme dark light night</string>
     <string name="settings_search_palette">Couleurs</string>
@@ -10,7 +10,7 @@
     <string name="settings_search_type_pairing_keywords">police caractères écriture lettres font typeface</string>
     <string name="settings_search_text_size">Taille du texte</string>
     <string name="settings_search_text_size_keywords">taille texte grand texte petit lisible font size text size large</string>
-    <string name="settings_search_where_farm">Paramètres · Ferme</string>
+    <string name="settings_search_where_farm">Ma ferme · Ferme</string>
     <string name="settings_search_screen_text">Ferme et apparence</string>
     <string name="settings_search_screen_keywords">paramètres réglages options settings</string>
     <string name="settings_search_farm_name">Nom de la ferme</string>

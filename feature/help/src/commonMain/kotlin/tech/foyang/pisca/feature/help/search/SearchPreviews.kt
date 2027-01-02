@@ -43,7 +43,7 @@ internal fun SearchResultsPreview(
                                 SearchGroup.Settings,
                                 "Taille du texte",
                                 "",
-                                "Paramètres · Apparence",
+                                "Ma ferme · Apparence",
                                 Route.Appearance(SettingKey.TextSize),
                             ),
                         ),

@@ -121,7 +121,7 @@
     "taskRow": {"minHeight": 72, "timeWidth": 56, "pastOpacity": 0.6}, "rangeFigure": {"tightBandShare": 0.4, "wideBandShare": 0.85},
     "costGauge": {"height": 12, "shape": "full", "attentionRatio": 0.85},
     "figureRange": {"bandOpacity": 0.28},
-    "floatingToolbar": {"height": 64, "shape": "full", "offsetBottom": 16, "itemSize": 48},
+    "floatingBar": {"itemHeight": 56, "inset": 4, "shape": "full", "stackedShape": "extraLarge", "margin": 16, "maxWidth": 480, "border": 1, "borderOpacity": 0.14, "fillOpacity": 0.96, "columns": 2},
     "dayRibbon": {"height": 108, "event": 32, "lanes": 2, "laneGapMinutes": 70, "nowMarker": 2},
     "tankTwin": {"shape": "extraLarge", "aspect": 1.6, "rim": 10, "margin": 4, "minWidth": 44, "minWater": 26, "referenceWidthCm": 150, "referenceDepthCm": 100,
                  "wallThin": 4, "wallThick": 9, "bank": 12, "net": 2, "detail": 1, "mesh": 10, "maxPerspective": 18, "perspective": 0.3, "roundness": 0.13, "innerWallOpacity": 0.4, "maxFish": 84,

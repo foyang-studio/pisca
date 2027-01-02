@@ -1,6 +1,7 @@
 package tech.foyang.pisca.feature.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -21,22 +22,28 @@ import tech.foyang.pisca.feature.settings.resources.appearance_title
 import tech.foyang.pisca.feature.settings.resources.farm_title
 import tech.foyang.pisca.feature.settings.resources.settings_appearance_detail
 import tech.foyang.pisca.feature.settings.resources.settings_farm_detail
+import tech.foyang.pisca.feature.settings.resources.settings_help
+import tech.foyang.pisca.feature.settings.resources.settings_help_detail
 import tech.foyang.pisca.feature.settings.resources.settings_title
 
-/** Paramètres (E1) : ses rubriques, la ferme puis l'apparence. */
+/**
+ * Ma ferme (E1, ADR-017) : la ferme, l'apparence, l'aide. Le premier écran de sa destination : pas de flèche de retour, la barre
+ * est là. [contentPadding] est la place que la barre cache.
+ */
 @Composable
 public fun SettingsScreen(
     onOpen: (Route) -> Unit,
-    onBack: () -> Unit,
     onSearch: () -> Unit,
     onHelp: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     Column(modifier.fillMaxSize()) {
-        ScreenHeader(stringResource(Res.string.settings_title), onBack = onBack, onSearch = onSearch, onHelp = onHelp)
+        ScreenHeader(stringResource(Res.string.settings_title), onSearch = onSearch, onHelp = onHelp)
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
+                .padding(contentPadding)
                 .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
                 .widthIn(max = PiscaLayout.proseMaxWidth),
         ) {
@@ -45,13 +52,19 @@ public fun SettingsScreen(
                     title = stringResource(Res.string.farm_title),
                     detail = stringResource(Res.string.settings_farm_detail),
                     onClick = { onOpen(Route.FarmSettings()) },
-                    icon = PiscaIcons.Water,
+                    icon = PiscaIcons.Farm,
                 )
                 ListRow(
                     title = stringResource(Res.string.appearance_title),
                     detail = stringResource(Res.string.settings_appearance_detail),
                     onClick = { onOpen(Route.Appearance()) },
                     icon = PiscaIcons.Contrast,
+                )
+                ListRow(
+                    title = stringResource(Res.string.settings_help),
+                    detail = stringResource(Res.string.settings_help_detail),
+                    onClick = { onOpen(Route.Help) },
+                    icon = PiscaIcons.Help,
                 )
             }
         }
