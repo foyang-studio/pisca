@@ -41,10 +41,6 @@ import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
-import tech.foyang.pisca.core.domain.stocking.OpenStocking
-import tech.foyang.pisca.core.domain.stocking.StockTank
-import tech.foyang.pisca.core.domain.tank.ReadTankSheet
-import tech.foyang.pisca.core.domain.tank.ReadTanks
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.StartDestination
@@ -52,15 +48,10 @@ import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
 import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
 import tech.foyang.pisca.core.model.Appearance
 import tech.foyang.pisca.core.model.Route
-import tech.foyang.pisca.core.model.SettingKey
 import tech.foyang.pisca.core.model.ThemeMode
 import tech.foyang.pisca.core.platform.SystemClocks
 import tech.foyang.pisca.core.ui.opening.Opening
 import tech.foyang.pisca.core.ui.start.NewerDataScreen
-import tech.foyang.pisca.feature.bacs.TankDetailScreen
-import tech.foyang.pisca.feature.bacs.TankDetailViewModel
-import tech.foyang.pisca.feature.bacs.TanksScreen
-import tech.foyang.pisca.feature.bacs.TanksViewModel
 import tech.foyang.pisca.feature.help.HelpArticles
 import tech.foyang.pisca.feature.help.screen.HelpArticleScreen
 import tech.foyang.pisca.feature.help.screen.HelpScreen
@@ -74,8 +65,6 @@ import tech.foyang.pisca.feature.settings.farm.FarmSettingsScreen
 import tech.foyang.pisca.feature.settings.farm.FarmSettingsViewModel
 import tech.foyang.pisca.feature.settings.welcome.WelcomeScreen
 import tech.foyang.pisca.feature.settings.welcome.WelcomeViewModel
-import tech.foyang.pisca.feature.stocking.StockingScreen
-import tech.foyang.pisca.feature.stocking.StockingViewModel
 import tech.foyang.pisca.feature.today.TodayScreen
 import tech.foyang.pisca.feature.today.TodayViewModel
 
@@ -201,22 +190,10 @@ private fun Screen(
     onFirstRead: () -> Unit,
 ) {
     val search: () -> Unit = { stack.open(Route.Search) }
-    // L'aide ouvre l'article de l'écran courant, ou le sommaire si l'écran n'en a pas.
-    val help: () -> Unit = { stack.open(HelpArticles.articleFor(route)?.let { Route.HelpArticle(it.id) } ?: Route.Help) }
+    val help: () -> Unit = { stack.open(helpFor(route)) }
     when (route) {
         Route.Today -> {
-            val activeFarm = koinInject<ActiveFarm>()
-            val farms = koinInject<FarmRepository>()
-            val tanks = koinInject<TankRepository>()
-            TodayScreen(
-                viewModel {
-                    TodayViewModel(activeFarm, farms, tanks)
-                },
-                onSearch = search,
-                onHelp = help,
-                onRead = onFirstRead,
-                contentPadding = underBar,
-            )
+            Today(underBar, onFirstRead, search, help)
         }
 
         Route.Welcome -> {
@@ -250,33 +227,15 @@ private fun Screen(
         }
 
         Route.Tanks -> {
-            val readTanks = koinInject<ReadTanks>()
-            TanksScreen(
-                viewModel { TanksViewModel(readTanks, onFailure = { crashRecorder?.record(it) }) },
-                onOpen = { stack.open(Route.TankDetail(it)) },
-                onDescribeTank = { stack.open(Route.FarmSettings(SettingKey.Tanks)) },
-                onSearch = search,
-                onHelp = help,
-                contentPadding = underBar,
-            )
+            TankList(stack, crashRecorder, underBar, search, help)
         }
 
         is Route.TankDetail -> {
-            val readSheet = koinInject<ReadTankSheet>()
-            TankDetailScreen(
-                viewModel { TankDetailViewModel(route.tankId, readSheet, onFailure = { crashRecorder?.record(it) }) },
-                onBack = stack::back,
-                onStock = { stack.open(Route.Stocking(route.tankId)) },
-                onSearch = search,
-                onHelp = help,
-            )
+            TankSheetOf(route, stack, crashRecorder, search, help)
         }
 
         is Route.Stocking -> {
-            val open = koinInject<OpenStocking>()
-            val stock = koinInject<StockTank>()
-            val viewModel = viewModel { StockingViewModel(route.tankId, open, stock, onFailure = { crashRecorder?.record(it) }) }
-            StockingScreen(viewModel, remember(stack) { StackStockingNavigation(stack, route, search, help) })
+            StockingOf(route, stack, crashRecorder, search, help)
         }
 
         Route.Search -> {
@@ -297,6 +256,28 @@ private fun Screen(
             Article(route.id, stack)
         }
     }
+}
+
+/** L'article de l'écran [route], ou le sommaire s'il n'en a pas. */
+private fun helpFor(route: Route): Route = HelpArticles.articleFor(route)?.let { Route.HelpArticle(it.id) } ?: Route.Help
+
+@Composable
+private fun Today(
+    underBar: PaddingValues,
+    onRead: () -> Unit,
+    onSearch: () -> Unit,
+    onHelp: () -> Unit,
+) {
+    val activeFarm = koinInject<ActiveFarm>()
+    val farms = koinInject<FarmRepository>()
+    val tanks = koinInject<TankRepository>()
+    TodayScreen(
+        viewModel { TodayViewModel(activeFarm, farms, tanks) },
+        onSearch = onSearch,
+        onHelp = onHelp,
+        onRead = onRead,
+        contentPadding = underBar,
+    )
 }
 
 /** L'article [id], ou le sommaire s'il n'existe pas. */
