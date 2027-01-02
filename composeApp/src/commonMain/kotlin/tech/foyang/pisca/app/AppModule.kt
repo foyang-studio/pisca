@@ -26,6 +26,9 @@ import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.husbandry.BatchRepository
 import tech.foyang.pisca.core.domain.husbandry.FeedingUnits
 import tech.foyang.pisca.core.domain.husbandry.HusbandryJournal
+import tech.foyang.pisca.core.domain.husbandry.MarkFed
+import tech.foyang.pisca.core.domain.husbandry.NoteAppetite
+import tech.foyang.pisca.core.domain.husbandry.UndoFed
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
@@ -37,6 +40,9 @@ import tech.foyang.pisca.core.domain.tank.ReadTankSheet
 import tech.foyang.pisca.core.domain.tank.ReadTanks
 import tech.foyang.pisca.core.domain.tank.TankFeedingSettings
 import tech.foyang.pisca.core.domain.tank.TankRepository
+import tech.foyang.pisca.core.domain.today.MealGestures
+import tech.foyang.pisca.core.domain.today.ReadFarmDay
+import tech.foyang.pisca.core.domain.today.ReadTankDay
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmSetup
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
@@ -78,6 +84,9 @@ public fun appModule(storage: AppStorage): Module =
         single<FeedingUnits> { RoomFeedingUnits(get(), get()) }
         factory { ReadCurrentBatches(get(), get(), get(), get()) }
         factory { ReadTanks(get(), get(), get(), get()) }
+        factory { ReadTankDay(get(), get(), get()) }
+        factory { ReadFarmDay(get(), get(), get(), get(), get(), get()) }
+        factory { MealGestures(MarkFed(get()), NoteAppetite(get()), UndoFed(get())) }
         factory { ReadTankSheet(get(), get(), get(), get()) }
         single<FarmCorrection> { RoomFarmCorrection(get()) }
         factory { CorrectFarm(get(), get()) }

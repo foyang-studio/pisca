@@ -4,9 +4,13 @@ import kotlinx.datetime.LocalDateTime
 import tech.foyang.pisca.core.domain.engine.Reading
 import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import tech.foyang.pisca.core.domain.engine.meal.UnitWeights
+import tech.foyang.pisca.core.domain.engine.valueOrNull
 import tech.foyang.pisca.core.domain.husbandry.DayMeal
 import tech.foyang.pisca.core.domain.husbandry.FeedingUnit
 import tech.foyang.pisca.core.model.Farm
+import tech.foyang.pisca.core.model.TankId
+import tech.foyang.pisca.core.model.species.FeedingMode
+import kotlin.math.roundToLong
 
 /**
  * La journée d'une ferme, bac par bac (US-20).
@@ -26,4 +30,61 @@ public data class FarmDay(
         meal: DayMeal,
         quantity: FeedQuantity,
     ): Reading<Long> = weights.grams(quantity, LocalDateTime(readAt.date, meal.planned.time))
+
+    /** Les bacs qui ont un lot en cours, d'espèce connue ou non. */
+    public val stockedTanks: Set<TankId> = tanks.filter { it !is TankDay.Empty }.map { it.tank.id }.toSet()
+
+    /** L'unité que le bouton propose : la boîte de l'accueil si elle sert, sinon la première en service. */
+    public val measure: FeedingUnit? = units.filter { it.inUse }.let { used -> used.find { it.measuringBox } ?: used.firstOrNull() }
+
+    /**
+     * La quantité portée par le bouton « Nourri » (CA-20b.3) ; `null` si l'app n'en connaît aucune. « À satiété », elle se
+     * mesure dans l'unité de l'éleveur dès que son poids est connu ; ailleurs, elle reste en grammes.
+     */
+    public fun offer(
+        tank: TankDay.Stocked,
+        meal: DayMeal,
+    ): FeedQuantity? {
+        val planned = meal.planned.quantity.valueOrNull
+        val measured = planned is FeedQuantity.Grams && !planned.isZero && tank.plan.feeding.mode == FeedingMode.Satiety
+        return if (measured) inMeasure(meal, planned.grams) ?: planned else planned
+    }
+
+    /** [grams] dans l'unité de l'éleveur, à la demi-unité la plus proche et jamais nul ; `null` sans unité ou sans son poids. */
+    public fun inMeasure(
+        meal: DayMeal,
+        grams: Long,
+    ): FeedQuantity.Units? {
+        val unitId = measure?.id?.value ?: return null
+        // Cent demi-unités pesées d'un coup : une demi-unité seule perdrait son demi-gramme.
+        val hundred = grams(meal, FeedQuantity.Units(HUNDRED, unitId)).valueOrNull ?: return null
+        return FeedQuantity.Units((grams * HUNDRED.toDouble() / hundred).roundToLong().coerceAtLeast(1), unitId)
+    }
+
+    /**
+     * [quantity] un pas plus haut ou plus bas (CA-20b.3), jamais sous zéro : le pas du pack dans une unité, cent grammes sans
+     * unité. Une quantité inconnue part de zéro.
+     */
+    public fun stepped(
+        tank: TankDay.Stocked,
+        quantity: FeedQuantity?,
+        up: Boolean,
+    ): FeedQuantity {
+        val from = quantity ?: measure?.let { FeedQuantity.Units(0, it.id.value) } ?: FeedQuantity.Grams(0)
+        val sign = if (up) 1 else -1
+        return when (from) {
+            is FeedQuantity.Grams -> {
+                from.copy(grams = (from.grams + sign * HUNDRED).coerceAtLeast(0))
+            }
+
+            is FeedQuantity.Units -> {
+                val step = tank.species.parameters.meals.adjustStepHalves
+                from.copy(halfUnits = (from.halfUnits + sign * step).coerceAtLeast(0))
+            }
+        }
+    }
+
+    private companion object {
+        const val HUNDRED = 100L
+    }
 }

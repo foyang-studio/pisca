@@ -217,7 +217,8 @@ public fun SatietyFeedControl(
                 haptics.performHapticFeedback(motion.hapticTick)
                 onLess()
             }
-            feedButton()
+            // Une quantité longue passe à la ligne : elle ne pousse jamais « + » hors de l'écran.
+            Box(Modifier.weight(1f, fill = false)) { feedButton() }
             AdjustButton(PiscaIcons.Add, moreSpoken, enabled = true) {
                 haptics.performHapticFeedback(motion.hapticTick)
                 onMore()

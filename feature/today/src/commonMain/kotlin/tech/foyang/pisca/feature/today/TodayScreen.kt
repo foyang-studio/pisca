@@ -1,6 +1,7 @@
 package tech.foyang.pisca.feature.today
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,10 +11,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -23,11 +26,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.PiscaTheme
@@ -42,18 +49,19 @@ import tech.foyang.pisca.core.ui.format.waterLiters
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.core.ui.tank.TankPicture
 import tech.foyang.pisca.feature.today.resources.Res
-import tech.foyang.pisca.feature.today.resources.today_next
+import tech.foyang.pisca.feature.today.resources.today_retry
 import tech.foyang.pisca.feature.today.resources.today_summary
 import tech.foyang.pisca.feature.today.resources.today_tank_count
 import tech.foyang.pisca.feature.today.resources.today_tanks
 import tech.foyang.pisca.feature.today.resources.today_title
+import tech.foyang.pisca.feature.today.resources.today_unreadable
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * [onRead] est appelé quand la ferme et ses bacs sont lus : avant, l'écran n'a que son titre. [contentPadding] est la place que
  * la barre cache : le bout du défilement s'arrête au-dessus d'elle.
  *
- * Aujourd'hui, tel que M1 peut le tenir : la ferme et les bacs enregistrés à l'accueil, et une phrase qui
- * dit ce qui n'est pas encore là. La journée (repas, tâches, conseiller) arrive en M2.
+ * Aujourd'hui : les repas du jour de chaque bac, puis les bacs. [onStock] met un lot dans un bac qui n'en a pas.
  */
 @Composable
 public fun TodayScreen(
@@ -63,11 +71,21 @@ public fun TodayScreen(
     modifier: Modifier = Modifier,
     onRead: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
+    onStock: (TankId) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.refresh() }
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner, viewModel) {
+        // L'heure avance pendant que l'écran est ouvert : un repas arrive, le précédent passe à « pas encore noté ».
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                viewModel.refresh()
+                delay(1.minutes)
+            }
+        }
+    }
     LaunchedEffect(state.loaded) { if (state.loaded) onRead() }
-    TodayContent(state, modifier, onSearch, onHelp, contentPadding)
+    TodayContent(state, modifier, onSearch, onHelp, contentPadding, viewModel, onStock)
 }
 
 @Composable
@@ -77,26 +95,35 @@ public fun TodayContent(
     onSearch: (() -> Unit)? = null,
     onHelp: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(),
+    actions: DayActions = NoDayActions,
+    onStock: (TankId) -> Unit = {},
 ) {
     val clock = rememberWaterClock()
     // Un texte très grossi a besoin de tout l'écran : l'en-tête défile alors avec le reste.
     val pinned = !PiscaTheme.enlarged
     val header = @Composable { TodayHeader(state, clock, onSearch, onHelp) }
-    Column(modifier.fillMaxSize()) {
-        if (pinned) header()
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
-            if (!pinned) header()
-            // Rien tant que la ferme n'est pas lue : cette phrase seule se lirait comme « tu n'as encore rien ».
-            if (state.loaded) Farm(state.tanks, state.stocked, clock)
+    Box(modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            if (pinned) header()
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
+                if (!pinned) header()
+                // Rien tant que la ferme n'est pas lue : un écran vide se lirait comme « tu n'as encore rien ».
+                if (state.loaded) Farm(state, clock, actions, onStock)
+            }
         }
+        val day = state.day
+        val notice = state.entry.notice
+        if (day != null && notice != null) NoticeBar(day, notice, actions, Modifier.align(Alignment.BottomCenter).padding(contentPadding))
     }
+    state.day?.let { OpenedMeal(it, state.entry, actions) }
 }
 
 @Composable
 private fun Farm(
-    tanks: List<Tank>,
-    stocked: Set<TankId>,
+    state: TodayUiState,
     clock: WaterClock,
+    actions: DayActions,
+    onStock: (TankId) -> Unit,
 ) {
     Column(
         modifier =
@@ -105,12 +132,24 @@ private fun Farm(
                 .widthIn(max = PiscaLayout.proseMaxWidth),
         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
     ) {
-        if (tanks.isNotEmpty()) Tanks(tanks, stocked, clock)
+        if (state.unreadable) Unreadable(actions::refresh)
+        state.day?.let { DaySections(it, state.entry, actions, onStock) }
+        if (state.tanks.isNotEmpty()) Tanks(state.tanks, state.stocked, clock)
+    }
+}
+
+@Composable
+private fun Unreadable(onRetry: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space3)) {
         Text(
-            stringResource(Res.string.today_next),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            stringResource(Res.string.today_unreadable),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
+        Button(
+            onRetry,
+            Modifier.fillMaxWidth().heightIn(min = PiscaLayout.touchTargetCritical),
+        ) { Text(stringResource(Res.string.today_retry)) }
     }
 }
 

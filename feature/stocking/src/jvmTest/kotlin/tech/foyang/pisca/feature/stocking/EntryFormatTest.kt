@@ -1,6 +1,8 @@
 package tech.foyang.pisca.feature.stocking
 
 import kotlinx.datetime.LocalDate
+import tech.foyang.pisca.core.ui.input.KilogramEntry
+import tech.foyang.pisca.core.ui.input.WholeEntry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

@@ -20,11 +20,16 @@ public sealed interface TankDay {
         override val tank: Tank,
     ) : TankDay
 
-    /** Un lot est en cours. [plan] peut n'avoir aucun repas : un bac compté vide n'en a pas. */
+    /**
+     * Un lot est en cours. [plan] peut n'avoir aucun repas : un bac compté vide n'en a pas.
+     *
+     * @property proposed l'éleveur n'a rien réglé pour nourrir ce bac : la méthode et les heures sont celles de l'app, qui le dit.
+     */
     public data class Stocked(
         override val tank: Tank,
         val species: SpeciesModel,
         val plan: DayPlan,
+        val proposed: Boolean,
     ) : TankDay {
         /** Où en est [meal] à [now], heure de la ferme. */
         public fun moment(
@@ -45,8 +50,8 @@ public sealed interface TankDay {
         private fun endOf(meal: DayMeal): Int {
             val times = plan.meals.map { secondsOf(it.planned.time) }
             val own = secondsOf(meal.planned.time)
-            val previous = times.getOrNull(meal.slot.rank - 2)
-            return times.getOrNull(meal.slot.rank) ?: if (previous == null) Int.MAX_VALUE else own + (own - previous)
+            val previous = times.lastOrNull { it < own }
+            return times.firstOrNull { it > own } ?: if (previous == null) Int.MAX_VALUE else own + (own - previous)
         }
 
         private fun secondsOf(time: LocalTime): Int = time.toSecondOfDay()
