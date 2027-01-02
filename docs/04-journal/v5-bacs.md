@@ -24,7 +24,7 @@ La liste et la fiche sont deux composants séparés : V5c les pose côte à côt
 
 ## Gardes éprouvées
 
-21 violations volontaires, jouées sur la CI, toutes refusées ; le témoin sans violation passe.
+30 violations volontaires, jouées sur la CI, toutes refusées ; le témoin sans violation passe.
 
 | Ce qu'on a cassé | Ce qui le refuse |
 |---|---|
@@ -37,6 +37,8 @@ La liste et la fiche sont deux composants séparés : V5c les pose côte à côt
 | Lot ouvert hors de Bacs | `StackStockingNavigationTest` |
 | Nom de la barre mesuré en maigre | `FloatingBarTest` |
 | « ? » vers le sommaire, « Toute l'aide » ailleurs | `SettingsRowsTest` |
+
+Neuf d'entre elles gardent « pas de silure sans lot » : des silures partout dans la liste, dans la fiche, dans Aujourd'hui ou dans le dessin lui-même ; un lot au nombre inconnu qui perd les siens ; un lot clos qui les garde ; Aujourd'hui qui ne se relit pas au retour ; une eau sans lot qui s'éteint ; un fondu en mouvement réduit.
 
 La première passe a trouvé une garde manquante (un lot ouvert depuis une autre partie de l'app) et deux tests faux, qui échouaient sans violation. Les trois sont corrigés.
 
