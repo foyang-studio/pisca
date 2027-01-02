@@ -24,7 +24,7 @@ Lot V5c, sur la base de Bacs (V5b). Décisions : ADR-017, §5, §8 et §9.
 
 ## Gardes éprouvées
 
-29 violations volontaires jouées sur la CI, une par une, à côté d'un témoin vert. Toutes sont refusées.
+38 violations volontaires jouées sur la CI, une par une, à côté d'un témoin vert : 37 refusées, une qui ne l'est pas (voir « Non vérifié »).
 
 | Ce qui est gardé | Violations | Test qui refuse |
 |---|---|---|
@@ -38,6 +38,8 @@ Lot V5c, sur la base de Bacs (V5b). Décisions : ADR-017, §5, §8 et §9.
 | Aujourd'hui en deux colonnes dès 520 dp, jamais en très gros texte | seuil, très gros texte | `TodayContentTest` |
 | Titres et corps commencent après la barre, le corps s'arrête à 640 dp | corps étiré, corps dessous, titre dessous | `SideInsetTest` |
 | Changer de destination retire la question en attente | question gardée | `RouteStackTest` |
+| L'écran d'un lot : sa question et son calendrier hors de la pliure, son corps après la barre | question dessous, calendrier dessous, corps dessous | `FoldTest`, `StockingContentTest` |
+| Restes de la relecture de Bacs | appétit montré seul, fiche d'un bac d'une autre ferme, jours négatifs, rythme économe tu, dessin gardé en très gros texte | `ReadTanksTest`, `BacsContentTest` |
 
 ## Trouvé en route
 
@@ -45,6 +47,8 @@ Lot V5c, sur la base de Bacs (V5b). Décisions : ADR-017, §5, §8 et §9.
 
 ## Non vérifié
 
+- La question « Quitter » prend toute la largeur de la fenêtre sur une pliure (`usePlatformDefaultWidth`), car la largeur d'Android pourrait la recentrer dessous. Retirer ce réglage ne fait échouer aucun test : Robolectric ne montre pas de différence. À regarder sur un vrai pliable.
+- Un échec vu une seule fois sur la CI, et non expliqué : `UncaughtExceptionsBeforeTest` dans `StackDisplayTest`, une exception laissée par un test précédent. Pas revu en 60 passages de la suite.
 - Rien n'a été vu sur une tablette ni un pliable réels : la pliure est simulée, et aucune animation de pliage n'a été observée.
 - `FoldTest` ne parcourt ni l'accueil ni le refus d'une base trop récente.
 - La place du défilement après un pliage n'a pas de test dédié.
