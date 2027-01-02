@@ -34,6 +34,7 @@ import tech.foyang.pisca.feature.stocking.resources.stocking_gone
 import tech.foyang.pisca.feature.stocking.resources.stocking_more
 import tech.foyang.pisca.feature.stocking.resources.stocking_more_close
 import tech.foyang.pisca.feature.stocking.resources.stocking_more_detail
+import tech.foyang.pisca.feature.stocking.resources.stocking_more_edit
 import tech.foyang.pisca.feature.stocking.resources.stocking_more_open
 import tech.foyang.pisca.feature.stocking.resources.stocking_other_spending
 import tech.foyang.pisca.feature.stocking.resources.stocking_problem_bags
@@ -55,6 +56,8 @@ internal fun KnownFacts(
 ) {
     var opened by rememberSaveable { mutableStateOf(false) }
     val expanded = opened || state.problems.any { it.isInFacts(state.entry) }
+    val known = knownFacts(state.entry, desk.currency)
+    val closedLabel = if (known.isEmpty()) Res.string.stocking_more_open else Res.string.stocking_more_edit
     Question(stringResource(Res.string.stocking_more)) {
         QuietText(stringResource(Res.string.stocking_more_detail))
         OutlinedButton(
@@ -74,7 +77,8 @@ internal fun KnownFacts(
                         }
                     }
                 },
-        ) { Text(stringResource(if (expanded) Res.string.stocking_more_close else Res.string.stocking_more_open)) }
+        ) { Text(stringResource(if (expanded) Res.string.stocking_more_close else closedLabel)) }
+        if (!expanded && known.isNotEmpty()) QuietText(known.joinToString(" · "))
     }
     if (expanded) {
         BoughtFacts(state, desk, edit)

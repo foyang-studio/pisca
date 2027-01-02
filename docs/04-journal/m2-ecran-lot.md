@@ -6,7 +6,7 @@ Date : 2026-12-29. US-10 et US-11. Aucun changement de schéma, aucune image de 
 
 - **Un seul écran** pour un lot qui commence ou un lot déjà en cours (`feature:stocking`, `Route.Stocking(tankId)`). La réponse de l'accueil (« un cycle est-il en cours ? ») est proposée d'avance.
 - **L'effectif se dit de trois façons** : entre deux nombres, d'après le nombre de départ, ou « Je ne sais pas » (CA-10.6). Aucune n'exige un nombre exact.
-- **Le reste est facultatif et replié** : achat, morts, ventes en nombre ou en kilos, sacs, autres dépenses (CA-10.1). La partie s'ouvre seule s'il faut y corriger quelque chose.
+- **Le reste est facultatif et replié** : achat, morts, ventes en nombre ou en kilos, sacs, autres dépenses (CA-10.1). La partie s'ouvre seule s'il faut y corriger quelque chose. Repliée mais remplie, elle se résume : « 150 F l'un ».
 - **« Ce que Pisca comprend »** se met à jour à chaque lettre : effectif et fourchette, poids total, dépenses, charge prévue à la récolte avec le volume conseillé (CA-10.2, CA-10.3, CA-11.3).
 - **Rien n'est écrit à la place de l'éleveur.** Une valeur du modèle est montrée sous le champ (« Vide : Pisca compte avec 800 g ») et n'est jamais enregistrée.
 

@@ -100,6 +100,23 @@ class StockingContentTest {
         }
 
     @Test
+    fun `repliee mais remplie, la partie facultative dit ce qu'elle contient`() =
+        runComposeUiTest {
+            show()
+            onNodeWithText("Ajouter ce que je sais").performScrollTo().performClick()
+            write("Morts", "1")
+            write("Vendus, en kilos", "24")
+            write("Sacs d’aliment", "9")
+            onNodeWithText("Replier").performScrollTo().performClick()
+            onNodeWithText("Modifier ce que je sais").assertExists()
+            onNodeWithText("1\u00A0mort · 24\u00A0kg vendus · 9\u00A0sacs").assertExists()
+            // Un lot qui commence n'a ni morts ni dépenses passées : elles ne comptent pas, le résumé se tait.
+            entry = entry.copy(underWay = false)
+            waitForIdle()
+            onNodeWithText("Ajouter ce que je sais").assertExists()
+        }
+
+    @Test
     fun `la date proposee suit la reponse, sauf si l'eleveur en a choisi une`() =
         runComposeUiTest {
             show()
