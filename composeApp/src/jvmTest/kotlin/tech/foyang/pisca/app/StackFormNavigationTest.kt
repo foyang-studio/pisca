@@ -50,4 +50,19 @@ class StackFormNavigationTest {
         navigation.quit()
         assertEquals(tank, stack.top)
     }
+
+    /** L'écran qui part est encore visible pendant la transition : il ne pose pas la question de l'autre. */
+    @Test
+    fun `deux saisies en attente, chacune pose sa question`() {
+        val other = Route.Stocking(TankId.new())
+        val above = StackFormNavigation(stack, other, onSearch = {}, onHelp = {})
+        stack.open(route)
+        navigation.hold(true)
+        stack.open(other)
+        above.hold(true)
+        stack.open(Route.Tanks)
+        assertEquals(listOf(false, true), listOf(navigation.leaving, above.leaving))
+        above.quit()
+        assertEquals(listOf(true, false), listOf(navigation.leaving, above.leaving))
+    }
 }

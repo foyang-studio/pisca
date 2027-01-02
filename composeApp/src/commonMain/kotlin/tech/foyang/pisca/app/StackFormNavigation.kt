@@ -16,7 +16,7 @@ internal class StackFormNavigation(
 
     override fun help() = onHelp()
 
-    override val leaving: Boolean get() = stack.leaving != null
+    override val leaving: Boolean get() = stack.leaving != null && stack.top == route
 
     override fun hold(unsaved: Boolean) = stack.hold(route, unsaved)
 

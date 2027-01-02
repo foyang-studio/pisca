@@ -74,7 +74,7 @@ internal fun StockingOf(
     val open = koinInject<OpenStocking>()
     val stock = koinInject<StockTank>()
     val viewModel = viewModel { StockingViewModel(route.tankId, open, stock, onFailure = { crashRecorder?.record(it) }) }
-    StockingScreen(viewModel, remember(stack) { StackFormNavigation(stack, route, onSearch, onHelp) })
+    StockingScreen(viewModel, remember(stack, route) { StackFormNavigation(stack, route, onSearch, onHelp) })
 }
 
 /** La méthode d'alimentation du bac de [route]. */
@@ -89,5 +89,5 @@ internal fun FeedingOf(
     val open = koinInject<OpenFeeding>()
     val save = koinInject<SaveFeeding>()
     val viewModel = viewModel { FeedingViewModel(route.tankId, open, save, onFailure = { crashRecorder?.record(it) }) }
-    FeedingScreen(viewModel, remember(stack) { StackFormNavigation(stack, route, onSearch, onHelp) })
+    FeedingScreen(viewModel, remember(stack, route) { StackFormNavigation(stack, route, onSearch, onHelp) })
 }
