@@ -10,7 +10,8 @@ import kotlin.math.sqrt
  * - avec une pesée : la pesée prolongée par le taux de croissance spécifique de la courbe, recalée sur elle. La
  *   demi-largeur, en %, est la dispersion de l'échantillon (± z × écart-type / √n avec les poids individuels,
  *   sinon `weighing.defaultSpreadPct`) plus `growth.driftPctPerDay` par jour écoulé depuis la pesée ;
- * - sans pesée : la courbe du pack au jour du cycle, à ± `growth.curveOnlySpreadPct`.
+ * - sans pesée : la courbe du pack au jour du cycle, à ± `growth.curveOnlySpreadPct`. Le poids dit à la mise en charge
+ *   la recale, comme une pesée du jour 0 ; mais personne n'a pesé, donc la base reste la courbe et sa fourchette aussi.
  *
  * Le poids central se lit sur [HeldCurve], comme le plan d'aliment : tenu au bout de la courbe, prolongé sous son
  * premier point. Une pesée de `sampling.reminderDays` jours ou plus porte [WeightSignal.StaleWeighing].
@@ -22,17 +23,22 @@ public class WeightEstimator(
     private val curve: GrowthCurve,
     private val parameters: TwinParameters,
 ) {
+    /** [stockedG] est le poids moyen dit à la mise en charge, `null` s'il ne l'a pas été. Une pesée, [last], le remplace. */
     public fun estimate(
         day: Int,
         last: Weighing?,
+        stockedG: Double? = null,
     ): WeightEstimate {
         require(day >= 0) { "jour du cycle négatif : $day" }
         require(last == null || last.day <= day) { "pesée postérieure au jour estimé" }
-        return if (last == null) fromCurve(day) else fromWeighing(day, last)
+        return if (last == null) fromCurve(day, stockedG) else fromWeighing(day, last)
     }
 
-    private fun fromCurve(day: Int): WeightEstimate {
-        val reading = HeldCurve(curve).weightAt(day)
+    private fun fromCurve(
+        day: Int,
+        stockedG: Double?,
+    ): WeightEstimate {
+        val reading = HeldCurve(curve, stockedG?.let { Weighing(0, it) }).weightAt(day)
         return band(reading.grams, parameters.curveOnlySpreadPct.value, EstimateBasis.Curve, reading.signals)
     }
 

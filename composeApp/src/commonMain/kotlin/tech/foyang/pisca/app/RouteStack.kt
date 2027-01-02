@@ -17,14 +17,15 @@ import tech.foyang.pisca.core.model.RouteCodec
  * Tant que le premier écran n'est pas Aujourd'hui (l'accueil), il n'y a qu'une pile : tout s'ouvre par-dessus lui. Rien ne
  * s'ouvre sur le refus d'une base trop récente ([Route.NewerData]) : tout autre écran la lirait.
  *
- * Un écran peut être retenu ([hold]) tant qu'il a une saisie à ne pas perdre. Changer de destination ne ferme rien, donc ne
+ * Un écran est retenu ([hold]) tant qu'il a une saisie à ne pas perdre ; plusieurs peuvent l'être, chacun pour soi : la saisie
+ * d'un bac n'est ni celle d'un autre bac, ni celle de la ferme. Changer de destination ne ferme rien, donc ne
  * demande rien. Ce qui le fermerait, le retour ou une route ouverte par-dessus lui, le ramène au premier plan et attend la
  * réponse : [stay] ou [quit]. Le retour qui quitterait l'app aussi : elle ne se quitte jamais sur une saisie oubliée ailleurs.
  */
 internal class RouteStack(
     stacks: Map<Destination, List<Route>> = emptyMap(),
     current: Destination = Destination.Today,
-    private var held: String? = null,
+    private var held: Set<String> = emptySet(),
     leaving: Leaving? = null,
 ) {
     /** Ce qui attend la réponse : aller à [to], ou revenir en arrière si `null`. */
@@ -63,7 +64,9 @@ internal class RouteStack(
 
     /** La destination cachée où une saisie est retenue. */
     private val unsaved: Destination?
-        get() = Destination.entries.firstOrNull { at -> at != current && routesOf(at).any { it.screenKey() == held } }
+        get() = Destination.entries.firstOrNull { at -> at != current && routesOf(at).any { it.isHeld } }
+
+    private val Route.isHeld: Boolean get() = screenKey() in held
 
     fun routesOf(destination: Destination): List<Route> = stacks.getValue(destination)
 
@@ -79,7 +82,7 @@ internal class RouteStack(
         routes: MutableList<Route>,
     ) {
         val index = routes.indexOfFirst { it.screenKey() == route.screenKey() }
-        val kept = routes.indexOfFirst { it.screenKey() == held }
+        val kept = routes.indexOfLast { it.isHeld }
         when {
             index < 0 -> {
                 routes.add(route)
@@ -97,10 +100,10 @@ internal class RouteStack(
         }
     }
 
-    /** Ramène l'écran retenu de la destination courante au premier plan ; [to] attend sa réponse. */
+    /** Ramène le dernier écran retenu de la destination courante au premier plan ; [to] attend sa réponse. */
     private fun ask(to: Route?) {
         val routes = stacks.getValue(current)
-        routes.subList(routes.indexOfFirst { it.screenKey() == held } + 1, routes.size).clear()
+        routes.subList(routes.indexOfLast { it.isHeld } + 1, routes.size).clear()
         leaving = Leaving(to)
     }
 
@@ -119,7 +122,7 @@ internal class RouteStack(
         val routes = stacks.getValue(current)
         val unsaved = unsaved
         when {
-            held != null && top?.screenKey() == held -> {
+            top?.isHeld == true -> {
                 leaving = Leaving(to = null)
             }
 
@@ -143,10 +146,10 @@ internal class RouteStack(
         screen: Route,
         unsaved: Boolean,
     ) {
-        if (unsaved) {
-            held = screen.screenKey()
-        } else if (held == screen.screenKey()) {
-            quit()
+        when {
+            unsaved -> held += screen.screenKey()
+            top?.screenKey() == screen.screenKey() -> quit()
+            else -> held -= screen.screenKey()
         }
     }
 
@@ -154,10 +157,10 @@ internal class RouteStack(
         leaving = null
     }
 
-    /** La saisie est abandonnée, ou enregistrée : l'écran n'est plus retenu, et ce qui attendait a lieu. */
+    /** La saisie de l'écran du dessus est abandonnée, ou enregistrée : lui seul n'est plus retenu, et ce qui attendait a lieu. */
     fun quit() {
         val waiting = leaving
-        held = null
+        top?.let { held -= it.screenKey() }
         leaving = null
         when {
             waiting == null -> Unit
@@ -172,7 +175,7 @@ internal class RouteStack(
      */
     fun resetTo(root: Route) {
         if (first == root) return
-        held = null
+        held = emptySet()
         leaving = null
         current = Destination.Today
         for ((destination, routes) in stacks) {
@@ -189,14 +192,14 @@ internal class RouteStack(
     private val started: Boolean get() = first == Route.Today
 
     companion object {
-        /** Les piles, chacune derrière le nom de sa destination, la courante, l'écran retenu, puis ce qui attend une réponse. */
+        /** Les piles, chacune derrière le nom de sa destination, la courante, les écrans retenus, puis ce qui attend une réponse. */
         val Saver: Saver<RouteStack, Any> =
             listSaver(
                 save = { stack ->
                     listOf(
                         ArrayList(stack.stacks.map { (at, routes) -> ArrayList(listOf(at.name) + routes.map(RouteCodec::encode)) }),
                         stack.current.name,
-                        stack.held,
+                        ArrayList(stack.held),
                         stack.leaving?.let { it.to?.let(RouteCodec::encode) ?: BACK },
                     )
                 },
@@ -214,7 +217,8 @@ internal class RouteStack(
                             named(stack.first())?.let { it to stack.drop(1).mapNotNull { route -> RouteCodec.decode(route as String) } }
                         }.toMap(),
                 current = named(current) ?: Destination.Today,
-                held = held as String?,
+                // Une version d'avant n'en retenait qu'un, sans liste : sa saisie ne se relit pas.
+                held = (held as? List<*>).orEmpty().filterIsInstance<String>().toSet(),
                 leaving = (leaving as String?)?.let { Leaving(if (it == BACK) null else RouteCodec.decode(it)) },
             )
         }

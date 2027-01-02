@@ -32,7 +32,7 @@ Dit honnêtement ce qu'on sait et ce qu'on ne sait pas (« entre 230 et 241 »).
 | | |
 |---|---|
 | Entrées | `estimate`, `low`, `high`, `unit`, `basis` (« d'après la pesée du 2 déc. »), `confidence: tight / wide` |
-| Anatomie | Valeur centrale en `moneyLarge` (ou `titleLarge` pour un effectif) ; dessous, une **règle** horizontale avec la bande `water.band` à 28 % d'opacité entre `low` et `high` et un trait plein `water.deep` à l'estimation ; les bornes en `figureRange` ; la base en `bodySmall onSurfaceVariant` |
+| Anatomie | Valeur centrale en `moneyLarge` (ou `titleLarge` pour un effectif) ; dessous, une **règle** horizontale avec la bande `water.band` à 28 % d'opacité entre `low` et `high` et un trait plein `water.deep` à l'estimation ; les bornes en `figureRange`, chacune **sous son bord de la bande** (écartées juste assez pour ne pas se toucher si la bande est étroite, jamais hors du cadre) ; la base en `bodySmall onSurfaceVariant` |
 | États | `tight` : bande étroite, bornes seules. `wide` : bande large + puce « Pèse pour préciser » (latérite, action) |
 | Mouvement | Après une pesée, la bande se resserre (M3, `slowSpatial`) |
 | TalkBack | « Environ 235 poissons, entre 230 et 241, d'après la pesée du 2 décembre » |

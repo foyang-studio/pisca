@@ -33,6 +33,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 
 /** De la base vide au plan du jour, au geste « Nourri », puis au plan du lendemain : aucune doublure. */
@@ -161,6 +162,29 @@ class DayPlanChainTest {
                     readings.sumOf { ((it as Reading.Known).value as FeedQuantity.Grams).grams }
                 assertEquals(grams(full) / 2.0, grams(half).toDouble(), 2.0)
                 assertEquals(FeedingMode.Calculated, (feed(day(batch), 1).entry as HusbandryEntry.Meal).meal.mode)
+            }
+        }
+
+    @Test
+    fun `le poids dit à la mise en charge change la ration du jour, jusqu'à la première pesée`() =
+        runTest {
+            suspend fun HusbandryFixture.started(stockedWeightG: Long?): Batch =
+                base.batches.start(farm.id, draft().copy(stockedWeightG = stockedWeightG))
+
+            suspend fun reference(stockedWeightG: Long?): Long =
+                with(HusbandryFixture.create()) {
+                    val day = day(started(stockedWeightG))
+                    assertEquals(EstimateBasis.Curve, day.weight.basis)
+                    (day.plan.referenceG as Reading.Known).value
+                }
+            val silent = reference(null)
+            assertTrue(reference(15) > silent)
+            assertTrue(reference(4) < silent)
+
+            with(HusbandryFixture.create()) {
+                val batch = started(15)
+                batch.record(HusbandryEntry.Weighing(WeighingSample.Together(10, 600)))
+                assertEquals(EstimateBasis.Weighing to 60.0, day(batch).weight.let { it.basis to it.centralG })
             }
         }
 

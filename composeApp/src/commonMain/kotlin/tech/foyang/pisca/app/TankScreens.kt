@@ -69,5 +69,5 @@ internal fun StockingOf(
     val open = koinInject<OpenStocking>()
     val stock = koinInject<StockTank>()
     val viewModel = viewModel { StockingViewModel(route.tankId, open, stock, onFailure = { crashRecorder?.record(it) }) }
-    StockingScreen(viewModel, remember(stack) { StackStockingNavigation(stack, route, onSearch, onHelp) })
+    StockingScreen(viewModel, remember(stack, route) { StackStockingNavigation(stack, route, onSearch, onHelp) })
 }

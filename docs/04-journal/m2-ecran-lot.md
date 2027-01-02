@@ -6,7 +6,7 @@ Date : 2026-12-29. US-10 et US-11. Aucun changement de schéma, aucune image de 
 
 - **Un seul écran** pour un lot qui commence ou un lot déjà en cours (`feature:stocking`, `Route.Stocking(tankId)`). La réponse de l'accueil (« un cycle est-il en cours ? ») est proposée d'avance.
 - **L'effectif se dit de trois façons** : entre deux nombres, d'après le nombre de départ, ou « Je ne sais pas » (CA-10.6). Aucune n'exige un nombre exact.
-- **Le reste est facultatif et replié** : achat, morts, ventes en nombre ou en kilos, sacs, autres dépenses (CA-10.1). La partie s'ouvre seule s'il faut y corriger quelque chose.
+- **Le reste est facultatif et replié** : achat, morts, ventes en nombre ou en kilos, sacs, autres dépenses (CA-10.1). La partie s'ouvre seule s'il faut y corriger quelque chose. Repliée mais remplie, elle se résume : « 150 F l'un ».
 - **« Ce que Pisca comprend »** se met à jour à chaque lettre : effectif et fourchette, poids total, dépenses, charge prévue à la récolte avec le volume conseillé (CA-10.2, CA-10.3, CA-11.3).
 - **Rien n'est écrit à la place de l'éleveur.** Une valeur du modèle est montrée sous le champ (« Vide : Pisca compte avec 800 g ») et n'est jamais enregistrée.
 
@@ -30,7 +30,7 @@ Date : 2026-12-29. US-10 et US-11. Aucun changement de schéma, aucune image de 
 - **Valeur sur pied** (CA-10.2) : elle attend le prix de vente habituel, qui n'est enregistré nulle part avant M3.
 - **Clôturer le lot en place** (CA-11.2) : l'écran le dit, sans bouton, tant que l'écran de clôture n'existe pas.
 - **Méthode d'alimentation à la reprise** (CA-20b.1, CA-29.4) : avec E2.
-- **Le poids des jeunes à l'achat est enregistré mais le poids estimé ne le lit pas** : `ReadDayPlan` part de la courbe du pack. Un lot mis à 15 g est donc d'abord estimé comme un lot de 6 g.
+- **Le poids des jeunes à l'achat compte dans le poids annoncé**, comme dans celui que l'app relit ensuite (G4bis.10). Une pesée le remplace.
 - Reprise chronométrée en cinq minutes au plus (CA-10.5) : sur téléphone.
 
 ## 5. Les tests mordent
