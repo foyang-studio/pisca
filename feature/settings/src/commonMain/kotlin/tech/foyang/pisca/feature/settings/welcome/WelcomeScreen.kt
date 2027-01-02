@@ -100,13 +100,14 @@ internal fun WelcomeContent(
                 maxHeight >= sizes.keyboardBelow -> HeaderRoom.Compact
                 else -> HeaderRoom.Keyboard
             }
-        // Un texte très grossi ou un téléphone couché demandent tout l'écran : l'en-tête et le bouton défilent alors aussi.
+        // Un texte très grossi ou un téléphone couché demandent tout l'écran : la question et le bouton défilent alors aussi.
+        // La flèche, elle, reste.
         val pinned = !PiscaTheme.enlarged && maxHeight >= sizes.pinnedFrom
         Column {
-            if (pinned) WelcomeHeader(state, title, actions, moves, room, clock)
+            if (pinned) WelcomeHeader(state, title, actions, moves, room, clock) else WelcomeStrip(state, actions, moves)
             key(state.step, state.tankIndex) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    if (!pinned) WelcomeHeader(state, title, actions, moves, room, clock)
+                    if (!pinned) WelcomeWater(state, title, room, clock)
                     Column(
                         modifier =
                             Modifier

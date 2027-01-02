@@ -4,22 +4,29 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import tech.foyang.pisca.core.designsystem.PiscaTheme
+import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
+import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.domain.stocking.Headcount
 import tech.foyang.pisca.core.domain.stocking.StockingDesk
 import tech.foyang.pisca.core.domain.stocking.StockingEntry
@@ -178,6 +185,28 @@ class StockingContentTest {
         }
     }
 
+    /** Un téléphone, une moitié de pliable, un clavier ouvert, puis un texte très grossi. */
+    @Test
+    fun `tout en bas du formulaire, la fleche repond et le titre se lit`() {
+        for ((height, mode) in listOf(640, 440, 300).map { it to ScreenPreviewMode.Light } + (780 to ScreenPreviewMode.Largest)) {
+            runDesktopComposeUiTest(width = 360, height = height) {
+                var backs = 0
+                setContent {
+                    ScreenPreviewFrame(mode) {
+                        StockingContent(StockingUiState(StockingPhase.Form, desk, entry, desk.preview(entry)), onBack = { backs++ })
+                    }
+                }
+                val form = hasScrollAction() and hasAnyDescendant(hasText("Où en est ce lot ?"))
+                onNode(form).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, FAR) }
+                waitForIdle()
+                onNodeWithText("Où en est ce lot ?").assertIsNotDisplayed()
+                onNodeWithText("Mettre un lot").assertIsDisplayed()
+                onNodeWithContentDescription("Retour").performClick()
+                assertEquals(1, backs, "$height, $mode")
+            }
+        }
+    }
+
     @Test
     fun `le titre tient sur une ligne`() =
         runDesktopComposeUiTest(width = 360, height = 780) {
@@ -239,5 +268,6 @@ class StockingContentTest {
     private companion object {
         val ONE_LINE = 56.dp
         val BAR = 112.dp
+        const val FAR = 100_000f
     }
 }

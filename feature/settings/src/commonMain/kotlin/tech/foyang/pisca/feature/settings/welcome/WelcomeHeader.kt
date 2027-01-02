@@ -3,6 +3,7 @@ package tech.foyang.pisca.feature.settings.welcome
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -15,9 +16,12 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.designsystem.water.WaterClock
+import tech.foyang.pisca.core.designsystem.water.WaterScene
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.tank.TankRules
+import tech.foyang.pisca.core.ui.screen.HeaderStrip
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.ScreenTitle
 import tech.foyang.pisca.core.ui.tank.TankPicture
 import tech.foyang.pisca.feature.settings.resources.Res
 import tech.foyang.pisca.feature.settings.resources.welcome_country
@@ -49,6 +53,9 @@ internal fun WelcomeUiState.title(): String =
 /** La place laissée à l'en-tête : le bac en grand, à côté de son volume, ou sans même le titre. */
 internal enum class HeaderRoom { Full, Compact, Keyboard }
 
+/** Clavier ouvert, le bac et son volume passent avant le titre, déjà lu. */
+private fun WelcomeUiState.tankOnly(room: HeaderRoom): Boolean = room == HeaderRoom.Keyboard && step == WelcomeStep.Tank
+
 /** L'en-tête d'eau de l'accueil. Sur l'écran du bac, il montre le bac et son volume, à mesure de la saisie. */
 @Composable
 internal fun WelcomeHeader(
@@ -59,31 +66,56 @@ internal fun WelcomeHeader(
     room: HeaderRoom,
     clock: WaterClock,
 ) {
-    // Clavier ouvert, le bac et son volume passent avant le titre, déjà lu.
-    val tankOnly = room == HeaderRoom.Keyboard && state.step == WelcomeStep.Tank
-    ScreenHeader(
-        title = title.takeUnless { tankOnly },
-        onBack = if (state.step == WelcomeStep.Farm) null else moves::back,
-        onSearch = actions::search,
-        onHelp = actions::help,
-        clock = clock,
+    ScreenHeader(title.takeUnless { state.tankOnly(room) }, Modifier, state.back(moves), actions::search, actions::help, clock) {
+        StepInWater(state, room, clock)
+    }
+}
+
+/** La ligne qui reste quand l'en-tête défile : la flèche et les icônes. Une question est trop longue pour elle. */
+@Composable
+internal fun WelcomeStrip(
+    state: WelcomeUiState,
+    actions: WelcomeActions,
+    moves: WelcomeMoves,
+) = HeaderStrip(null, state.back(moves), actions::search, actions::help)
+
+/** La question et le bac, sous [WelcomeStrip]. */
+@Composable
+internal fun WelcomeWater(
+    state: WelcomeUiState,
+    title: String,
+    room: HeaderRoom,
+    clock: WaterClock,
+) {
+    WaterScene(clock, Modifier.fillMaxWidth()) {
+        if (!state.tankOnly(room)) ScreenTitle(title)
+        StepInWater(state, room, clock)
+    }
+}
+
+private fun WelcomeUiState.back(moves: WelcomeMoves): (() -> Unit)? = if (step == WelcomeStep.Farm) null else moves::back
+
+@Composable
+private fun StepInWater(
+    state: WelcomeUiState,
+    room: HeaderRoom,
+    clock: WaterClock,
+) {
+    Column(
+        modifier = Modifier.padding(horizontal = PiscaLayout.marginCompact).padding(bottom = PiscaSpacing.space4),
+        verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = PiscaLayout.marginCompact).padding(bottom = PiscaSpacing.space4),
-            verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
-        ) {
-            when (state.step) {
-                WelcomeStep.Farm -> Text(stringResource(Res.string.welcome_intro), style = MaterialTheme.typography.bodyLarge)
-                WelcomeStep.Ready -> Text(stringResource(Res.string.welcome_ready_intro), style = MaterialTheme.typography.bodyLarge)
-                WelcomeStep.Tank -> state.tanks.getOrNull(state.tankIndex)?.let { TankInWater(it, room != HeaderRoom.Full, clock) }
-                else -> Unit
-            }
-            if (room == HeaderRoom.Full || state.step != WelcomeStep.Tank) {
-                Text(
-                    stringResource(Res.string.welcome_step, state.steps.indexOf(state.step) + 1, state.steps.size),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
+        when (state.step) {
+            WelcomeStep.Farm -> Text(stringResource(Res.string.welcome_intro), style = MaterialTheme.typography.bodyLarge)
+            WelcomeStep.Ready -> Text(stringResource(Res.string.welcome_ready_intro), style = MaterialTheme.typography.bodyLarge)
+            WelcomeStep.Tank -> state.tanks.getOrNull(state.tankIndex)?.let { TankInWater(it, room != HeaderRoom.Full, clock) }
+            else -> Unit
+        }
+        if (room == HeaderRoom.Full || state.step != WelcomeStep.Tank) {
+            Text(
+                stringResource(Res.string.welcome_step, state.steps.indexOf(state.step) + 1, state.steps.size),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }

@@ -13,6 +13,8 @@ La relecture de la #65 le jugeait en dessous de la maquette : un titre sur deux 
 - **Le bouton est toujours là**, clavier ouvert compris. Au-dessus, ce que l'app comprend : l'effectif et le poids, ou le bac qui sera trop plein. Sous 240 dp de haut, il défile avec le reste.
 - **Un appui refusé montre la première réponse à corriger**, et ouvre la partie repliée si elle y est.
 
+- **La flèche de retour reste sous la main.** Quand la hauteur manque (moitié de pliable, clavier ouvert, texte très grossi), l'en-tête se réduit à une ligne fixe : la flèche, le titre, la loupe et le « ? ». Le bac, lui, défile. L'accueil avait le même défaut et suit la même règle, sans titre sur la ligne : ses questions sont trop longues. Les autres formulaires gardaient déjà leur en-tête.
+
 ## Ma ferme
 
 - **La ferme en tête** : son nom, le nombre de bacs, le volume d'eau, les lots en cours. Rien que ce qui est enregistré, relu à chaque retour.

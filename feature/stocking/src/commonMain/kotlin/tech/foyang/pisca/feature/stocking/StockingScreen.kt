@@ -38,8 +38,11 @@ import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.water.WaterClock
+import tech.foyang.pisca.core.designsystem.water.WaterScene
 import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
 import tech.foyang.pisca.core.ui.format.waterLiters
+import tech.foyang.pisca.core.ui.screen.HeaderStrip
 import tech.foyang.pisca.core.ui.screen.LocalWindowFold
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.core.ui.screen.besideBar
@@ -102,10 +105,11 @@ internal fun StockingContent(
     var tries by remember { mutableIntStateOf(0) }
     ShowProblem(tries, state, spots)
     BoxWithConstraints(modifier.fillMaxSize()) {
-        // Un texte très grossi, ou un clavier ouvert, a besoin de tout l'écran : l'en-tête défile alors avec le reste.
+        // Un texte très grossi, ou un clavier ouvert, a besoin de tout l'écran : l'en-tête se réduit à une ligne, et le bac défile.
         val pinned = !PiscaTheme.enlarged && maxHeight >= PiscaLayout.sideBarBelowHeight
         val anchored = state.phase == StockingPhase.Form && maxHeight >= PiscaLayout.sideBarBelowHeight / 2
-        val header = @Composable { Header(state, onBack, onSearch, onHelp) }
+        val title = stringResource(Res.string.stocking_title)
+        val clock = rememberWaterClock()
         val footer = @Composable {
             StockingFooter(state) {
                 onSubmit()
@@ -113,11 +117,15 @@ internal fun StockingContent(
             }
         }
         Column(Modifier.fillMaxSize()) {
-            if (pinned) header()
+            if (pinned) {
+                ScreenHeader(title, onBack = onBack, onSearch = onSearch, onHelp = onHelp, clock = clock) { TankInWater(state, clock) }
+            } else {
+                HeaderStrip(title, onBack, onSearch, onHelp)
+            }
             // Le résultat se lit depuis son début, pas depuis le bas du formulaire.
             key(state.phase) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                    if (!pinned) header()
+                    if (!pinned) WaterScene(clock, Modifier.fillMaxWidth()) { TankInWater(state, clock, Modifier.besideBar()) }
                     Column(
                         modifier =
                             Modifier
@@ -152,33 +160,29 @@ private fun ShowProblem(
 
 /** Le bac est dessiné dans l'en-tête, et ses silures arrivent avec la réponse. */
 @Composable
-private fun Header(
+private fun TankInWater(
     state: StockingUiState,
-    onBack: () -> Unit,
-    onSearch: () -> Unit,
-    onHelp: () -> Unit,
+    clock: WaterClock,
+    modifier: Modifier = Modifier,
 ) {
-    val clock = rememberWaterClock()
-    ScreenHeader(stringResource(Res.string.stocking_title), onBack = onBack, onSearch = onSearch, onHelp = onHelp, clock = clock) {
-        val desk = state.desk ?: return@ScreenHeader
-        Row(
-            Modifier.padding(horizontal = PiscaLayout.marginCompact).padding(bottom = PiscaSpacing.space4),
-            horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(Res.string.stocking_tank, desk.tank.name, waterLiters(desk.tank.volumeLiters)),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                desk.species
-                    ?.names
-                    ?.get(LANGUAGE)
-                    ?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            }
-            if (!PiscaTheme.enlarged) {
-                TankPicture(desk.tank.shape, desk.tank.type, state.inhabited, Modifier.width(PICTURE), onWater = true, clock = clock)
-            }
+    val desk = state.desk ?: return
+    Row(
+        modifier.padding(horizontal = PiscaLayout.marginCompact).padding(bottom = PiscaSpacing.space4),
+        horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(Res.string.stocking_tank, desk.tank.name, waterLiters(desk.tank.volumeLiters)),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            desk.species
+                ?.names
+                ?.get(LANGUAGE)
+                ?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        }
+        if (!PiscaTheme.enlarged) {
+            TankPicture(desk.tank.shape, desk.tank.type, state.inhabited, Modifier.width(PICTURE), onWater = true, clock = clock)
         }
     }
 }
