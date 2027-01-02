@@ -2,11 +2,16 @@ package tech.foyang.pisca.feature.today
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import io.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.coroutines.runBlocking
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
+import tech.foyang.pisca.core.domain.engine.meal.Appetite
+import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import kotlin.test.Test
 
 /** R9 : chaque écran de la feature, en clair, en sombre et avec le texte à 200 % (ENF-5). */
@@ -14,6 +19,65 @@ import kotlin.test.Test
 class ScreenScreenshotTest {
     @Test
     fun today() = captureAll("today", TODAY) { TodayPreview(it) }
+
+    /** Le repas de 7 h est donné, celui de 11 h pas encore noté, celui de 15 h à donner, celui de 19 h à venir. */
+    private val afternoon =
+        RealFarm().fedYesterday().at(7, 5).run {
+            runBlocking { gestures.feed(day().line(key(1))!!.tank.plan, day().line(key(1))!!.meal) }
+            at(15, 10)
+        }
+
+    private fun state(
+        farm: RealFarm,
+        entry: DayEntry = DayEntry(),
+    ) = farm.day().let { TodayUiState(loaded = true, farm.farm.name, farm.tanks, it.stockedTanks, day = it, entry = entry) }
+
+    @Test
+    fun meals() = captureAll("today_meals", 1500, largest = 2900) { TodayMealsPreview(it, state(afternoon)) }
+
+    /** Un repas vient d'être noté, l'animal avait refusé celui d'avant : l'alerte en haut, l'annonce en bas. */
+    @Test
+    fun noted() {
+        val farm = RealFarm().fedYesterday().at(7, 5)
+        val state =
+            runBlocking {
+                val first = checkNotNull(farm.day().line(farm.key(1)))
+                val fed = farm.gestures.feed(first.tank.plan, first.meal)
+                farm.gestures.note(
+                    farm
+                        .day()
+                        .line(farm.key(1))!!
+                        .tank.plan,
+                    farm.day().line(farm.key(1))!!.meal,
+                    Appetite.Refused,
+                )
+                val quantity = FeedQuantity.Units(11, farm.box.id.value)
+                state(farm, DayEntry(notice = DayNotice.Fed(farm.key(1), "Bac 1", quantity, farm.batch, fed)))
+            }
+        captureAll("today_noted", 1100, largest = 1700) { TodayMealsPreview(it, state) }
+    }
+
+    /** Ni nombre ni poids de boîte : aucun chiffre inventé. */
+    @Test
+    fun unknown() {
+        val state = state(RealFarm(weighedBox = false, stockedCount = null).at(7, 5))
+        captureAll("today_unknown", 1400, largest = 2400) { TodayMealsPreview(it, state) }
+    }
+
+    @Test
+    fun unreadable() = captureAll("today_unreadable", TODAY) { TodayUnreadablePreview(it) }
+
+    /** Le détail s'ouvre dans sa propre fenêtre : elle se photographie seule. */
+    @Test
+    fun details() {
+        for ((name, rank) in listOf("otherwise" to 2, "given" to 1)) {
+            captureAll(
+                "today_$name",
+                TODAY,
+                window = isDialog(),
+            ) { TodayMealsPreview(it, state(afternoon, DayEntry(opened = afternoon.key(rank)))) }
+        }
+    }
 
     /** L'eau suit la palette (V5a) : la palette par défaut est déjà dans [today]. */
     @Test
@@ -27,16 +91,21 @@ class ScreenScreenshotTest {
     private fun captureAll(
         name: String,
         height: Int,
+        largest: Int = height,
+        window: SemanticsMatcher = isRoot(),
         content: @Composable (ScreenPreviewMode) -> Unit,
-    ) = ScreenPreviewMode.entries.forEach { mode -> capture("${name}_${mode.name.lowercase()}", height) { content(mode) } }
+    ) = ScreenPreviewMode.entries.forEach { mode ->
+        capture("${name}_${mode.name.lowercase()}", if (mode == ScreenPreviewMode.Largest) largest else height, window) { content(mode) }
+    }
 
     private fun capture(
         name: String,
         height: Int,
+        window: SemanticsMatcher = isRoot(),
         content: @Composable () -> Unit,
     ) = runDesktopComposeUiTest(width = WIDTH, height = height) {
         setContent(content)
-        onRoot().captureRoboImage("src/jvmTest/snapshots/screens/$name.png")
+        onNode(window).captureRoboImage("src/jvmTest/snapshots/screens/$name.png")
     }
 
     private companion object {

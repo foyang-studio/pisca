@@ -40,6 +40,24 @@ internal fun TodayDarkPalettePreview(
     ScreenPreviewFrame(ScreenPreviewMode.Dark, palette) { TodayContent(previewState, onSearch = {}, onHelp = {}) }
 }
 
+/** La journée au milieu de l'après-midi : un repas donné, un pas encore noté, un à donner, un à venir. */
+@Preview(widthDp = 360, heightDp = 1500)
+@Composable
+internal fun TodayMealsPreview(
+    @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
+    state: TodayUiState = previewState,
+) {
+    ScreenPreviewFrame(mode) { TodayContent(state, onSearch = {}, onHelp = {}) }
+}
+
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun TodayUnreadablePreview(
+    @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
+) {
+    ScreenPreviewFrame(mode) { TodayContent(previewState.copy(unreadable = true), onSearch = {}, onHelp = {}) }
+}
+
 private val previewFarm = FarmId.new()
 
 private val previewTanks =

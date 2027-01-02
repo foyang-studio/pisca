@@ -71,7 +71,7 @@ class TodayContentTest {
                         TodayContent(TodayUiState(loaded = true, tanks = tanks), contentPadding = PaddingValues(bottom = BAR.dp))
                     }
                 }
-                val last = onNode(hasText(NEXT, substring = true))
+                val last = onNode(hasText("Bac F"))
                 last.performScrollTo()
                 onRoot().performTouchInput { repeat(3) { swipeUp() } }
                 val bottom = last.getUnclippedBoundsInRoot().bottom
@@ -98,6 +98,5 @@ class TodayContentTest {
     private companion object {
         const val BAR = 96
         const val HEIGHT = 780
-        const val NEXT = "Les repas et les tâches"
     }
 }
