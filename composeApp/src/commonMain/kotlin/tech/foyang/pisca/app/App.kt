@@ -198,18 +198,7 @@ private fun Screen(
     val help: () -> Unit = { stack.open(HelpArticles.articleFor(route)?.let { Route.HelpArticle(it.id) } ?: Route.Help) }
     when (route) {
         Route.Today -> {
-            val activeFarm = koinInject<ActiveFarm>()
-            val farms = koinInject<FarmRepository>()
-            val tanks = koinInject<TankRepository>()
-            TodayScreen(
-                viewModel {
-                    TodayViewModel(activeFarm, farms, tanks)
-                },
-                onSearch = search,
-                onHelp = help,
-                onRead = onFirstRead,
-                contentPadding = underBar,
-            )
+            Today(underBar, onFirstRead, search, help)
         }
 
         Route.Welcome -> {
@@ -267,6 +256,25 @@ private fun Screen(
             Article(route.id, stack)
         }
     }
+}
+
+@Composable
+private fun Today(
+    underBar: PaddingValues,
+    onRead: () -> Unit,
+    onSearch: () -> Unit,
+    onHelp: () -> Unit,
+) {
+    val activeFarm = koinInject<ActiveFarm>()
+    val farms = koinInject<FarmRepository>()
+    val tanks = koinInject<TankRepository>()
+    TodayScreen(
+        viewModel { TodayViewModel(activeFarm, farms, tanks) },
+        onSearch = onSearch,
+        onHelp = onHelp,
+        onRead = onRead,
+        contentPadding = underBar,
+    )
 }
 
 /** L'article [id], ou le sommaire s'il n'existe pas. */

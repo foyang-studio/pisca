@@ -30,7 +30,7 @@ Date : 2026-12-29. US-10 et US-11. Aucun changement de schéma, aucune image de 
 - **Valeur sur pied** (CA-10.2) : elle attend le prix de vente habituel, qui n'est enregistré nulle part avant M3.
 - **Clôturer le lot en place** (CA-11.2) : l'écran le dit, sans bouton, tant que l'écran de clôture n'existe pas.
 - **Méthode d'alimentation à la reprise** (CA-20b.1, CA-29.4) : avec E2.
-- **Le poids des jeunes à l'achat est enregistré mais le poids estimé ne le lit pas** : `ReadDayPlan` part de la courbe du pack. Un lot mis à 15 g est donc d'abord estimé comme un lot de 6 g.
+- **Le poids des jeunes à l'achat compte dans le poids annoncé**, comme dans celui que l'app relit ensuite (G4bis.10). Une pesée le remplace.
 - Reprise chronométrée en cinq minutes au plus (CA-10.5) : sur téléphone.
 
 ## 5. Les tests mordent

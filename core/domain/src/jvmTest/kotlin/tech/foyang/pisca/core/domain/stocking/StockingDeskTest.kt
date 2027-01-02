@@ -94,6 +94,18 @@ class StockingDeskTest {
         }
 
     @Test
+    fun `le poids dit à l'achat déplace l'estimation annoncée, une pesée le remplace`() =
+        runTest {
+            val desk = desk()
+            val unweighed = example.copy(meanWeightG = null)
+            val typical = assertNotNull(desk.preview(unweighed).weight).centralG
+            val told = assertNotNull(desk.preview(unweighed.copy(stockedWeightG = 30)).weight)
+            assertEquals(EstimateBasis.Curve, told.basis)
+            assertTrue(told.centralG > typical, "${told.centralG} g, contre $typical g sans le dire")
+            assertEquals(desk.preview(example).weight, desk.preview(example.copy(stockedWeightG = 30)).weight)
+        }
+
+    @Test
     fun `une fourchette suffit, sans nombre de départ (CA-10_6)`() =
         runTest {
             val desk = desk()
