@@ -10,7 +10,11 @@ Date : 2026-12-29. Demandé par la Coordination avant l'écran des repas. Aucun 
 
 Le poids dit recale le **centre** comme une pesée, mais il n'en prend ni le nom ni la fourchette : base « courbe », ± 25 % fixes. Traité tout à fait comme une pesée, il s'afficherait « pesé » alors que personne n'a pesé, et sa fourchette (± 10 %, plus 1 % par jour) dépasserait 25 % dès le seizième jour : dire un poids rendrait l'estimation plus floue que se taire.
 
+## Suite
+
+- L'aperçu de l'écran « Mettre un lot dans un bac » (E1) lit maintenant ce poids, comme le plan du jour.
+- Un poids dit au-dessus du dernier point de la courbe est tenu tel quel et signalé « au-delà de la courbe » : testé.
+
 ## Dehors
 
-- L'aperçu de l'écran « Mettre un lot dans un bac » (E1, pas encore sur main) lit la courbe sans ce poids : à raccorder quand les deux seront ensemble.
-- Les prévisions d'aliment et de date de récolte prennent leur point de départ de l'appelant ; aucun écran ne les emploie encore. Elles devront recevoir le même.
+- **Les prévisions d'aliment et de date de récolte devront lire ce poids dès qu'un écran les emploiera.** Elles prennent leur point de départ de l'appelant. Sans lui, elles ne diraient pas la même chose que le plan du jour pour un lot mis à 15 g.
