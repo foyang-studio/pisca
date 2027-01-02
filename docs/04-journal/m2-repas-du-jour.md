@@ -1,0 +1,32 @@
+# Les repas du jour dans Aujourd'hui
+
+E2 : US-20, US-20b, US-21, US-22. Module : `feature:today` ; calculs dans `core:domain/today`.
+
+## Ce qui change
+
+- **Aujourd'hui montre les repas de chaque bac**, en quatre parties : Maintenant, Pas encore notés, Donnés, Plus tard.
+- **« Nourri » enregistre en un geste** la quantité écrite sur le bouton. « − » et « + » la corrigent avant, d'une demi-unité.
+- **Un repas passé est « pas encore noté »**, jamais « en retard » et jamais compté comme zéro. Il se note après coup, avec l'heure prévue proposée.
+- **Chaque ligne dit la quantité que son bouton enregistrera.** Sans quantité connue, le bouton demande au lieu d'inventer.
+- **« Annuler » reste dix secondes** ; ensuite, le repas touché propose « Ce repas n'a pas été donné ». Les deux écrivent un événement inverse.
+- **L'appétit se dit en un geste.** Un refus affiche l'alerte sur l'eau et la santé.
+- **Un bac sans méthode choisie le dit** : ses heures et ses quantités sont une proposition.
+- L'heure avance pendant que l'écran est ouvert : il se relit chaque minute.
+
+## Lectures retenues
+
+| Point | Choix | Pourquoi |
+|---|---|---|
+| Quand un repas devient « pas encore noté » | À l'heure du suivant ; le dernier, après le même intervalle ou à minuit | Décision de la Coordination |
+| Unité du bouton « à satiété » | La boîte de l'accueil, sinon la première unité en service ; en grammes sans poids d'unité | CA-20b.3 |
+| Pas de « − » et « + » sans unité | 100 g | Le pack n'a qu'un pas en unités |
+| Repas à venir | Il se note aussi, à l'heure du geste | L'éleveur nourrit parfois plus tôt |
+
+## Limites connues
+
+- Un lot mis dans le bac aujourd'hui montre aussi les repas d'avant son arrivée, « pas encore notés ».
+- Un repas donné hors du plan, après un changement d'heures, n'est pas affiché ici ; il reste dans l'historique du bac.
+- La température supposée (CA-20.4) n'est pas dite : à faire avec le réglage de la méthode (US-29).
+- Un repas d'hier non noté se retrouvera dans l'historique du bac, sur l'écran Bacs : pas fait ici.
+
+**Non vérifié** : Android, TalkBack réel.

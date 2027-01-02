@@ -16,6 +16,7 @@ import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
 import tech.foyang.pisca.core.domain.husbandry.MarkFed
 import tech.foyang.pisca.core.domain.husbandry.NoteAppetite
 import tech.foyang.pisca.core.domain.husbandry.UndoFed
+import tech.foyang.pisca.core.domain.tank.FeedingChoices
 import tech.foyang.pisca.core.domain.tank.TankDraft
 import tech.foyang.pisca.core.domain.today.FarmDay
 import tech.foyang.pisca.core.domain.today.MealMoment
@@ -29,9 +30,12 @@ import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.core.packs.EmbeddedFarmPacks
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 
 /** La journée de toute la ferme, relue d'une vraie base avec le vrai pack, et les gestes qui la changent. */
 class FarmDayChainTest {
@@ -174,4 +178,53 @@ class FarmDayChainTest {
             base.units.weigh(farmId, UnitWeight(bowl.id.value, 180, LocalDateTime(LocalDate(2027, 1, 1), LocalTime(0, 0))))
             assertEquals(Reading.Known(270L), day(farmId).grams(meal, quantity))
         }
+
+    @Test
+    fun `« à satiété », le bouton propose dans l'unité pesée, et se corrige d'une demie`() =
+        runTest {
+            val farmId = farm()
+            val grams = day(farmId).let { it.offer(it.stocked(), it.firstMeal()) }
+            assertIs<FeedQuantity.Grams>(grams)
+
+            val bowl = base.units.add(farmId, "bol")
+            base.units.weigh(farmId, UnitWeight(bowl.id.value, 180, LocalDateTime(LocalDate(2027, 1, 1), LocalTime(0, 0))))
+            val day = day(farmId)
+            val tank = day.stocked()
+            val offered = assertIs<FeedQuantity.Units>(day.offer(tank, day.firstMeal()))
+            assertEquals(offered, day.inMeasure(day.firstMeal(), grams.grams))
+
+            fun halves(count: Long) = FeedQuantity.Units(count, bowl.id.value)
+            // 90 g la demie : 134 g en font une, 135 g deux ; un repas n'est jamais arrondi à rien.
+            assertEquals(listOf(1L, 1L, 2L, 11L).map(::halves), listOf(1L, 134L, 135L, 990L).map { day.inMeasure(day.firstMeal(), it) })
+            assertEquals(listOf(halves(12), halves(10)), listOf(true, false).map { day.stepped(tank, halves(11), it) })
+            assertEquals(listOf(halves(0), halves(1)), listOf(halves(0), null).map { day.stepped(tank, it, up = it == null) })
+            assertEquals(
+                listOf(600L, 400L, 0L),
+                listOf(500L to true, 500L to false, 40L to false)
+                    .map { (from, up) -> day.stepped(tank, FeedQuantity.Grams(from), up) }
+                    .map { assertIs<FeedQuantity.Grams>(it).grams },
+            )
+        }
+
+    @Test
+    fun `un bac sans méthode choisie suit une proposition, et cesse dès que l'éleveur choisit`() =
+        runTest {
+            val farmId = farm()
+            val tank = day(farmId).stocked().tank
+            assertTrue(day(farmId).stocked().proposed)
+            base.feeding.save(farmId, tank.id, tank.feedingMode, FeedingChoices(times = listOf(LocalTime(8, 0), LocalTime(17, 0))))
+            assertFalse(day(farmId).stocked().proposed)
+        }
+
+    @Test
+    fun `un repas noté après coup garde l'heure dite, pas celle du geste`() =
+        runTest {
+            val farmId = farm()
+            val at = base.clock.now() - 2.hours
+            val day = day(farmId)
+            MarkFed(base.journal)(day.stocked().plan, day.firstMeal(), at = at)
+            assertEquals(at, day(farmId).firstMeal().fed?.at)
+        }
+
+    private fun FarmDay.firstMeal() = stocked().plan.meals.first()
 }

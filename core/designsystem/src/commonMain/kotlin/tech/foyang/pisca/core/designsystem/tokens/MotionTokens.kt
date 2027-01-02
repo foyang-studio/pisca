@@ -40,6 +40,11 @@ internal object MotionTokens {
         const val CHANGE_CHIP_HOLD_MS: Int = 2000
     }
 
+    object Waits {
+        const val UNDO_MS: Int = 10000
+        const val REFRESH_MS: Int = 60000
+    }
+
     object Splash {
         const val LONG_MAX_MS: Int = 3200
         const val SHORT_MAX_MS: Int = 2000

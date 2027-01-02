@@ -49,7 +49,6 @@ import tech.foyang.pisca.feature.today.resources.today_stock
 import tech.foyang.pisca.feature.today.resources.today_stock_spoken
 import tech.foyang.pisca.feature.today.resources.today_unknown_species
 import tech.foyang.pisca.feature.today.resources.today_unrecorded
-import tech.foyang.pisca.feature.today.resources.today_unrecorded_detail
 import tech.foyang.pisca.feature.today.resources.today_with_weight
 
 /** Les repas du jour : d'abord ce qui est à faire maintenant, puis ce qui reste à noter, ce qui est donné et ce qui vient. */
@@ -70,18 +69,13 @@ internal fun DaySections(
         Text(stringResource(Res.string.today_all_given), style = MaterialTheme.typography.titleMedium)
     }
     Section(Res.string.today_unrecorded.takeIf { MealMoment.Unrecorded in byMoment }) {
-        byMoment[MealMoment.Unrecorded].orEmpty().forEach {
-            WaitingMeal(day, it, stringResource(Res.string.today_unrecorded_detail), entry, actions)
-        }
+        byMoment[MealMoment.Unrecorded].orEmpty().forEach { WaitingMeal(day, it, entry, actions) }
     }
     Section(Res.string.today_given.takeIf { MealMoment.Fed in byMoment }) {
         GivenMeals(day, byMoment[MealMoment.Fed].orEmpty(), actions)
     }
     Section(Res.string.today_later.takeIf { MealMoment.Upcoming in byMoment }) {
-        byMoment[MealMoment.Upcoming].orEmpty().forEach { line ->
-            val quantity = entry.quantity(day, line)?.takeIf { !it.isZero }
-            WaitingMeal(day, line, if (quantity == null) day.basisText(line) else day.quantityText(line, quantity), entry, actions)
-        }
+        byMoment[MealMoment.Upcoming].orEmpty().forEach { WaitingMeal(day, it, entry, actions) }
     }
     TanksWithoutMeals(day.tanks, onStock)
     Notes(day)

@@ -1,6 +1,7 @@
 package tech.foyang.pisca.feature.stocking
 
 import kotlinx.datetime.LocalDate
+import tech.foyang.pisca.core.ui.input.HalfUnitEntry
 import tech.foyang.pisca.core.ui.input.KilogramEntry
 import tech.foyang.pisca.core.ui.input.WholeEntry
 import kotlin.test.Test
@@ -32,6 +33,22 @@ class EntryFormatTest {
             assertEquals(text, KilogramEntry.write(grams))
             assertEquals(grams, KilogramEntry.read(text))
         }
+    }
+
+    @Test
+    fun `une mesure s'ecrit a la demie, et rien entre deux demies`() {
+        assertEquals(
+            listOf("11,5", "6,5", "6", "12"),
+            listOf("11.5 bols", "6,75", "6", "12").map(HalfUnitEntry::clean).map {
+                it.removeSuffix(",")
+            },
+        )
+        listOf(0L to "0", 1L to "0,5", 11L to "5,5", 12L to "6").forEach { (halves, text) ->
+            assertEquals(text, HalfUnitEntry.write(halves))
+            assertEquals(halves, HalfUnitEntry.read(text))
+        }
+        assertNull(HalfUnitEntry.read(","))
+        assertEquals("", HalfUnitEntry.write(null))
     }
 
     @Test

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -84,6 +85,9 @@ class MealsContentTest {
     fun `un repas passe est pas encore note, jamais en retard ni compte comme zero`() =
         shows(RealFarm().fedYesterday().at(11, 20)) {
             onNodeWithText("Pas encore notés").assertExists()
+            onNode(
+                hasContentDescription("7 heures, pas encore noté, Bac 1, Prévu : 5,5\u00A0boîtes · 990\u00A0g", substring = true),
+            ).assertExists()
             onNodeWithText("11\u00A0h · Bac 1").assertExists()
             onNodeWithText("Plus tard").assertExists()
             onNode(hasText("retard", substring = true)).assertDoesNotExist()

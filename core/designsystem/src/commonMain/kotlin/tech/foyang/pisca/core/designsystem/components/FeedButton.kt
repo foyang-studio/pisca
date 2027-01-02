@@ -211,18 +211,26 @@ public fun SatietyFeedControl(
 ) {
     val motion = PiscaTheme.motion
     val haptics = LocalHapticFeedback.current
+    val less = @Composable {
+        AdjustButton(PiscaIcons.Remove, lessSpoken, lessEnabled) {
+            haptics.performHapticFeedback(motion.hapticTick)
+            onLess()
+        }
+    }
+    val more = @Composable {
+        AdjustButton(PiscaIcons.Add, moreSpoken, enabled = true) {
+            haptics.performHapticFeedback(motion.hapticTick)
+            onMore()
+        }
+    }
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
+        // En grand texte, la quantité garde toute la largeur : entre « − » et « + », ses mots se couperaient.
+        if (PiscaTheme.enlarged) feedButton()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space2)) {
-            AdjustButton(PiscaIcons.Remove, lessSpoken, lessEnabled) {
-                haptics.performHapticFeedback(motion.hapticTick)
-                onLess()
-            }
+            less()
             // Une quantité longue passe à la ligne : elle ne pousse jamais « + » hors de l'écran.
-            Box(Modifier.weight(1f, fill = false)) { feedButton() }
-            AdjustButton(PiscaIcons.Add, moreSpoken, enabled = true) {
-                haptics.performHapticFeedback(motion.hapticTick)
-                onMore()
-            }
+            if (!PiscaTheme.enlarged) Box(Modifier.weight(1f, fill = false)) { feedButton() }
+            more()
         }
         Text(referenceText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

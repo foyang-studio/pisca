@@ -21,12 +21,13 @@
     <string name="today_summary">%1$s, %2$s</string>
     <string name="today_unreadable">Impossible de lire ta ferme pour le moment.</string>
     <string name="today_retry">Réessayer</string>
+    <string name="today_unrecorded_unknown">Si c’est fait, dis combien.</string>
     <string name="today_now">Maintenant</string>
     <string name="today_unrecorded">Pas encore notés</string>
     <string name="today_given">Donnés</string>
     <string name="today_later">Plus tard</string>
     <string name="today_all_given">Tous les repas du jour sont notés.</string>
-    <string name="today_unrecorded_detail">Pas encore noté. Si c’est fait, dis-le.</string>
+    <string name="today_unrecorded_detail">Prévu : %1$s. Si c’est fait, dis-le.</string>
     <string name="today_hour">%1$s h</string>
     <string name="today_hour_minutes">%1$s h %2$s</string>
     <string name="today_hour_spoken">%1$s heures</string>
@@ -51,7 +52,7 @@
     <string name="today_basis_percent">Ton pourcentage</string>
     <string name="today_basis_own">Ta quantité</string>
     <string name="today_basis_fasting">Pas d’aliment avant la pêche</string>
-    <string name="today_basis_unknown">Dis ce que tu donnes : Pisca le proposera demain.</string>
+    <string name="today_basis_unknown">Dis ce que tu donnes, Pisca le proposera demain</string>
     <string name="today_pellet">%1$s · granulé de %2$s mm</string>
     <string name="today_given_at">Nourri à %1$s · %2$s</string>
     <string name="today_appetite">Comment s’est passé ce repas ?</string>
@@ -70,7 +71,9 @@
     <string name="today_meal_title">Repas de %1$s, %2$s</string>
     <string name="today_how_much">Combien as-tu donné ?</string>
     <string name="today_kilograms">Kilos</string>
-    <string name="today_box">boîte</string>
+    <string name="today_box">Boîtes</string>
+    <string name="today_to_tell">Quantité à dire</string>
+    <string name="today_meal_unrecorded_spoken">%1$s, pas encore noté</string>
     <string name="today_quantity">Quantité</string>
     <string name="today_when">À quelle heure ?</string>
     <string name="today_when_hint">Change l’heure si ce n’est pas la bonne.</string>

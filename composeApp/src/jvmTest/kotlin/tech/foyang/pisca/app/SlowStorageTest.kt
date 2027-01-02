@@ -58,7 +58,8 @@ class SlowStorageTest {
             assertEquals(0, count(nextText), "un texte d'état vide s'affiche avant la lecture")
             gate.complete(Unit)
             passes("la ferme lue, l'ouverture reste") { count(opening) == 0 }
-            assertEquals(1, count(hasText(TANK)))
+            // Dans la journée, puis sur sa carte.
+            assertEquals(2, count(hasText(TANK)))
             assertEquals(1, count(nextText))
         }
 
@@ -93,7 +94,7 @@ class SlowStorageTest {
         }
 
     private val opening = hasContentDescription("Pisca")
-    private val nextText = hasText("Les repas", substring = true)
+    private val nextText = hasText("Aucun lot en cours")
 
     private fun slowApp(
         farm: Boolean = true,

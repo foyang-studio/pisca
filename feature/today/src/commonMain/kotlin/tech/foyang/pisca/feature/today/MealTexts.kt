@@ -16,6 +16,7 @@ import tech.foyang.pisca.core.domain.engine.valueOrNull
 import tech.foyang.pisca.core.domain.husbandry.HusbandryEntry
 import tech.foyang.pisca.core.domain.husbandry.HusbandryEvent
 import tech.foyang.pisca.core.domain.today.FarmDay
+import tech.foyang.pisca.core.domain.today.MealMoment
 import tech.foyang.pisca.core.ui.format.PiscaNumbers
 import tech.foyang.pisca.core.ui.weight.formattedWeight
 import tech.foyang.pisca.feature.today.resources.Res
@@ -41,7 +42,10 @@ import tech.foyang.pisca.feature.today.resources.today_pellet
 import tech.foyang.pisca.feature.today.resources.today_reference
 import tech.foyang.pisca.feature.today.resources.today_reference_no_weight
 import tech.foyang.pisca.feature.today.resources.today_reference_unknown
+import tech.foyang.pisca.feature.today.resources.today_to_tell
 import tech.foyang.pisca.feature.today.resources.today_units_named
+import tech.foyang.pisca.feature.today.resources.today_unrecorded_detail
+import tech.foyang.pisca.feature.today.resources.today_unrecorded_unknown
 import tech.foyang.pisca.feature.today.resources.today_with_weight
 
 /** « 7 h », « 12 h 05 ». */
@@ -104,25 +108,43 @@ private fun FarmDay.unitsText(quantity: FeedQuantity.Units): String {
     }
 }
 
+/** Ce que le bouton d'une ligne enregistrera : on ne valide jamais une quantité sans l'avoir lue. */
+@Composable
+internal fun FarmDay.expectedText(
+    line: MealLine,
+    quantity: FeedQuantity?,
+): String {
+    val waiting = line.moment == MealMoment.Unrecorded
+    return when {
+        quantity != null && waiting -> stringResource(Res.string.today_unrecorded_detail, quantityText(line, quantity))
+        quantity != null -> quantityText(line, quantity)
+        waiting -> stringResource(Res.string.today_unrecorded_unknown)
+        else -> stringResource(Res.string.today_to_tell)
+    }
+}
+
 /** D'où vient la quantité proposée, et le granulé qui convient. */
 @Composable
 internal fun FarmDay.basisText(line: MealLine): String {
     val basis =
         when (
-            val basis =
+            val source =
                 line.meal.planned.basis
                     .takeIf { line.meal.planned.quantity is Reading.Known }
         ) {
             null -> stringResource(Res.string.today_basis_unknown)
-            is MealBasis.SameMeal -> sameMealText(basis.on.daysUntil(readAt.date))
+            is MealBasis.SameMeal -> sameMealText(source.on.daysUntil(readAt.date))
             is MealBasis.SharedDay -> stringResource(Res.string.today_basis_share)
             MealBasis.ReferenceToAdjust -> stringResource(Res.string.today_basis_first)
             MealBasis.CalculatedRation -> stringResource(Res.string.today_basis_calculated)
             MealBasis.OwnPercentage -> stringResource(Res.string.today_basis_percent)
             MealBasis.OwnQuantity -> stringResource(Res.string.today_basis_own)
-            is MealBasis.Fasting -> return stringResource(Res.string.today_basis_fasting)
+            is MealBasis.Fasting -> stringResource(Res.string.today_basis_fasting)
         }
-    val pellet = line.tank.plan.plan.pelletMm.valueOrNull ?: return basis
+    val pellet =
+        line.tank.plan.plan.pelletMm
+            .valueOrNull
+            ?.takeIf { line.meal.planned.basis !is MealBasis.Fasting } ?: return basis
     return stringResource(Res.string.today_pellet, basis, pellet.replace('.', PiscaNumbers.DECIMAL_SEPARATOR).replace("-", "\u2013"))
 }
 

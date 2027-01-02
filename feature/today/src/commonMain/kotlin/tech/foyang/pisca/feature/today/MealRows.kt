@@ -23,6 +23,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.engine.meal.MealBasis
 import tech.foyang.pisca.core.domain.today.FarmDay
+import tech.foyang.pisca.core.domain.today.MealMoment
 import tech.foyang.pisca.core.model.species.FeedingMode
 import tech.foyang.pisca.core.ui.weight.spokenWeight
 import tech.foyang.pisca.feature.today.resources.Res
@@ -31,6 +32,7 @@ import tech.foyang.pisca.feature.today.resources.today_fed_spoken
 import tech.foyang.pisca.feature.today.resources.today_less
 import tech.foyang.pisca.feature.today.resources.today_meal
 import tech.foyang.pisca.feature.today.resources.today_meal_spoken
+import tech.foyang.pisca.feature.today.resources.today_meal_unrecorded_spoken
 import tech.foyang.pisca.feature.today.resources.today_more
 import tech.foyang.pisca.feature.today.resources.today_other
 import tech.foyang.pisca.feature.today.resources.today_quantity_unknown
@@ -94,17 +96,19 @@ private fun FeedControl(
 internal fun WaitingMeal(
     day: FarmDay,
     line: MealLine,
-    detail: String,
     entry: DayEntry,
     actions: DayActions,
 ) {
     val fasting = line.meal.planned.basis is MealBasis.Fasting
+    val detail = if (fasting) day.basisText(line) else day.expectedText(line, entry.quantity(day, line)?.takeIf { !it.isZero })
+    val time = hourSpoken(line.meal.planned.time)
+    val spoken = if (line.moment == MealMoment.Unrecorded) stringResource(Res.string.today_meal_unrecorded_spoken, time) else time
     TaskRow(
         time = hourText(line.meal.planned.time),
         title = line.tank.tank.name,
         detail = detail,
         state = TaskState.Upcoming,
-        spokenText = stringResource(Res.string.today_meal_spoken, hourSpoken(line.meal.planned.time), line.tank.tank.name, detail),
+        spokenText = stringResource(Res.string.today_meal_spoken, spoken, line.tank.tank.name, detail),
         onClick = if (fasting) null else ({ actions.open(line.key) }),
         action = if (fasting) null else ({ Feed(day, line, entry, actions, FeedState.Upcoming) }),
     )

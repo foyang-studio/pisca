@@ -55,10 +55,11 @@ public data class FarmDay(
         meal: DayMeal,
         grams: Long,
     ): FeedQuantity.Units? {
-        val unitId = measure?.id?.value ?: return null
         // Cent demi-unités pesées d'un coup : une demi-unité seule perdrait son demi-gramme.
-        val hundred = grams(meal, FeedQuantity.Units(HUNDRED, unitId)).valueOrNull ?: return null
-        return FeedQuantity.Units((grams * HUNDRED.toDouble() / hundred).roundToLong().coerceAtLeast(1), unitId)
+        val hundred = measure?.let { FeedQuantity.Units(HUNDRED, it.id.value) } ?: return null
+        return grams(meal, hundred).valueOrNull?.let { weight ->
+            hundred.copy(halfUnits = (grams * HUNDRED.toDouble() / weight).roundToLong().coerceAtLeast(1))
+        }
     }
 
     /**

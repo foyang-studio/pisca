@@ -19,6 +19,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import tech.foyang.pisca.core.designsystem.motion.PiscaWaits
 import tech.foyang.pisca.core.domain.engine.meal.Appetite
 import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
@@ -33,7 +34,6 @@ import tech.foyang.pisca.core.domain.today.ReadFarmDay
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.Tank
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** La ferme active, sa journée et ses bacs, relus dès qu'une correction les change (ENF-8.4), à chaque retour et à chaque geste. */
@@ -161,7 +161,7 @@ public class TodayViewModel(
     private fun announce(notice: DayNotice) {
         entry.update { it.copy(notice = notice) }
         viewModelScope.launch {
-            delay(NOTICE)
+            delay(PiscaWaits.UNDO)
             entry.update { if (it.notice === notice) it.copy(notice = null) else it }
         }
     }
@@ -185,10 +185,6 @@ public class TodayViewModel(
             onFailure(failure)
             failed(DayNotice.Failed)
         }
-    }
-
-    private companion object {
-        val NOTICE = 10.seconds
     }
 }
 

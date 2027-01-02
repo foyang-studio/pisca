@@ -26,8 +26,11 @@ public class ReadTankDay(
     ): TankDay {
         if (batch == null) return TankDay.Empty(tank)
         val species = batch.speciesId?.let { packs.species(it) }
-        if (species == null) return TankDay.UnknownSpecies(tank)
-        return TankDay.Stocked(tank, species, plan(tank, batch, species, today), proposed(tank, species))
+        return if (species == null) {
+            TankDay.UnknownSpecies(tank)
+        } else {
+            TankDay.Stocked(tank, species, plan(tank, batch, species, today), proposed(tank, species))
+        }
     }
 
     private suspend fun proposed(

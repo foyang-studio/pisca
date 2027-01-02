@@ -38,6 +38,7 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.PiscaTheme
+import tech.foyang.pisca.core.designsystem.motion.PiscaWaits
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
@@ -55,7 +56,6 @@ import tech.foyang.pisca.feature.today.resources.today_tank_count
 import tech.foyang.pisca.feature.today.resources.today_tanks
 import tech.foyang.pisca.feature.today.resources.today_title
 import tech.foyang.pisca.feature.today.resources.today_unreadable
-import kotlin.time.Duration.Companion.minutes
 
 /**
  * [onRead] est appelé quand la ferme et ses bacs sont lus : avant, l'écran n'a que son titre. [contentPadding] est la place que
@@ -80,7 +80,7 @@ public fun TodayScreen(
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 viewModel.refresh()
-                delay(1.minutes)
+                delay(PiscaWaits.REFRESH)
             }
         }
     }
