@@ -69,6 +69,14 @@ class BigScreenTest {
         show(tanks, 840, 900) { assertEquals(start, one(isHeading() and hasText("Bac 1")).left) }
     }
 
+    /** Côte à côte sans pliure : la marge de la liste, puis celle de la fiche, et rien d'autre entre les deux. */
+    @Test
+    fun `a cote de la liste, la fiche ne laisse pas une seconde place a la barre`() =
+        show(BigScreen(1280, 800, Destination.Tanks)) {
+            val card = one(hasText("Bac 1") and hasClickAction())
+            assertEquals(card.right + 2 * MARGIN, one(isHeading() and hasText("Bac 1")).left, 1f)
+        }
+
     @Test
     fun `un texte tres grossi n'a qu'un volet`() {
         for ((mode, beside) in mapOf(ScreenPreviewMode.Light to true, ScreenPreviewMode.Largest to false)) {
