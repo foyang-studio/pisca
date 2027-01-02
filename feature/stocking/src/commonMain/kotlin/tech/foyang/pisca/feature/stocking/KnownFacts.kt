@@ -19,6 +19,8 @@ import tech.foyang.pisca.core.domain.stocking.Headcount
 import tech.foyang.pisca.core.domain.stocking.StockingDesk
 import tech.foyang.pisca.core.domain.stocking.StockingEntry
 import tech.foyang.pisca.core.domain.stocking.StockingProblem
+import tech.foyang.pisca.core.ui.input.AmountField
+import tech.foyang.pisca.core.ui.input.KilogramField
 import tech.foyang.pisca.core.ui.money.rememberMoneyNotation
 import tech.foyang.pisca.core.ui.weight.formattedWeight
 import tech.foyang.pisca.core.ui.weight.rememberWeightNotation

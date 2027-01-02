@@ -170,4 +170,18 @@ class StockingChainTest {
             assertRefused(HusbandryRefusal.TankOccupied) { save(desk, approximate) }
             assertEquals(1, base.count("batch"))
         }
+
+    @Test
+    fun `un bac n'est pris que par son propre lot, et seulement tant qu'il est en cours`() =
+        runTest {
+            val drafts = listOf("Bac 1", "Bac 2").map { TankDraft(it, TankType.Tarp, TankShape.Known(4_000)) }
+            val farm = base.setup.complete(FarmDraft("Ferme A", "CM", "Africa/Douala", "clarias-gariepinus", true, null, drafts)).id
+            val tanks = base.tanks.tanks(farm).map { it.id }
+
+            suspend fun occupied() = tanks.map { assertNotNull(open(farm)(it)).occupied }
+            val batch = save(assertNotNull(open(farm)(tanks.first())), approximate)
+            assertEquals(listOf(true, false), occupied())
+            base.batches.close(farm, batch.id)
+            assertEquals(listOf(false, false), occupied())
+        }
 }

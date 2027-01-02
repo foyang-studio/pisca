@@ -32,5 +32,12 @@ public data class MealParameters(
         require(adjustStepBoxes.value > ExactDecimal.ZERO) { "meals.satietyAdjustStepBoxes positif attendu" }
     }
 
+    /** Le même pas en demi-unités, la plus petite mesure qui s'enregistre. */
+    public val adjustStepHalves: Long get() = adjustStepBoxes.value.ceilTimes(HALVES_PER_BOX)
+
     public val defaultPreset: SatietyPreset get() = satietyPresets.first { it.id == defaultPresetId }
+
+    private companion object {
+        const val HALVES_PER_BOX = 2L
+    }
 }

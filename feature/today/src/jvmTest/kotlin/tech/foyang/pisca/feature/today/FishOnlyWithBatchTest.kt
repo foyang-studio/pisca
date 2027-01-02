@@ -24,8 +24,17 @@ import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
 import tech.foyang.pisca.core.domain.farm.ActiveFarmState
+import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.husbandry.Batch
 import tech.foyang.pisca.core.domain.husbandry.BatchDraft
+import tech.foyang.pisca.core.domain.husbandry.HusbandryJournal
+import tech.foyang.pisca.core.domain.husbandry.MarkFed
+import tech.foyang.pisca.core.domain.husbandry.NoteAppetite
+import tech.foyang.pisca.core.domain.husbandry.UndoFed
+import tech.foyang.pisca.core.domain.tank.FeedingChoices
+import tech.foyang.pisca.core.domain.today.MealGestures
+import tech.foyang.pisca.core.domain.today.ReadFarmDay
+import tech.foyang.pisca.core.domain.today.ReadTankDay
 import tech.foyang.pisca.core.model.BatchId
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
@@ -34,6 +43,7 @@ import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.core.model.species.FeedingMode
+import tech.foyang.pisca.core.testing.FixedClock
 import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -67,19 +77,27 @@ class FishOnlyWithBatchTest {
         runDesktopComposeUiTest {
             val batch = Batch(BatchId.new(), farm.id, BatchDraft(tank.id, DAY, stockedCount = 240))
             var batches = emptyList<Batch>()
-            val model =
-                TodayViewModel(
-                    object : ActiveFarm {
-                        override val state = MutableStateFlow(ActiveFarmState.Selected(farm.id))
-
-                        override suspend fun current() = farm.id
-
-                        override suspend fun select(farmId: FarmId) = Unit
-                    },
-                    answering { flowOf(farm) },
-                    answering { flowOf(listOf(tank)) },
+            val farms = answering<FarmRepository> { flowOf(farm) }
+            val day =
+                ReadFarmDay(
+                    answering { farm },
+                    answering { listOf(tank) },
                     answering { batches },
+                    answering { emptyList<Any>() },
+                    ReadTankDay(answering { emptyList<Any>() }, answering { FeedingChoices() }, answering { null }),
+                    FixedClock(),
                 )
+            val journal = answering<HusbandryJournal> { emptyList<Any>() }
+            val gestures = MealGestures(MarkFed(journal), NoteAppetite(journal), UndoFed(journal))
+            val active =
+                object : ActiveFarm {
+                    override val state = MutableStateFlow(ActiveFarmState.Selected(farm.id))
+
+                    override suspend fun current() = farm.id
+
+                    override suspend fun select(farmId: FarmId) = Unit
+                }
+            val model = TodayViewModel(active, farms, answering { flowOf(listOf(tank)) }, day, gestures)
             val app = App()
             setContent {
                 CompositionLocalProvider(LocalLifecycleOwner provides app) {
@@ -111,7 +129,7 @@ class FishOnlyWithBatchTest {
     }
 
     /** Un dépôt qui répond toujours [answer]. */
-    private inline fun <reified T> answering(crossinline answer: () -> Any): T =
+    private inline fun <reified T> answering(crossinline answer: () -> Any?): T =
         Proxy.newProxyInstance(
             T::class.java.classLoader,
             arrayOf(T::class.java),

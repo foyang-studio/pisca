@@ -32,6 +32,8 @@ Date : 2026-12-29. US-10 et US-11. Aucun changement de schéma, aucune image de 
 - **Méthode d'alimentation à la reprise** (CA-20b.1, CA-29.4) : avec E2.
 - **Le poids des jeunes à l'achat compte dans le poids annoncé**, comme dans celui que l'app relit ensuite (G4bis.10). Une pesée le remplace.
 - Reprise chronométrée en cinq minutes au plus (CA-10.5) : sur téléphone.
+- **La saisie se perd si Android ferme l'app pendant le formulaire.** Elle vit dans le `ViewModel` seulement : elle survit à une rotation, pas à la mort du processus. Relevé par la Revue ; à traiter pour tous les longs formulaires.
+- **« Il est déjà en cours » reste la réponse proposée même quand la ferme a déjà des lots.** Elle vient de l'accueil (`cycleStarted`). Dès le deuxième lot, mieux vaudrait proposer « Il commence ».
 
 ## 5. Les tests mordent
 

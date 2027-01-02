@@ -10,6 +10,7 @@ import tech.foyang.pisca.core.domain.stocking.Headcount
 import tech.foyang.pisca.core.domain.stocking.StockingDesk
 import tech.foyang.pisca.core.domain.stocking.StockingEntry
 import tech.foyang.pisca.core.domain.stocking.StockingProblem
+import tech.foyang.pisca.core.ui.input.AmountField
 import tech.foyang.pisca.core.ui.weight.formattedWeight
 import tech.foyang.pisca.core.ui.weight.rememberWeightNotation
 import tech.foyang.pisca.feature.stocking.resources.Res

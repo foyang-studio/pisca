@@ -77,6 +77,10 @@
         "slowSpatial":    {"damping": 0.9, "stiffness": 300}
       },
       "reducedMotion": "Les ressorts spatiaux passent au schéma standard (sans rebond) et les animations décoratives sont coupées ; les fondus restent.",
+      "waits": {
+        "$comment": "Attentes qui ne sont pas des animations : le temps laissé à « Annuler » (CA-21.3), et la relecture d'un écran dont l'heure compte.",
+        "undoMs": 10000, "refreshMs": 60000
+      },
       "splash": {
         "$comment": "Écran d'ouverture (identite.md §5, ADR-004). Durées comptées depuis le relais Compose, dévoilement compris (décision du fondateur du 2026-12-26). Un toucher les abrège. À ajuster à l'œil.",
         "longMaxMs": 3200, "shortMaxMs": 2000, "handoffMs": 220, "firstScreenMaxMs": 5000, "signatureDelayMs": 380,
@@ -120,7 +124,7 @@
     "feedButton": {"height": 56, "minWidth": 120, "shape": "full", "shapePressed": "medium", "doneShape": "extraLarge", "disabledContainerOpacity": 0.12, "disabledContentOpacity": 0.38},
     "quickEntry": {"fabSize": 80, "itemHeight": 56, "shape": "extraLarge", "menuItemShape": "full"},
     "advisorCard": {"shape": "extraLarge", "padding": 20},
-    "taskRow": {"minHeight": 72, "timeWidth": 56, "pastOpacity": 0.6}, "rangeFigure": {"tightBandShare": 0.4, "wideBandShare": 0.85},
+    "taskRow": {"minHeight": 72, "timeWidth": 56}, "rangeFigure": {"tightBandShare": 0.4, "wideBandShare": 0.85},
     "costGauge": {"height": 12, "shape": "full", "attentionRatio": 0.85},
     "figureRange": {"bandOpacity": 0.28},
     "floatingBar": {"itemHeight": 56, "inset": 4, "shape": "full", "stackedShape": "extraLarge", "margin": 16, "maxWidth": 480, "sideItemHeight": 64, "border": 1, "borderOpacity": 0.14, "fillOpacity": 0.96, "columns": 2},

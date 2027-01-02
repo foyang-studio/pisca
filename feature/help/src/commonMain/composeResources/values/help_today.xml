@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="help_today_title">Lire l’écran Aujourd’hui</string>
-    <string name="help_today_keywords">aujourd’hui journée accueil today day home</string>
-    <string name="help_today_brief">La page qui s’ouvre quand tu lances Pisca. Tu y vois ta ferme et les bacs que tu as décrits.</string>
-    <string name="help_today_step1">Ouvre Pisca : le nom de ta ferme s’affiche, puis chaque bac avec son volume d’eau.</string>
-    <string name="help_today_step2">En bas, Bacs montre chaque bac et son lot, et Ma ferme sert à corriger ta ferme ou à changer l’apparence. En haut, la loupe sert à chercher.</string>
-    <string name="help_today_step3">Touche « ? » pour lire l’aide de l’écran où tu es.</string>
-    <string name="help_today_tip">Tu n’arrives sur Aujourd’hui qu’après avoir décrit ta ferme et au moins un bac.</string>
+    <string name="help_today_keywords">aujourd’hui journée accueil repas nourrir ration appétit boîte today day home meal feed</string>
+    <string name="help_today_brief">La page qui s’ouvre quand tu lances Pisca : les repas du jour de chaque bac, et de quoi les noter d’un geste.</string>
+    <string name="help_today_step1">Touche « Nourri » quand tu as donné le repas. « − » et « + » changent la quantité avant ; « Autre quantité ou autre heure » sert à dire exactement ce que tu as fait.</string>
+    <string name="help_today_step2">Un repas passé reste dans « Pas encore notés » : tu peux le noter après coup, l’heure prévue est déjà remplie.</string>
+    <string name="help_today_step3">Dis ensuite comment le repas s’est passé : Pisca ajuste les repas suivants. Une erreur ? Touche le repas donné, puis « Ce repas n’a pas été donné ».</string>
+    <string name="help_today_tip">Les heures et les quantités sont des propositions : c’est ce que tu donnes qui compte. En bas, Bacs et Ma ferme ; en haut, la loupe pour chercher.</string>
 </resources>
