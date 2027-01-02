@@ -98,7 +98,14 @@ private fun TankInWater(
     if (compact) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3)) {
             TankVolume(tank, Modifier.weight(1f))
-            TankPicture(tank.shape, tank.type, Modifier.width(PiscaComponentTokens.Welcome.pictureCompact), onWater = true, clock = clock)
+            TankPicture(
+                shape = tank.shape,
+                type = tank.type,
+                stocked = true,
+                modifier = Modifier.width(PiscaComponentTokens.Welcome.pictureCompact),
+                onWater = true,
+                clock = clock,
+            )
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2)) {
@@ -106,6 +113,7 @@ private fun TankInWater(
             TankPicture(
                 shape = tank.shape,
                 type = tank.type,
+                stocked = true,
                 modifier = Modifier.width(PiscaComponentTokens.Welcome.picture).align(Alignment.CenterHorizontally),
                 onWater = true,
                 clock = clock,

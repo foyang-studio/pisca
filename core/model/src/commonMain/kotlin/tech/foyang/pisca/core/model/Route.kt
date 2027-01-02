@@ -32,6 +32,14 @@ public sealed interface Route {
         val highlight: SettingKey? = null,
     ) : Route
 
+    /** Les bacs de la ferme, chacun avec son lot en cours. */
+    public data object Tanks : Route
+
+    /** La fiche d'un bac : son lot, ses repas, ses derniers événements. */
+    public data class TankDetail(
+        val tankId: TankId,
+    ) : Route
+
     /** Mettre un lot dans un bac : un nouveau, ou un lot déjà en cours (US-10, US-11). */
     public data class Stocking(
         val tankId: TankId,

@@ -48,6 +48,7 @@ include(
     ":core:testing",
     ":core:ui",
     ":core:charts",
+    ":feature:bacs",
     ":feature:today",
     ":feature:help",
     ":feature:settings",

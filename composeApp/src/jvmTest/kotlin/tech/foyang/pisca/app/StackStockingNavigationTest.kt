@@ -7,19 +7,32 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** L'écran d'un lot s'ouvre là où l'on est, et une saisie en attente ne se perd pas sans question. */
+/** L'écran d'un lot s'ouvre dans Bacs, au-dessus de la fiche, et une saisie en attente ne se perd pas sans question. */
 class StackStockingNavigationTest {
-    private val route = Route.Stocking(TankId.new())
-    private val stack = RouteStack().apply { resetTo(Route.Today) }
+    private val tank = Route.TankDetail(TankId.new())
+    private val route = Route.Stocking(tank.tankId)
+    private val stack =
+        RouteStack().apply {
+            resetTo(Route.Today)
+            open(tank)
+        }
     private val navigation = StackStockingNavigation(stack, route, onSearch = {}, onHelp = {})
 
     @Test
     fun `sans saisie, le retour ferme l'ecran`() {
         stack.open(route)
-        assertEquals(listOf(Route.Today, route), stack.routes)
+        assertEquals(listOf(Route.Tanks, tank, route), stack.routes)
         navigation.hold(false)
         navigation.back()
-        assertEquals(listOf<Route>(Route.Today), stack.routes)
+        assertEquals(listOf(Route.Tanks, tank), stack.routes)
+    }
+
+    @Test
+    fun `ouvert depuis une autre partie de l'app, il va dans Bacs`() {
+        stack.select(Destination.Farm)
+        stack.open(route)
+        assertEquals(Destination.Tanks, stack.current)
+        assertEquals(route, stack.top)
     }
 
     @Test
@@ -33,6 +46,6 @@ class StackStockingNavigationTest {
         assertEquals(route, stack.top)
         navigation.back()
         navigation.quit()
-        assertEquals(Route.Today, stack.top)
+        assertEquals(tank, stack.top)
     }
 }

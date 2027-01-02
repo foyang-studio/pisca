@@ -2,7 +2,7 @@
 <resources>
     <!-- Ma ferme (E1, ADR-017) : ses rubriques, puis la rubrique Ferme (CA-01.1, ENF-8.4). -->
     <string name="settings_title">Ma ferme</string>
-    <string name="settings_help">Aide</string>
+    <string name="settings_help">Toute l’aide</string>
     <string name="settings_help_detail">Comment faire, rangé par tâche.</string>
     <string name="settings_farm_detail">Nom, pays, espèce, cycle, bacs et boîte de mesure.</string>
     <string name="settings_appearance_detail">Thème, couleurs, police et taille du texte.</string>

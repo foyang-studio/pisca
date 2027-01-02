@@ -53,6 +53,13 @@ import tech.foyang.pisca.feature.help.resources.help_tank_step2
 import tech.foyang.pisca.feature.help.resources.help_tank_step3
 import tech.foyang.pisca.feature.help.resources.help_tank_tip
 import tech.foyang.pisca.feature.help.resources.help_tank_title
+import tech.foyang.pisca.feature.help.resources.help_tanks_brief
+import tech.foyang.pisca.feature.help.resources.help_tanks_keywords
+import tech.foyang.pisca.feature.help.resources.help_tanks_step1
+import tech.foyang.pisca.feature.help.resources.help_tanks_step2
+import tech.foyang.pisca.feature.help.resources.help_tanks_step3
+import tech.foyang.pisca.feature.help.resources.help_tanks_tip
+import tech.foyang.pisca.feature.help.resources.help_tanks_title
 import tech.foyang.pisca.feature.help.resources.help_today_brief
 import tech.foyang.pisca.feature.help.resources.help_today_keywords
 import tech.foyang.pisca.feature.help.resources.help_today_step1
@@ -135,6 +142,17 @@ public object HelpArticles {
                 seeAlso = listOf("tank"),
             ),
             HelpArticle(
+                id = "tanks",
+                topic = HelpTopic.Tanks,
+                title = Res.string.help_tanks_title,
+                keywords = Res.string.help_tanks_keywords,
+                brief = Res.string.help_tanks_brief,
+                steps = listOf(Res.string.help_tanks_step1, Res.string.help_tanks_step2, Res.string.help_tanks_step3),
+                tip = Res.string.help_tanks_tip,
+                screens = setOf(Route.Tanks::class, Route.TankDetail::class),
+                seeAlso = listOf("stocking", "tank"),
+            ),
+            HelpArticle(
                 id = "stocking",
                 topic = HelpTopic.Tanks,
                 title = Res.string.help_stocking_title,
@@ -149,7 +167,7 @@ public object HelpArticles {
                     ),
                 tip = Res.string.help_stocking_tip,
                 screens = setOf(Route.Stocking::class),
-                seeAlso = listOf("tank"),
+                seeAlso = listOf("tanks", "tank"),
             ),
             HelpArticle(
                 id = "farm",

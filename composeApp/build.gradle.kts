@@ -1,5 +1,6 @@
 plugins {
     id("pisca.kmp.compose")
+    id("io.github.takahirom.roborazzi")
 }
 
 compose.resources {
@@ -16,6 +17,7 @@ kotlin {
             implementation(project(":core:platform"))
             implementation(project(":core:designsystem"))
             implementation(project(":core:ui"))
+            implementation(project(":feature:bacs"))
             implementation(project(":feature:help"))
             implementation(project(":feature:settings"))
             implementation(project(":feature:stocking"))
@@ -30,6 +32,7 @@ kotlin {
         jvmTest.dependencies {
             implementation(project(":core:testing"))
             implementation(libs.koin.test)
+            implementation(libs.roborazzi.compose.desktop)
             implementation(libs.navigationevent.compose)
         }
     }

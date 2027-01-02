@@ -10,6 +10,9 @@ import tech.foyang.pisca.core.data.repository.RoomBatchRepository
 import tech.foyang.pisca.core.data.repository.RoomFarmCorrection
 import tech.foyang.pisca.core.data.repository.RoomFarmRepository
 import tech.foyang.pisca.core.data.repository.RoomFarmSetup
+import tech.foyang.pisca.core.data.repository.RoomFeedingUnits
+import tech.foyang.pisca.core.data.repository.RoomHusbandryJournal
+import tech.foyang.pisca.core.data.repository.RoomTankFeedingSettings
 import tech.foyang.pisca.core.data.repository.RoomTankRepository
 import tech.foyang.pisca.core.data.settings.DeviceSettings
 import tech.foyang.pisca.core.data.write.LocalWriter
@@ -21,12 +24,18 @@ import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.husbandry.BatchRepository
+import tech.foyang.pisca.core.domain.husbandry.FeedingUnits
+import tech.foyang.pisca.core.domain.husbandry.HusbandryJournal
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
 import tech.foyang.pisca.core.domain.stocking.FarmPacks
 import tech.foyang.pisca.core.domain.stocking.OpenStocking
 import tech.foyang.pisca.core.domain.stocking.StockTank
+import tech.foyang.pisca.core.domain.tank.ReadCurrentBatches
+import tech.foyang.pisca.core.domain.tank.ReadTankSheet
+import tech.foyang.pisca.core.domain.tank.ReadTanks
+import tech.foyang.pisca.core.domain.tank.TankFeedingSettings
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmSetup
@@ -64,6 +73,12 @@ public fun appModule(storage: AppStorage): Module =
         single<FarmPacks> { EmbeddedFarmPacks(get()) }
         factory { OpenStocking(get(), get(), get(), get(), get(), get()) }
         factory { StockTank(get()) }
+        single<HusbandryJournal> { RoomHusbandryJournal(get(), get()) }
+        single<TankFeedingSettings> { RoomTankFeedingSettings(get(), get()) }
+        single<FeedingUnits> { RoomFeedingUnits(get(), get()) }
+        factory { ReadCurrentBatches(get(), get(), get(), get()) }
+        factory { ReadTanks(get(), get(), get(), get()) }
+        factory { ReadTankSheet(get(), get(), get(), get()) }
         single<FarmCorrection> { RoomFarmCorrection(get()) }
         factory { CorrectFarm(get(), get()) }
         single { DeviceSettings.inDirectory(storage.directory, get(), get(), storage::finishRestore) }

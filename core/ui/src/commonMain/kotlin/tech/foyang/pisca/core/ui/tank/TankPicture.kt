@@ -10,16 +10,22 @@ import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
 
-/** Le dessin d'un bac de la ferme : sa forme et sa matière, telles que saisies. TalkBack l'ignore, les mots sont à côté. */
+/**
+ * Le dessin d'un bac de la ferme : sa forme et sa matière, telles que saisies. TalkBack l'ignore, les mots sont à côté.
+ *
+ * @param stocked vrai si un lot est en cours : pas de silure dans un bac dit sans lot (ADR-016). À l'accueil, qui ne parle pas
+ *   encore de lot, ils restent un décor.
+ */
 @Composable
 public fun TankPicture(
     shape: TankShape,
     type: TankType,
+    stocked: Boolean,
     modifier: Modifier = Modifier,
     onWater: Boolean = false,
     clock: WaterClock = rememberWaterClock(),
 ) {
-    DrawnTank(shape.outline(), type.material(), modifier, onWater, clock)
+    DrawnTank(shape.outline(), type.material(), modifier, stocked, onWater, clock)
 }
 
 internal fun TankShape.outline(): TankOutline =

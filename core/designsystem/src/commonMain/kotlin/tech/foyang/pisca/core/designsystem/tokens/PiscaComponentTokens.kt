@@ -98,6 +98,8 @@ public object PiscaComponentTokens {
         public const val NET_OPACITY: Float = 0.45f
         public const val RIM_SHARE: Float = 0.6f
         public const val GLINT_LENGTH: Float = 0.09f
+        public val bubble: Dp = 3.dp
+        public const val BUBBLE_OPACITY: Float = 0.7f
     }
 
     public object WaterHeader {
