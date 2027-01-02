@@ -227,7 +227,8 @@ Ajouté au lot V2 (ADR-016). Une page le dessine par `TankPicture` (`core:ui`), 
 - **Forme inconnue :** un bac saisi par son volume, ou dont une dimension manque, reçoit un dessin neutre en pointillés, toujours le même.
 - **Bord :** 10 dp au-dessus de l'eau, identiques pour tous. La hauteur du bac n'est pas connue : aucun champ ne la demande, aucun chiffre ne l'affiche.
 - **Matière :** la couleur **et** un signe. Bâche : plis. Béton : blocs. Plastique : cannelures. Étang : berge et herbe. Cage : filet et flotteurs.
-- **Silures :** toujours deux, vus de côté. C'est un décor, jamais un compte. TalkBack ignore le dessin.
+- **Silures :** deux si un lot est en cours, même au nombre inconnu ; aucun sinon (`stocked`, ADR-016). Jamais un compte. À l'accueil, toujours deux. TalkBack ignore le dessin.
+- **Eau seule :** cinq bulles montent du fond et s'effacent avant la surface, en plus des reflets. Un lot qui arrive fait venir ses silures en fondu (`slowEffects`), d'un coup en mouvement réduit.
 - **Sur l'eau :** `onWater` prend des bords clairs, à 3:1 au moins sur l'en-tête.
 - **Tokens :** `comp.tankTwin`, `scenery.tank`, `scenery.tankOnWater`.
 

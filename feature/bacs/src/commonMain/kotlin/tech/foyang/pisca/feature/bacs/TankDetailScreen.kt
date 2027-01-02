@@ -71,11 +71,11 @@ public fun TankDetailContent(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val clock = rememberWaterClock()
-    val tank = (state as? TankDetailUiState.Ready)?.sheet?.overview?.tank
+    val overview = (state as? TankDetailUiState.Ready)?.sheet?.overview
     val header =
         @Composable {
-            ScreenHeader(tank?.name ?: stringResource(Res.string.bacs_tank), Modifier, onBack, onSearch, onHelp, clock) {
-                if (tank != null) TankInWater(tank, clock)
+            ScreenHeader(overview?.tank?.name ?: stringResource(Res.string.bacs_tank), Modifier, onBack, onSearch, onHelp, clock) {
+                overview?.let { TankInWater(it.tank, stocked = it.current != null, clock) }
             }
         }
     // Le dessin prend trop de place pour rester en haut : l'en-tête défile toujours avec la fiche.
@@ -104,6 +104,7 @@ public fun TankDetailContent(
 @Composable
 private fun TankInWater(
     tank: Tank,
+    stocked: Boolean,
     clock: WaterClock,
 ) {
     Column(Modifier.fillMaxWidth().padding(horizontal = PiscaLayout.marginCompact).padding(bottom = PiscaSpacing.space4)) {
@@ -113,6 +114,7 @@ private fun TankInWater(
                 TankPicture(
                     tank.shape,
                     tank.type,
+                    stocked,
                     Modifier.widthIn(max = PiscaComponentTokens.Welcome.picture).fillMaxWidth(),
                     onWater = true,
                     clock = clock,

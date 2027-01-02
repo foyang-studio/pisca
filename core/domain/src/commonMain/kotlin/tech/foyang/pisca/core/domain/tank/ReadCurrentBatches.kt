@@ -10,6 +10,7 @@ import tech.foyang.pisca.core.domain.husbandry.Batch
 import tech.foyang.pisca.core.domain.husbandry.BatchRepository
 import tech.foyang.pisca.core.domain.husbandry.HusbandryJournal
 import tech.foyang.pisca.core.domain.husbandry.ReadBatchStock
+import tech.foyang.pisca.core.domain.husbandry.currentBatches
 import tech.foyang.pisca.core.domain.stocking.FarmPacks
 import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.TankId
@@ -24,8 +25,7 @@ public class ReadCurrentBatches(
     public suspend operator fun invoke(farm: Farm): Map<TankId, CurrentBatch> {
         val today = clock.now().toLocalDateTime(TimeZone.of(farm.timeZone)).date
         return batches
-            .batches(farm.id)
-            .filter { it.closedOn == null }
+            .currentBatches(farm.id)
             .associate { it.details.tankId to read(it, today) }
     }
 

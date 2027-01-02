@@ -4,10 +4,19 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import io.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.datetime.LocalDate
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.designsystem.tokens.PiscaPalette
+import tech.foyang.pisca.core.domain.engine.stock.StockEstimate
+import tech.foyang.pisca.core.domain.engine.stock.StockReading
+import tech.foyang.pisca.core.domain.husbandry.Batch
+import tech.foyang.pisca.core.domain.husbandry.BatchDraft
+import tech.foyang.pisca.core.domain.tank.CurrentBatch
 import tech.foyang.pisca.core.domain.tank.TankOverview
+import tech.foyang.pisca.core.model.BatchId
+import tech.foyang.pisca.core.model.Estimate
+import tech.foyang.pisca.core.model.EstimateBasis
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.Tank
@@ -32,6 +41,16 @@ class WholeScreenScreenshotTest {
             tank("Étang du bas", TankType.Pond, TankShape.Known(85_500), 85_500),
         )
 
+    /** Le premier bac a un lot, le second attend le sien. */
+    private val batch =
+        CurrentBatch(
+            batch = Batch(BatchId.new(), farm, BatchDraft(tanks.first().id, LocalDate(2026, 12, 17), stockedCount = 240)),
+            today = LocalDate(2026, 12, 29),
+            day = 12,
+            speciesNames = emptyMap(),
+            stock = StockReading.Known(StockEstimate(Estimate(235, 230, 241), EstimateBasis.Count, daysSinceCount = 3)),
+        )
+
     @Test
     fun wholeScreens() {
         for (destination in Destination.entries) {
@@ -51,12 +70,12 @@ class WholeScreenScreenshotTest {
                 WithDestinationBar(stack, typing = false) { underBar ->
                     when (destination) {
                         Destination.Today -> {
-                            val state = TodayUiState(loaded = true, farmName = "Ferme Mbouda", tanks = tanks)
+                            val state = TodayUiState(loaded = true, "Ferme Mbouda", tanks, stocked = setOf(tanks.first().id))
                             TodayContent(state, onSearch = {}, onHelp = {}, contentPadding = underBar)
                         }
 
                         Destination.Tanks -> {
-                            val state = TanksUiState.Ready(tanks.map { TankOverview(it, current = null) })
+                            val state = TanksUiState.Ready(listOf(TankOverview(tanks[0], batch), TankOverview(tanks[1], current = null)))
                             TanksContent(state, onSearch = {}, onHelp = {}, contentPadding = underBar)
                         }
 

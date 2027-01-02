@@ -14,19 +14,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import tech.foyang.pisca.core.domain.engine.stock.StockEstimate
 import tech.foyang.pisca.core.domain.engine.stock.StockReading
-import tech.foyang.pisca.core.domain.husbandry.Batch
-import tech.foyang.pisca.core.domain.husbandry.BatchDraft
 import tech.foyang.pisca.core.domain.husbandry.HusbandryEntry
-import tech.foyang.pisca.core.domain.tank.CurrentBatch
 import tech.foyang.pisca.core.domain.tank.FeedingChoices
-import tech.foyang.pisca.core.model.BatchId
 import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.Estimate
 import tech.foyang.pisca.core.model.EstimateBasis
@@ -144,14 +139,6 @@ class BacsContentTest {
     }
 
     private fun known(fish: Estimate) = StockReading.Known(StockEstimate(fish, EstimateBasis.Count, daysSinceCount = 3))
-
-    private fun current(
-        tankId: TankId,
-        stock: StockReading?,
-    ) = LocalDate(2026, 12, 17).let { start ->
-        val batch = Batch(BatchId.new(), emptyTanks(1).single().tank.farmId, BatchDraft(tankId, start))
-        CurrentBatch(batch, LocalDate(2026, 12, 29), 12, emptyMap(), stock)
-    }
 
     private fun written(text: @Composable () -> String): String {
         var written = ""

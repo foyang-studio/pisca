@@ -1,13 +1,19 @@
 package tech.foyang.pisca.feature.bacs
 
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.LocalDate
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
 import tech.foyang.pisca.core.domain.farm.ActiveFarmState
+import tech.foyang.pisca.core.domain.engine.stock.StockReading
+import tech.foyang.pisca.core.domain.husbandry.Batch
+import tech.foyang.pisca.core.domain.husbandry.BatchDraft
+import tech.foyang.pisca.core.domain.tank.CurrentBatch
 import tech.foyang.pisca.core.domain.tank.FeedingChoices
 import tech.foyang.pisca.core.domain.tank.ReadCurrentBatches
 import tech.foyang.pisca.core.domain.tank.ReadTanks
 import tech.foyang.pisca.core.domain.tank.TankOverview
 import tech.foyang.pisca.core.domain.tank.TankSheet
+import tech.foyang.pisca.core.model.BatchId
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankId
@@ -25,6 +31,15 @@ internal fun emptyTanks(count: Int): List<TankOverview> =
             current = null,
         )
     }
+
+/** Un lot mis dans ce bac il y a douze jours, dont on lit [stock]. */
+internal fun current(
+    tankId: TankId,
+    stock: StockReading?,
+): CurrentBatch {
+    val batch = Batch(BatchId.new(), FarmId.new(), BatchDraft(tankId, LocalDate(2026, 12, 17)))
+    return CurrentBatch(batch, LocalDate(2026, 12, 29), 12, emptyMap(), stock)
+}
 
 internal fun TankOverview.sheet(): TankSheet = TankSheet(this, FeedingChoices(), emptyList(), emptyMap())
 

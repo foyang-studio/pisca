@@ -130,7 +130,7 @@ private fun TankView(
     ) {
         WaterScene(clock, Modifier.fillMaxWidth()) {
             Column(Modifier.padding(PiscaSpacing.space4), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
-                TankPicture(tank.shape, tank.type, Modifier.fillMaxWidth(), onWater = true, clock = clock)
+                TankPicture(tank.shape, tank.type, overview.current != null, Modifier.fillMaxWidth(), onWater = true, clock = clock)
                 Text(tank.name, style = MaterialTheme.typography.titleLarge)
                 Text(waterVolume(tank.volumeLiters), style = MaterialTheme.typography.bodyLarge)
             }

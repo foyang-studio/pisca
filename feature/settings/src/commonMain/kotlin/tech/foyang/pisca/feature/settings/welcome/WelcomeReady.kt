@@ -78,7 +78,7 @@ private fun ReadyTank(
             horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3),
         ) {
             if (!PiscaTheme.enlarged) {
-                TankPicture(tank.shape, tank.type, Modifier.width(PiscaComponentTokens.Welcome.pictureCard), clock = clock)
+                TankPicture(tank.shape, tank.type, true, Modifier.width(PiscaComponentTokens.Welcome.pictureCard), clock = clock)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
                 Text(tank.name, style = MaterialTheme.typography.titleMedium)

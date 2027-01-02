@@ -38,6 +38,7 @@ import tech.foyang.pisca.core.domain.farm.CorrectFarm
 import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
+import tech.foyang.pisca.core.domain.husbandry.BatchRepository
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
@@ -271,8 +272,9 @@ private fun Today(
     val activeFarm = koinInject<ActiveFarm>()
     val farms = koinInject<FarmRepository>()
     val tanks = koinInject<TankRepository>()
+    val batches = koinInject<BatchRepository>()
     TodayScreen(
-        viewModel { TodayViewModel(activeFarm, farms, tanks) },
+        viewModel { TodayViewModel(activeFarm, farms, tanks, batches) },
         onSearch = onSearch,
         onHelp = onHelp,
         onRead = onRead,

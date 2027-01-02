@@ -1,6 +1,9 @@
 package tech.foyang.pisca.core.designsystem.water
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -16,6 +19,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -34,6 +39,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** L'eau des écrans (ADR-016). Ce qui dessine passe par `runDesktopComposeUiTest`, qui installe le moteur graphique. */
@@ -72,6 +78,56 @@ class WaterTest {
                 setContent { Themed(reduced) { clock = rememberWaterClock() } }
                 waitForIdle()
                 assertEquals(end, clock.turn, "animations réduites : $reduced")
+            }
+        }
+    }
+
+    /** ADR-016 : pas de silure dans un bac sans lot, et pourtant rien d'éteint, même sans reflets (forme inconnue). */
+    @Test
+    fun `une eau sans lot n'a aucun silure, et elle vit quand même`() =
+        runDesktopComposeUiTest {
+            val colors = staticScenery(PiscaPalette.Default, false).tank
+            for (outline in listOf(TankOutline.Round(150, 100), TankOutline.Rectangular(400, 250, 100), TankOutline.Unknown)) {
+                fun tank(
+                    turn: Float,
+                    life: Float,
+                ) = render(header) {
+                    with(TankDrawing(outline, TankMaterial.Tarp, colors, SideSilure(), size, this)) { draw(turn, life) }
+                }
+                for (turn in TURNS) assertEquals(0, tank(turn, life = 0f).count { it == colors.fish }, "$outline à $turn")
+                assertTrue(tank(0f, life = 1f).count { it == colors.fish } > 0, "$outline : le lot n'a pas de silure")
+                val start = tank(0f, life = 0f)
+                assertTrue(start.zip(tank(0.3f, life = 0f)).any { (a, b) -> a != b }, "$outline : l'eau est éteinte")
+                assertEquals(start, tank(1f, life = 0f), "$outline : l'image saute à la fin du tour")
+            }
+        }
+
+    /** Un lot arrive : ses silures viennent en fondu, ou d'un coup si les animations sont réduites. */
+    @Test
+    fun `un lot qui arrive fait apparaître ses silures`() {
+        for (reduced in listOf(true, false)) {
+            runDesktopComposeUiTest {
+                var stocked by mutableStateOf(false)
+                mainClock.autoAdvance = false
+                setContent {
+                    Themed(reduced) {
+                        DrawnTank(TankOutline.Round(150, 100), TankMaterial.Tarp, Modifier.testTag("bac").size(200.dp), stocked)
+                    }
+                }
+                val fish = staticScenery(PiscaPalette.Default, false).tank.fish
+
+                fun silures(): Boolean {
+                    val map = onNodeWithTag("bac").captureToImage().toPixelMap()
+                    return (0 until map.height).any { y -> (0 until map.width).any { x -> map[x, y] == fish } }
+                }
+                mainClock.advanceTimeBy(ARRIVAL)
+                assertFalse(silures())
+                stocked = true
+                mainClock.advanceTimeByFrame()
+                mainClock.advanceTimeByFrame()
+                assertEquals(reduced, silures(), "animations réduites : $reduced, aussitôt")
+                mainClock.advanceTimeBy(ARRIVAL)
+                assertTrue(silures(), "animations réduites : $reduced, à la fin")
             }
         }
     }
@@ -154,6 +210,7 @@ class WaterTest {
     private companion object {
         const val TEXT = 4.5f
         const val VISIBLE = 0.02f
+        const val ARRIVAL = 2_000L
         val TURNS = listOf(0f, 0.13f, 0.25f, 0.4f, 0.5f, 0.75f, 0.9f)
     }
 }

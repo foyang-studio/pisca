@@ -8,6 +8,7 @@ Décisions : [ADR-017](../adr/ADR-017-navigation-flottante.md). Composant : `com
 - **La liste montre une grande vue sous l'eau par bac** : son dessin aux proportions saisies, son nom, son volume, puis son lot en une ligne (« Jour 12 · environ 235 dans le bac »). Seul le bac du milieu bouge ; les autres et l'en-tête attendent.
 - **Toucher un bac ouvre sa fiche** : le lot en cours avec sa fourchette et sa source, les réglages de repas, les cinq derniers événements.
 - **Un bac sans lot a un vrai écran** : ce que Pisca fera d'un lot, et le bouton qui ouvre la saisie (#65).
+- **Pas de silure sans lot en cours**, ici comme dans Aujourd'hui : l'eau reste vivante, avec des bulles, et les silures apparaissent quand un lot arrive. L'accueil ne change pas.
 - **Rien n'est inventé** : un effectif inconnu se dit « nombre inconnu », une espèce sans modèle n'a pas d'estimation, une reprise n'affiche pas de date.
 - **Les deux écrans se relisent à chaque retour**, sur l'écran comme dans l'app : un nouveau jour ou un lot ajouté y sont.
 - **Une mise de lot s'ouvre dans Bacs**, au-dessus de la fiche ; le retour y ramène.
@@ -44,4 +45,3 @@ La première passe a trouvé une garde manquante (un lot ouvert depuis une autre
 - **Rien n'a été vu sur un téléphone** : fluidité du défilement, mémoire des écrans cachés, TalkBack. La mémoire se mesure avec l'APK n° 4.
 - **Les images de la fiche d'un bac avec un lot** manquent, comme celles de l'écran d'un lot : la fourchette change encore dans la #65.
 - **Une ferme de nombreux bacs** : la liste n'a été jouée qu'avec quatre.
-- **Un bac sans lot montre quand même deux silures.** C'est un décor (ADR-016), mais à côté de « Aucun lot dans ce bac » il peut se lire comme une contradiction. À trancher.
