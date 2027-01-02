@@ -1,15 +1,15 @@
 package tech.foyang.pisca.app
 
 import tech.foyang.pisca.core.model.Route
-import tech.foyang.pisca.feature.stocking.StockingNavigation
+import tech.foyang.pisca.core.ui.form.FormNavigation
 
-/** L'écran d'un lot, [route], sur la pile de l'app. */
-internal class StackStockingNavigation(
+/** Un écran de saisie, [route], sur la pile de l'app. */
+internal class StackFormNavigation(
     private val stack: RouteStack,
-    private val route: Route.Stocking,
+    private val route: Route,
     private val onSearch: () -> Unit,
     private val onHelp: () -> Unit,
-) : StockingNavigation {
+) : FormNavigation {
     override fun back() = stack.back()
 
     override fun search() = onSearch()

@@ -13,11 +13,16 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import io.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.datetime.LocalDateTime
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
+import tech.foyang.pisca.core.domain.engine.meal.UnitWeights
 import tech.foyang.pisca.core.domain.tank.FeedingChoices
 import tech.foyang.pisca.core.domain.tank.TankOverview
 import tech.foyang.pisca.core.domain.tank.TankSheet
+import tech.foyang.pisca.core.domain.today.FarmDay
+import tech.foyang.pisca.core.domain.today.TankDay
+import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.Tank
@@ -45,6 +50,14 @@ class BigScreenScreenshotTest {
             Tank(TankId.new(), farm, "Bac 1", TankType.Tarp, TankShape.Rectangular(400, 250, 100), 10_000, FeedingMode.Satiety),
             Tank(TankId.new(), farm, "Étang du bas", TankType.Pond, TankShape.Known(85_500), 85_500, FeedingMode.Satiety),
             Tank(TankId.new(), farm, "Bac 3", TankType.Concrete, TankShape.Round(300, 100), 7_068, FeedingMode.Satiety),
+        )
+    private val day =
+        FarmDay(
+            Farm(farm, "Ferme Mbouda", "CM", "Africa/Douala"),
+            LocalDateTime(2026, 12, 30, 7, 5),
+            tanks.map { TankDay.Empty(it) },
+            units = emptyList(),
+            weights = UnitWeights(emptyList()),
         )
     private val overviews = tanks.map { TankOverview(it, current = null) }
 
@@ -102,7 +115,8 @@ class BigScreenScreenshotTest {
     ) {
         when (route) {
             Route.Today -> {
-                TodayContent(TodayUiState(loaded = true, "Ferme Mbouda", tanks), onSearch = {}, onHelp = {}, contentPadding = underBar)
+                val state = TodayUiState(loaded = true, "Ferme Mbouda", tanks, day = day)
+                TodayContent(state, onSearch = {}, onHelp = {}, contentPadding = underBar)
             }
 
             Route.Tanks -> {

@@ -8,7 +8,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** L'écran d'un lot s'ouvre dans Bacs, au-dessus de la fiche, et une saisie en attente ne se perd pas sans question. */
-class StackStockingNavigationTest {
+class StackFormNavigationTest {
     private val tank = Route.TankDetail(TankId.new())
     private val route = Route.Stocking(tank.tankId)
     private val stack =
@@ -16,7 +16,7 @@ class StackStockingNavigationTest {
             resetTo(Route.Today)
             open(tank)
         }
-    private val navigation = StackStockingNavigation(stack, route, onSearch = {}, onHelp = {})
+    private val navigation = StackFormNavigation(stack, route, onSearch = {}, onHelp = {})
 
     @Test
     fun `sans saisie, le retour ferme l'ecran`() {
@@ -29,10 +29,12 @@ class StackStockingNavigationTest {
 
     @Test
     fun `ouvert depuis une autre partie de l'app, il va dans Bacs`() {
-        stack.select(Destination.Farm)
-        stack.open(route)
-        assertEquals(Destination.Tanks, stack.current)
-        assertEquals(route, stack.top)
+        for (form in listOf(route, Route.FeedingMethod(tank.tankId))) {
+            stack.select(Destination.Farm)
+            stack.open(form)
+            assertEquals(Destination.Tanks, stack.current)
+            assertEquals(form, stack.top)
+        }
     }
 
     @Test
@@ -53,7 +55,7 @@ class StackStockingNavigationTest {
     @Test
     fun `deux saisies en attente, chacune pose sa question`() {
         val other = Route.Stocking(TankId.new())
-        val above = StackStockingNavigation(stack, other, onSearch = {}, onHelp = {})
+        val above = StackFormNavigation(stack, other, onSearch = {}, onHelp = {})
         stack.open(route)
         navigation.hold(true)
         stack.open(other)

@@ -31,7 +31,6 @@ public object PiscaComponentTokens {
     public object TaskRow {
         public val minHeight: Dp = 72.dp
         public val timeWidth: Dp = 56.dp
-        public const val PAST_OPACITY: Float = 0.6f
     }
 
     public object RangeFigure {

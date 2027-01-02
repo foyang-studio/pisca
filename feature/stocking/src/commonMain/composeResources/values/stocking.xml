@@ -131,10 +131,7 @@
     <string name="stocking_done_detail">Pisca suit maintenant ce lot (%1$s).</string>
     <string name="stocking_done_close">Terminer</string>
 
-    <string name="stocking_leave_title">Quitter sans enregistrer ?</string>
     <string name="stocking_leave_text">Tes réponses sur ce lot seront perdues.</string>
-    <string name="stocking_leave_stay">Rester</string>
-    <string name="stocking_leave_quit">Quitter</string>
 
     <string name="stocking_problem_date">Choisis une date, même à peu près.</string>
     <string name="stocking_problem_date_future">Cette date n’est pas encore passée.</string>

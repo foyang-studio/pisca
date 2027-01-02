@@ -39,11 +39,12 @@ import tech.foyang.pisca.core.domain.farm.CorrectFarm
 import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
-import tech.foyang.pisca.core.domain.husbandry.BatchRepository
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
 import tech.foyang.pisca.core.domain.tank.TankRepository
+import tech.foyang.pisca.core.domain.today.MealGestures
+import tech.foyang.pisca.core.domain.today.ReadFarmDay
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.StartDestination
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
@@ -201,7 +202,7 @@ private fun Screen(
     val help: () -> Unit = { stack.open(helpFor(route)) }
     when (route) {
         Route.Today -> {
-            Today(underBar, onFirstRead, search, help)
+            Today(stack, crashRecorder, underBar, onFirstRead, search, help)
         }
 
         Route.Welcome -> {
@@ -246,6 +247,10 @@ private fun Screen(
             StockingOf(route, stack, crashRecorder, search, help)
         }
 
+        is Route.FeedingMethod -> {
+            FeedingOf(route, stack, crashRecorder, search, help)
+        }
+
         Route.Search -> {
             val contributors = koinInject<List<SearchContributor>>()
             SearchScreen(
@@ -271,6 +276,8 @@ private fun helpFor(route: Route): Route = HelpArticles.articleFor(route)?.let {
 
 @Composable
 private fun Today(
+    stack: RouteStack,
+    crashRecorder: CrashRecorder?,
     underBar: PaddingValues,
     onRead: () -> Unit,
     onSearch: () -> Unit,
@@ -279,13 +286,16 @@ private fun Today(
     val activeFarm = koinInject<ActiveFarm>()
     val farms = koinInject<FarmRepository>()
     val tanks = koinInject<TankRepository>()
-    val batches = koinInject<BatchRepository>()
+    val readDay = koinInject<ReadFarmDay>()
+    val gestures = koinInject<MealGestures>()
     TodayScreen(
-        viewModel { TodayViewModel(activeFarm, farms, tanks, batches) },
+        viewModel { TodayViewModel(activeFarm, farms, tanks, readDay, gestures, onFailure = { crashRecorder?.record(it) }) },
         onSearch = onSearch,
         onHelp = onHelp,
         onRead = onRead,
         contentPadding = underBar,
+        onStock = { stack.open(Route.Stocking(it)) },
+        onFeeding = { stack.open(Route.FeedingMethod(it)) },
     )
 }
 

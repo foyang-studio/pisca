@@ -15,6 +15,7 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(project(":core:testing"))
+            implementation(project(":core:packs"))
             implementation(libs.roborazzi.compose.desktop)
             implementation(libs.compose.ui.test)
             implementation(libs.junit4)

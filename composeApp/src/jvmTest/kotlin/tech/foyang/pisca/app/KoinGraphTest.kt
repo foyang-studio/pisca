@@ -3,6 +3,8 @@ package tech.foyang.pisca.app
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
+import tech.foyang.pisca.core.domain.feeding.OpenFeeding
+import tech.foyang.pisca.core.domain.feeding.SaveFeeding
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
@@ -38,6 +40,8 @@ class KoinGraphTest {
             koin.get<OpenStocking>()
             koin.get<StockTank>()
             koin.get<ReadTankSheet>()
+            koin.get<OpenFeeding>()
+            koin.get<SaveFeeding>()
             assertNull(runBlocking { koin.get<OpeningMemory>().lastSeen() })
             assertNull(runBlocking { koin.get<WelcomeMemory>().read() })
             assertEquals(2, koin.get<List<SearchContributor>>().size)

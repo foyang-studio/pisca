@@ -1,6 +1,7 @@
 package tech.foyang.pisca.core.domain.husbandry
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 import tech.foyang.pisca.core.model.BatchId
 import tech.foyang.pisca.core.model.FarmId
 
@@ -16,4 +17,7 @@ public data class Batch(
     val details: BatchDraft,
     val closedOn: LocalDate? = null,
     val speciesId: String? = null,
-)
+) {
+    /** Le jour du cycle à [today] : 0 le jour de la mise en bac, et aussi si l'horloge a reculé avant elle. */
+    public fun dayOn(today: LocalDate): Int = details.stockedOn.daysUntil(today).coerceAtLeast(0)
+}

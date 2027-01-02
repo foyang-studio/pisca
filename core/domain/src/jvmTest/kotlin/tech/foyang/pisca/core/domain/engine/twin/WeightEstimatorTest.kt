@@ -124,6 +124,21 @@ class WeightEstimatorTest {
     }
 
     @Test
+    fun `un poids dit au-dessus de la courbe est tenu tel quel, signalé, et reste à plus ou moins 25 pour cent`() {
+        val told =
+            species.growth.defaultCurve.points
+                .last()
+                .grams + 100
+        for (day in listOf(0, 1, 60)) {
+            val estimate = estimator.estimate(day, null, told)
+            assertEquals(told, estimate.centralG, "jour $day")
+            assertEquals(EstimateBasis.Curve to setOf(WeightSignal.BeyondCurve), estimate.basis to estimate.signals, "jour $day")
+            assertEquals(told * 0.75, estimate.lowG, 1e-9)
+            assertEquals(told * 1.25, estimate.highG, 1e-9)
+        }
+    }
+
+    @Test
     fun `une pesée de moins de 10 jours n'est pas trop ancienne, à 10 jours elle l'est, et la fourchette ne change pas`() {
         val weighing = Weighing(28, 55.0)
         assertEquals(emptySet(), estimator.estimate(37, weighing).signals)

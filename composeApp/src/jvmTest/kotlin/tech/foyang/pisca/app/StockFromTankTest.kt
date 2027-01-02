@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +74,16 @@ class StockFromTankTest {
             // La liste est relue : rien ne lit plus la base quand le test la ferme.
             sees(hasText(TANK, substring = true) and hasText("240 dans le bac", substring = true))
             assertEquals(0, count(hasText("Aucun lot en cours", substring = true)), "la liste montre encore un bac vide")
+
+            // Aujourd'hui dit le même lot, et mène au choix de sa méthode.
+            tap(tab("Aujourd’hui"))
+            sees(hasText(TANK) and hasText("240 dans le bac", substring = true))
+            val choose = hasText("Choisir ma méthode pour $TANK") and hasClickAction()
+            sees(choose)
+            // Par son action : la barre flotte peut-être au-dessus de lui.
+            onNode(choose).performSemanticsAction(SemanticsActions.OnClick)
+            sees(isHeading() and hasText("Comment le nourrir"))
+            sees(hasText("Enregistrer") and hasClickAction())
         }
 
     /** Les points nettement plus sombres que l'eau à leur hauteur, au milieu du bac dessiné de la fiche. */

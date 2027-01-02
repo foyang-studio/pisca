@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringResource
+import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
 import tech.foyang.pisca.core.domain.engine.stock.StockReading
@@ -38,6 +41,7 @@ import tech.foyang.pisca.feature.bacs.resources.bacs_day
 import tech.foyang.pisca.feature.bacs.resources.bacs_event_takeover
 import tech.foyang.pisca.feature.bacs.resources.bacs_events
 import tech.foyang.pisca.feature.bacs.resources.bacs_meals
+import tech.foyang.pisca.feature.bacs.resources.bacs_meals_change
 import tech.foyang.pisca.feature.bacs.resources.bacs_meals_economy
 import tech.foyang.pisca.feature.bacs.resources.bacs_meals_pace
 import tech.foyang.pisca.feature.bacs.resources.bacs_meals_times
@@ -87,13 +91,19 @@ private fun Stock(stock: StockReading?) {
 }
 
 @Composable
-internal fun MealSection(sheet: TankSheet) {
+internal fun MealSection(
+    sheet: TankSheet,
+    onFeeding: () -> Unit,
+) {
     val mode = sheet.overview.tank.feedingMode
     Section(stringResource(Res.string.bacs_meals)) {
         Fact(stringResource(Res.string.bacs_meals_way), wayText(mode, sheet.feeding))
         Fact(stringResource(Res.string.bacs_meals_times), timesText(mode, sheet.feeding, sheet.unitNames))
         if (sheet.feeding.pace == FeedingPace.Economy) {
             Fact(stringResource(Res.string.bacs_meals_pace), stringResource(Res.string.bacs_meals_economy))
+        }
+        OutlinedButton(onFeeding, Modifier.fillMaxWidth().heightIn(min = PiscaLayout.touchTargetMin)) {
+            Text(stringResource(Res.string.bacs_meals_change))
         }
     }
 }

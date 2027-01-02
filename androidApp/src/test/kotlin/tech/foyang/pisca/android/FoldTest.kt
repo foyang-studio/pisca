@@ -97,6 +97,7 @@ class FoldTest {
         walk.waitFor(hasText(EMPTY))
         check()
         batch(check)
+        method(check)
         walk.select("Ma ferme")
         check()
         farm(check)
@@ -125,6 +126,30 @@ class FoldTest {
         rule.onNode(count).performScrollTo().performTextInput("240")
         leave(check)
         walk.waitFor(hasText(EMPTY))
+    }
+
+    /** La méthode d'un bac, ses deux dialogues d'heures, et la question posée avant de perdre la saisie. */
+    private fun method(check: () -> Unit) {
+        reach("Changer la méthode ou les heures")
+        walk.waitFor(walk.title("Comment le nourrir"))
+        check()
+        for (button in listOf("Ajouter un repas", "Remplir la journée")) {
+            reach(button)
+            walk.waitFor(hasText("Annuler"))
+            check()
+            walk.tap("Annuler")
+            walk.settle()
+        }
+        reach("Mon pourcentage")
+        leave(check)
+        walk.waitFor(hasText(EMPTY))
+    }
+
+    /** Touche [text], où qu'il soit dans l'écran qui défile. */
+    private fun reach(text: String) {
+        val target = hasText(text) and hasClickAction()
+        walk.waitFor(target)
+        rule.onNode(target).performScrollTo().performClick()
     }
 
     private fun farm(check: () -> Unit) {

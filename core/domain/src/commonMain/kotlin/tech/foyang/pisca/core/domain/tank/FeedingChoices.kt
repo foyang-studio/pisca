@@ -11,7 +11,8 @@ import tech.foyang.pisca.core.model.species.MealParameters
 
 /**
  * Ce que l'éleveur a réglé pour nourrir un bac, sans la méthode, que porte le bac (CA-29.1). Les réglages d'une méthode
- * restent quand il en change. Tout est facultatif : une liste d'heures vide ou une
+ * restent quand il en change : [ownQuantities] tient chaque quantité à son heure, même une heure que [times] n'a plus. Elle
+ * n'est jamais donnée à un autre repas. Tout est facultatif : une liste d'heures vide ou une
  * [table] `null` laisse l'app proposer.
  */
 public data class FeedingChoices(
@@ -19,7 +20,7 @@ public data class FeedingChoices(
     val pace: FeedingPace = FeedingPace.Normal,
     val table: RationTable? = null,
     val ownPct: Double? = null,
-    val ownQuantities: List<FeedQuantity> = emptyList(),
+    val ownQuantities: Map<LocalTime, FeedQuantity> = emptyMap(),
     val overReference: OverReferenceSettings = OverReferenceSettings(),
 ) {
     init {
@@ -32,7 +33,7 @@ public data class FeedingChoices(
         when (mode) {
             FeedingMode.Satiety, FeedingMode.Calculated -> true
             FeedingMode.OwnPercent -> ownPct != null
-            FeedingMode.OwnQuantities -> times.isNotEmpty() && ownQuantities.size == times.size
+            FeedingMode.OwnQuantities -> times.isNotEmpty() && ownQuantities.keys.containsAll(times)
         }
 
     /** Les réglages que lit le plan de repas. « À satiété » sans heures suit le préréglage du pack (CA-20b.2). */
@@ -46,7 +47,8 @@ public data class FeedingChoices(
         times: List<LocalTime>,
     ): TankFeeding {
         // Sans choix, la table que propose le moteur : elle n'est écrite nulle part, donc elle peut changer.
-        val proposed = TankFeeding(mode, times, pace, ownPct = ownPct, ownQuantities = ownQuantities)
+        val quantities = if (ownQuantities.keys.containsAll(times)) times.map { ownQuantities.getValue(it) } else emptyList()
+        val proposed = TankFeeding(mode, times, pace, ownPct = ownPct, ownQuantities = quantities)
         return if (table == null) proposed else proposed.copy(table = table)
     }
 }

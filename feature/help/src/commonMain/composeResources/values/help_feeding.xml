@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_feeding_title">Choisir comment nourrir un bac</string>
+    <string name="help_feeding_keywords">méthode nourrir aliment ration repas heures horaires satiété calculée pourcentage quantité quantités bol boîte kilos table économie réglage feed feeding</string>
+    <string name="help_feeding_brief">Chaque bac a sa méthode et ses heures. Pisca en propose, et tu changes ce que tu veux, quand tu veux.</string>
+    <string name="help_feeding_step1">Ouvre la fiche du bac, puis « Changer la méthode ou les heures ».</string>
+    <string name="help_feeding_step2">Choisis comment tu nourris. Si tu hésites, touche « Je ne sais pas » et réponds par oui ou non.</string>
+    <string name="help_feeding_step3">Règle les heures une par une, ou touche « Remplir la journée ».</string>
+    <string name="help_feeding_step4">Enregistre. Les prochains repas suivent ; les repas déjà notés ne changent pas.</string>
+    <string name="help_feeding_tip">Changer de méthode n’efface pas les réglages des autres.</string>
+</resources>

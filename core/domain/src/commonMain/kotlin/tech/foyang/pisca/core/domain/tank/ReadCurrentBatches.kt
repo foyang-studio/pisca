@@ -2,7 +2,6 @@ package tech.foyang.pisca.core.domain.tank
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toLocalDateTime
 import tech.foyang.pisca.core.domain.FarmClock
 import tech.foyang.pisca.core.domain.engine.stock.StockEstimator
@@ -37,10 +36,7 @@ public class ReadCurrentBatches(
         return CurrentBatch(
             batch = batch,
             today = today,
-            day =
-                batch.details.stockedOn
-                    .daysUntil(today)
-                    .coerceAtLeast(0),
+            day = batch.dayOn(today),
             speciesNames = species?.names.orEmpty(),
             stock = species?.let { ReadBatchStock(journal, StockEstimator(it.parameters.mortality))(batch, today) },
         )
