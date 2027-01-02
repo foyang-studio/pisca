@@ -21,3 +21,27 @@ La liste et la fiche sont deux composants séparés : V5c les pose côte à côt
 - Les rangées de Ma ferme ont le leur : chacune ouvre sa rubrique.
 - Des images montrent enfin la barre posée sur un écran entier.
 
+## Gardes éprouvées
+
+21 violations volontaires, jouées sur la CI, toutes refusées ; le témoin sans violation passe.
+
+| Ce qu'on a cassé | Ce qui le refuse |
+|---|---|
+| Plusieurs bacs bougent, l'en-tête bouge, le premier bac au lieu de celui du milieu | `OneLivingTankTest` |
+| Une eau qui devrait attendre continue | `WaterLifeTest` |
+| Lot clos affiché, événement annulé affiché, ordre inversé, jour négatif | `ReadTanksTest` |
+| Lecture ancienne qui écrase une récente, panne passée sous silence | `BacsViewModelTest` |
+| Liste ou fiche non relue au retour | `FreshOnReturnTest` |
+| Effectif inconnu montré « 0 », demi-mesure perdue, mauvais bac ouvert, bouton sans effet, fin de liste sous la barre | `BacsContentTest` |
+| Lot ouvert hors de Bacs | `StackStockingNavigationTest` |
+| Nom de la barre mesuré en maigre | `FloatingBarTest` |
+| « ? » vers le sommaire, « Toute l'aide » ailleurs | `SettingsRowsTest` |
+
+La première passe a trouvé une garde manquante (un lot ouvert depuis une autre partie de l'app) et deux tests faux, qui échouaient sans violation. Les trois sont corrigés.
+
+## Non vérifié
+
+- **Rien n'a été vu sur un téléphone** : fluidité du défilement, mémoire des écrans cachés, TalkBack. La mémoire se mesure avec l'APK n° 4.
+- **Les images de la fiche d'un bac avec un lot** manquent, comme celles de l'écran d'un lot : la fourchette change encore dans la #65.
+- **Une ferme de nombreux bacs** : la liste n'a été jouée qu'avec quatre.
+- **Un bac sans lot montre quand même deux silures.** C'est un décor (ADR-016), mais à côté de « Aucun lot dans ce bac » il peut se lire comme une contradiction. À trancher.
