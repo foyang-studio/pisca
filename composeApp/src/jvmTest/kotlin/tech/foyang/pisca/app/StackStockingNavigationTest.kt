@@ -28,6 +28,14 @@ class StackStockingNavigationTest {
     }
 
     @Test
+    fun `ouvert depuis une autre partie de l'app, il va dans Bacs`() {
+        stack.select(Destination.Farm)
+        stack.open(route)
+        assertEquals(Destination.Tanks, stack.current)
+        assertEquals(route, stack.top)
+    }
+
+    @Test
     fun `avec une saisie, le retour pose la question, et chaque reponse est suivie`() {
         stack.open(route)
         navigation.hold(true)

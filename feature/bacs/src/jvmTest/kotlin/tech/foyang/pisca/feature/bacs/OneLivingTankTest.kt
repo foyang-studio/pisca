@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -54,10 +55,12 @@ class OneLivingTankTest {
                 (name to rows).takeIf { bounds.height > 0 && !rows.isEmpty() }
             }.toMap()
 
-    /** Le bac dont le milieu est le plus près de celui de la liste, qui commence sous l'en-tête. */
+    /** Le bac dont le milieu est le plus près de celui de la liste. */
     private fun ComposeUiTest.central(): String {
-        val top = onNodeWithText("Tes bacs").fetchSemanticsNode().boundsInRoot.bottom
-        val middle = (top + HEIGHT) / 2
+        val middle =
+            onNode(hasScrollAction())
+                .fetchSemanticsNode()
+                .boundsInRoot.center.y
         return (1..4)
             .mapNotNull { n -> runCatching { "Bac $n" to onNodeWithText("Bac $n", substring = true).fetchSemanticsNode() }.getOrNull() }
             .minBy { (_, node) -> kotlin.math.abs(node.positionInRoot.y + node.size.height / 2 - middle) }

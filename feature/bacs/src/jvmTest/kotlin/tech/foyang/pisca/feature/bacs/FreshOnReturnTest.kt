@@ -8,16 +8,29 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.domain.tank.ReadTankSheet
 import tech.foyang.pisca.core.model.TankId
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Un lot mis dans un bac, ou un nouveau jour, se voit en revenant sur l'écran ou dans l'app. */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class FreshOnReturnTest {
+    @BeforeTest
+    fun before() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun after() = Dispatchers.resetMain()
+
     private var reads = 0
     private val readTanks =
         readTanks {
