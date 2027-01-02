@@ -72,7 +72,7 @@ private fun DrawnTanks(
     onOpenTank: (TankId) -> Unit,
     wrapped: Boolean,
 ) {
-    // Un bac seul, ou tout un côté de la pliure, se dessine en grand ; plusieurs défilent, et le dernier visible, coupé, dit qu'il y en a d'autres.
+    // En grand pour un bac seul, ou sur tout un côté de la pliure. Sinon ils défilent : le dernier, coupé, dit qu'il y en a d'autres.
     val width = if (wrapped || tanks.size == 1) ALONE else AMONG
     val drawn = @Composable { one: TankOverview -> DrawnTank(one, clock, Modifier.width(width)) { onOpenTank(one.tank.id) } }
     if (wrapped) {
