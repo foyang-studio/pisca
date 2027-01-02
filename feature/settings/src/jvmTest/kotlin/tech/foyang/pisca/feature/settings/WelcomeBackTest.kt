@@ -5,7 +5,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
@@ -42,18 +41,18 @@ class WelcomeBackTest {
                         WelcomeContent(welcomePreviewState.copy(step = WelcomeStep.Tank), object : WelcomeActions {}, moves)
                     }
                 }
-                val question = hasScrollAction() and hasAnyDescendant(name)
+                val question = hasScrollAction() and hasAnyDescendant(first)
                 onNode(question).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(0f, FAR)) }
                 waitForIdle()
-                onNode(name).assertIsNotDisplayed()
+                onNode(first).assertIsNotDisplayed()
                 onNodeWithContentDescription("Retour").performClick()
                 assertEquals(1, backs, "$height, $mode")
             }
         }
     }
 
-    /** Juste sous l'en-tête : hors de l'écran, l'en-tête l'est aussi. Clavier ouvert, la question, elle, ne s'écrit pas. */
-    private val name = hasSetTextAction() and hasText("Nom du bac")
+    /** La première rubrique, juste sous l'en-tête : hors de l'écran, l'en-tête l'est aussi. */
+    private val first = hasText("Forme")
 
     private companion object {
         const val FAR = 100_000f
