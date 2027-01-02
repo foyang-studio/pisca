@@ -1,6 +1,7 @@
 package tech.foyang.pisca.feature.today
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -28,6 +29,7 @@ import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.core.model.species.FeedingMode
+import tech.foyang.pisca.core.ui.screen.LocalSideInset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -104,6 +106,8 @@ class TodayContentTest {
             setContent { ScreenPreviewFrame(ScreenPreviewMode.Light) { TodayContent(TodayUiState(loaded = true, unreadable = true)) } }
             val retry = onNode(hasText("Réessayer")).getUnclippedBoundsInRoot()
             assertEquals(PiscaLayout.proseMaxWidth, retry.right - retry.left)
+            // Une lecture ratée ne dit pas qu'il n'y a pas de bac.
+            onNode(hasText("Pas encore de bac", substring = true)).assertDoesNotExist()
         }
     }
 
@@ -115,6 +119,26 @@ class TodayContentTest {
             setContent { ScreenPreviewFrame(ScreenPreviewMode.Light) { TodayContent(state) } }
             assertEquals(PiscaLayout.marginCompact, onNode(hasText("Tes bacs")).getUnclippedBoundsInRoot().left)
         }
+
+    /** Sur une tablette, la barre est à gauche : ni la journée, ni les bacs, ni l'annonce ne passent dessous. */
+    @Test
+    fun `rien ne passe sous la barre de gauche`() {
+        val tanks = listOf(tank("A", 1_000))
+        val state = TodayUiState(loaded = true, tanks = tanks, day = dayOf(tanks), entry = DayEntry(notice = DayNotice.Failed))
+        for (width in listOf(600, 1280)) {
+            runDesktopComposeUiTest(width = width, height = 800) {
+                setContent {
+                    CompositionLocalProvider(LocalSideInset provides BAR.dp) {
+                        ScreenPreviewFrame(ScreenPreviewMode.Light) { TodayContent(state) }
+                    }
+                }
+                for (text in listOf("Aucun lot en cours", "Tes bacs", "Ce n’est pas enregistré")) {
+                    val left = onNode(hasText(text, substring = true)).getUnclippedBoundsInRoot().left
+                    assertTrue(left >= BAR.dp, "$width, $text : $left")
+                }
+            }
+        }
+    }
 
     /** La barre flotte sur le bas de l'écran : défilé à fond, le dernier texte s'arrête au-dessus d'elle. */
     @Test

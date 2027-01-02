@@ -87,5 +87,6 @@
     <string name="today_undo_detail">Il redeviendra à noter. L’historique garde la trace des deux.</string>
     <string name="today_recorded">%1$s : %2$s, c’est noté.</string>
     <string name="today_recorded_undo">Annuler</string>
+    <string name="today_future">Cette heure n’est pas encore arrivée : le repas n’est pas noté. Choisis une heure passée.</string>
     <string name="today_failed">Ce n’est pas enregistré. Réessaie.</string>
 </resources>

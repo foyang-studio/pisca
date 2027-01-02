@@ -16,16 +16,18 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class DoneRowContrastTest {
     @Test
-    fun `l'heure et le detail d'une ligne faite gardent 4,5 pour 1`() {
-        for (mode in listOf(ScreenPreviewMode.Light, ScreenPreviewMode.Dark)) {
-            runDesktopComposeUiTest(width = WIDTH, height = 120) {
-                // Sans titre : il est plus foncé que le reste et cacherait un détail trop pâle.
-                setContent { ScreenPreviewFrame(mode) { TaskRow("18 h", "", "Hier, 11 boîtes", TaskState.PastDone, "fait") } }
-                val pixels = onRoot().captureToImage().toPixelMap()
-                val background = pixels[pixels.width - 1, pixels.height - 1]
-                // À droite, la coche a sa propre couleur.
-                val best = (0 until CHECK).maxOf { x -> (0 until pixels.height).maxOf { y -> contrast(pixels[x, y], background) } }
-                assertTrue(best >= TEXT, "$mode : $best")
+    fun `l'heure et le detail d'une ligne faite gardent chacun 4,5 pour 1`() {
+        // Un texte à la fois : le plus lisible cacherait l'autre.
+        for ((time, detail) in listOf("18 h" to "", "" to "Hier, 11 boîtes")) {
+            for (mode in listOf(ScreenPreviewMode.Light, ScreenPreviewMode.Dark)) {
+                runDesktopComposeUiTest(width = WIDTH, height = 120) {
+                    setContent { ScreenPreviewFrame(mode) { TaskRow(time, "", detail, TaskState.PastDone, "fait") } }
+                    val pixels = onRoot().captureToImage().toPixelMap()
+                    val background = pixels[pixels.width - 1, pixels.height - 1]
+                    // À droite, la coche a sa propre couleur.
+                    val best = (0 until CHECK).maxOf { x -> (0 until pixels.height).maxOf { y -> contrast(pixels[x, y], background) } }
+                    assertTrue(best >= TEXT, "$mode, « $time$detail » : $best")
+                }
             }
         }
     }

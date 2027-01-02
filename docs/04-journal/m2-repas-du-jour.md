@@ -29,6 +29,11 @@ E2 : US-20, US-20b, US-21, US-22. Module : `feature:today` ; calculs dans `core:
 | Unité du bouton « à satiété » | La boîte de l'accueil, sinon la première unité en service ; en grammes sans poids d'unité | CA-20b.3 |
 | Pas de « − » et « + » sans unité | 100 g | Le pack n'a qu'un pas en unités |
 | Repas à venir | Il se note aussi, à l'heure du geste | L'éleveur nourrit parfois plus tôt |
+| Unité retirée du service | « Comme hier » passe dans l'unité qui sert, ou en grammes ; sans son poids, le bouton demande | Ne jamais proposer une unité que l'éleveur n'emploie plus |
+| Heure à venir | Le champ s'arrête à maintenant ; plus bas, l'écriture est refusée, l'écran le dit et garde la quantité tapée | Demande de la Coordination |
+| Alerte après un refus | Elle tient la journée, et part si la réponse est corrigée ou le repas défait | CA-22.3 |
+
+Corrigé à la relecture : un repas noté après coup à l'heure de maintenant s'enregistrait à l'heure prévue.
 
 ## Limites connues
 

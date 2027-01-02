@@ -60,11 +60,12 @@ import kotlin.time.Instant
 internal class RealFarm(
     private val weighedBox: Boolean = true,
     private val stockedCount: Long? = 300,
+    mode: FeedingMode = FeedingMode.Satiety,
 ) {
     val farm = Farm(FarmId.new(), "Ferme Mbouda", "CM", "Africa/Douala")
     val tanks =
         listOf(
-            Tank(TankId.new(), farm.id, "Bac 1", TankType.Tarp, TankShape.Rectangular(400, 250, 100), 10_000, FeedingMode.Satiety),
+            Tank(TankId.new(), farm.id, "Bac 1", TankType.Tarp, TankShape.Rectangular(400, 250, 100), 10_000, mode),
             Tank(TankId.new(), farm.id, "Étang du bas", TankType.Pond, TankShape.Known(85_500), 85_500, FeedingMode.Satiety),
         )
     val batch =
@@ -93,6 +94,7 @@ internal class RealFarm(
                 gate?.await()
                 writeFailure?.let { throw it }
                 val instant = at ?: clock.now()
+                if (instant > clock.now()) throw HusbandryRefusedException(HusbandryRefusal.InTheFuture)
                 return HusbandryEvent(PiscaId.new(), entry, instant, instant.toLocalDateTime(DOUALA).date, source, reversed = false)
                     .also(events::add)
             }

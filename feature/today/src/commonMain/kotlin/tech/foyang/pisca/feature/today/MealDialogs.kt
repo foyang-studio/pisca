@@ -111,14 +111,19 @@ private fun FeedOtherwise(
         },
         confirmButton = {
             TextButton(
-                // Sans changement, « maintenant » reste l'heure exacte du geste.
-                onClick = { actions.feed(line.key, quantity, time.takeIf { line.moment != MealMoment.Upcoming && minutes != now }) },
+                onClick = { actions.feed(line.key, quantity, time.takeIf { line.says(minutes != now) }) },
                 enabled = quantity != null,
             ) { Text(stringResource(Res.string.today_save)) }
         },
         dismissButton = { TextButton({ actions.open(null) }) { Text(stringResource(Res.string.today_cancel)) } },
     )
 }
+
+/**
+ * L'heure affichée s'enregistre-t-elle telle quelle ? Un repas à donner laissé à « maintenant » garde l'heure exacte du geste. Un
+ * repas noté après coup la dit toujours : sans elle, c'est l'heure prévue qui serait enregistrée.
+ */
+private fun MealLine.says(changed: Boolean): Boolean = moment == MealMoment.Unrecorded || (moment == MealMoment.Due && changed)
 
 @Composable
 private fun QuantityQuestion(

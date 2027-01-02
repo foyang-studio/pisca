@@ -21,6 +21,7 @@ import tech.foyang.pisca.core.domain.today.FarmDay
 import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.feature.today.resources.Res
 import tech.foyang.pisca.feature.today.resources.today_failed
+import tech.foyang.pisca.feature.today.resources.today_future
 import tech.foyang.pisca.feature.today.resources.today_recorded
 import tech.foyang.pisca.feature.today.resources.today_recorded_undo
 
@@ -60,9 +61,9 @@ internal fun NoticeBar(
                     }
                 }
 
-                DayNotice.Failed -> {
+                DayNotice.Failed, DayNotice.InFuture -> {
                     Text(
-                        stringResource(Res.string.today_failed),
+                        stringResource(if (notice == DayNotice.InFuture) Res.string.today_future else Res.string.today_failed),
                         Modifier.weight(1f).padding(vertical = PiscaSpacing.space2),
                         style = MaterialTheme.typography.bodyLarge,
                     )

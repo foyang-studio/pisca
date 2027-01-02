@@ -15,6 +15,9 @@ public sealed interface DayNotice {
         val event: HusbandryEvent,
     ) : DayNotice
 
+    /** L'heure dite n'est pas encore arrivée : rien n'est enregistré. */
+    public data object InFuture : DayNotice
+
     /** Le geste n'a pas été enregistré. */
     public data object Failed : DayNotice
 }
