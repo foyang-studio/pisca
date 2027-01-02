@@ -48,7 +48,7 @@ Lot V5c, sur la base de Bacs (V5b). Décisions : ADR-017, §5, §8 et §9.
 ## Non vérifié
 
 - La question « Quitter » prend toute la largeur de la fenêtre sur une pliure (`usePlatformDefaultWidth`), car la largeur d'Android pourrait la recentrer dessous. Retirer ce réglage ne fait échouer aucun test : Robolectric ne montre pas de différence. À regarder sur un vrai pliable.
-- Un échec vu une seule fois sur la CI, et non expliqué : `UncaughtExceptionsBeforeTest` dans `StackDisplayTest`, une exception laissée par un test précédent. Pas revu en 60 passages de la suite.
+- Un échec vu une seule fois sur la CI (exécution 53329181125), et non expliqué. `StackDisplayTest`, « une destination cachee garde l'etat et les ViewModels de ses ecrans », ligne 141 : `kotlinx.coroutines.test.UncaughtExceptionsBeforeTest: There were uncaught exceptions before the test started.` L'exception vient d'un test précédent ; le journal de la CI n'a gardé ni son nom ni sa trace. Pas revu en 60 passages de la suite (12 machines, 5 passages chacune, exécution 53331683021).
 - Rien n'a été vu sur une tablette ni un pliable réels : la pliure est simulée, et aucune animation de pliage n'a été observée.
 - `FoldTest` ne parcourt ni l'accueil ni le refus d'une base trop récente.
 - La place du défilement après un pliage n'a pas de test dédié.
