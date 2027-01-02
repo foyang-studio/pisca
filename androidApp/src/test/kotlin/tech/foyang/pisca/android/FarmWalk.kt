@@ -63,6 +63,11 @@ internal class FarmWalk(
     fun tap(text: String) {
         val target = hasText(text) and hasClickAction()
         waitFor(target)
+        press(target)
+    }
+
+    /** Fait défiler jusqu'à [target] s'il le faut, puis le touche. */
+    fun press(target: SemanticsMatcher) {
         if (count(target and hasAnyAncestor(hasScrollAction())) > 0) rule.onNode(target).performScrollTo()
         rule.onNode(target).performClick()
     }

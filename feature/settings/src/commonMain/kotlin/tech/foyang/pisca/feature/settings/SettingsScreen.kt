@@ -115,7 +115,13 @@ private fun FarmPane(
     farm: @Composable () -> Unit,
 ) {
     WaterScene(clock, Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(contentPadding).besideBar()) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(contentPadding)
+                .besideBar(),
+        ) {
             HeaderActions(onSearch, onHelp, Modifier.align(Alignment.End))
             ScreenTitle(stringResource(Res.string.settings_title))
             farm()

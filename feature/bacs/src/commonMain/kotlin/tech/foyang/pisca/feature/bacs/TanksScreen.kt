@@ -107,7 +107,7 @@ public fun TanksContent(
 
                 is TanksUiState.Ready -> {
                     if (state.tanks.isEmpty()) item { NoTank(onDescribeTank) }
-                    items(state.tanks.chunked(columns), key = { it.first().tank.id.value }) { row ->
+                    items(state.tanks.chunked(columns), key = { it.key }) { row ->
                         Row(Modifier.besideBar()) {
                             for (overview in row) {
                                 val id = overview.tank.id
@@ -123,6 +123,9 @@ public fun TanksContent(
         }
     }
 }
+
+/** Une rangée se reconnaît à son premier bac. */
+private val List<TankOverview>.key: String get() = first().tank.id.value
 
 @Composable
 private fun NoTank(onDescribeTank: () -> Unit) {

@@ -127,7 +127,7 @@ class BigScreenTest {
             val card = one(hasText("Bac 1") and hasClickAction())
             val names = onAllNodes(hasText("Bac 1") and !isHeading(), useUnmergedTree = true).fetchSemanticsNodes()
             val listed = names.minOf { it.boundsInRoot.top } - card.top
-            val volume = nodes(hasText("10 000 L", substring = true) and !hasClickAction()).single().boundsInRoot
+            val volume = nodes(hasText("L d’eau", substring = true) and !hasClickAction()).single().boundsInRoot
             val drawn = nodes(hasText("Aucun lot dans ce bac")).single().boundsInRoot.top - volume.bottom
             assertTrue(drawn > listed + WAVE.value, "liste $listed, fiche $drawn")
         }

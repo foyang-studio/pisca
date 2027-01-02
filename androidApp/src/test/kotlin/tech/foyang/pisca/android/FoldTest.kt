@@ -189,7 +189,7 @@ class FoldTest {
         walk.tap("Quitter")
     }
 
-    private fun back() = rule.onNode(hasContentDescription("Retour")).performClick()
+    private fun back() = walk.press(hasContentDescription("Retour"))
 
     private fun assertClear(fold: Rect) {
         walk.settle()

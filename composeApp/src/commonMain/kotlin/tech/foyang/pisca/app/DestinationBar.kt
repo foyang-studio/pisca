@@ -71,10 +71,7 @@ internal fun WithDestinationBar(
     val behind = if (fold == null || spread) Modifier else Modifier.background(Brush.verticalGradient(listOf(water.top, water.bottom)))
     SubcomposeLayout(behind) { constraints ->
         val whole = IntRect(0, 0, constraints.maxWidth, constraints.maxHeight)
-        val free = fold?.clearSide(whole.size) ?: whole
-        val clear = if (spread) whole else free
-        // À gauche, la barre ne croise qu'une pliure horizontale.
-        val around = if (fold?.vertical == true && (side || spread)) whole else free
+        val (clear, around) = window.places(whole, spread)
         val visible = if (side) stack.started else stack.atRoot && !typing
         val bar =
             subcompose(Slot.Bar) { key(side) { SlidingBar(stack, side, visible) } }
@@ -92,6 +89,16 @@ internal fun WithDestinationBar(
             bar.forEach { it.place(around.left, around.bottom - it.height) }
         }
     }
+}
+
+/** La place de l'écran, puis celle de la barre, dans [whole]. À gauche, la barre ne croise qu'une pliure horizontale. */
+private fun WindowShape.places(
+    whole: IntRect,
+    spread: Boolean,
+): Pair<IntRect, IntRect> {
+    val free = fold?.clearSide(whole.size) ?: whole
+    val across = fold?.vertical == true && (barAtSide || spread)
+    return (if (spread) whole else free) to (if (across) whole else free)
 }
 
 private enum class Slot { Screen, Bar }

@@ -62,21 +62,30 @@ internal fun FarmHead(
         Figure(stringResource(Res.string.settings_water, PiscaNumbers.decimal(tenths, 1)), stringResource(Res.string.settings_water_label))
         Figure(PiscaNumbers.group(farm.batches.toLong()), pluralStringResource(Res.plurals.settings_batches, farm.batches))
     }
-    if (PiscaTheme.enlarged) return
-    // Un bac seul se dessine en grand ; plusieurs défilent, et le dernier visible, coupé, dit qu'il y en a d'autres.
-    val width = if (farm.tanks.size == 1) ALONE else AMONG
+    if (!PiscaTheme.enlarged) DrawnTanks(farm.tanks, clock, onOpenTank, wrapped)
+}
+
+@Composable
+private fun DrawnTanks(
+    tanks: List<TankOverview>,
+    clock: WaterClock,
+    onOpenTank: (TankId) -> Unit,
+    wrapped: Boolean,
+) {
+    // Un bac seul, ou tout un côté de la pliure, se dessine en grand ; plusieurs défilent, et le dernier visible, coupé, dit qu'il y en a d'autres.
+    val width = if (wrapped || tanks.size == 1) ALONE else AMONG
     val drawn = @Composable { one: TankOverview -> DrawnTank(one, clock, Modifier.width(width)) { onOpenTank(one.tank.id) } }
     if (wrapped) {
-        FlowRow(Modifier.padding(horizontal = PiscaLayout.marginCompact - TILE)) { for (tank in farm.tanks) drawn(tank) }
-        return
-    }
-    LazyRow(
-        Modifier.fillMaxWidth().padding(bottom = PiscaSpacing.space4),
-        // Chaque bac a sa marge, pour que rien ne soit rogné dans ses coins : son nom reste aligné sur le titre.
-        contentPadding = PaddingValues(horizontal = PiscaLayout.marginCompact - TILE),
-        horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
-    ) {
-        items(farm.tanks, key = { it.tank.id.value }) { drawn(it) }
+        FlowRow(Modifier.padding(horizontal = PiscaLayout.marginCompact - TILE)) { for (tank in tanks) drawn(tank) }
+    } else {
+        LazyRow(
+            Modifier.fillMaxWidth().padding(bottom = PiscaSpacing.space4),
+            // Chaque bac a sa marge, pour que rien ne soit rogné dans ses coins : son nom reste aligné sur le titre.
+            contentPadding = PaddingValues(horizontal = PiscaLayout.marginCompact - TILE),
+            horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
+        ) {
+            items(tanks, key = { it.tank.id.value }) { drawn(it) }
+        }
     }
 }
 
