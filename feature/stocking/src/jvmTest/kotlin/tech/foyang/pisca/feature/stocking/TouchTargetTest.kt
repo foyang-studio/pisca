@@ -16,7 +16,7 @@ class TouchTargetTest {
     fun `les cibles se touchent sans se gener`() {
         check("Reprise", 1500) { StockingBlankPreview(it) }
         check("Lot neuf", 1700) { StockingNewPreview(it) }
-        check("Tout déplié", 3000) { StockingProblemsPreview(it) }
+        check("Tout déplié", 3200) { StockingProblemsPreview(it) }
         check("Bac occupé", 640) { StockingOccupiedPreview(it) }
     }
 
