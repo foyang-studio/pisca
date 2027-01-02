@@ -1,4 +1,4 @@
-package tech.foyang.pisca.feature.stocking
+package tech.foyang.pisca.core.ui.form
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,23 +10,33 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.ui.resources.Res
+import tech.foyang.pisca.core.ui.resources.form_leave_quit
+import tech.foyang.pisca.core.ui.resources.form_leave_stay
+import tech.foyang.pisca.core.ui.resources.form_leave_title
 
 /** Une question et ses réponses. */
 @Composable
-internal fun Question(
+public fun Question(
     title: String,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
@@ -39,7 +49,7 @@ internal fun Question(
 
 /** Une réponse parmi d'autres : toute la ligne se touche, et TalkBack la lit comme un bouton radio. */
 @Composable
-internal fun AnswerRow(
+public fun AnswerRow(
     title: String,
     detail: String,
     selected: Boolean,
@@ -70,7 +80,7 @@ internal fun AnswerRow(
 
 /** Deux champs courts côte à côte ; l'un sous l'autre quand le texte est très grossi. */
 @Composable
-internal fun FieldPair(
+public fun FieldPair(
     first: @Composable (Modifier) -> Unit,
     second: @Composable (Modifier) -> Unit,
 ) {
@@ -88,11 +98,56 @@ internal fun FieldPair(
 }
 
 @Composable
-internal fun ErrorText(text: String) {
+public fun ErrorText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
 }
 
 @Composable
-internal fun QuietText(text: String) {
+public fun QuietText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** Le bouton qui termine un formulaire. */
+@Composable
+public fun BigButton(
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    Button(onClick, Modifier.fillMaxWidth().heightIn(min = PiscaLayout.touchTargetCritical), enabled = enabled) { Text(label) }
+}
+
+/** Une réponse de l'app à la place du formulaire : lecture ratée, bac disparu, lot enregistré. */
+@Composable
+public fun FormMessage(
+    title: String,
+    detail: String?,
+    action: String,
+    onAction: () -> Unit,
+    content: @Composable () -> Unit = {},
+) {
+    Column(
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
+    ) {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        if (detail != null) QuietText(detail)
+    }
+    content()
+    BigButton(action, onAction)
+}
+
+/** Ce qui ferme l'écran perdrait une saisie ; [lost] dit laquelle. */
+@Composable
+public fun LeaveDialog(
+    lost: String,
+    navigation: FormNavigation,
+) {
+    AlertDialog(
+        onDismissRequest = navigation::stay,
+        title = { Text(stringResource(Res.string.form_leave_title)) },
+        text = { Text(lost) },
+        confirmButton = { TextButton(navigation::stay) { Text(stringResource(Res.string.form_leave_stay)) } },
+        dismissButton = { TextButton(navigation::quit) { Text(stringResource(Res.string.form_leave_quit)) } },
+    )
 }

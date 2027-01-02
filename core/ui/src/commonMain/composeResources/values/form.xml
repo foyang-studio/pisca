@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="form_leave_title">Quitter sans enregistrer ?</string>
+    <string name="form_leave_stay">Rester</string>
+    <string name="form_leave_quit">Quitter</string>
+</resources>

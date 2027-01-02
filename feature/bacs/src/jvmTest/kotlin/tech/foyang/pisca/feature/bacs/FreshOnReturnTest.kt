@@ -47,7 +47,7 @@ class FreshOnReturnTest {
     @Test
     fun `la fiche se relit a chaque retour`() {
         val model = TankDetailViewModel(TankId.new(), ReadTankSheet(readTanks, untouched(), untouched(), untouched()))
-        rereads { TankDetailScreen(model, onBack = {}, onStock = {}, onSearch = {}, onHelp = {}) }
+        rereads { TankDetailScreen(model, onBack = {}, onStock = {}, onFeeding = {}, onSearch = {}, onHelp = {}) }
     }
 
     private fun rereads(screen: @Composable () -> Unit) =

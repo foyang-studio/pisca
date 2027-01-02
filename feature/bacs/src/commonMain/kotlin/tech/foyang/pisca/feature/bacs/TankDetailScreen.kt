@@ -48,6 +48,7 @@ public fun TankDetailScreen(
     viewModel: TankDetailViewModel,
     onBack: (() -> Unit)?,
     onStock: () -> Unit,
+    onFeeding: () -> Unit,
     onSearch: () -> Unit,
     onHelp: () -> Unit,
     modifier: Modifier = Modifier,
@@ -56,7 +57,7 @@ public fun TankDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Aussi au retour dans l'app : le jour a pu changer.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.refresh() }
-    TankDetailContent(state, modifier, onBack, onStock, viewModel::refresh, onSearch, onHelp, contentPadding)
+    TankDetailContent(state, modifier, onBack, onStock, viewModel::refresh, onSearch, onHelp, contentPadding, onFeeding)
 }
 
 @Composable
@@ -69,6 +70,7 @@ public fun TankDetailContent(
     onSearch: (() -> Unit)? = null,
     onHelp: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(),
+    onFeeding: () -> Unit = {},
 ) {
     val clock = rememberWaterClock()
     val overview = (state as? TankDetailUiState.Ready)?.sheet?.overview
@@ -95,7 +97,7 @@ public fun TankDetailContent(
             }
 
             is TankDetailUiState.Ready -> {
-                Sheet(state.sheet, onStock)
+                Sheet(state.sheet, onStock, onFeeding)
             }
         }
     }
@@ -135,6 +137,7 @@ private fun Missing(onBack: (() -> Unit)?) {
 private fun Sheet(
     sheet: TankSheet,
     onStock: () -> Unit,
+    onFeeding: () -> Unit,
 ) {
     val current = sheet.overview.current
     if (current == null) {
@@ -152,7 +155,7 @@ private fun Sheet(
         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
     ) {
         if (current != null) BatchSection(current)
-        MealSection(sheet)
+        MealSection(sheet, onFeeding)
         if (current != null) EventSection(sheet, current.today)
     }
 }

@@ -240,6 +240,10 @@ private fun Screen(
             StockingOf(route, stack, crashRecorder, search, help)
         }
 
+        is Route.FeedingMethod -> {
+            FeedingOf(route, stack, crashRecorder, search, help)
+        }
+
         Route.Search -> {
             val contributors = koinInject<List<SearchContributor>>()
             SearchScreen(

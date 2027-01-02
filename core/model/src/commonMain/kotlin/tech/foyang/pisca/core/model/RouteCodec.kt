@@ -16,6 +16,7 @@ public object RouteCodec {
             Route.Tanks -> TANKS
             is Route.TankDetail -> TANK_DETAIL + SEPARATOR + route.tankId.value
             is Route.Stocking -> STOCKING + SEPARATOR + route.tankId.value
+            is Route.FeedingMethod -> FEEDING_METHOD + SEPARATOR + route.tankId.value
             Route.Search -> SEARCH
             Route.Help -> HELP
             is Route.HelpArticle -> HELP_ARTICLE + SEPARATOR + route.id
@@ -34,6 +35,7 @@ public object RouteCodec {
             TANKS -> Route.Tanks
             TANK_DETAIL -> tank(argument)?.let(Route::TankDetail)
             STOCKING -> tank(argument)?.let(Route::Stocking)
+            FEEDING_METHOD -> tank(argument)?.let(Route::FeedingMethod)
             SEARCH -> Route.Search
             HELP -> Route.Help
             HELP_ARTICLE -> argument.takeIf { it.isNotEmpty() }?.let(Route::HelpArticle)
@@ -56,6 +58,7 @@ public object RouteCodec {
     private const val TANKS = "tanks"
     private const val TANK_DETAIL = "tank"
     private const val STOCKING = "stocking"
+    private const val FEEDING_METHOD = "feeding"
     private const val SEARCH = "search"
     private const val HELP = "help"
     private const val HELP_ARTICLE = "help-article"

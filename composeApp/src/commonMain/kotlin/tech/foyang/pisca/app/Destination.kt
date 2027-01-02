@@ -20,7 +20,7 @@ internal enum class Destination(
 internal fun Route.destination(): Destination? =
     when (this) {
         Route.Today -> Destination.Today
-        Route.Tanks, is Route.TankDetail, is Route.Stocking -> Destination.Tanks
+        Route.Tanks, is Route.TankDetail, is Route.Stocking, is Route.FeedingMethod -> Destination.Tanks
         Route.Settings, is Route.FarmSettings, is Route.Appearance -> Destination.Farm
         Route.Welcome, Route.NewerData, Route.Search, Route.Help, is Route.HelpArticle -> null
     }

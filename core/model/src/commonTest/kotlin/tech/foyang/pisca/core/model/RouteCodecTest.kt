@@ -16,6 +16,7 @@ class RouteCodecTest {
                 Route.Tanks,
                 Route.TankDetail(TankId.new()),
                 Route.Stocking(TankId.new()),
+                Route.FeedingMethod(TankId.new()),
                 Route.Help,
                 Route.HelpArticle("tank"),
                 Route.HelpArticle("a:b"),

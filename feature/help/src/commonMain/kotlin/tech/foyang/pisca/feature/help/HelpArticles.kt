@@ -24,6 +24,14 @@ import tech.foyang.pisca.feature.help.resources.help_farm_step2
 import tech.foyang.pisca.feature.help.resources.help_farm_step3
 import tech.foyang.pisca.feature.help.resources.help_farm_tip
 import tech.foyang.pisca.feature.help.resources.help_farm_title
+import tech.foyang.pisca.feature.help.resources.help_feeding_brief
+import tech.foyang.pisca.feature.help.resources.help_feeding_keywords
+import tech.foyang.pisca.feature.help.resources.help_feeding_step1
+import tech.foyang.pisca.feature.help.resources.help_feeding_step2
+import tech.foyang.pisca.feature.help.resources.help_feeding_step3
+import tech.foyang.pisca.feature.help.resources.help_feeding_step4
+import tech.foyang.pisca.feature.help.resources.help_feeding_tip
+import tech.foyang.pisca.feature.help.resources.help_feeding_title
 import tech.foyang.pisca.feature.help.resources.help_help_brief
 import tech.foyang.pisca.feature.help.resources.help_help_keywords
 import tech.foyang.pisca.feature.help.resources.help_help_step1
@@ -168,6 +176,23 @@ public object HelpArticles {
                 tip = Res.string.help_stocking_tip,
                 screens = setOf(Route.Stocking::class),
                 seeAlso = listOf("tanks", "tank"),
+            ),
+            HelpArticle(
+                id = "feeding",
+                topic = HelpTopic.Tanks,
+                title = Res.string.help_feeding_title,
+                keywords = Res.string.help_feeding_keywords,
+                brief = Res.string.help_feeding_brief,
+                steps =
+                    listOf(
+                        Res.string.help_feeding_step1,
+                        Res.string.help_feeding_step2,
+                        Res.string.help_feeding_step3,
+                        Res.string.help_feeding_step4,
+                    ),
+                tip = Res.string.help_feeding_tip,
+                screens = setOf(Route.FeedingMethod::class),
+                seeAlso = listOf("tanks", "today"),
             ),
             HelpArticle(
                 id = "farm",

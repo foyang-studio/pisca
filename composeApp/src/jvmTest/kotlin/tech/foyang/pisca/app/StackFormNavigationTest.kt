@@ -8,7 +8,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** L'écran d'un lot s'ouvre dans Bacs, au-dessus de la fiche, et une saisie en attente ne se perd pas sans question. */
-class StackStockingNavigationTest {
+class StackFormNavigationTest {
     private val tank = Route.TankDetail(TankId.new())
     private val route = Route.Stocking(tank.tankId)
     private val stack =
@@ -16,7 +16,7 @@ class StackStockingNavigationTest {
             resetTo(Route.Today)
             open(tank)
         }
-    private val navigation = StackStockingNavigation(stack, route, onSearch = {}, onHelp = {})
+    private val navigation = StackFormNavigation(stack, route, onSearch = {}, onHelp = {})
 
     @Test
     fun `sans saisie, le retour ferme l'ecran`() {

@@ -1,7 +1,7 @@
-package tech.foyang.pisca.feature.stocking
+package tech.foyang.pisca.core.ui.form
 
-/** Ce que l'écran d'un lot demande à la navigation de l'app. */
-public interface StockingNavigation {
+/** Ce qu'un écran de saisie demande à la navigation de l'app. */
+public interface FormNavigation {
     /** Quelque chose va fermer l'écran alors que la saisie n'est pas enregistrée : l'écran pose la question. */
     public val leaving: Boolean
 

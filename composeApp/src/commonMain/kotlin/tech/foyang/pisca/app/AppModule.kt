@@ -23,6 +23,8 @@ import tech.foyang.pisca.core.domain.farm.FarmCorrection
 import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
+import tech.foyang.pisca.core.domain.feeding.OpenFeeding
+import tech.foyang.pisca.core.domain.feeding.SaveFeeding
 import tech.foyang.pisca.core.domain.husbandry.BatchRepository
 import tech.foyang.pisca.core.domain.husbandry.FeedingUnits
 import tech.foyang.pisca.core.domain.husbandry.HusbandryJournal
@@ -87,6 +89,8 @@ public fun appModule(storage: AppStorage): Module =
         factory { ReadTankDay(get(), get(), get()) }
         factory { ReadFarmDay(get(), get(), get(), get(), get(), get()) }
         factory { MealGestures(MarkFed(get()), NoteAppetite(get()), UndoFed(get())) }
+        factory { OpenFeeding(get(), get(), get(), get(), get()) }
+        factory { SaveFeeding(get()) }
         factory { ReadTankSheet(get(), get(), get(), get()) }
         single<FarmCorrection> { RoomFarmCorrection(get()) }
         factory { CorrectFarm(get(), get()) }

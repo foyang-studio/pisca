@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.koin.compose.koinInject
+import tech.foyang.pisca.core.domain.feeding.OpenFeeding
+import tech.foyang.pisca.core.domain.feeding.SaveFeeding
 import tech.foyang.pisca.core.domain.stocking.OpenStocking
 import tech.foyang.pisca.core.domain.stocking.StockTank
 import tech.foyang.pisca.core.domain.tank.ReadTankSheet
@@ -15,6 +17,8 @@ import tech.foyang.pisca.feature.bacs.TankDetailScreen
 import tech.foyang.pisca.feature.bacs.TankDetailViewModel
 import tech.foyang.pisca.feature.bacs.TanksScreen
 import tech.foyang.pisca.feature.bacs.TanksViewModel
+import tech.foyang.pisca.feature.bacs.feeding.FeedingScreen
+import tech.foyang.pisca.feature.bacs.feeding.FeedingViewModel
 import tech.foyang.pisca.feature.stocking.StockingScreen
 import tech.foyang.pisca.feature.stocking.StockingViewModel
 
@@ -52,6 +56,7 @@ internal fun TankSheetOf(
         viewModel { TankDetailViewModel(route.tankId, readSheet, onFailure = { crashRecorder?.record(it) }) },
         onBack = stack::back,
         onStock = { stack.open(Route.Stocking(route.tankId)) },
+        onFeeding = { stack.open(Route.FeedingMethod(route.tankId)) },
         onSearch = onSearch,
         onHelp = onHelp,
     )
@@ -69,5 +74,20 @@ internal fun StockingOf(
     val open = koinInject<OpenStocking>()
     val stock = koinInject<StockTank>()
     val viewModel = viewModel { StockingViewModel(route.tankId, open, stock, onFailure = { crashRecorder?.record(it) }) }
-    StockingScreen(viewModel, remember(stack) { StackStockingNavigation(stack, route, onSearch, onHelp) })
+    StockingScreen(viewModel, remember(stack) { StackFormNavigation(stack, route, onSearch, onHelp) })
+}
+
+/** La méthode d'alimentation du bac de [route]. */
+@Composable
+internal fun FeedingOf(
+    route: Route.FeedingMethod,
+    stack: RouteStack,
+    crashRecorder: CrashRecorder?,
+    onSearch: () -> Unit,
+    onHelp: () -> Unit,
+) {
+    val open = koinInject<OpenFeeding>()
+    val save = koinInject<SaveFeeding>()
+    val viewModel = viewModel { FeedingViewModel(route.tankId, open, save, onFailure = { crashRecorder?.record(it) }) }
+    FeedingScreen(viewModel, remember(stack) { StackFormNavigation(stack, route, onSearch, onHelp) })
 }

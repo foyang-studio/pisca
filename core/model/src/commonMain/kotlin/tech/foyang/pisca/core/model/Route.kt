@@ -45,6 +45,11 @@ public sealed interface Route {
         val tankId: TankId,
     ) : Route
 
+    /** La méthode d'alimentation d'un bac : ses heures, ses quantités (US-29). */
+    public data class FeedingMethod(
+        val tankId: TankId,
+    ) : Route
+
     /** La recherche unique (composants.md §9). */
     public data object Search : Route
 
