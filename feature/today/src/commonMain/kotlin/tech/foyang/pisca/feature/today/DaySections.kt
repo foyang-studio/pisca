@@ -3,11 +3,15 @@ package tech.foyang.pisca.feature.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -17,7 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.PiscaTheme
@@ -26,6 +32,7 @@ import tech.foyang.pisca.core.designsystem.components.TaskRow
 import tech.foyang.pisca.core.designsystem.components.TaskState
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.water.WaterClock
 import tech.foyang.pisca.core.domain.engine.meal.Appetite
 import tech.foyang.pisca.core.domain.engine.meal.MealPlanSignal
 import tech.foyang.pisca.core.domain.today.FarmDay
@@ -57,13 +64,14 @@ internal fun DaySections(
     day: FarmDay,
     entry: DayEntry,
     actions: DayActions,
+    clock: WaterClock,
     onStock: (TankId) -> Unit,
 ) {
     val lines = day.lines()
     val byMoment = lines.groupBy { it.moment }
     RefusedCards(day)
     Section(Res.string.today_now.takeIf { MealMoment.Due in byMoment }) {
-        byMoment[MealMoment.Due].orEmpty().forEach { DueMeal(day, it, entry, actions) }
+        byMoment[MealMoment.Due].orEmpty().forEach { DueMeal(day, it, entry, actions, clock) }
     }
     if (lines.isNotEmpty() && lines.all { it.moment == MealMoment.Fed }) {
         Text(stringResource(Res.string.today_all_given), style = MaterialTheme.typography.titleMedium)
@@ -72,7 +80,8 @@ internal fun DaySections(
         byMoment[MealMoment.Unrecorded].orEmpty().forEach { WaitingMeal(day, it, entry, actions) }
     }
     Section(Res.string.today_given.takeIf { MealMoment.Fed in byMoment }) {
-        GivenMeals(day, byMoment[MealMoment.Fed].orEmpty(), actions)
+        // Chaque ligne a déjà ses marges : rien de plus entre elles.
+        Column { GivenMeals(day, byMoment[MealMoment.Fed].orEmpty(), actions) }
     }
     Section(Res.string.today_later.takeIf { MealMoment.Upcoming in byMoment }) {
         byMoment[MealMoment.Upcoming].orEmpty().forEach { WaitingMeal(day, it, entry, actions) }
@@ -119,24 +128,49 @@ private fun GivenMeals(
     }
 }
 
-/** Trois réponses, un geste (CA-22.1). */
+/** Trois réponses, un geste (CA-22.1) : une rangée de largeurs égales ; en grand texte, elles passent à la ligne. */
 @Composable
 internal fun AppetiteQuestion(
     line: MealLine,
     actions: DayActions,
 ) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
         Text(
             stringResource(Res.string.today_appetite),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space2)) {
-            Appetite.entries.forEach { appetite ->
-                FilterChip(line.meal.appetite == appetite, { actions.note(line.key, appetite) }, { Text(appetiteText(appetite)) })
+        val answer = @Composable { appetite: Appetite, modifier: Modifier ->
+            Answer(appetiteText(appetite), line.meal.appetite == appetite, modifier) { actions.note(line.key, appetite) }
+        }
+        if (PiscaTheme.enlarged) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
+                verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
+            ) { Appetite.entries.forEach { answer(it, Modifier) } }
+        } else {
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space2)) {
+                Appetite.entries.forEach { answer(it, Modifier.weight(1f).fillMaxHeight()) }
             }
         }
     }
+}
+
+/** Une réponse : son texte passe sur deux lignes plutôt que de rapetisser. */
+@Composable
+private fun Answer(
+    text: String,
+    chosen: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = PiscaLayout.touchTargetCritical).semantics { selected = chosen },
+        shape = MaterialTheme.shapes.medium,
+        colors = if (chosen) ButtonDefaults.filledTonalButtonColors() else ButtonDefaults.outlinedButtonColors(),
+        contentPadding = PaddingValues(PiscaSpacing.space2),
+    ) { Text(text, textAlign = TextAlign.Center) }
 }
 
 /** Un refus noté aujourd'hui : l'eau ou la santé sont à regarder (CA-22.3). */

@@ -60,7 +60,7 @@ Le geste le plus fréquent de l'app ; l'objectif O1 en dépend.
 |---|---|
 | Anatomie | Colonne heure (56 dp, `clock`) · titre (`titleMedium`) · détail (`bodyMedium onSurfaceVariant` : « 2,2 kg de granulé 6 mm · 12 boîtes ») · action à droite (bouton Nourri, ou « Fait » pour l'eau) |
 | Hauteur | 72 dp minimum ; la ligne entière est la cible |
-| États | `past-done` (atténuée, coche), `now` (fond `surfaceContainerHighest` + repère latérite de 4 dp à gauche : « à toi de jouer ». Un fond `tertiaryContainer` plein a été essayé : en sombre il crie, et une ligne qui crie toute la matinée n'alerte plus), `late` (jamais pour un repas), `upcoming` (sert aussi au repas « pas encore noté »), `skipped` (barrée + motif) |
+| États | `past-done` (coche ; son texte n'est jamais pâli : il se lit au soleil, 4,5:1 au moins), `now` (fond `surfaceContainerHighest` + repère latérite de 4 dp à gauche : « à toi de jouer ». Un fond `tertiaryContainer` plein a été essayé : en sombre il crie, et une ligne qui crie toute la matinée n'alerte plus), `late` (jamais pour un repas), `upcoming` (sert aussi au repas « pas encore noté »), `skipped` (barrée + motif) |
 | Regroupement | Les tâches se rangent sous le **ruban de la journée** (direction A) ou dans la liste du jour ; la tâche « maintenant » est toujours visible sans défiler |
 | TalkBack | « 8 heures, nourrir le bac A, 2,2 kilos de granulé 6 millimètres, 12 boîtes, à faire maintenant » |
 
@@ -253,6 +253,7 @@ Ajoutée au lot V5b (ADR-017). Une pilule flottante, au-dessus du contenu ; chaq
 - **Active :** la pilule glisse (`fastSpatial`) et le nom passe en gras. En mouvement réduit, elle change de place d'un coup.
 - **Cibles :** toute la case se touche, 56 dp de haut au moins.
 - **Aucun nom coupé :** la barre mesure ses noms. Quand ils ne tiennent plus côte à côte, ils passent sur deux rangées, coins `extraLarge` ; une rangée incomplète est centrée.
+- **Verticale :** à gauche des grands écrans (ADR-017), les destinations s'empilent, cases de 64 dp, aussi larges que le plus long nom en gras. Dans une fenêtre trop basse, elle défile.
 - **TalkBack :** un groupe d'onglets ; l'onglet choisi est annoncé.
 - **Tokens :** `comp.floatingBar`, `scenery.header`.
 

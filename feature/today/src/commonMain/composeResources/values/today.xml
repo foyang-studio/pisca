@@ -2,6 +2,7 @@
 <resources>
     <!-- La journée de la ferme (US-20 à US-22). Aucune espèce n’est nommée (ADR-018) ; un repas passé n’est jamais « en retard ». -->
     <string name="today_title">Aujourd’hui</string>
+    <string name="today_no_tank">Pas encore de bac. Décris le premier dans « Bacs ».</string>
     <string name="today_tanks">Tes bacs</string>
     <plurals name="today_tank_count">
         <item quantity="one">%1$d bac</item>

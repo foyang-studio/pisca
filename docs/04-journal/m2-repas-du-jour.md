@@ -13,6 +13,14 @@ E2 : US-20, US-20b, US-21, US-22. Module : `feature:today` ; calculs dans `core:
 - **Un bac sans méthode choisie le dit** : ses heures et ses quantités sont une proposition.
 - L'heure avance pendant que l'écran est ouvert : il se relit chaque minute.
 
+## À l'écran
+
+- **Deux colonnes dès 520 dp de contenu** : la journée à gauche, les bacs à droite. Une ferme sans bac, une journée pas encore lue ou un très gros texte n'en ont qu'une.
+- **« Maintenant » domine** : l'heure et le bac sous l'eau, comme une carte de Bacs, et « Nourri » sur toute la largeur.
+- **Un repas donné n'est plus pâli** : la coche le dit, et son texte garde 4,5:1. `pastOpacity` quitte les tokens.
+- **Les trois réponses tiennent sur une rangée** de largeurs égales. Les deux plus longues y passent sur deux lignes à 360 dp : en une ligne, il faudrait réduire le texte.
+- **Une ferme sans bac le dit**, et mène à Bacs.
+
 ## Lectures retenues
 
 | Point | Choix | Pourquoi |
@@ -29,7 +37,7 @@ E2 : US-20, US-20b, US-21, US-22. Module : `feature:today` ; calculs dans `core:
 - La température supposée (CA-20.4) n'est pas dite : à faire avec le réglage de la méthode (US-29).
 - Un repas d'hier non noté se retrouvera dans l'historique du bac, sur l'écran Bacs : pas fait ici.
 
-**Non vérifié** : Android, TalkBack réel.
+**Non vérifié** : les gardes des deux colonnes, du contraste et des trois réponses n'ont pas été éprouvées par des violations volontaires ; Android, TalkBack réel.
 
 ## Gardes éprouvées
 

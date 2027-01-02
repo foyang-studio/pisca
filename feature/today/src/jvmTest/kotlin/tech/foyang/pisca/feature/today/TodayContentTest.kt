@@ -14,8 +14,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.LocalDateTime
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
+import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
+import tech.foyang.pisca.core.domain.engine.meal.UnitWeights
+import tech.foyang.pisca.core.domain.today.FarmDay
+import tech.foyang.pisca.core.domain.today.TankDay
+import tech.foyang.pisca.core.model.Farm
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankId
@@ -23,6 +29,7 @@ import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Aujourd'hui ne dit que ce qui est enregistré (R8), et rien tant que rien n'est lu. */
@@ -59,6 +66,55 @@ class TodayContentTest {
 
     @Test
     fun `avant la lecture, aucun bac n'est annonce`() = shows(TodayUiState(), "0 bac" to 0, "Tes bacs" to 0)
+
+    private fun dayOf(tanks: List<Tank>) =
+        FarmDay(
+            Farm(farm, null, "CM", "Africa/Douala"),
+            LocalDateTime(2026, 12, 30, 7, 5),
+            tanks.map { TankDay.Empty(it) },
+            units = emptyList(),
+            weights = UnitWeights(emptyList()),
+        )
+
+    /** Le contenu fait la largeur de la fenêtre moins 32 dp de marges. */
+    @Test
+    fun `la journee a gauche et les bacs a droite des 520 dp de contenu, une colonne en dessous ou en tres gros texte`() {
+        val tanks = listOf(tank("A", 1_000))
+        val state = TodayUiState(loaded = true, tanks = tanks, day = dayOf(tanks))
+        for ((width, mode, beside) in listOf(
+            Triple(551, ScreenPreviewMode.Light, false),
+            Triple(552, ScreenPreviewMode.Light, true),
+            Triple(900, ScreenPreviewMode.Largest, false),
+        )) {
+            runDesktopComposeUiTest(width = width, height = 780) {
+                setContent { ScreenPreviewFrame(mode) { TodayContent(state) } }
+                val day = onNode(hasText("Aucun lot en cours")).getUnclippedBoundsInRoot()
+                val beds = onNode(hasText("Tes bacs")).getUnclippedBoundsInRoot()
+                assertEquals(beside, beds.left > day.right, "$width, $mode")
+                assertEquals(beside, beds.top < day.top, "$width, $mode")
+            }
+        }
+    }
+
+    /** Deux colonnes de 1 248 dp en feraient 612 chacune ; une seule en garde 640. */
+    @Test
+    fun `une ferme sans bac n'a qu'une colonne, et le dit`() {
+        shows(TodayUiState(loaded = true, day = dayOf(emptyList())), "Pas encore de bac" to 1, "Tes bacs" to 0)
+        runDesktopComposeUiTest(width = 1280, height = 800) {
+            setContent { ScreenPreviewFrame(ScreenPreviewMode.Light) { TodayContent(TodayUiState(loaded = true, unreadable = true)) } }
+            val retry = onNode(hasText("Réessayer")).getUnclippedBoundsInRoot()
+            assertEquals(PiscaLayout.proseMaxWidth, retry.right - retry.left)
+        }
+    }
+
+    /** Une lecture encore en cours ne laisse pas une moitié d'écran vide. */
+    @Test
+    fun `sans journee lue, les bacs prennent la premiere colonne`() =
+        runDesktopComposeUiTest(width = 1280, height = 800) {
+            val state = TodayUiState(loaded = true, tanks = listOf(tank("A", 1_000)))
+            setContent { ScreenPreviewFrame(ScreenPreviewMode.Light) { TodayContent(state) } }
+            assertEquals(PiscaLayout.marginCompact, onNode(hasText("Tes bacs")).getUnclippedBoundsInRoot().left)
+        }
 
     /** La barre flotte sur le bas de l'écran : défilé à fond, le dernier texte s'arrête au-dessus d'elle. */
     @Test

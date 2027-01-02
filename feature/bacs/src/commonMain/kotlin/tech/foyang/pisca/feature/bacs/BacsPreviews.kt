@@ -63,8 +63,9 @@ private fun batch(
     stock = stock,
 )
 
-private val stocked =
-    TankOverview(first, batch(first, StockReading.Known(StockEstimate(Estimate(235, 230, 241), EstimateBasis.Count, daysSinceCount = 3))))
+/** Ce que l'app calcule des événements de [stockedSheet] : `PreviewNumbersTest` refait le calcul. */
+private val declared = StockEstimate(Estimate(235, 231, 238), EstimateBasis.Declared, daysSinceCount = 3)
+private val stocked = TankOverview(first, batch(first, StockReading.Known(declared)))
 
 private val farmTanks =
     TanksUiState.Ready(listOf(stocked, TankOverview(pond, batch(pond, StockReading.Unknown(atLeast = null))), TankOverview(round, null)))
@@ -76,7 +77,7 @@ private fun event(
 
 private val meal = FedMeal(today, LocalTime(7, 0), MealSlot(1, 2), FeedQuantity.Units(3, "bol"), FeedingMode.Satiety)
 
-private val sheet =
+internal val stockedSheet: TankSheet =
     TankSheet(
         overview = stocked,
         feeding = FeedingChoices(times = listOf(LocalTime(7, 0), LocalTime(17, 30))),
@@ -84,7 +85,7 @@ private val sheet =
             listOf(
                 event(HusbandryEntry.Meal(meal), "2026-12-29"),
                 event(HusbandryEntry.Deaths(2), "2026-12-28"),
-                event(HusbandryEntry.Count(237), "2026-12-26"),
+                event(HusbandryEntry.StockDeclared(234L..240L), "2026-12-26"),
                 event(HusbandryEntry.Weighing(WeighingSample.Together(10, 1_820)), "2026-12-22"),
             ),
         unitNames = mapOf("bol" to "bol"),
@@ -121,7 +122,7 @@ internal fun NoTankPreview(
 internal fun TankDetailPreview(
     @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
 ) {
-    ScreenPreviewFrame(mode) { TankDetailContent(TankDetailUiState.Ready(sheet), onBack = {}, onSearch = {}, onHelp = {}) }
+    ScreenPreviewFrame(mode) { TankDetailContent(TankDetailUiState.Ready(stockedSheet), onBack = {}, onSearch = {}, onHelp = {}) }
 }
 
 /** Un bac sans lot : un vrai écran, avec quoi faire ensuite. */

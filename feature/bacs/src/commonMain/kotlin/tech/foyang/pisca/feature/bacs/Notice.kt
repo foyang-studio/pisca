@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.ui.screen.besideBar
 
 /** Une page qui n'a rien à montrer : ce qui se passe, ce qu'on peut faire, et le bouton pour le faire, s'il y en a un. */
 @Composable
@@ -27,6 +28,7 @@ internal fun Notice(
 ) {
     Column(
         Modifier
+            .besideBar()
             .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space6)
             .widthIn(max = PiscaLayout.proseMaxWidth),
         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4),

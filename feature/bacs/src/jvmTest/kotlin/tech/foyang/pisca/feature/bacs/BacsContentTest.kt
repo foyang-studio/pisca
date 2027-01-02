@@ -13,19 +13,27 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
+import tech.foyang.pisca.core.domain.engine.ration.FeedingPace
 import tech.foyang.pisca.core.domain.engine.stock.StockEstimate
 import tech.foyang.pisca.core.domain.engine.stock.StockReading
 import tech.foyang.pisca.core.domain.husbandry.HusbandryEntry
+import tech.foyang.pisca.core.domain.husbandry.HusbandryEvent
 import tech.foyang.pisca.core.domain.tank.FeedingChoices
 import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.Estimate
 import tech.foyang.pisca.core.model.EstimateBasis
 import tech.foyang.pisca.core.model.Money
+import tech.foyang.pisca.core.model.PiscaId
+import tech.foyang.pisca.core.model.RecordSource
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
@@ -109,6 +117,71 @@ class BacsContentTest {
         for ((entry, line) in lines) assertEquals(line, written { eventText(entry, emptyMap()).orEmpty() }.plainSpaces())
     }
 
+    /** Une reprise résume des semaines : la dater d'aujourd'hui serait faux. */
+    @Test
+    fun `une reprise ne montre pas de date, une saisie si`() {
+        val deaths = HusbandryEntry.Deaths(12)
+        events(event(deaths, RecordSource.Takeover)) {
+            onNodeWithText("noté au début du suivi").assertExists()
+            onNodeWithText("il y a 3 jours").assertDoesNotExist()
+        }
+        events(event(deaths, RecordSource.Entry)) {
+            onNodeWithText("il y a 3 jours").assertExists()
+            onNodeWithText("noté au début du suivi").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `la fiche montre les cinq derniers evenements`() =
+        events(*Array(6) { event(HusbandryEntry.Deaths(it + 1L)) }) {
+            for (shown in 1..5) onNodeWithText("Morts : $shown").assertExists()
+            onNodeWithText("Morts : 6").assertDoesNotExist()
+        }
+
+    private fun event(
+        entry: HusbandryEntry,
+        source: RecordSource = RecordSource.Entry,
+    ) = LocalDate(2026, 12, 26).let { HusbandryEvent(PiscaId.new(), entry, it.atStartOfDayIn(TimeZone.UTC), it, source, false) }
+
+    /** La fiche d'un bac dont le lot a ces événements, du plus récent au plus ancien. */
+    private fun events(
+        vararg events: HusbandryEvent,
+        check: ComposeUiTest.() -> Unit,
+    ) {
+        val tank = emptyTanks(1).single()
+        val sheet = tank.copy(current = current(tank.tank.id, null)).sheet().copy(events = events.toList())
+        screen(content = { TankDetailContent(TankDetailUiState.Ready(sheet)) }, check = check)
+    }
+
+    /** Un téléphone remis à une date passée ne date rien de l'avenir. */
+    @Test
+    fun `un jour passe se dit en mots, et jamais en jours negatifs`() {
+        val words = mapOf(-1 to "aujourd’hui", 0 to "aujourd’hui", 1 to "hier", 12 to "il y a 12 jours")
+        for ((days, said) in words) assertEquals(said, written { ago(days) })
+    }
+
+    @Test
+    fun `le rythme econome se dit, le rythme normal non`() {
+        fun sheet(pace: FeedingPace) = TankDetailUiState.Ready(emptyTanks(1).single().sheet().copy(feeding = FeedingChoices(pace = pace)))
+        screen(content = { TankDetailContent(sheet(FeedingPace.Economy)) }) { onNodeWithText("Rythme économie").assertExists() }
+        screen(content = { TankDetailContent(sheet(FeedingPace.Normal)) }) { onNodeWithText("Rythme économie").assertDoesNotExist() }
+    }
+
+    /** Un texte très grossi a besoin de la place du dessin : les mots de la fiche viennent tout de suite. */
+    @Test
+    fun `le dessin du bac s'efface en texte tres grossi`() {
+        fun drawing(mode: ScreenPreviewMode): Dp {
+            var room = 0.dp
+            screen(mode, { TankDetailContent(TankDetailUiState.Ready(stockedSheet)) }) {
+                val words = onNodeWithText("L d’eau", substring = true).getUnclippedBoundsInRoot().bottom
+                room = onNodeWithText("Lot en cours").getUnclippedBoundsInRoot().top - words
+            }
+            return room
+        }
+        assertTrue(drawing(ScreenPreviewMode.Light) > DRAWING.dp)
+        assertTrue(drawing(ScreenPreviewMode.Largest) < DRAWING.dp)
+    }
+
     @Test
     fun `les repas disent la methode, les heures et les quantites de l'eleveur`() {
         val hours = listOf(LocalTime(7, 0), LocalTime(17, 30))
@@ -156,5 +229,6 @@ class BacsContentTest {
         const val HEIGHT = 780
         const val BAR = 96
         const val SWIPES = 8
+        const val DRAWING = 100
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.ui.screen.ListRow
 import tech.foyang.pisca.core.ui.screen.RowGroup
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.feature.help.HelpArticle
 import tech.foyang.pisca.feature.help.HelpArticles
 import tech.foyang.pisca.feature.help.HelpTopic
@@ -48,7 +50,10 @@ public fun HelpScreen(
             onSearch = { onOpen(Route.Search) },
             onHelp = { onOpen(Route.HelpArticle(HELP_ARTICLE)) },
         )
-        LazyColumn(contentPadding = PaddingValues(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)) {
+        LazyColumn(
+            modifier = Modifier.besideBar().widthIn(max = PiscaLayout.proseMaxWidth),
+            contentPadding = PaddingValues(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4),
+        ) {
             item {
                 OutlinedButton(
                     onClick = { onOpen(Route.Search) },

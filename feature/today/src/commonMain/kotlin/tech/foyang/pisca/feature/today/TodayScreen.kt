@@ -2,6 +2,7 @@ package tech.foyang.pisca.feature.today
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,8 +49,10 @@ import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.ui.format.waterLiters
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.core.ui.tank.TankPicture
 import tech.foyang.pisca.feature.today.resources.Res
+import tech.foyang.pisca.feature.today.resources.today_no_tank
 import tech.foyang.pisca.feature.today.resources.today_retry
 import tech.foyang.pisca.feature.today.resources.today_summary
 import tech.foyang.pisca.feature.today.resources.today_tank_count
@@ -118,6 +121,7 @@ public fun TodayContent(
     state.day?.let { OpenedMeal(it, state.entry, actions) }
 }
 
+/** La journée, puis les bacs. Sur un grand écran, deux colonnes ; sans bac ou en très gros texte, toujours une seule. */
 @Composable
 private fun Farm(
     state: TodayUiState,
@@ -125,16 +129,38 @@ private fun Farm(
     actions: DayActions,
     onStock: (TankId) -> Unit,
 ) {
-    Column(
-        modifier =
-            Modifier
-                .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
-                .widthIn(max = PiscaLayout.proseMaxWidth),
-        verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
-    ) {
+    BoxWithConstraints(Modifier.besideBar().padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)) {
+        // Une journée pas encore lue laisserait une colonne vide à gauche.
+        val both = state.tanks.isNotEmpty() && (state.day != null || state.unreadable)
+        if (both && !PiscaTheme.enlarged && maxWidth >= PiscaLayout.columnsFrom) {
+            Row(horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space6)) {
+                Day(state, clock, actions, onStock, Modifier.weight(1f))
+                Box(Modifier.weight(1f)) { Tanks(state.tanks, state.stocked, clock) }
+            }
+        } else {
+            Column(Modifier.widthIn(max = PiscaLayout.proseMaxWidth), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6)) {
+                if (state.unreadable || state.day != null) Day(state, clock, actions, onStock)
+                if (state.tanks.isNotEmpty()) Tanks(state.tanks, state.stocked, clock)
+            }
+        }
+    }
+}
+
+/** Les repas du jour ; au-dessus, de quoi réessayer si la dernière lecture a raté. */
+@Composable
+private fun Day(
+    state: TodayUiState,
+    clock: WaterClock,
+    actions: DayActions,
+    onStock: (TankId) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6)) {
         if (state.unreadable) Unreadable(actions::refresh)
-        state.day?.let { DaySections(it, state.entry, actions, onStock) }
-        if (state.tanks.isNotEmpty()) Tanks(state.tanks, state.stocked, clock)
+        state.day?.let { DaySections(it, state.entry, actions, clock, onStock) }
+        if (state.tanks.isEmpty() && !state.unreadable) {
+            Text(stringResource(Res.string.today_no_tank), style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 

@@ -30,6 +30,7 @@ import tech.foyang.pisca.core.domain.tank.TankSheet
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.ui.format.waterVolume
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.core.ui.tank.TankPicture
 import tech.foyang.pisca.feature.bacs.resources.Res
 import tech.foyang.pisca.feature.bacs.resources.bacs_back
@@ -147,6 +148,7 @@ private fun Sheet(
     }
     Column(
         Modifier
+            .besideBar()
             .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
             .widthIn(max = PiscaLayout.proseMaxWidth),
         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),

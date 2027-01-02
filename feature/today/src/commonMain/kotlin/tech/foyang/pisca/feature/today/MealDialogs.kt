@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.components.PiscaIcons
@@ -44,6 +45,8 @@ import tech.foyang.pisca.core.domain.today.MealMoment
 import tech.foyang.pisca.core.ui.input.EntryField
 import tech.foyang.pisca.core.ui.input.HalfUnitEntry
 import tech.foyang.pisca.core.ui.input.KilogramField
+import tech.foyang.pisca.core.ui.screen.LocalWindowFold
+import tech.foyang.pisca.core.ui.screen.clearOfFold
 import tech.foyang.pisca.core.ui.weight.rememberWeightNotation
 import tech.foyang.pisca.feature.today.resources.Res
 import tech.foyang.pisca.feature.today.resources.today_box
@@ -94,6 +97,8 @@ private fun FeedOtherwise(
     val time = LocalTime(minutes / MINUTES_PER_HOUR, minutes % MINUTES_PER_HOUR)
     AlertDialog(
         onDismissRequest = { actions.open(null) },
+        modifier = Modifier.clearOfFold(),
+        properties = DialogProperties(usePlatformDefaultWidth = LocalWindowFold.current == null),
         title = { Text(stringResource(Res.string.today_meal_title, hourText(line.meal.planned.time), line.tank.tank.name)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4)) {
@@ -210,6 +215,8 @@ private fun GivenMeal(
 ) {
     AlertDialog(
         onDismissRequest = { actions.open(null) },
+        modifier = Modifier.clearOfFold(),
+        properties = DialogProperties(usePlatformDefaultWidth = LocalWindowFold.current == null),
         title = { Text(stringResource(Res.string.today_meal_title, hourText(line.meal.planned.time), line.tank.tank.name)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4)) {

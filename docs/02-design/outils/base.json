@@ -46,7 +46,9 @@
       "margin": {"compact": 16, "medium": 24, "expanded": 24, "large": 32},
       "breakpoints": {"compact": 0, "medium": 600, "expanded": 840, "large": 1200, "extraLarge": 1600},
       "touchTarget": {"min": 48, "critical": 56, "$comment": "ENF-5.2 : 56 dp pour Nourri, Mort et l'appétit"},
-      "proseMaxWidth": 640
+      "proseMaxWidth": 640,
+      "columnsFrom": 520,
+      "sideBar": {"from": 600, "belowHeight": 480, "minWidth": 480, "$comment": "ADR-017 §5 : mesurés sur la fenêtre, clavier compris"}
     },
     "shape": {
       "$comment": "Échelle Material 3 Expressive (androidx ShapeTokens). full = pilule.",
@@ -122,10 +124,11 @@
     "feedButton": {"height": 56, "minWidth": 120, "shape": "full", "shapePressed": "medium", "doneShape": "extraLarge", "disabledContainerOpacity": 0.12, "disabledContentOpacity": 0.38},
     "quickEntry": {"fabSize": 80, "itemHeight": 56, "shape": "extraLarge", "menuItemShape": "full"},
     "advisorCard": {"shape": "extraLarge", "padding": 20},
-    "taskRow": {"minHeight": 72, "timeWidth": 56, "pastOpacity": 0.6}, "rangeFigure": {"tightBandShare": 0.4, "wideBandShare": 0.85},
+    "taskRow": {"minHeight": 72, "timeWidth": 56}, "rangeFigure": {"tightBandShare": 0.4, "wideBandShare": 0.85},
     "costGauge": {"height": 12, "shape": "full", "attentionRatio": 0.85},
     "figureRange": {"bandOpacity": 0.28},
-    "floatingBar": {"itemHeight": 56, "inset": 4, "shape": "full", "stackedShape": "extraLarge", "margin": 16, "maxWidth": 480, "border": 1, "borderOpacity": 0.14, "fillOpacity": 0.96, "columns": 2},
+    "floatingBar": {"itemHeight": 56, "inset": 4, "shape": "full", "stackedShape": "extraLarge", "margin": 16, "maxWidth": 480, "sideItemHeight": 64, "border": 1, "borderOpacity": 0.14, "fillOpacity": 0.96, "columns": 2},
+    "tankPanes": {"from": 640, "listMin": 264, "listMax": 400, "listShare": 0.4},
     "dayRibbon": {"height": 108, "event": 32, "lanes": 2, "laneGapMinutes": 70, "nowMarker": 2},
     "tankTwin": {"shape": "extraLarge", "aspect": 1.6, "rim": 10, "margin": 4, "minWidth": 44, "minWater": 26, "referenceWidthCm": 150, "referenceDepthCm": 100,
                  "wallThin": 4, "wallThick": 9, "bank": 12, "net": 2, "detail": 1, "mesh": 10, "maxPerspective": 18, "perspective": 0.3, "roundness": 0.13, "innerWallOpacity": 0.4, "maxFish": 84,

@@ -224,6 +224,11 @@ def dimensions(tokens):
     corps += f'\n    /** ENF-5.2 : 56 dp pour Nourri, Mort et l\'appétit. */\n'
     corps += f'    public val touchTargetCritical: Dp = {lay["touchTarget"]["critical"]}.dp\n'
     corps += f'    public val proseMaxWidth: Dp = {lay["proseMaxWidth"]}.dp\n'
+    corps += f'\n    /** La largeur où un contenu passe sur deux colonnes. */\n    public val columnsFrom: Dp = {lay["columnsFrom"]}.dp\n'
+    bar = lay['sideBar']
+    corps += f'\n    /** La barre passe à gauche dès cette largeur de fenêtre... */\n    public val sideBarFrom: Dp = {bar["from"]}.dp\n'
+    corps += f'\n    /** ... ou sous cette hauteur, si la fenêtre fait au moins [sideBarMinWidth] de large (ADR-017). */\n'
+    corps += f'    public val sideBarBelowHeight: Dp = {bar["belowHeight"]}.dp\n    public val sideBarMinWidth: Dp = {bar["minWidth"]}.dp\n'
     corps += '}\n'
     return fichier('commonMain', 'DimensionTokens', ['androidx.compose.ui.unit.Dp', 'androidx.compose.ui.unit.dp'], corps)
 
