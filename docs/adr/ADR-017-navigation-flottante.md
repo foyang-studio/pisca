@@ -16,7 +16,7 @@
 6. **« Noter » (+) est séparé de la barre**, au-dessus d'elle à droite. Il arrive en M2 avec ses premiers gestes, pas avant.
 7. **La recherche reste en haut** de chaque écran, avec l'aide.
 
-8. **Sur grand écran** : la liste des bacs et une fiche côte à côte dès 640 dp, Aujourd'hui sur deux colonnes, les réglages et les textes bornés à 640 dp. Tant qu'aucun bac n'est choisi, la fiche du premier est ouverte ; elle n'entre pas dans la pile, donc replier l'appareil ramène à la liste. En très gros texte, un seul volet.
+8. **Sur grand écran** : la liste des bacs et une fiche côte à côte dès 640 dp, Aujourd'hui sur deux colonnes, les réglages et les textes bornés à 640 dp. Tant qu'aucun bac n'est choisi, la fiche du premier est ouverte ; elle n'entre pas dans la pile, donc replier l'appareil ramène à la liste. En très gros texte, un seul volet. Sur un appareil posé à plat, la liste est dans la moitié haute et la fiche dans la moitié basse ; Ma ferme se sert aussi des deux côtés de la pliure. La loupe et le « ? » ne sont qu'une fois à l'écran, en haut à droite.
 9. **Pliable à moitié ouvert, ou charnière** : ni texte ni bouton dessous. Verticale, elle sépare la liste des bacs de la fiche ; les autres écrans prennent un côté, et l'eau couvre l'autre. Horizontale, tout prend le plus grand côté. Un pli à plat ne change rien.
 
 ## Conséquences

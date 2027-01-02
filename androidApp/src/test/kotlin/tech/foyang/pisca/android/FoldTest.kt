@@ -1,5 +1,6 @@
 package tech.foyang.pisca.android
 
+import android.view.ViewGroup
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -15,6 +16,9 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
 import androidx.window.testing.layout.TestWindowLayoutInfo
@@ -69,6 +73,38 @@ class FoldTest {
         walk.waitFor(hasText(EMPTY))
         assertTrue(bounds(walk.title("Tes bacs")).right <= CENTER_X - HALF)
         assertTrue(bounds(hasText(EMPTY)).left >= CENTER_X + HALF)
+    }
+
+    /** Le système compte à partir du coin de la fenêtre, l'app commence sous l'heure et à côté de l'encoche. */
+    @Test
+    fun `l'heure et l'encoche ne decalent pas la pliure`() {
+        walk.toToday()
+        fold(FoldingFeature.Orientation.HORIZONTAL)
+        walk.select("Bacs", "Tes bacs")
+        walk.waitFor(walk.title("Bac 1"))
+        val below = bounds(walk.title("Bac 1")).top
+        assertTrue(below >= CENTER_Y + HALF)
+        bars(left = 0, top = CLOCK)
+        assertEquals(below, bounds(walk.title("Bac 1")).top)
+
+        bars(left = 0, top = 0)
+        fold(FoldingFeature.Orientation.VERTICAL)
+        val after = bounds(walk.title("Bac 1")).left
+        assertTrue(after >= CENTER_X + HALF)
+        bars(left = CLOCK, top = 0)
+        assertEquals(after, bounds(walk.title("Bac 1")).left)
+    }
+
+    private fun bars(
+        left: Int,
+        top: Int,
+    ) {
+        rule.runOnUiThread {
+            val app = rule.activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+            val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(left, top, 0, 0)).build()
+            ViewCompat.dispatchApplyWindowInsets(app, insets)
+        }
+        walk.settle()
     }
 
     /** Un pli à plat n'est pas une pliure : l'écran reste entier. */
@@ -195,6 +231,7 @@ class FoldTest {
         const val CENTER_X = WIDTH / 2
         const val CENTER_Y = HEIGHT / 2
         const val HALF = 10f
+        const val CLOCK = 40
         const val EMPTY = "Aucun lot dans ce bac"
         const val LEAVE = "Quitter sans enregistrer ?"
     }

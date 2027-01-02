@@ -56,9 +56,21 @@ internal class TankPanes(
     /** Rien entre la liste et la fiche : il n'y a pas d'écran où la fiche ramènerait. */
     fun together(stack: RouteStack): Boolean = sheetOf(stack) != null && stack.routesOf(Destination.Tanks).size <= 2
 
-    /** Bacs est à l'écran, et se sert des deux côtés d'une pliure verticale. */
-    fun spread(stack: RouteStack): Boolean =
+    /** L'appareil est posé à plat : la liste est dans la moitié haute, la fiche dans la moitié basse. */
+    val stacked: Boolean get() = beside && fold?.vertical == false
+
+    /** La pliure des deux côtés de laquelle un écran s'étale, s'il y en a une et que la place suffit. */
+    val across: WindowFold? get() = fold.takeIf { beside }
+
+    /** La loupe et le « ? » ne sont qu'une fois à l'écran, en haut à droite : sur la fiche quand elle est à droite de la liste. */
+    fun listHasIcons(stack: RouteStack): Boolean = stacked || sheetOf(stack) == null
+
+    /** Bacs est à l'écran. */
+    fun showsTanks(stack: RouteStack): Boolean =
         beside && stack.current == Destination.Tanks && (stack.top == Route.Tanks || stack.top is Route.TankDetail)
+
+    /** L'écran se sert des deux côtés de la pliure : Bacs et Ma ferme. */
+    fun spread(stack: RouteStack): Boolean = showsTanks(stack) || (across != null && stack.top == Route.Settings)
 }
 
 @Composable

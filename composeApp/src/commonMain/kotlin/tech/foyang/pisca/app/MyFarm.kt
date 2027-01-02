@@ -28,5 +28,6 @@ internal fun MyFarm(
         onSearch = onSearch,
         onHelp = onHelp,
         contentPadding = underBar,
+        across = panes.across,
     )
 }

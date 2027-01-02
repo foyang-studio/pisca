@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,11 +28,14 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.designsystem.water.WaterClock
+import tech.foyang.pisca.core.designsystem.water.WaterScene
 import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
 import tech.foyang.pisca.core.domain.tank.TankSheet
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.ui.format.waterVolume
+import tech.foyang.pisca.core.ui.screen.LocalSideInset
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.ScreenTitle
 import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.core.ui.tank.TankPicture
 import tech.foyang.pisca.feature.bacs.resources.Res
@@ -43,21 +49,27 @@ import tech.foyang.pisca.feature.bacs.resources.bacs_retry
 import tech.foyang.pisca.feature.bacs.resources.bacs_tank
 import tech.foyang.pisca.feature.bacs.resources.bacs_unreadable
 
-/** La fiche d'un bac. [onBack] est `null` quand la liste est à côté d'elle. */
+/**
+ * La fiche d'un bac.
+ *
+ * @param onBack `null` quand la liste est à côté d'elle.
+ * @param low la fiche n'a que la moitié basse d'un appareil posé à plat : le bac à gauche, ce qu'on en sait à droite.
+ */
 @Composable
 public fun TankDetailScreen(
     viewModel: TankDetailViewModel,
     onBack: (() -> Unit)?,
     onStock: () -> Unit,
-    onSearch: () -> Unit,
-    onHelp: () -> Unit,
+    onSearch: (() -> Unit)?,
+    onHelp: (() -> Unit)?,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    low: Boolean = false,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Aussi au retour dans l'app : le jour a pu changer.
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.refresh() }
-    TankDetailContent(state, modifier, onBack, onStock, viewModel::refresh, onSearch, onHelp, contentPadding)
+    TankDetailContent(state, modifier, onBack, onStock, viewModel::refresh, onSearch, onHelp, contentPadding, low)
 }
 
 @Composable
@@ -70,8 +82,13 @@ public fun TankDetailContent(
     onSearch: (() -> Unit)? = null,
     onHelp: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(),
+    low: Boolean = false,
 ) {
     val clock = rememberWaterClock()
+    if (low && state is TankDetailUiState.Ready) {
+        LowSheet(state.sheet, clock, onStock, modifier)
+        return
+    }
     val overview = (state as? TankDetailUiState.Ready)?.sheet?.overview
     val header =
         @Composable {
@@ -102,6 +119,28 @@ public fun TankDetailContent(
     }
 }
 
+/** Le bac reste sous les yeux, et ce qu'on en sait défile à côté de lui. */
+@Composable
+private fun LowSheet(
+    sheet: TankSheet,
+    clock: WaterClock,
+    onStock: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val overview = sheet.overview
+    Row(modifier.fillMaxSize()) {
+        WaterScene(clock, Modifier.weight(1f).fillMaxHeight()) {
+            Column(Modifier.verticalScroll(rememberScrollState()).besideBar().padding(top = PiscaSpacing.space4)) {
+                ScreenTitle(overview.tank.name)
+                TankInWater(overview.tank, stocked = overview.current != null, clock)
+            }
+        }
+        CompositionLocalProvider(LocalSideInset provides PiscaSpacing.space0) {
+            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { Sheet(sheet, onStock) }
+        }
+    }
+}
+
 @Composable
 private fun TankInWater(
     tank: Tank,
@@ -116,7 +155,8 @@ private fun TankInWater(
                     tank.shape,
                     tank.type,
                     stocked,
-                    Modifier.widthIn(max = PiscaComponentTokens.Welcome.picture).fillMaxWidth(),
+                    // Jamais plus petit que dans la liste, dont aucune vue n'est plus large que cela.
+                    Modifier.widthIn(max = PiscaComponentTokens.TankPanes.listMax).fillMaxWidth(),
                     onWater = true,
                     clock = clock,
                 )

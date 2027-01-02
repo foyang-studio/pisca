@@ -37,6 +37,6 @@ internal fun StackDisplay(
         entries = stack.shown.flatMap(entries::getValue),
         sceneStrategies = remember(panes) { listOf(tankPanesStrategy(panes)) },
         // La liste et la fiche sont à l'écran ensemble : on les quitte ensemble.
-        onBack = { if (panes.spread(stack) && panes.together(stack)) stack.select(Destination.Today) else stack.back() },
+        onBack = { if (panes.showsTanks(stack) && panes.together(stack)) stack.select(Destination.Today) else stack.back() },
     )
 }

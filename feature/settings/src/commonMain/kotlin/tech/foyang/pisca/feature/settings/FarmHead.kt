@@ -39,12 +39,15 @@ import tech.foyang.pisca.feature.settings.resources.settings_water_label
 /**
  * La ferme, dans l'eau de l'en-tête : son nom, ses trois chiffres, et ses bacs dessinés, chacun avec ses silures s'il a un lot.
  * Toucher un bac ouvre sa fiche. Un texte très grossi prend la place des dessins.
+ *
+ * @param wrapped la ferme a tout un côté de la pliure : ses bacs passent à la ligne au lieu de défiler.
  */
 @Composable
 internal fun FarmHead(
     farm: FarmGlance,
     clock: WaterClock,
     onOpenTank: (TankId) -> Unit,
+    wrapped: Boolean = false,
 ) {
     val inset = Modifier.padding(horizontal = PiscaLayout.marginCompact)
     farm.name?.let { Text(it, inset, style = MaterialTheme.typography.titleMedium) }
@@ -62,13 +65,18 @@ internal fun FarmHead(
     if (PiscaTheme.enlarged) return
     // Un bac seul se dessine en grand ; plusieurs défilent, et le dernier visible, coupé, dit qu'il y en a d'autres.
     val width = if (farm.tanks.size == 1) ALONE else AMONG
+    val drawn = @Composable { one: TankOverview -> DrawnTank(one, clock, Modifier.width(width)) { onOpenTank(one.tank.id) } }
+    if (wrapped) {
+        FlowRow(Modifier.padding(horizontal = PiscaLayout.marginCompact - TILE)) { for (tank in farm.tanks) drawn(tank) }
+        return
+    }
     LazyRow(
         Modifier.fillMaxWidth().padding(bottom = PiscaSpacing.space4),
         // Chaque bac a sa marge, pour que rien ne soit rogné dans ses coins : son nom reste aligné sur le titre.
         contentPadding = PaddingValues(horizontal = PiscaLayout.marginCompact - TILE),
         horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
     ) {
-        items(farm.tanks, key = { it.tank.id.value }) { DrawnTank(it, clock, Modifier.width(width)) { onOpenTank(it.tank.id) } }
+        items(farm.tanks, key = { it.tank.id.value }) { drawn(it) }
     }
 }
 

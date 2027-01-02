@@ -112,7 +112,7 @@ class RecreationTest {
         waitFor(title(TODAY))
         openFarmDestination()
         waitFor(title(SETTINGS))
-        rule.onNode(hasText(FARM) and hasClickAction()).performClick()
+        FarmWalk(rule).tapRow(FARM)
         waitFor(hasText(FARM_NAME) and hasSetTextAction())
         rule.onNode(hasText(FARM_NAME) and hasSetTextAction()).performTextInput("Ferme du puits")
         waitFor(hasText("Ferme du puits"))
@@ -189,7 +189,7 @@ class RecreationTest {
     private fun editFarmName(name: String) {
         openFarmDestination()
         waitFor(title(SETTINGS))
-        rule.onNode(hasText(FARM) and hasClickAction()).performClick()
+        FarmWalk(rule).tapRow(FARM)
         waitFor(hasText(FARM_NAME) and hasSetTextAction())
         rule.onNode(hasText(FARM_NAME) and hasSetTextAction()).performTextInput(name)
         waitFor(hasText(name))

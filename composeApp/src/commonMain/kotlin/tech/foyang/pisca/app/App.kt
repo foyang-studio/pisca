@@ -266,7 +266,7 @@ private fun Screen(
 }
 
 /** L'article de l'écran [route], ou le sommaire s'il n'en a pas. */
-private fun helpFor(route: Route): Route = HelpArticles.articleFor(route)?.let { Route.HelpArticle(it.id) } ?: Route.Help
+internal fun helpFor(route: Route): Route = HelpArticles.articleFor(route)?.let { Route.HelpArticle(it.id) } ?: Route.Help
 
 @Composable
 private fun Today(

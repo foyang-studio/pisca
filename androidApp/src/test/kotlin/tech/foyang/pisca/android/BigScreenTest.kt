@@ -47,7 +47,7 @@ class BigScreenTest {
     fun `deplier puis replier garde l'ecran ouvert et la saisie en cours`() {
         walk.toToday()
         walk.select("Ma ferme")
-        walk.tap("Ferme")
+        walk.tapRow("Ferme")
         walk.waitFor(name)
         rule.onNode(name).performTextInput("Ferme du puits")
         walk.waitFor(hasText("Ferme du puits"))
@@ -75,6 +75,21 @@ class BigScreenTest {
         walk.waitFor(walk.title("Tes bacs"))
         walk.settle()
         assertEquals(0, walk.count(hasText(EMPTY)))
+    }
+
+    /** La flèche ne fermerait que la fiche, et montrerait celle d'un autre bac. */
+    @Test
+    fun `a cote de la liste, la fiche n'a pas de fleche, et l'aide n'est qu'une fois`() {
+        walk.toToday()
+        resize("w900dp-h800dp")
+        walk.select("Bacs", "Tes bacs")
+        walk.waitFor(hasText(EMPTY))
+        for (icon in listOf("Recherche", "Aide sur cet écran")) assertEquals(icon, 1, walk.count(hasContentDescription(icon)))
+        assertEquals(0, walk.count(hasContentDescription("Retour")))
+        resize("w360dp-h780dp")
+        walk.tap("Bac 1")
+        walk.waitFor(hasText(EMPTY))
+        walk.waitFor(hasContentDescription("Retour"))
     }
 
     private fun resize(qualifiers: String) {

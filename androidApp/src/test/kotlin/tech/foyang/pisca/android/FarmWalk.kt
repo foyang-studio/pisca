@@ -2,16 +2,21 @@ package tech.foyang.pisca.android
 
 import android.os.Looper
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import org.robolectric.Shadows.shadowOf
 
@@ -56,8 +61,19 @@ internal class FarmWalk(
     fun title(text: String): SemanticsMatcher = isHeading() and hasText(text)
 
     fun tap(text: String) {
-        waitFor(hasText(text) and hasClickAction())
-        rule.onNode(hasText(text) and hasClickAction()).performClick()
+        val target = hasText(text) and hasClickAction()
+        waitFor(target)
+        if (count(target and hasAnyAncestor(hasScrollAction())) > 0) rule.onNode(target).performScrollTo()
+        rule.onNode(target).performClick()
+    }
+
+    /** Une rubrique de Ma ferme. Sur une petite fenêtre, elle est derrière la barre : on fait défiler jusqu'au bout. */
+    fun tapRow(text: String) {
+        val row = hasText(text) and hasClickAction()
+        waitFor(row)
+        rule.onNode(hasScrollAction() and hasAnyDescendant(row)).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, FAR) }
+        settle()
+        rule.onNode(row).performClick()
     }
 
     fun waitFor(matcher: SemanticsMatcher) = waitUntil(matcher.description) { count(matcher) > 0 }
@@ -90,5 +106,6 @@ internal class FarmWalk(
         const val TIMEOUT = 15_000L
         const val FRAME_MILLIS = 5L
         const val FRAMES = 60
+        const val FAR = 10_000f
     }
 }

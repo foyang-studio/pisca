@@ -39,14 +39,19 @@ internal fun TankList(
         val tanks = (state as? TanksUiState.Ready)?.tanks ?: return@LaunchedEffect
         panes.noteFirst(tanks.firstOrNull()?.run { tank.id })
     }
+    val sheet = panes.sheetOf(stack)
+    val icons = panes.listHasIcons(stack)
+    // À côté d'une fiche, le « ? » parle d'elle.
+    val helpOfSheet = sheet?.let { { stack.open(helpFor(Route.TankDetail(it))) } }
     TanksScreen(
         viewModel,
         onOpen = { panes.choose(stack, it) },
         onDescribeTank = { stack.open(Route.FarmSettings(SettingKey.Tanks)) },
-        onSearch = onSearch,
-        onHelp = onHelp,
+        onSearch = onSearch.takeIf { icons },
+        onHelp = (helpOfSheet ?: onHelp).takeIf { icons },
         contentPadding = underBar,
-        beside = panes.sheetOf(stack),
+        beside = sheet,
+        columns = if (panes.stacked) 2 else 1,
     )
 }
 
@@ -65,8 +70,9 @@ internal fun TankSheetOf(
         viewModel { TankDetailViewModel(route.tankId, readSheet, onFailure = { crashRecorder?.record(it) }) },
         onBack = stack::back.takeIf { !panes.together(stack) },
         onStock = { stack.open(Route.Stocking(route.tankId)) },
-        onSearch = onSearch,
-        onHelp = onHelp,
+        onSearch = onSearch.takeIf { !panes.stacked },
+        onHelp = onHelp.takeIf { !panes.stacked },
+        low = panes.stacked,
     )
 }
 

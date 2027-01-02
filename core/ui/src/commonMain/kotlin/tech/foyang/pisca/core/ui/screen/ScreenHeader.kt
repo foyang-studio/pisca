@@ -53,32 +53,50 @@ public fun ScreenHeader(
         leading = {
             if (onBack != null) HeaderIcons { IconButton(onBack) { Icon(PiscaIcons.Back, stringResource(Res.string.screen_back)) } }
         },
-        trailing = {
-            HeaderIcons {
-                if (onSearch != null) IconButton(onSearch) { Icon(PiscaIcons.Search, stringResource(Res.string.screen_search)) }
-                if (onHelp != null) IconButton(onHelp) { Icon(PiscaIcons.Help, stringResource(Res.string.screen_help)) }
-            }
-        },
+        trailing = { HeaderActions(onSearch, onHelp) },
     ) {
-        if (title != null) {
-            Text(
-                title,
-                style = if (PiscaTheme.enlarged) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
-                modifier =
-                    Modifier
-                        .padding(horizontal = PiscaLayout.marginCompact)
-                        .padding(bottom = PiscaSpacing.space2)
-                        .semantics { heading() },
-            )
-        }
+        if (title != null) ScreenTitle(title)
         content()
     }
 }
 
+/** Le titre d'un écran, dans l'eau. */
 @Composable
-private fun HeaderIcons(icons: @Composable RowScope.() -> Unit) {
+public fun ScreenTitle(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        title,
+        style = if (PiscaTheme.enlarged) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+        modifier =
+            modifier
+                .padding(horizontal = PiscaLayout.marginCompact)
+                .padding(bottom = PiscaSpacing.space2)
+                .semantics { heading() },
+    )
+}
+
+/** La loupe et le « ? ». Un rappel nul cache son bouton ; la hauteur de la rangée reste. */
+@Composable
+public fun HeaderActions(
+    onSearch: (() -> Unit)?,
+    onHelp: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    HeaderIcons(modifier) {
+        if (onSearch != null) IconButton(onSearch) { Icon(PiscaIcons.Search, stringResource(Res.string.screen_search)) }
+        if (onHelp != null) IconButton(onHelp) { Icon(PiscaIcons.Help, stringResource(Res.string.screen_help)) }
+    }
+}
+
+@Composable
+private fun HeaderIcons(
+    modifier: Modifier = Modifier,
+    icons: @Composable RowScope.() -> Unit,
+) {
     Row(
-        modifier = Modifier.heightIn(min = PiscaLayout.touchTargetMin).padding(horizontal = PiscaSpacing.space1),
+        modifier = modifier.heightIn(min = PiscaLayout.touchTargetMin).padding(horizontal = PiscaSpacing.space1),
         verticalAlignment = Alignment.CenterVertically,
         content = icons,
     )

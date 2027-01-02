@@ -19,9 +19,19 @@ La relecture de la #65 le jugeait en dessous de la maquette : un titre sur deux 
 - **Ses bacs dessinés**, chacun avec ses silures et son jour s'il a un lot. Un bac touché ouvre sa fiche dans Bacs.
 - **Une saisie de lot en attente passe d'abord** : sa question se pose, et la fiche ne s'ouvre pas par-dessus.
 
+## Les deux côtés d'une pliure
+
+Demandé par la relecture de la #68.
+
+- **Bacs, appareil posé à plat** : la liste dans la moitié haute, deux bacs par rangée ; la fiche dans la moitié basse, le bac à gauche et ce qu'on en sait à droite.
+- **Ma ferme, appareil à moitié ouvert** : la ferme et ses bacs d'un côté, les rubriques de l'autre.
+- **Une seule loupe et un seul « ? »**, en haut à droite de l'écran. À côté d'une fiche, le « ? » parle d'elle.
+- **Le bac est plus grand dans la fiche que dans la liste.**
+
 ## Trouvé en route
 
-- La ferme arrivait un instant après les rubriques et les poussait vers le bas : un appui sur « Ferme » pouvait ouvrir un bac. Trois parcours entiers l'ont dit. Les rubriques attendent maintenant la fin de la première lecture, même ratée.
+- Sur une petite fenêtre, la ferme en tête repousse les rubriques de Ma ferme derrière la barre du bas : il faut faire défiler. Quatre parcours entiers touchaient « Ferme » sans défiler ; ils défilent maintenant, comme l'éleveur.
+- La ferme arrivait un instant après les rubriques et les déplaçait sous le doigt. Elles attendent la fin de la première lecture, même ratée.
 
 ## Gardes éprouvées
 

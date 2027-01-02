@@ -109,6 +109,20 @@ class TankPanesTest {
             sees("liste 0", "fiche 2 0")
         }
 
+    /** La recherche est restée ouverte entre les deux : le retour y mène, il ne quitte pas Bacs. */
+    @Test
+    fun `avec un ecran entre la liste et la fiche, le retour ne ferme que la fiche`() =
+        display {
+            runOnIdle {
+                stack.open(Route.Search)
+                stack.open(Route.TankDetail(second))
+            }
+            sees("liste 0", "fiche 2 0")
+            assertEquals(false, panes.together(stack))
+            runOnIdle { button.backCompleted() }
+            sees("autre 0")
+        }
+
     @Test
     fun `un autre ecran ouvert dans Bacs prend toute la place, et le retour les retrouve`() =
         display {

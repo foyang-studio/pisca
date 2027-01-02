@@ -65,15 +65,16 @@ internal fun WithDestinationBar(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val side = window.barAtSide
-    val fold = window.fold?.takeIf { !spread || !it.vertical }
+    val fold = window.fold
     val water = PiscaTheme.scenery.header
     val page = MaterialTheme.colorScheme.background
-    val behind = if (fold == null) Modifier else Modifier.background(Brush.verticalGradient(listOf(water.top, water.bottom)))
+    val behind = if (fold == null || spread) Modifier else Modifier.background(Brush.verticalGradient(listOf(water.top, water.bottom)))
     SubcomposeLayout(behind) { constraints ->
         val whole = IntRect(0, 0, constraints.maxWidth, constraints.maxHeight)
-        val clear = fold?.clearSide(whole.size) ?: whole
+        val free = fold?.clearSide(whole.size) ?: whole
+        val clear = if (spread) whole else free
         // À gauche, la barre ne croise qu'une pliure horizontale.
-        val around = if (side && fold?.vertical == true) whole else clear
+        val around = if (fold?.vertical == true && (side || spread)) whole else free
         val visible = if (side) stack.started else stack.atRoot && !typing
         val bar =
             subcompose(Slot.Bar) { key(side) { SlidingBar(stack, side, visible) } }
