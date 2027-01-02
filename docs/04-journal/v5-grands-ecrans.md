@@ -16,16 +16,35 @@ Lot V5c, sur la base de Bacs (V5b). Décisions : ADR-017, §5, §8 et §9.
 - La fiche ouverte d'office n'entre pas dans la pile : replier l'appareil ramène à la liste, et non à un bac qu'on n'a pas ouvert.
 - Le retour quitte la liste et la fiche ensemble. Ne fermer que la fiche montrerait celle d'un autre bac.
 - À partir de 150 % de texte, un seul volet : les mots ont besoin de toute la largeur.
+- La liste et la fiche gardent chacune leur loupe et leur « ? » : chaque « ? » ouvre l'aide de son écran.
 - Sur une pliure, un écran qui n'a pas deux volets prend un seul côté ; l'eau couvre l'autre.
 - Dans une fenêtre trop basse pour elle, la barre de gauche défile.
 - La place de « Noter » (en bas à droite) reste libre ; rien ne s'y affiche avant M2.
 
 ## Gardes éprouvées
 
-À REMPLIR
+29 violations volontaires jouées sur la CI, une par une, à côté d'un témoin vert. Toutes sont refusées.
+
+| Ce qui est gardé | Violations | Test qui refuse |
+|---|---|---|
+| Les seuils de la barre : 600 dp, et 480 dp de haut si la fenêtre n'est pas étroite | seuil large, seuil bas, fenêtre basse et étroite | `WindowShapeTest`, `DestinationBarTest` |
+| La mesure est celle de la fenêtre, pas de la place au-dessus du clavier | mesure au-dessus du clavier | `BigScreenTest` |
+| La barre de gauche : toujours là, sauf à l'accueil ; elle défile si besoin ; l'écran commence après elle | effacée en profondeur, effacée par le clavier, montrée à l'accueil, sans défilement, écran dessous | `DestinationBarTest` |
+| Ses noms tiennent à toute taille de texte | nom coupé | `FloatingBarTest` |
+| Deux volets dès 640 dp, la fiche du premier bac d'office, un bac remplace l'autre, le retour quitte les deux | seuil, sans premier bac, bac empilé, retour de la fiche seule | `WindowShapeTest`, `TankPanesTest` |
+| Une seule eau vit, et le bac ouvert est marqué | deux eaux, bac non marqué | `OneLivingTankTest` |
+| Rien d'important sous la pliure, et rien ne change à plat | verticale ignorée, horizontale ignorée, fiche dessous, question dessous, pli à plat pris pour une pliure, petit côté choisi (deux sens) | `FoldTest`, `TankPanesTest`, `WindowFoldTest` |
+| Aujourd'hui en deux colonnes dès 520 dp, jamais en très gros texte | seuil, très gros texte | `TodayContentTest` |
+| Titres et corps commencent après la barre, le corps s'arrête à 640 dp | corps étiré, corps dessous, titre dessous | `SideInsetTest` |
+| Changer de destination retire la question en attente | question gardée | `RouteStackTest` |
+
+## Trouvé en route
+
+- La fiche du premier bac ne s'ouvrait jamais : la pile était comparée à une liste d'un autre genre, toujours différente. Quatre tests l'ont dit au premier essai.
 
 ## Non vérifié
 
 - Rien n'a été vu sur une tablette ni un pliable réels : la pliure est simulée, et aucune animation de pliage n'a été observée.
+- `FoldTest` parcourt les trois destinations, le formulaire de la ferme, sa question et la recherche. L'article d'aide et l'écran Apparence ne sont pas parcourus.
 - Le navigateur et le bureau : mêmes règles, aucune image dédiée.
 - L'écran « Mettre un lot dans ce bac » laisse la place de la barre, mais son en-tête d'eau ne passe pas encore dessous, et sa question « Quitter » peut tomber sous une pliure. À faire dans cet écran une fois la #65 fusionnée.
