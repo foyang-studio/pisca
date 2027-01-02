@@ -60,7 +60,6 @@ import tech.foyang.pisca.feature.help.screen.HelpArticleScreen
 import tech.foyang.pisca.feature.help.screen.HelpScreen
 import tech.foyang.pisca.feature.help.search.SearchScreen
 import tech.foyang.pisca.feature.help.search.SearchViewModel
-import tech.foyang.pisca.feature.settings.SettingsScreen
 import tech.foyang.pisca.feature.settings.appearance.AppearanceScreen
 import tech.foyang.pisca.feature.settings.appearance.AppearanceViewModel
 import tech.foyang.pisca.feature.settings.appearance.toUiState
@@ -218,7 +217,7 @@ private fun Screen(
         }
 
         Route.Settings -> {
-            SettingsScreen(onOpen = stack::open, onSearch = search, onHelp = help, contentPadding = underBar)
+            MyFarm(stack, panes, crashRecorder, underBar, search, help)
         }
 
         is Route.FarmSettings -> {

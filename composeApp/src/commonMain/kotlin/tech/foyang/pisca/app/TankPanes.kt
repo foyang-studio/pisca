@@ -42,7 +42,7 @@ internal class TankPanes(
     /** Le bac dont la fiche est à côté de la liste, même quand une autre destination les cache. */
     fun sheetOf(stack: RouteStack): TankId? = if (beside) (routesOf(stack, Destination.Tanks).last() as? Route.TankDetail)?.tankId else null
 
-    /** Ouvre la fiche de [tank], à la place de celle qui était à côté de la liste. */
+    /** Ouvre la fiche de [tank], à la place de celle qui était à côté de la liste. Une saisie en attente passe d'abord. */
     fun choose(
         stack: RouteStack,
         tank: TankId,
@@ -50,7 +50,7 @@ internal class TankPanes(
         val sheet = Route.TankDetail(tank)
         if (stack.top == sheet) return
         stack.open(Route.Tanks)
-        stack.open(sheet)
+        if (stack.leaving == null) stack.open(sheet)
     }
 
     /** Rien entre la liste et la fiche : il n'y a pas d'écran où la fiche ramènerait. */

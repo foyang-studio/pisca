@@ -72,6 +72,10 @@ class StockFromTankTest {
             // La liste est relue : rien ne lit plus la base quand le test la ferme.
             sees(hasText(TANK, substring = true) and hasText("240 dans le bac", substring = true))
             assertEquals(0, count(hasText("Aucun lot en cours", substring = true)), "la liste montre encore un bac vide")
+
+            tap(tab("Ma ferme"))
+            sees(hasText("1") and hasText("lot en cours"))
+            sees(hasText(TANK) and hasText("Jour 0"))
         }
 
     /** Les points nettement plus sombres que l'eau à leur hauteur, au milieu du bac dessiné de la fiche. */

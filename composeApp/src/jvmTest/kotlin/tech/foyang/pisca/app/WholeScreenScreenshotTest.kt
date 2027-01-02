@@ -26,7 +26,8 @@ import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.core.model.species.FeedingMode
 import tech.foyang.pisca.feature.bacs.TanksContent
 import tech.foyang.pisca.feature.bacs.TanksUiState
-import tech.foyang.pisca.feature.settings.SettingsScreen
+import tech.foyang.pisca.feature.settings.FarmGlance
+import tech.foyang.pisca.feature.settings.SettingsContent
 import tech.foyang.pisca.feature.today.TodayContent
 import tech.foyang.pisca.feature.today.TodayUiState
 import kotlin.test.Test
@@ -80,7 +81,9 @@ class WholeScreenScreenshotTest {
                         }
 
                         Destination.Farm -> {
-                            SettingsScreen(onOpen = {}, onSearch = {}, onHelp = {}, contentPadding = underBar)
+                            val overviews = listOf(TankOverview(tanks[0], batch), TankOverview(tanks[1], current = null))
+                            val glance = FarmGlance("Ferme Mbouda", overviews)
+                            SettingsContent(glance, {}, {}, onSearch = {}, onHelp = {}, contentPadding = underBar)
                         }
                     }
                 }

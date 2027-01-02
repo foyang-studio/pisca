@@ -63,6 +63,19 @@ class TankPanesTest {
             assertEquals(listOf(Route.Tanks, Route.TankDetail(first)), stack.routes)
         }
 
+    /** Un bac touché dans Ma ferme, pendant la saisie d'un lot : la question d'abord, et rien par-dessus elle. */
+    @Test
+    fun `choisir un bac ailleurs ne cache pas une saisie en attente`() {
+        val stocking = Route.Stocking(first)
+        stack.open(Route.TankDetail(first))
+        stack.open(stocking)
+        stack.hold(stocking, unsaved = true)
+        stack.select(Destination.Farm)
+        panes.choose(stack, second)
+        assertEquals(stocking, stack.top)
+        assertEquals(RouteStack.Leaving(Route.Tanks), stack.leaving)
+    }
+
     @Test
     fun `plier garde la fiche choisie et ce qu'on y a fait, deplier aussi`() =
         display {

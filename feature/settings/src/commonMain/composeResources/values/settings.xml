@@ -6,6 +6,21 @@
     <string name="settings_help_detail">Comment faire, rangé par tâche.</string>
     <string name="settings_farm_detail">Nom, pays, espèce, cycle, bacs et boîte de mesure.</string>
     <string name="settings_appearance_detail">Thème, couleurs, police et taille du texte.</string>
+    <!-- En tête : « 3 bacs », « 22,6 m³ d’eau », « 1 lot en cours », puis chaque bac dessiné. -->
+    <plurals name="settings_tanks">
+        <item quantity="one">bac</item>
+        <item quantity="many">bacs</item>
+        <item quantity="other">bacs</item>
+    </plurals>
+    <string name="settings_water">%1$s m³</string>
+    <string name="settings_water_label">d’eau</string>
+    <plurals name="settings_batches">
+        <item quantity="one">lot en cours</item>
+        <item quantity="many">lots en cours</item>
+        <item quantity="other">lots en cours</item>
+    </plurals>
+    <string name="settings_tank_day">Jour %1$s</string>
+    <string name="settings_tank_empty">Sans lot</string>
     <string name="farm_title">Ferme</string>
     <string name="farm_missing">Décris d’abord ta ferme à l’accueil : tu pourras ensuite tout corriger ici.</string>
     <string name="farm_name_help">Il s’affiche à l’ouverture de Pisca, et plus tard sur tes reçus.</string>

@@ -57,6 +57,9 @@ class ScreenScreenshotTest {
     fun settings() = captureAll("settings", 780) { SettingsPreview(it) }
 
     @Test
+    fun settingsOneTank() = captureAll("settings_one_tank", 780) { SettingsOneTankPreview(it) }
+
+    @Test
     fun farm() = captureAll("farm", 1800) { FarmSettingsPreview(it) }
 
     @Test

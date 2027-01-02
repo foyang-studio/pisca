@@ -29,6 +29,7 @@ class TouchTargetTest {
         check("Accueil, fin", 1800) { WelcomeReadyPreview(it) }
         check("Apparence", 1800) { AppearancePreview(it) }
         check("Paramètres", 780) { SettingsPreview(it) }
+        check("Paramètres, un seul bac", 780) { SettingsOneTankPreview(it) }
         check("Ferme", 1800) { FarmSettingsPreview(it) }
         check("Changement de pays", 1300) { FarmCountryChangePreview(it) }
     }
