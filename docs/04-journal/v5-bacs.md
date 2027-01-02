@@ -45,7 +45,7 @@ La première passe a trouvé une garde manquante (un lot ouvert depuis une autre
 ## Après la fusion de la #65
 
 - **Chaque saisie est retenue pour soi.** La pile n'en retenait qu'une : commencer le lot d'un second bac, ou corriger la ferme, faisait oublier la première, qui pouvait alors se fermer sans question. Elle les retient toutes, par écran et par bac. Fermer deux saisies d'un coup pose deux questions, une par écran.
-- **De bout en bout**, sur une vraie base (`StockFromTankTest`) : un bac vide, le bouton, 240 silures, le retour sur la fiche avec son lot et ses poissons, puis la liste.
+- **De bout en bout**, sur une vraie base (`StockFromTankTest`) : un bac vide, le bouton, 240 silures, le retour sur la fiche avec son lot et ses poissons, puis la liste qui dit « 240 dans le bac ».
 
 Huit violations de plus, toutes refusées, témoin vert :
 
@@ -56,12 +56,14 @@ Huit violations de plus, toutes refusées, témoin vert :
 | La question posée par les deux écrans à la fois | `StackStockingNavigationTest` |
 | Un bouton qui n'ouvre pas l'écran du lot, une fiche lue une seule fois, une fiche sans poissons | `StockFromTankTest` |
 
-Cinq autres viennent de la relecture, qui les avait vues passer. Elles ont maintenant leur test :
+Après la relecture, sept de plus, toutes refusées, témoin vert. Les cinq premières étaient passées chez elle :
 
 | Ce qu'on a cassé | Ce qui le refuse |
 |---|---|
 | Rouvrir la saisie du premier bac ferme celle du second ; un écran caché qui n'a plus rien à perdre oublie toutes les saisies, ou reste retenu | `RouteStackTest` |
 | Une reprise datée comme une saisie, plus de cinq événements | `BacsContentTest` |
+| La fourchette de l'image remise à la main | `PreviewNumbersTest` |
+| La liste pas relue après la mise en bac | `StockFromTankTest` |
 
 L'image de la fiche montrait une fourchette écrite à la main, au-dessus du nombre de départ. Elle montre ce que l'app calcule de ses événements, et `PreviewNumbersTest` refait le calcul.
 
