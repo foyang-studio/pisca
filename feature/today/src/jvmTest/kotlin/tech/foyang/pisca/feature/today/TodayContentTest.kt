@@ -19,6 +19,7 @@ import kotlinx.datetime.LocalDateTime
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
+import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.engine.meal.UnitWeights
 import tech.foyang.pisca.core.domain.today.FarmDay
 import tech.foyang.pisca.core.domain.today.TankDay
@@ -90,7 +91,7 @@ class TodayContentTest {
         )) {
             runDesktopComposeUiTest(width = width, height = 780) {
                 setContent { ScreenPreviewFrame(mode) { TodayContent(state) } }
-                val day = onNode(hasText("Aucun lot en cours")).getUnclippedBoundsInRoot()
+                val day = onAllNodes(hasText("Aucun lot en cours"))[0].getUnclippedBoundsInRoot()
                 val beds = onNode(hasText("Tes bacs")).getUnclippedBoundsInRoot()
                 assertEquals(beside, beds.left > day.right, "$width, $mode")
                 assertEquals(beside, beds.top < day.top, "$width, $mode")
@@ -108,6 +109,22 @@ class TodayContentTest {
             assertEquals(PiscaLayout.proseMaxWidth, retry.right - retry.left)
             // Une lecture ratée ne dit pas qu'il n'y a pas de bac.
             onNode(hasText("Pas encore de bac", substring = true)).assertDoesNotExist()
+        }
+    }
+
+    /** Une carte large ne réserve pas la hauteur d'un dessin aussi large qu'elle : rien que sa marge sous l'état du lot. */
+    @Test
+    fun `une carte large s'arrete sous l'etat de son lot`() {
+        val tanks = listOf(tank("A", 1_000), tank("B", 503))
+        runDesktopComposeUiTest(width = 1280, height = 800) {
+            val state = TodayUiState(loaded = true, tanks = tanks, day = dayOf(tanks))
+            setContent { ScreenPreviewFrame(ScreenPreviewMode.Light) { TodayContent(state) } }
+            val card = onNode(hasText("A") and hasText("Aucun lot en cours")).getUnclippedBoundsInRoot()
+            // Dans l'arbre détaillé : les deux lignes de la journée, puis celle de chaque carte.
+            val status = onAllNodes(hasText("Aucun lot en cours"), useUnmergedTree = true)[2].getUnclippedBoundsInRoot()
+            assertTrue(status.left >= card.left && status.right <= card.right, "$status hors de $card")
+            val gap = card.bottom - status.bottom
+            assertTrue(gap >= PiscaSpacing.space3 - 1.dp && gap <= PiscaSpacing.space3 + 1.dp, "$gap sous l'état du lot")
         }
     }
 
@@ -133,7 +150,7 @@ class TodayContentTest {
                     }
                 }
                 for (text in listOf("Aucun lot en cours", "Tes bacs", "Ce n’est pas enregistré")) {
-                    val left = onNode(hasText(text, substring = true)).getUnclippedBoundsInRoot().left
+                    val left = onAllNodes(hasText(text, substring = true))[0].getUnclippedBoundsInRoot().left
                     assertTrue(left >= BAR.dp, "$width, $text : $left")
                 }
             }

@@ -1,6 +1,7 @@
 package tech.foyang.pisca.core.domain.today
 
 import kotlinx.datetime.LocalTime
+import tech.foyang.pisca.core.domain.husbandry.Batch
 import tech.foyang.pisca.core.domain.husbandry.DayMeal
 import tech.foyang.pisca.core.domain.husbandry.DayPlan
 import tech.foyang.pisca.core.domain.stocking.SpeciesModel
@@ -18,6 +19,7 @@ public sealed interface TankDay {
     /** Un lot est en cours, mais aucun pack ne connaît son espèce : l'app ne propose aucun repas. */
     public data class UnknownSpecies(
         override val tank: Tank,
+        val batch: Batch,
     ) : TankDay
 
     /**

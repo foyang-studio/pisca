@@ -30,6 +30,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.engine.meal.Appetite
 import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
+import tech.foyang.pisca.core.domain.tank.FeedingChoices
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
@@ -81,6 +82,7 @@ class MealsContentTest {
     private fun shows(
         real: RealFarm,
         onStock: (TankId) -> Unit = {},
+        onFeeding: (TankId) -> Unit = {},
         mode: ScreenPreviewMode = ScreenPreviewMode.Light,
         check: ComposeUiTest.() -> Unit,
     ) {
@@ -88,7 +90,8 @@ class MealsContentTest {
         runDesktopComposeUiTest(width = WIDTH, height = 1600) {
             setContent {
                 ScreenPreviewFrame(mode) {
-                    TodayContent(state.copy(entry = DayEntry(opened = opened)), actions = actions, onStock = onStock)
+                    val shown = state.copy(entry = DayEntry(opened = opened))
+                    TodayContent(shown, actions = actions, onStock = onStock, onFeeding = onFeeding)
                 }
             }
             check()
@@ -131,10 +134,40 @@ class MealsContentTest {
         var stocked: TankId? = null
         val real = RealFarm().fedYesterday().at(6)
         shows(real, onStock = { stocked = it }) {
-            onNodeWithText("Aucun lot en cours").assertExists()
+            // Dans la journée, puis sur sa carte.
+            onAllNodesWithText("Aucun lot en cours").assertCountEquals(2)
             onNode(hasText("proposition de Pisca", substring = true)).assertExists()
             onNodeWithContentDescription("Mettre un lot dans Étang du bas").performScrollTo().performClick()
             assertEquals(real.tanks.last().id, stocked)
+        }
+    }
+
+    @Test
+    fun `une methode proposee mene a son choix, une methode choisie ne demande plus rien`() {
+        var chosen: TankId? = null
+        val real = RealFarm().fedYesterday().at(6)
+        val choose = "Choisir ma méthode pour Bac 1"
+        shows(real, onFeeding = { chosen = it }) {
+            onNodeWithText(choose).performScrollTo().performClick()
+            assertEquals(real.tanks.first().id, chosen)
+            onNode(hasText("Choisir ma méthode pour Étang", substring = true)).assertDoesNotExist()
+        }
+        real.choices = FeedingChoices(times = listOf(LocalTime(8, 0)))
+        shows(real) {
+            onNodeWithText(choose).assertDoesNotExist()
+            onNode(hasText("proposition de Pisca", substring = true)).assertDoesNotExist()
+        }
+    }
+
+    /** Cent jours depuis le 21 septembre ; sans nombre de départ, aucun chiffre n'est inventé. */
+    @Test
+    fun `la carte d'un bac dit le jour de son lot et son nombre`() {
+        shows(RealFarm().at(6)) {
+            val status = hasText("Jour 100 · environ ", substring = true) and hasText(" dans le bac", substring = true)
+            onNode(hasText("Bac 1") and status).assertExists()
+        }
+        shows(RealFarm(stockedCount = null).at(6)) {
+            onNode(hasText("Bac 1") and hasText("Jour 100 · nombre inconnu")).assertExists()
         }
     }
 

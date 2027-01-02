@@ -295,6 +295,7 @@ private fun Today(
         onRead = onRead,
         contentPadding = underBar,
         onStock = { stack.open(Route.Stocking(it)) },
+        onFeeding = { stack.open(Route.FeedingMethod(it)) },
     )
 }
 

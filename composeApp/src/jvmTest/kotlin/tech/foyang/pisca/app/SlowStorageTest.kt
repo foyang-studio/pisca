@@ -60,7 +60,7 @@ class SlowStorageTest {
             passes("la ferme lue, l'ouverture reste") { count(opening) == 0 }
             // Dans la journée, puis sur sa carte.
             assertEquals(2, count(hasText(TANK)))
-            assertEquals(1, count(nextText))
+            assertEquals(2, count(nextText))
         }
 
     @Test

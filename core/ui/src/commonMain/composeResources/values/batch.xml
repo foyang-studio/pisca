@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Un lot en une ligne, la même dans Aujourd’hui et dans Bacs. Aucune espèce n’est nommée (ADR-018). -->
+    <string name="batch_day">Jour %1$s</string>
+    <string name="batch_status">%1$s · %2$s</string>
+    <string name="batch_stock_exact">%1$s dans le bac</string>
+    <string name="batch_stock_about">environ %1$s dans le bac</string>
+    <string name="batch_stock_at_least">au moins %1$s dans le bac</string>
+    <string name="batch_stock_unknown">nombre inconnu</string>
+</resources>

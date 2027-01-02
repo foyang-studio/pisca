@@ -42,6 +42,7 @@ import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.feature.today.resources.Res
 import tech.foyang.pisca.feature.today.resources.today_all_given
 import tech.foyang.pisca.feature.today.resources.today_appetite
+import tech.foyang.pisca.feature.today.resources.today_choose_method
 import tech.foyang.pisca.feature.today.resources.today_counted_empty
 import tech.foyang.pisca.feature.today.resources.today_given
 import tech.foyang.pisca.feature.today.resources.today_later
@@ -66,6 +67,7 @@ internal fun DaySections(
     actions: DayActions,
     clock: WaterClock,
     onStock: (TankId) -> Unit,
+    onFeeding: (TankId) -> Unit,
 ) {
     val lines = day.lines()
     val byMoment = lines.groupBy { it.moment }
@@ -87,7 +89,7 @@ internal fun DaySections(
         byMoment[MealMoment.Upcoming].orEmpty().forEach { WaitingMeal(day, it, entry, actions) }
     }
     TanksWithoutMeals(day.tanks, onStock)
-    Notes(day)
+    Notes(day, onFeeding)
 }
 
 /** Une partie de la journée ; sans [title], rien. */
@@ -228,9 +230,12 @@ private fun WithoutMeals(
     }
 }
 
-/** Ce qui explique les quantités : une méthode encore proposée, un lendemain de refus. */
+/** Ce qui explique les quantités : un lendemain de refus, une méthode encore proposée, et de quoi la choisir pour chaque bac. */
 @Composable
-private fun Notes(day: FarmDay) {
+private fun Notes(
+    day: FarmDay,
+    onFeeding: (TankId) -> Unit,
+) {
     val stocked = day.tanks.filterIsInstance<TankDay.Stocked>()
     val proposed = stocked.filter { it.proposed && it.plan.meals.isNotEmpty() }
     val reduced = stocked.filter { MealPlanSignal.ReducedAfterRefusal in it.plan.plan.signals }
@@ -241,5 +246,10 @@ private fun Notes(day: FarmDay) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+    proposed.forEach { tank ->
+        OutlinedButton({ onFeeding(tank.tank.id) }, Modifier.heightIn(min = PiscaLayout.touchTargetMin)) {
+            Text(stringResource(Res.string.today_choose_method, tank.tank.name), textAlign = TextAlign.Center)
+        }
     }
 }

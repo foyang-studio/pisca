@@ -12,6 +12,9 @@ Date : 2027-01-02. US-29 (CA-29.1, 29.2, 29.4, 29.5 ; CA-29.3 en partie). Aucun 
 - **Un effectif inconnu n'interdit aucune méthode** (CA-29.5) : l'écran dit que Pisca ne proposera pas de quantité.
 - Les pièces de formulaire de la mise d'un lot (question, réponse, message, « Quitter sans enregistrer ? ») sont passées dans `core:ui/form` : les deux écrans les partagent.
 
+- **Aujourd'hui mène ici** : sous « tant que tu n'as pas choisi ta méthode », un bouton par bac ouvre le choix. Une fois enregistrée, la phrase et le bouton partent.
+- **Dans Aujourd'hui, chaque carte de bac dit l'état de son lot** en une ligne, la même que dans Bacs (`batchInBrief`, `core:ui`) : le jour et le nombre, « nombre inconnu » sans lui, ou « Aucun lot en cours ». Sur une grande carte, le vide sous le volume est parti : elle réservait la hauteur d'un dessin aussi large qu'elle.
+
 ## 2. Où est le calcul
 
 `FeedingDesk` (`core:domain`) propose, juge et traduit la saisie ; `SaveFeeding` l'enregistre. `FeedingChainTest` vérifie sur une vraie base et le vrai pack que le plan du jour suit la méthode enregistrée.
@@ -36,7 +39,7 @@ Date : 2027-01-02. US-29 (CA-29.1, 29.2, 29.4, 29.5 ; CA-29.3 en partie). Aucun 
 
 - **Créer, renommer ou peser une unité** (CA-29.3) : l'écran ne montre que celles de la ferme. Sans unité, les quantités se disent en kilos.
 - **L'alerte de dépassement** (CA-29.6) : ses réglages existent et sont gardés tels quels, mais la carte n'est affichée nulle part.
-- **Proposer l'écran dès la mise d'un lot** : on y va aujourd'hui depuis la fiche du bac.
+- **Proposer l'écran dès la mise d'un lot** : on y va depuis Aujourd'hui ou la fiche du bac.
 - La saisie se perd si Android ferme l'app pendant le formulaire, comme pour la mise d'un lot.
 - Pas vérifié : Android, TalkBack réel.
 
@@ -46,6 +49,4 @@ Neuf violations volontaires au premier jet, toutes refusées. La Revue en a jou�
 
 Une limite connue : `proposed` se déduit de l'absence de réglage. Pour une espèce dont la méthode par défaut n'aurait pas d'heures, enregistrer tel quel ne se distinguerait pas d'une proposition. Le pack actuel n'est pas dans ce cas.
 
-## 6. Quatre retouches attendues sur « Aujourd'hui »
-
-À faire à la réunion des écrans, pour ne refaire les images qu'une fois : contraste des repas donnés (4,5:1), « Maintenant » en carte d'eau, trois réponses sur une rangée à 360 dp, vides resserrés.
+Les gardes de l'état du lot, du vide des cartes, du bouton d'Aujourd'hui et de la pliure (`FoldTest`) ne sont pas encore éprouvées par des violations volontaires.

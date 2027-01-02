@@ -90,8 +90,8 @@ class FarmDayChainTest {
             assertIs<TankDay.Empty>(day(farmId).tanks.first())
 
             val other = HusbandryFixture.create(base)
-            other.start()
-            assertIs<TankDay.UnknownSpecies>(day(other.farm.id).tanks.single())
+            val started = other.start()
+            assertEquals(started.id, assertIs<TankDay.UnknownSpecies>(day(other.farm.id).tanks.single()).batch.id)
         }
 
     @Test

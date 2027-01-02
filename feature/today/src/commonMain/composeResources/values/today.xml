@@ -64,6 +64,7 @@
     <string name="today_refused_detail">Regarde l’eau et l’état du bac avant le prochain repas, et retire l’aliment qui reste. Demain, Pisca proposera une quantité réduite.</string>
     <string name="today_reduced">%1$s : quantité réduite aujourd’hui, après le refus d’hier.</string>
     <string name="today_proposed">%1$s : ces heures et ces quantités sont une proposition de Pisca, tant que tu n’as pas choisi ta méthode.</string>
+    <string name="today_choose_method">Choisir ma méthode pour %1$s</string>
     <string name="today_no_batch">Aucun lot en cours</string>
     <string name="today_stock">Mettre un lot</string>
     <string name="today_stock_spoken">Mettre un lot dans %1$s</string>

@@ -45,13 +45,20 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.designsystem.water.WaterClock
 import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
+import tech.foyang.pisca.core.domain.engine.stock.StockReading
+import tech.foyang.pisca.core.domain.engine.valueOrNull
+import tech.foyang.pisca.core.domain.today.FarmDay
+import tech.foyang.pisca.core.domain.today.TankDay
 import tech.foyang.pisca.core.model.Tank
 import tech.foyang.pisca.core.model.TankId
+import tech.foyang.pisca.core.ui.format.batchInBrief
+import tech.foyang.pisca.core.ui.format.stockInBrief
 import tech.foyang.pisca.core.ui.format.waterLiters
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.core.ui.tank.TankPicture
 import tech.foyang.pisca.feature.today.resources.Res
+import tech.foyang.pisca.feature.today.resources.today_no_batch
 import tech.foyang.pisca.feature.today.resources.today_no_tank
 import tech.foyang.pisca.feature.today.resources.today_retry
 import tech.foyang.pisca.feature.today.resources.today_summary
@@ -64,7 +71,8 @@ import tech.foyang.pisca.feature.today.resources.today_unreadable
  * [onRead] est appelé quand la ferme et ses bacs sont lus : avant, l'écran n'a que son titre. [contentPadding] est la place que
  * la barre cache : le bout du défilement s'arrête au-dessus d'elle.
  *
- * Aujourd'hui : les repas du jour de chaque bac, puis les bacs. [onStock] met un lot dans un bac qui n'en a pas.
+ * Aujourd'hui : les repas du jour de chaque bac, puis les bacs. [onStock] met un lot dans un bac qui n'en a pas ;
+ * [onFeeding] mène au choix de sa méthode.
  */
 @Composable
 public fun TodayScreen(
@@ -75,6 +83,7 @@ public fun TodayScreen(
     onRead: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
     onStock: (TankId) -> Unit = {},
+    onFeeding: (TankId) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val owner = LocalLifecycleOwner.current
@@ -88,7 +97,7 @@ public fun TodayScreen(
         }
     }
     LaunchedEffect(state.loaded) { if (state.loaded) onRead() }
-    TodayContent(state, modifier, onSearch, onHelp, contentPadding, viewModel, onStock)
+    TodayContent(state, modifier, onSearch, onHelp, contentPadding, viewModel, onStock, onFeeding)
 }
 
 @Composable
@@ -100,6 +109,7 @@ public fun TodayContent(
     contentPadding: PaddingValues = PaddingValues(),
     actions: DayActions = NoDayActions,
     onStock: (TankId) -> Unit = {},
+    onFeeding: (TankId) -> Unit = {},
 ) {
     val clock = rememberWaterClock()
     // Un texte très grossi a besoin de tout l'écran : l'en-tête défile alors avec le reste.
@@ -111,7 +121,7 @@ public fun TodayContent(
             Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
                 if (!pinned) header()
                 // Rien tant que la ferme n'est pas lue : un écran vide se lirait comme « tu n'as encore rien ».
-                if (state.loaded) Farm(state, clock, actions, onStock)
+                if (state.loaded) Farm(state, clock, actions, onStock, onFeeding)
             }
         }
         val day = state.day
@@ -128,19 +138,20 @@ private fun Farm(
     clock: WaterClock,
     actions: DayActions,
     onStock: (TankId) -> Unit,
+    onFeeding: (TankId) -> Unit,
 ) {
     BoxWithConstraints(Modifier.besideBar().padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)) {
         // Une journée pas encore lue laisserait une colonne vide à gauche.
         val both = state.tanks.isNotEmpty() && (state.day != null || state.unreadable)
         if (both && !PiscaTheme.enlarged && maxWidth >= PiscaLayout.columnsFrom) {
             Row(horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space6)) {
-                Day(state, clock, actions, onStock, Modifier.weight(1f))
-                Box(Modifier.weight(1f)) { Tanks(state.tanks, state.stocked, clock) }
+                Day(state, clock, actions, onStock, onFeeding, Modifier.weight(1f))
+                Box(Modifier.weight(1f)) { Tanks(state, clock) }
             }
         } else {
             Column(Modifier.widthIn(max = PiscaLayout.proseMaxWidth), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6)) {
-                if (state.unreadable || state.day != null) Day(state, clock, actions, onStock)
-                if (state.tanks.isNotEmpty()) Tanks(state.tanks, state.stocked, clock)
+                if (state.unreadable || state.day != null) Day(state, clock, actions, onStock, onFeeding)
+                if (state.tanks.isNotEmpty()) Tanks(state, clock)
             }
         }
     }
@@ -153,11 +164,12 @@ private fun Day(
     clock: WaterClock,
     actions: DayActions,
     onStock: (TankId) -> Unit,
+    onFeeding: (TankId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6)) {
         if (state.unreadable) Unreadable(actions::refresh)
-        state.day?.let { DaySections(it, state.entry, actions, clock, onStock) }
+        state.day?.let { DaySections(it, state.entry, actions, clock, onStock, onFeeding) }
         if (state.tanks.isEmpty() && !state.unreadable) {
             Text(stringResource(Res.string.today_no_tank), style = MaterialTheme.typography.titleMedium)
         }
@@ -213,10 +225,10 @@ private fun TodayHeader(
 /** Deux bacs par ligne ; un seul s'il est seul, ou si le texte est très grossi. */
 @Composable
 private fun Tanks(
-    tanks: List<Tank>,
-    stocked: Set<TankId>,
+    state: TodayUiState,
     clock: WaterClock,
 ) {
+    val tanks = state.tanks
     val columns = if (PiscaTheme.enlarged) 1 else minOf(tanks.size, 2)
     Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space3)) {
         Text(
@@ -230,17 +242,19 @@ private fun Tanks(
                 if (columns > 1) Modifier.height(IntrinsicSize.Max) else Modifier,
                 horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3),
             ) {
-                row.forEach { TankCard(it, it.id in stocked, clock, Modifier.weight(1f).fillMaxHeight()) }
+                row.forEach { TankCard(it, it.id in state.stocked, state.day?.status(it.id), clock, Modifier.weight(1f).fillMaxHeight()) }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
 }
 
+/** [status] : l'état de son lot ; `null` tant que la journée n'est pas lue. */
 @Composable
 private fun TankCard(
     tank: Tank,
     stocked: Boolean,
+    status: String?,
     clock: WaterClock,
     modifier: Modifier = Modifier,
 ) {
@@ -254,7 +268,12 @@ private fun TankCard(
                 tank.shape,
                 tank.type,
                 stocked,
-                Modifier.widthIn(max = PiscaComponentTokens.Welcome.picture).fillMaxWidth().align(Alignment.CenterHorizontally),
+                // Sans hauteur dite, une carte large réserverait celle d'un dessin aussi large qu'elle, et resterait vide dessous.
+                Modifier
+                    .widthIn(max = PiscaComponentTokens.Welcome.picture)
+                    .heightIn(max = PiscaComponentTokens.Welcome.picture / PiscaComponentTokens.TankTwin.ASPECT)
+                    .fillMaxWidth()
+                    .align(Alignment.CenterHorizontally),
                 clock = clock,
             )
             Text(tank.name, style = MaterialTheme.typography.titleMedium)
@@ -263,6 +282,30 @@ private fun TankCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            status?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }
+
+/** L'état du lot d'un bac en une ligne, la même que dans Bacs. */
+@Composable
+private fun FarmDay.status(tank: TankId): String? =
+    when (val day = tanks.find { it.tank.id == tank }) {
+        is TankDay.Stocked -> {
+            val stock = day.plan.stock
+            val brief = stockInBrief(stock.fish.valueOrNull, (stock as? StockReading.Unknown)?.atLeast)
+            batchInBrief(day.plan.batch.dayOn(readAt.date), brief)
+        }
+
+        is TankDay.UnknownSpecies -> {
+            batchInBrief(day.batch.dayOn(readAt.date), stock = null)
+        }
+
+        is TankDay.Empty -> {
+            stringResource(Res.string.today_no_batch)
+        }
+
+        null -> {
+            null
+        }
+    }

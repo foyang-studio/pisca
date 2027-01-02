@@ -3,11 +3,6 @@
     <!-- Les bacs et la fiche d’un bac. Les textes ne nomment aucune espèce : le nom vient du pack (ADR-018). -->
     <string name="bacs_title">Tes bacs</string>
     <string name="bacs_day">Jour %1$s</string>
-    <string name="bacs_status">%1$s · %2$s</string>
-    <string name="bacs_stock_exact">%1$s dans le bac</string>
-    <string name="bacs_stock_about">environ %1$s dans le bac</string>
-    <string name="bacs_stock_at_least">au moins %1$s dans le bac</string>
-    <string name="bacs_stock_unknown">nombre inconnu</string>
     <string name="bacs_no_batch">Aucun lot en cours</string>
     <string name="bacs_none">Aucun bac en service.</string>
     <string name="bacs_none_detail">Décris un bac dans Ma ferme : sa forme, ses dimensions, sa matière. Il apparaîtra ici.</string>
