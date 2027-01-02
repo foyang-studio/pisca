@@ -91,3 +91,6 @@ public class PiscaMotion internal constructor(
 
     override fun hashCode(): Int = reduced.hashCode()
 }
+
+/** L'arrivée d'un décor, comme les silures d'un lot : un fondu, ou l'état final d'un coup en mouvement réduit. */
+internal fun <T> PiscaMotion.arrival(): FiniteAnimationSpec<T> = if (reduced) snap() else slowEffects()

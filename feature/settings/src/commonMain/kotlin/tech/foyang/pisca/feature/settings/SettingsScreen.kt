@@ -28,7 +28,7 @@ import tech.foyang.pisca.feature.settings.resources.settings_title
 
 /**
  * Ma ferme (E1, ADR-017) : la ferme, l'apparence, l'aide. Le premier écran de sa destination : pas de flèche de retour, la barre
- * est là. [contentPadding] est la place que la barre cache.
+ * est là. Le « ? » ouvre l'article de cet écran, la dernière rangée toute l'aide. [contentPadding] est la place que la barre cache.
  */
 @Composable
 public fun SettingsScreen(

@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -35,6 +37,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.designsystem.water.WaterClock
 import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
 import tech.foyang.pisca.core.model.Tank
+import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.ui.format.waterLiters
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.core.ui.tank.TankPicture
@@ -62,6 +65,7 @@ public fun TodayScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.refresh() }
     LaunchedEffect(state.loaded) { if (state.loaded) onRead() }
     TodayContent(state, modifier, onSearch, onHelp, contentPadding)
 }
@@ -83,7 +87,7 @@ public fun TodayContent(
         Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
             if (!pinned) header()
             // Rien tant que la ferme n'est pas lue : cette phrase seule se lirait comme « tu n'as encore rien ».
-            if (state.loaded) Farm(state.tanks, clock)
+            if (state.loaded) Farm(state.tanks, state.stocked, clock)
         }
     }
 }
@@ -91,6 +95,7 @@ public fun TodayContent(
 @Composable
 private fun Farm(
     tanks: List<Tank>,
+    stocked: Set<TankId>,
     clock: WaterClock,
 ) {
     Column(
@@ -100,7 +105,7 @@ private fun Farm(
                 .widthIn(max = PiscaLayout.proseMaxWidth),
         verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
     ) {
-        if (tanks.isNotEmpty()) Tanks(tanks, clock)
+        if (tanks.isNotEmpty()) Tanks(tanks, stocked, clock)
         Text(
             stringResource(Res.string.today_next),
             style = MaterialTheme.typography.bodyLarge,
@@ -144,6 +149,7 @@ private fun TodayHeader(
 @Composable
 private fun Tanks(
     tanks: List<Tank>,
+    stocked: Set<TankId>,
     clock: WaterClock,
 ) {
     val columns = if (PiscaTheme.enlarged) 1 else minOf(tanks.size, 2)
@@ -159,7 +165,7 @@ private fun Tanks(
                 if (columns > 1) Modifier.height(IntrinsicSize.Max) else Modifier,
                 horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3),
             ) {
-                row.forEach { TankCard(it, clock, Modifier.weight(1f).fillMaxHeight()) }
+                row.forEach { TankCard(it, it.id in stocked, clock, Modifier.weight(1f).fillMaxHeight()) }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -169,6 +175,7 @@ private fun Tanks(
 @Composable
 private fun TankCard(
     tank: Tank,
+    stocked: Boolean,
     clock: WaterClock,
     modifier: Modifier = Modifier,
 ) {
@@ -181,6 +188,7 @@ private fun TankCard(
             TankPicture(
                 tank.shape,
                 tank.type,
+                stocked,
                 Modifier.widthIn(max = PiscaComponentTokens.Welcome.picture).fillMaxWidth().align(Alignment.CenterHorizontally),
                 clock = clock,
             )

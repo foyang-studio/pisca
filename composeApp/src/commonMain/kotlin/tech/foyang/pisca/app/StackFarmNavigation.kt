@@ -15,7 +15,7 @@ internal class StackFarmNavigation(
 
     override fun help() = onHelp()
 
-    override val leaving: Boolean get() = stack.leaving != null
+    override val leaving: Boolean get() = stack.leaving != null && stack.top is Route.FarmSettings
 
     override fun hold(unsaved: Boolean) = stack.hold(Route.FarmSettings(), unsaved)
 

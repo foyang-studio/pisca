@@ -1050,6 +1050,8 @@
   --comp-tank-twin-net-opacity: 0.45;
   --comp-tank-twin-rim-share: 0.6;
   --comp-tank-twin-glint-length: 0.09;
+  --comp-tank-twin-bubble: 3px;
+  --comp-tank-twin-bubble-opacity: 0.7;
   --comp-water-header-wave: 12px;
   --comp-water-header-rays: 4px;
   --comp-water-header-ray-width: 56px;

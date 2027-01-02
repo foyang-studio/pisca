@@ -26,7 +26,7 @@ internal class TankDrawing(
     outline: TankOutline,
     private val material: TankMaterial,
     private val colors: PiscaTankColors,
-    private val silure: SideSilure,
+    silure: SideSilure,
     size: Size,
     density: Density,
 ) {
@@ -43,17 +43,7 @@ internal class TankDrawing(
 
     /** Où ils nagent : sous l'ellipse de la surface, qui passe devant l'eau d'un bac rond. */
     private val swim = if (shape is TankOutline.Round) Rect(water.left, water.top + lip, water.right, water.bottom + lip) else water
-    private val look =
-        SideSilure.Look(
-            length =
-                minOf(
-                    water.width * TankTwin.FISH_WIDTH_SHARE,
-                    water.height * TankTwin.FISH_HEIGHT_SHARE / SideSilure.ASPECT,
-                    with(density) { TankTwin.maxFish.toPx() },
-                ),
-            color = colors.fish,
-            eye = colors.shine,
-        )
+    private val life = TankLife(swim, colors, silure, density)
 
     private val face = facePath(water)
     private val surface = openingPath(water.top)
@@ -64,7 +54,11 @@ internal class TankDrawing(
     private val sideStroke = sideStroke()
     private val rimStroke = Stroke(minOf(wall, with(density) { TankTwin.wallThin.toPx() }) * TankTwin.RIM_SHARE, join = StrokeJoin.Round)
 
-    fun DrawScope.draw(turn: Float) {
+    /** @param presence celle des silures : 1 dans un bac qui a un lot, 0 dans une eau seule, entre les deux pendant le fondu. */
+    fun DrawScope.draw(
+        turn: Float,
+        presence: Float = 1f,
+    ) {
         drawPath(inner, wallColor, TankTwin.INNER_WALL_OPACITY)
         drawPath(face, gradient)
         if (shape == TankOutline.Unknown) {
@@ -74,9 +68,7 @@ internal class TankDrawing(
             glints(turn)
         }
         clipPath(face) {
-            for (place in SideSilure.Place.entries) {
-                with(silure) { swim(place, turn, swim, look) }
-            }
+            with(life) { live(turn, presence) }
             if (material == TankMaterial.Cage && shape != TankOutline.Unknown) net()
         }
         drawPath(side, wallColor, style = sideStroke)

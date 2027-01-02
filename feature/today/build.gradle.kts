@@ -18,6 +18,7 @@ kotlin {
             implementation(libs.roborazzi.compose.desktop)
             implementation(libs.compose.ui.test)
             implementation(libs.junit4)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

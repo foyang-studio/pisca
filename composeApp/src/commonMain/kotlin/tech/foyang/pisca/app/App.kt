@@ -38,11 +38,10 @@ import tech.foyang.pisca.core.domain.farm.CorrectFarm
 import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
+import tech.foyang.pisca.core.domain.husbandry.BatchRepository
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
-import tech.foyang.pisca.core.domain.stocking.OpenStocking
-import tech.foyang.pisca.core.domain.stocking.StockTank
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.StartDestination
@@ -67,8 +66,6 @@ import tech.foyang.pisca.feature.settings.farm.FarmSettingsScreen
 import tech.foyang.pisca.feature.settings.farm.FarmSettingsViewModel
 import tech.foyang.pisca.feature.settings.welcome.WelcomeScreen
 import tech.foyang.pisca.feature.settings.welcome.WelcomeViewModel
-import tech.foyang.pisca.feature.stocking.StockingScreen
-import tech.foyang.pisca.feature.stocking.StockingViewModel
 import tech.foyang.pisca.feature.today.TodayScreen
 import tech.foyang.pisca.feature.today.TodayViewModel
 
@@ -194,8 +191,7 @@ private fun Screen(
     onFirstRead: () -> Unit,
 ) {
     val search: () -> Unit = { stack.open(Route.Search) }
-    // L'aide ouvre l'article de l'écran courant, ou le sommaire si l'écran n'en a pas.
-    val help: () -> Unit = { stack.open(HelpArticles.articleFor(route)?.let { Route.HelpArticle(it.id) } ?: Route.Help) }
+    val help: () -> Unit = { stack.open(helpFor(route)) }
     when (route) {
         Route.Today -> {
             Today(underBar, onFirstRead, search, help)
@@ -231,11 +227,16 @@ private fun Screen(
             AppearanceScreen(viewModel { AppearanceViewModel(store) }, route.highlight, stack::back, search, help)
         }
 
+        Route.Tanks -> {
+            TankList(stack, crashRecorder, underBar, search, help)
+        }
+
+        is Route.TankDetail -> {
+            TankSheetOf(route, stack, crashRecorder, search, help)
+        }
+
         is Route.Stocking -> {
-            val open = koinInject<OpenStocking>()
-            val stock = koinInject<StockTank>()
-            val viewModel = viewModel { StockingViewModel(route.tankId, open, stock, onFailure = { crashRecorder?.record(it) }) }
-            StockingScreen(viewModel, remember(stack) { StackStockingNavigation(stack, route, search, help) })
+            StockingOf(route, stack, crashRecorder, search, help)
         }
 
         Route.Search -> {
@@ -258,6 +259,9 @@ private fun Screen(
     }
 }
 
+/** L'article de l'écran [route], ou le sommaire s'il n'en a pas. */
+private fun helpFor(route: Route): Route = HelpArticles.articleFor(route)?.let { Route.HelpArticle(it.id) } ?: Route.Help
+
 @Composable
 private fun Today(
     underBar: PaddingValues,
@@ -268,8 +272,9 @@ private fun Today(
     val activeFarm = koinInject<ActiveFarm>()
     val farms = koinInject<FarmRepository>()
     val tanks = koinInject<TankRepository>()
+    val batches = koinInject<BatchRepository>()
     TodayScreen(
-        viewModel { TodayViewModel(activeFarm, farms, tanks) },
+        viewModel { TodayViewModel(activeFarm, farms, tanks, batches) },
         onSearch = onSearch,
         onHelp = onHelp,
         onRead = onRead,

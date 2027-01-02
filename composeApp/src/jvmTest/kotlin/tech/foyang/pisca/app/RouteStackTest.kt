@@ -3,6 +3,7 @@ package tech.foyang.pisca.app
 import androidx.compose.runtime.saveable.SaverScope
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.SettingKey
+import tech.foyang.pisca.core.model.TankId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -207,6 +208,88 @@ class RouteStackTest {
         assertRoutes(again, Route.Settings)
         again.back()
         assertEquals(listOf(Destination.Today), again.shown)
+    }
+
+    private val firstTank = TankId.new()
+    private val secondTank = TankId.new()
+
+    /** Le lot du premier bac commencé, puis celui du second par-dessus : deux saisies en attente dans Bacs. */
+    private fun twoBatches() =
+        stack(Route.Today).apply {
+            for (tank in listOf(firstTank, secondTank)) {
+                open(Route.TankDetail(tank))
+                open(Route.Stocking(tank))
+                hold(Route.Stocking(tank), unsaved = true)
+            }
+        }
+
+    @Test
+    fun `quitter la saisie d'un bac laisse celle de l'autre retenue, meme apres une recreation`() {
+        val stack = saved(twoBatches())
+        stack.back()
+        assertEquals(RouteStack.Leaving(to = null), stack.leaving)
+        stack.quit()
+        assertRoutes(stack, Route.Tanks, Route.TankDetail(firstTank), Route.Stocking(firstTank), Route.TankDetail(secondTank))
+        stack.back()
+        assertEquals(Route.Stocking(firstTank), stack.top)
+        assertNull(stack.leaving, "revenir à la première saisie ne la ferme pas")
+        stack.back()
+        assertEquals(RouteStack.Leaving(to = null), stack.leaving)
+    }
+
+    @Test
+    fun `une route qui fermerait deux saisies pose deux questions`() {
+        val stack = twoBatches()
+        stack.open(Route.Tanks)
+        assertEquals(Route.Stocking(secondTank), stack.top)
+        stack.quit()
+        assertRoutes(stack, Route.Tanks, Route.TankDetail(firstTank), Route.Stocking(firstTank))
+        assertEquals(RouteStack.Leaving(Route.Tanks), stack.leaving)
+        stack.quit()
+        assertRoutes(stack, Route.Tanks)
+        assertNull(stack.leaving)
+    }
+
+    /** « Mettre un lot » depuis une autre partie de l'app y mène : la saisie du second bac est au-dessus. */
+    @Test
+    fun `rouvrir la saisie du premier bac ne ferme pas celle du second sans question`() {
+        val stack = twoBatches()
+        stack.open(Route.Stocking(firstTank))
+        assertEquals(Route.Stocking(secondTank), stack.top)
+        assertEquals(RouteStack.Leaving(Route.Stocking(firstTank)), stack.leaving)
+        stack.quit()
+        assertRoutes(stack, Route.Tanks, Route.TankDetail(firstTank), Route.Stocking(firstTank))
+        assertNull(stack.leaving)
+    }
+
+    @Test
+    fun `un ecran cache qui n'a plus rien a perdre n'est plus retenu, et lui seul`() {
+        val stack = twoBatches()
+        stack.hold(Route.Stocking(firstTank), unsaved = false)
+        assertEquals(Route.Stocking(secondTank), stack.top)
+        stack.back()
+        assertEquals(RouteStack.Leaving(to = null), stack.leaving, "celle du second bac est oubliée")
+        stack.quit()
+        stack.back()
+        assertEquals(Route.Stocking(firstTank), stack.top)
+        stack.back()
+        assertRoutes(stack, Route.Tanks, Route.TankDetail(firstTank))
+        assertNull(stack.leaving, "celle du premier bac retient encore")
+    }
+
+    @Test
+    fun `une saisie dans Ma ferme ne fait pas oublier celle d'un bac`() {
+        val stack = stack(Route.Today)
+        val batch = Route.Stocking(firstTank)
+        stack.open(batch)
+        stack.hold(batch, unsaved = true)
+        stack.open(Route.FarmSettings())
+        stack.hold(Route.FarmSettings(), unsaved = true)
+        stack.hold(Route.FarmSettings(), unsaved = false)
+        stack.select(Destination.Today)
+        stack.back()
+        assertEquals(batch, stack.top)
+        assertEquals(RouteStack.Leaving(to = null), stack.leaving)
     }
 
     @Test

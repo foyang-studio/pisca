@@ -29,6 +29,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class WaterLifeTest {
     private var focused by mutableStateOf(true)
+    private var running by mutableStateOf(true)
     private val window =
         object : WindowInfo {
             override val isWindowFocused get() = focused
@@ -67,6 +68,23 @@ class WaterLifeTest {
             assertTrue(clock().turn in 0.05f..0.5f, "l'eau ne repart pas : ${clock().turn}")
         }
 
+    @Test
+    fun `une eau qui attend ne bouge pas, puis repart d'ou elle en etait`() {
+        running = false
+        water { clock ->
+            mainClock.advanceTimeBy(LIFE / 4)
+            assertEquals(0f, clock().turn, "l'eau vit alors qu'une autre a la main")
+            running = true
+            mainClock.advanceTimeBy(LIFE / 4)
+            running = false
+            repeat(2) { mainClock.advanceTimeByFrame() }
+            val left = clock().turn
+            assertTrue(left > 0.05f, "l'eau n'est pas partie : $left")
+            mainClock.advanceTimeBy(LIFE / 4)
+            assertEquals(left, clock().turn)
+        }
+    }
+
     /** La couleur ne suffit pas (ENF-5.6) : l'état de chaque goutte se dit, et l'heure seule ne se répète pas. */
     @Test
     fun `chaque goutte dit son etat`() =
@@ -98,7 +116,7 @@ class WaterLifeTest {
         runDesktopComposeUiTest {
             lateinit var clock: WaterClock
             mainClock.autoAdvance = false
-            setContent { CompositionLocalProvider(LocalWindowInfo provides window) { Themed { clock = rememberWaterClock() } } }
+            setContent { CompositionLocalProvider(LocalWindowInfo provides window) { Themed { clock = rememberWaterClock(running) } } }
             check { clock }
         }
 

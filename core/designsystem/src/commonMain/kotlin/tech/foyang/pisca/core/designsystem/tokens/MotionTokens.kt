@@ -184,6 +184,8 @@ internal object MotionTokens {
         const val BOB: Float = 0.03f
         const val REACH: Float = 0.85f
         const val GLINT_SWAY: Float = 0.08f
+        const val BUBBLES: Int = 5
+        const val BUBBLE_RISES: Int = 2
     }
 
     object Haptics {

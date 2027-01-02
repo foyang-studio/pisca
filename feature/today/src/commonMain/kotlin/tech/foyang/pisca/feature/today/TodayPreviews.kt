@@ -42,13 +42,12 @@ internal fun TodayDarkPalettePreview(
 
 private val previewFarm = FarmId.new()
 
-private val previewState =
-    TodayUiState(
-        loaded = true,
-        farmName = "Ferme Mbouda",
-        tanks =
-            listOf(
-                Tank(TankId.new(), previewFarm, "Bac 1", TankType.Tarp, TankShape.Rectangular(400, 250, 100), 10_000, FeedingMode.Satiety),
-                Tank(TankId.new(), previewFarm, "Étang du bas", TankType.Pond, TankShape.Known(85_500), 85_500, FeedingMode.Satiety),
-            ),
+private val previewTanks =
+    listOf(
+        Tank(TankId.new(), previewFarm, "Bac 1", TankType.Tarp, TankShape.Rectangular(400, 250, 100), 10_000, FeedingMode.Satiety),
+        Tank(TankId.new(), previewFarm, "Étang du bas", TankType.Pond, TankShape.Known(85_500), 85_500, FeedingMode.Satiety),
     )
+
+/** Le premier bac a un lot, le second attend le sien. */
+private val previewState =
+    TodayUiState(loaded = true, farmName = "Ferme Mbouda", tanks = previewTanks, stocked = setOf(previewTanks.first().id))

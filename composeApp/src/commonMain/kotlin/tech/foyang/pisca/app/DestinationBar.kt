@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.app.resources.Res
 import tech.foyang.pisca.app.resources.destination_farm
+import tech.foyang.pisca.app.resources.destination_tanks
 import tech.foyang.pisca.app.resources.destination_today
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.components.FloatingBar
@@ -86,5 +87,6 @@ private fun SlidingBar(
 private fun Destination.item(): FloatingBarItem =
     when (this) {
         Destination.Today -> FloatingBarItem(PiscaIcons.Water, stringResource(Res.string.destination_today))
+        Destination.Tanks -> FloatingBarItem(PiscaIcons.Tank, stringResource(Res.string.destination_tanks))
         Destination.Farm -> FloatingBarItem(PiscaIcons.Farm, stringResource(Res.string.destination_farm))
     }
