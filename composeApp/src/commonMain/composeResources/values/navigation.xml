@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Les destinations de la barre (ADR-017). -->
+    <string name="destination_today">Aujourd’hui</string>
+    <string name="destination_farm">Ma ferme</string>
+</resources>

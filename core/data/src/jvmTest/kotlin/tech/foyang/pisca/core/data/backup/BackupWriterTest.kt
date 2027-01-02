@@ -110,6 +110,14 @@ class BackupWriterTest {
         }
 
     @Test
+    fun `un lot supprimé n'est plus compté`() =
+        runTest {
+            fillFarm()
+            base.exec("UPDATE batch SET deletedAt = 1")
+            assertEquals(2 to 0, writer.write(target.path).let { it.farmCount to it.batchCount })
+        }
+
+    @Test
     fun `sans réglage ni plantage, la base part seule, et rien n'est créé à côté`() =
         runTest {
             base.farms.create("Ferme A", "CM", "Africa/Douala")
@@ -191,7 +199,8 @@ class BackupWriterTest {
             fillFarm()
             // L'heure du disque : les dossiers de travail d'en face ne doivent pas passer pour abandonnés.
             val together = BackupWriter(sources(), "1.2.0", { Clock.System.now() }, Dispatchers.IO)
-            List(4) { async(Dispatchers.IO) { together.write(target.path) } }.awaitAll()
+            // Plusieurs fois : sous Windows, deux renommages ne se croisent que de temps en temps.
+            repeat(60) { List(4) { async(Dispatchers.IO) { together.write(target.path) } }.awaitAll() }
             assertEquals(setOf("database"), BackupFileReader(target).contents.keys)
             assertEquals(listOf("ferme.pisca"), exports.list().orEmpty().toList())
         }

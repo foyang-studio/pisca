@@ -19,6 +19,9 @@ public interface DeviceDao {
     @Query("UPDATE installation SET activeFarmId = :farmId WHERE id = 1")
     public suspend fun activate(farmId: String)
 
+    @Query("UPDATE installation SET deviceId = :deviceId WHERE id = 1")
+    public suspend fun renew(deviceId: String)
+
     @Query("SELECT value FROM local_sequence WHERE name = :name")
     public suspend fun sequence(name: String): Long?
 

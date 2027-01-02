@@ -32,7 +32,7 @@ Dit honnêtement ce qu'on sait et ce qu'on ne sait pas (« entre 230 et 241 »).
 | | |
 |---|---|
 | Entrées | `estimate`, `low`, `high`, `unit`, `basis` (« d'après la pesée du 2 déc. »), `confidence: tight / wide` |
-| Anatomie | Valeur centrale en `moneyLarge` (ou `titleLarge` pour un effectif) ; dessous, une **règle** horizontale avec la bande `water.band` à 28 % d'opacité entre `low` et `high` et un trait plein `water.deep` à l'estimation ; les bornes en `figureRange` ; la base en `bodySmall onSurfaceVariant` |
+| Anatomie | Valeur centrale en `moneyLarge` (ou `titleLarge` pour un effectif) ; dessous, une **règle** horizontale avec la bande `water.band` à 28 % d'opacité entre `low` et `high` et un trait plein `water.deep` à l'estimation ; les bornes en `figureRange`, chacune **sous son bord de la bande** (écartées juste assez pour ne pas se toucher si la bande est étroite, jamais hors du cadre) ; la base en `bodySmall onSurfaceVariant` |
 | États | `tight` : bande étroite, bornes seules. `wide` : bande large + puce « Pèse pour préciser » (latérite, action) |
 | Mouvement | Après une pesée, la bande se resserre (M3, `slowSpatial`) |
 | TalkBack | « Environ 235 poissons, entre 230 et 241, d'après la pesée du 2 décembre » |
@@ -243,6 +243,17 @@ Une eau profonde, quatre rais de lumière, deux silures au plus et une vague en 
 ## 16. Journée en gouttes (`DayDrops`)
 
 Une goutte par moment, dans l'ordre. L'état se lit à la forme et à l'icône autant qu'à la couleur : pleine et cochée (fait), pleine avec un bol (maintenant), pleine avec une horloge (en retard), vide (plus tard), vide avec un trait (sauté). Les gouttes passent à la ligne quand la place manque. **Aucun écran ne l'emploie avant M2** : il n'y a pas encore de repas à montrer.
+
+## 17. Barre de navigation (`FloatingBar`)
+
+Ajoutée au lot V5b (ADR-017). Une pilule flottante, au-dessus du contenu ; chaque case a une icône **et** un nom.
+
+- **Couleurs :** celles de l'en-tête d'eau. Fond `header.top` opaque à 96 %, pilule active `header.bottom`, textes et filet `header.content`. Les noms gardent 4,5:1 même si la page dessous est blanche.
+- **Active :** la pilule glisse (`fastSpatial`) et le nom passe en gras. En mouvement réduit, elle change de place d'un coup.
+- **Cibles :** toute la case se touche, 56 dp de haut au moins.
+- **Aucun nom coupé :** la barre mesure ses noms. Quand ils ne tiennent plus côte à côte, ils passent sur deux rangées, coins `extraLarge` ; une rangée incomplète est centrée.
+- **TalkBack :** un groupe d'onglets ; l'onglet choisi est annoncé.
+- **Tokens :** `comp.floatingBar`, `scenery.header`.
 
 ## Non vérifié à ce stade
 

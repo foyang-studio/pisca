@@ -32,7 +32,7 @@ public class CrashRecorder(
         runCatching { journal.record(appVersion, screen, error) }.onFailure { error.addSuppressed(it) }
     }
 
-    private companion object {
+    internal companion object {
         const val FILE_NAME = "crash.db"
     }
 }
