@@ -42,8 +42,14 @@ Neuf d'entre elles gardent « pas de silure sans lot » : des silures partout da
 
 La première passe a trouvé une garde manquante (un lot ouvert depuis une autre partie de l'app) et deux tests faux, qui échouaient sans violation. Les trois sont corrigés.
 
+## Après la fusion de la #65
+
+- **Chaque saisie est retenue pour soi.** La pile n'en retenait qu'une : commencer le lot d'un second bac, ou corriger la ferme, faisait oublier la première, qui pouvait alors se fermer sans question. Elle les retient toutes, par écran et par bac. Fermer deux saisies d'un coup pose deux questions, une par écran.
+- **De bout en bout**, sur une vraie base (`StockFromTankTest`) : un bac vide, le bouton, 240 silures, le retour sur la fiche avec son lot et ses poissons, puis la liste.
+
+VIOLATIONS_LOT
+
 ## Non vérifié
 
 - **Rien n'a été vu sur un téléphone** : fluidité du défilement, mémoire des écrans cachés, TalkBack. La mémoire se mesure avec l'APK n° 4.
-- **Les images de la fiche d'un bac avec un lot** manquent, comme celles de l'écran d'un lot : la fourchette change encore dans la #65.
 - **Une ferme de nombreux bacs** : la liste n'a été jouée qu'avec quatre.
