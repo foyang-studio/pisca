@@ -25,10 +25,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import tech.foyang.pisca.core.domain.farm.ActiveFarm
-import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.tank.TankDraft
-import tech.foyang.pisca.core.domain.tank.TankRepository
+import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
+import tech.foyang.pisca.core.domain.welcome.FarmDraft
 import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
 import java.nio.file.Files
@@ -70,6 +69,8 @@ class StockFromTankTest {
 
             tap(hasContentDescription("Retour"))
             sees(isHeading() and hasText("Tes bacs"))
+            // La liste est relue : rien ne lit plus la base quand le test la ferme.
+            sees(hasText(TANK, substring = true) and hasText("240 dans le bac", substring = true))
             assertEquals(0, count(hasText("Aucun lot en cours", substring = true)), "la liste montre encore un bac vide")
         }
 
@@ -99,11 +100,7 @@ class StockFromTankTest {
         val directory = Files.createTempDirectory("pisca")
         val graph = AppGraph(appStorage(directory.toString()))
         val koin = graph.koin.koin
-        runBlocking {
-            val farm = koin.get<FarmRepository>().create(null, "CM", "Africa/Douala")
-            koin.get<TankRepository>().add(farm.id, TankDraft(TANK, TankType.Tarp, TankShape.Known(4_000)))
-            koin.get<ActiveFarm>().select(farm.id)
-        }
+        runBlocking { koin.get<CompleteWelcome>()(answers) }
         try {
             runDesktopComposeUiTest(width = 400, height = 1_200) {
                 mainClock.autoAdvance = false
@@ -151,6 +148,18 @@ class StockFromTankTest {
             Thread.sleep(FRAME_MILLIS)
         }
     }
+
+    /** Les réponses de l'accueil. Sans espèce, le nombre du jour ne serait pas estimé. */
+    private val answers =
+        FarmDraft(
+            name = null,
+            countryCode = "CM",
+            timeZone = "Africa/Douala",
+            speciesId = "clarias-gariepinus",
+            cycleStarted = false,
+            measuringBoxGrams = null,
+            tanks = listOf(TankDraft(TANK, TankType.Tarp, TankShape.Known(4_000))),
+        )
 
     private companion object {
         const val TANK = "Bac du puits"
