@@ -20,6 +20,7 @@ import tech.foyang.pisca.feature.settings.welcome.WelcomeStep
 import tech.foyang.pisca.feature.settings.welcome.welcomePreviewState
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Quand la question défile, la flèche reste : on revient en arrière sans remonter tout l'écran. */
 @OptIn(ExperimentalTestApi::class)
@@ -42,7 +43,7 @@ class WelcomeBackTest {
                     }
                 }
                 val question = hasScrollAction() and hasAnyDescendant(title)
-                onNode(question).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, FAR) }
+                onNode(question).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(0f, FAR)) }
                 waitForIdle()
                 onNode(title).assertIsNotDisplayed()
                 onNodeWithContentDescription("Retour").performClick()

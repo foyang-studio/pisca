@@ -197,7 +197,7 @@ class StockingContentTest {
                     }
                 }
                 val form = hasScrollAction() and hasAnyDescendant(hasText("Où en est ce lot ?"))
-                onNode(form).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, FAR) }
+                onNode(form).performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(0f, FAR)) }
                 waitForIdle()
                 onNodeWithText("Où en est ce lot ?").assertIsNotDisplayed()
                 onNodeWithText("Mettre un lot").assertIsDisplayed()
