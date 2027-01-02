@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlinx.coroutines.CompletableDeferred
@@ -68,7 +69,7 @@ class SlowStorageTest {
             assertEquals(1, count(opening))
             mainClock.advanceTimeBy(BOUND)
             passes("l'ouverture attend sans fin") { count(opening) == 0 }
-            assertEquals(1, count(hasText(TODAY)))
+            assertEquals(1, count(isHeading() and hasText(TODAY)))
             assertEquals(0, count(nextText))
         }
 
@@ -123,7 +124,7 @@ class SlowStorageTest {
                 mainClock.autoAdvance = false
                 setContent { App(graph) }
                 val first = if (farm) TODAY else WELCOME
-                passes("l'app ne démarre pas") { count(opening) == 1 && (slowWelcome || count(hasText(first)) == 1) }
+                passes("l'app ne démarre pas") { count(opening) == 1 && (slowWelcome || count(isHeading() and hasText(first)) == 1) }
                 play(gate)
             }
         } finally {
