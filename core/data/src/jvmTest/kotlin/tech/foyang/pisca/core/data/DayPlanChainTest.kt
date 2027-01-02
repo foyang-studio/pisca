@@ -165,6 +165,29 @@ class DayPlanChainTest {
         }
 
     @Test
+    fun `le poids dit à la mise en charge change la ration du jour, jusqu'à la première pesée`() =
+        runTest {
+            suspend fun HusbandryFixture.started(stockedWeightG: Long?): Batch =
+                base.batches.start(farm.id, draft().copy(stockedWeightG = stockedWeightG))
+
+            suspend fun reference(stockedWeightG: Long?): Long =
+                with(HusbandryFixture.create()) {
+                    val day = day(started(stockedWeightG))
+                    assertEquals(EstimateBasis.Curve, day.weight.basis)
+                    (day.plan.referenceG as Reading.Known).value
+                }
+            val silent = reference(null)
+            assertTrue(reference(15) > silent)
+            assertTrue(reference(4) < silent)
+
+            with(HusbandryFixture.create()) {
+                val batch = started(15)
+                batch.record(HusbandryEntry.Weighing(WeighingSample.Together(10, 600)))
+                assertEquals(EstimateBasis.Weighing to 60.0, day(batch).weight.let { it.basis to it.centralG })
+            }
+        }
+
+    @Test
     fun `une horloge qui recule avant la dernière pesée n'empêche pas de lire la journée`() =
         runTest {
             with(HusbandryFixture.create()) {
