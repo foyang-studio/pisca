@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import tech.foyang.pisca.core.designsystem.PiscaTheme
+import tech.foyang.pisca.core.designsystem.motion.arrival
 import tech.foyang.pisca.core.designsystem.tokens.PiscaComponentTokens.TankTwin
 
 /**
