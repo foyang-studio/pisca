@@ -1,6 +1,7 @@
 package tech.foyang.pisca.feature.stocking
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -210,7 +211,7 @@ private fun Phase(
 
         StockingPhase.Form -> {
             state.desk?.let { StockingQuestions(state, it, edit, spots) }
-            StockingSummary(state.entry, state.preview)
+            Box(spots.mark(Spot.Summary)) { StockingSummary(state.entry, state.preview) }
         }
 
         StockingPhase.Saved -> {

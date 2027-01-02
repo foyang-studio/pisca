@@ -9,7 +9,7 @@ import tech.foyang.pisca.core.domain.stocking.StockingProblem
 
 /** Les parties du formulaire où une réponse peut être à corriger, dans l'ordre de l'écran. */
 internal enum class Spot(
-    /** Vrai pour une partie repliée au départ. */
+    /** Vrai si la réponse à corriger est dans la partie repliée au départ : elle doit s'ouvrir. */
     val folded: Boolean = false,
 ) {
     Date,
@@ -18,6 +18,9 @@ internal enum class Spot(
     Bought(folded = true),
     Gone(folded = true),
     Spent(folded = true),
+
+    /** « Ce que Pisca comprend » : il dit le calcul qui ne tombe pas juste. */
+    Summary(folded = true),
 }
 
 /** Où se corrige ce problème, avec cette saisie. */
@@ -28,8 +31,9 @@ internal fun StockingProblem.spot(entry: StockingEntry): Spot =
         StockingProblem.StartCountZero -> if (entry.underWay && entry.headcount != Headcount.FromStart) Spot.Bought else Spot.Count
         StockingProblem.MeanWeightZero -> Spot.Weight
         StockingProblem.StockedWeightZero, StockingProblem.TargetWeightZero -> Spot.Bought
-        StockingProblem.SaleWithoutQuantity, StockingProblem.MoreGoneThanStocked -> Spot.Gone
+        StockingProblem.SaleWithoutQuantity -> Spot.Gone
         StockingProblem.BagsIncomplete -> Spot.Spent
+        StockingProblem.MoreGoneThanStocked -> Spot.Summary
     }
 
 /** Ce qui amène une partie du formulaire sous les yeux. */

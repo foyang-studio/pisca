@@ -216,7 +216,8 @@ class StockingContentTest {
         assertEquals(Spot.Count, StockingProblem.StartCountZero.spot(started))
         assertEquals(Spot.Bought, StockingProblem.StartCountZero.spot(started.copy(headcount = Headcount.Approximate)))
         assertEquals(Spot.Bought, StockingProblem.TargetWeightZero.spot(StockingEntry(underWay = false)))
-        assertEquals(listOf(Spot.Bought, Spot.Gone, Spot.Spent), Spot.entries.filter { it.folded })
+        assertEquals(Spot.Summary, StockingProblem.MoreGoneThanStocked.spot(started))
+        assertEquals(listOf(Spot.Bought, Spot.Gone, Spot.Spent, Spot.Summary), Spot.entries.filter { it.folded })
     }
 
     /** Ce que l'app comprend se lit au-dessus du bouton, et les silures du bac dessiné arrivent avec la réponse. */
