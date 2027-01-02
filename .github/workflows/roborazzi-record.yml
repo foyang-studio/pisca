@@ -12,6 +12,16 @@ jobs:
   record:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        include:
+          - {"nom": "temoin", "f": "docs/adr/README.md", "s": "$a x", "t": ":feature:stocking:jvmTest :feature:settings:jvmTest :composeApp:jvmTest"}
+          - {"nom": "fleche-du-lot-defile", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/StockingScreen.kt", "s": "s/^( +)HeaderStrip\\(title, onBack, onSearch, onHelp\\)//; s/if \\(!pinned\\) WaterScene/if (!pinned) tech.foyang.pisca.core.ui.screen.HeaderStrip(title, onBack, onSearch, onHelp)\\n                    if (!pinned) WaterScene/", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "fleche-de-l-accueil-defile", "f": "feature/settings/src/commonMain/kotlin/tech/foyang/pisca/feature/settings/welcome/WelcomeScreen.kt", "s": "s/ else WelcomeStrip\\(state, actions, moves\\)//; s/if \\(!pinned\\) WelcomeWater/if (!pinned) WelcomeStrip(state, actions, moves)\\n                    if (!pinned) WelcomeWater/", "t": ":feature:settings:jvmTest"}
+          - {"nom": "titre-perdu", "f": "feature/stocking/src/commonMain/kotlin/tech/foyang/pisca/feature/stocking/StockingScreen.kt", "s": "s/HeaderStrip\\(title,/HeaderStrip(null,/", "t": ":feature:stocking:jvmTest"}
+          - {"nom": "barre-comptee-deux-fois", "f": "composeApp/src/commonMain/kotlin/tech/foyang/pisca/app/TankPanesScene.kt", "s": "s/LocalSideInset provides PiscaSpacing\\.space0/LocalSideInset provides LocalSideInset.current/", "t": ":composeApp:jvmTest"}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-java@v6.3.0
@@ -19,9 +29,12 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v6.4.1
-      - run: ./gradlew recordRoborazziJvm
-      - uses: actions/upload-artifact@v7.0.2
-        with:
-          name: images-de-reference
-          path: '**/src/jvmTest/snapshots/**/*.png'
-          retention-days: 14
+      - name: violation
+        env: {F: "${{ matrix.f }}", S: "${{ matrix.s }}"}
+        run: |
+          sed -E -i "$S" "$F"
+          git diff --exit-code && exit 9; true
+      - name: epreuve
+        run: ./gradlew ${{ matrix.t }} --continue
+      - if: always()
+        run: grep -rhoE '<failure message="[^"]{0,300}' --include='TEST-*.xml' . | sed 's/^/ECHEC /' | sort -u || true
