@@ -42,6 +42,7 @@ class HelpArticlesTest {
     fun `l'ecran de l'accueil ouvre son article, pas celui des bacs`() {
         assertEquals("welcome", HelpArticles.articleFor(Route.Welcome)?.id)
         assertEquals("appearance", HelpArticles.articleFor(Route.Appearance())?.id)
+        assertEquals("farm", HelpArticles.articleFor(Route.Settings)?.id)
         assertEquals("tanks", HelpArticles.articleFor(Route.TankDetail(TankId.new()))?.id)
         assertEquals("search", HelpArticles.articleFor(Route.Search)?.id)
         assertEquals("help", HelpArticles.articleFor(Route.HelpArticle("tank"))?.id)

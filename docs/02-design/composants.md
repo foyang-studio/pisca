@@ -147,7 +147,7 @@ Cadrage du lot 1b (US-04). Une seule recherche, partout. Sur grand écran, elle 
 
 | | |
 |---|---|
-| Place | Un bouton « ? » dans l'en-tête de **chaque** écran, à côté de la loupe. Sur grand écran, il est aussi dans la barre du haut, et l'Aide a sa place dans le rail (CA-05.1). Ma ferme n'a pas de « ? » : l'aide y a sa rangée, et deux entrées vers la même chose n'en font pas mieux une |
+| Place | Un bouton « ? » dans l'en-tête de **chaque** écran, à côté de la loupe. Sur grand écran, il est aussi dans la barre du haut, et l'Aide a sa place dans le rail (CA-05.1). Dans Ma ferme, une rangée « Toute l'aide » ouvre aussi le sommaire |
 | Action | Ouvre l'article de l'écran courant, pas le sommaire : sur Ventes, « Enregistrer une vente et émettre un reçu ». Le retour revient à l'écran d'origine |
 | Correspondance | Chaque route de navigation déclare son article (`HelpRegistry.articleFor(route)`). Chaque réglage déclare le sien. C'est cette table que vérifie la garde outillée (§11) |
 | TalkBack | « Aide sur cet écran, bouton » |

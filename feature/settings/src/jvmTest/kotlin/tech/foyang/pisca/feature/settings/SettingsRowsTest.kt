@@ -1,10 +1,9 @@
 package tech.foyang.pisca.feature.settings
 
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
@@ -15,15 +14,32 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class SettingsRowsTest {
-    @Test
-    fun `chaque rangee ouvre sa rubrique, et l'aide n'a qu'une entree`() {
-        val opened = mutableListOf<Route>()
+    private val opened = mutableListOf<Route>()
+    private var contextual = 0
+
+    private fun settings(check: ComposeUiTest.() -> Unit) =
         runDesktopComposeUiTest(width = 360, height = 780) {
-            setContent { ScreenPreviewFrame(ScreenPreviewMode.Light) { SettingsScreen(onOpen = { opened += it }, onSearch = {}) } }
-            for (row in listOf("Nom, pays", "Thème, couleurs", "Comment faire")) onNode(hasText(row, substring = true)).performClick()
-            assertEquals(listOf(Route.FarmSettings(), Route.Appearance(), Route.Help), opened)
-            val help = hasText("Aide", substring = true) or hasContentDescription("Aide", substring = true)
-            onAllNodes(hasClickAction() and help).assertCountEquals(1)
+            setContent {
+                ScreenPreviewFrame(ScreenPreviewMode.Light) {
+                    SettingsScreen(onOpen = { opened += it }, onSearch = {}, onHelp = { contextual++ })
+                }
+            }
+            check()
         }
-    }
+
+    @Test
+    fun `chaque rangee ouvre sa rubrique, et « Toute l'aide » le sommaire`() =
+        settings {
+            for (row in listOf("Nom, pays", "Thème, couleurs", "Toute l’aide")) onNodeWithText(row, substring = true).performClick()
+            assertEquals(listOf(Route.FarmSettings(), Route.Appearance(), Route.Help), opened)
+            assertEquals(0, contextual)
+        }
+
+    @Test
+    fun `le point d'interrogation demande l'aide de cet ecran, pas le sommaire`() =
+        settings {
+            onNodeWithContentDescription("Aide sur cet écran").performClick()
+            assertEquals(1, contextual)
+            assertEquals(emptyList(), opened)
+        }
 }

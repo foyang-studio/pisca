@@ -61,7 +61,7 @@ class WholeScreenScreenshotTest {
                         }
 
                         Destination.Farm -> {
-                            SettingsScreen(onOpen = {}, onSearch = {}, contentPadding = underBar)
+                            SettingsScreen(onOpen = {}, onSearch = {}, onHelp = {}, contentPadding = underBar)
                         }
                     }
                 }

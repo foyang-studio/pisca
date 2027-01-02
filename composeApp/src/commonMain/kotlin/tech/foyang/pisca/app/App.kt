@@ -233,7 +233,7 @@ private fun Screen(
         }
 
         Route.Settings -> {
-            SettingsScreen(onOpen = stack::open, onSearch = search, contentPadding = underBar)
+            SettingsScreen(onOpen = stack::open, onSearch = search, onHelp = help, contentPadding = underBar)
         }
 
         is Route.FarmSettings -> {

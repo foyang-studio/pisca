@@ -12,5 +12,5 @@ import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewModeProvider
 internal fun SettingsPreview(
     @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
 ) {
-    ScreenPreviewFrame(mode) { SettingsScreen(onOpen = {}, onSearch = {}) }
+    ScreenPreviewFrame(mode) { SettingsScreen(onOpen = {}, onSearch = {}, onHelp = {}) }
 }
