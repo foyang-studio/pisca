@@ -19,7 +19,7 @@ import kotlinx.datetime.number
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import tech.foyang.pisca.core.designsystem.icons.PiscaIcons
+import tech.foyang.pisca.core.designsystem.components.PiscaIcons
 import tech.foyang.pisca.core.domain.stocking.StockingProblem
 import tech.foyang.pisca.core.ui.screen.clearOfFold
 import tech.foyang.pisca.feature.stocking.resources.Res

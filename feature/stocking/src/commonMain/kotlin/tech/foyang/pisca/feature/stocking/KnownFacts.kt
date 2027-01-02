@@ -11,7 +11,7 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.stringResource
-import tech.foyang.pisca.core.designsystem.icons.PiscaIcons
+import tech.foyang.pisca.core.designsystem.components.PiscaIcons
 import tech.foyang.pisca.core.domain.stocking.Headcount
 import tech.foyang.pisca.core.domain.stocking.StockingDesk
 import tech.foyang.pisca.core.domain.stocking.StockingProblem

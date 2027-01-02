@@ -55,7 +55,8 @@ class SettingsRowsTest {
     fun `un bac touche ouvre sa fiche`() =
         settings {
             onNode(hasText("Bac 1") and hasText("Jour 12")).performClick()
-            assertEquals(listOf(previewFarm.tanks.first().tank.id), tanks)
+            val first = previewFarm.tanks.first().tank
+            assertEquals(listOf(first.id), tanks)
             assertEquals(emptyList(), opened)
         }
 

@@ -24,17 +24,11 @@ internal enum class Spot(
 internal fun StockingProblem.spot(entry: StockingEntry): Spot =
     when (this) {
         StockingProblem.DateMissing, StockingProblem.DateInFuture -> Spot.Date
-
         StockingProblem.StartCountMissing, StockingProblem.RangeIncomplete, StockingProblem.RangeReversed -> Spot.Count
-
         StockingProblem.StartCountZero -> if (entry.underWay && entry.headcount != Headcount.FromStart) Spot.Bought else Spot.Count
-
         StockingProblem.MeanWeightZero -> Spot.Weight
-
         StockingProblem.StockedWeightZero, StockingProblem.TargetWeightZero -> Spot.Bought
-
         StockingProblem.SaleWithoutQuantity, StockingProblem.MoreGoneThanStocked -> Spot.Gone
-
         StockingProblem.BagsIncomplete -> Spot.Spent
     }
 
