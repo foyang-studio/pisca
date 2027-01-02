@@ -9,6 +9,7 @@ Lot V5c, sur la base de Bacs (V5b). Décisions : ADR-017, §5, §8 et §9.
 - **Aujourd'hui sur deux colonnes** dès 520 dp de contenu.
 - **Réglages, recherche et aide** bornés à 640 dp.
 - **Pliable à moitié ouvert** : ni texte ni bouton sous la pliure, question « Quitter sans enregistrer ? » comprise.
+- **L'écran d'un lot** (#65) laisse la place de la barre ; sa question et son calendrier évitent la pliure.
 - **Plier, déplier, tourner** garde la destination, la pile, l'état des écrans et la saisie.
 
 ## Choix
@@ -45,6 +46,6 @@ Lot V5c, sur la base de Bacs (V5b). Décisions : ADR-017, §5, §8 et §9.
 ## Non vérifié
 
 - Rien n'a été vu sur une tablette ni un pliable réels : la pliure est simulée, et aucune animation de pliage n'a été observée.
-- `FoldTest` parcourt les trois destinations, le formulaire de la ferme, sa question et la recherche. L'article d'aide et l'écran Apparence ne sont pas parcourus.
+- `FoldTest` ne parcourt ni l'accueil ni le refus d'une base trop récente.
+- La place du défilement après un pliage n'a pas de test dédié.
 - Le navigateur et le bureau : mêmes règles, aucune image dédiée.
-- L'écran « Mettre un lot dans ce bac » laisse la place de la barre, mais son en-tête d'eau ne passe pas encore dessous, et sa question « Quitter » peut tomber sous une pliure. À faire dans cet écran une fois la #65 fusionnée.

@@ -24,6 +24,7 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.domain.stocking.StockingProblem
+import tech.foyang.pisca.core.ui.screen.clearOfFold
 import tech.foyang.pisca.feature.stocking.resources.Res
 import tech.foyang.pisca.feature.stocking.resources.stocking_date
 import tech.foyang.pisca.feature.stocking.resources.stocking_date_ago
@@ -95,6 +96,7 @@ private fun DateDialog(
     val picked = picker.selectedDateMillis?.let(::dateOf)
     DatePickerDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.clearOfFold(),
         confirmButton = {
             TextButton({ picked?.let(onPick) }, enabled = picked != null) { Text(stringResource(Res.string.stocking_date_ok)) }
         },

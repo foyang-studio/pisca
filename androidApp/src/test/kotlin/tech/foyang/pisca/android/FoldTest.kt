@@ -6,12 +6,14 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.window.layout.FoldingFeature
 import androidx.window.testing.layout.FoldingFeature
@@ -88,29 +90,70 @@ class FoldTest {
         walk.settle()
     }
 
-    /** Chaque genre d'écran : les trois destinations, un formulaire et sa question, la recherche. */
+    /** Chaque écran de l'app une fois l'accueil fini, ses questions et son calendrier compris. */
     private fun everywhere(check: () -> Unit) {
         check()
         walk.select("Bacs", "Tes bacs")
         walk.waitFor(hasText(EMPTY))
         check()
+        batch(check)
         walk.select("Ma ferme")
         check()
+        farm(check)
+        for ((row, title) in listOf("Apparence" to "Apparence", "Toute l’aide" to "Aide")) {
+            walk.tap(row)
+            walk.waitFor(walk.title(title))
+            check()
+            if (title == "Aide") article(check)
+            back()
+            walk.waitFor(walk.title("Ma ferme"))
+        }
+        rule.onAllNodes(hasContentDescription("Recherche")).onFirst().performClick()
+        walk.waitFor(hasSetTextAction())
+        check()
+    }
+
+    /** L'écran d'un lot, son calendrier, et la question posée avant de perdre la saisie. */
+    private fun batch(check: () -> Unit) {
+        walk.tap("Mettre un lot dans ce bac")
+        walk.waitFor(count)
+        check()
+        rule.onNode(date and hasClickAction()).performScrollTo().performClick()
+        walk.waitFor(hasText("Annuler"))
+        check()
+        walk.tap("Annuler")
+        rule.onNode(count).performScrollTo().performTextInput("240")
+        leave(check)
+        walk.waitFor(hasText(EMPTY))
+    }
+
+    private fun farm(check: () -> Unit) {
         walk.tap("Ferme")
         walk.waitFor(name)
         check()
         rule.onNode(name).performTextInput("Ferme du puits")
         walk.waitFor(hasText("Ferme du puits"))
-        rule.onNode(hasContentDescription("Retour")).performClick()
-        walk.waitFor(hasText(LEAVE))
+        leave(check)
+        walk.waitFor(walk.title("Ma ferme"))
+    }
+
+    private fun article(check: () -> Unit) {
+        walk.tap(ARTICLE)
+        walk.waitFor(walk.title(ARTICLE))
+        check()
+        back()
+        walk.waitFor(walk.title("Aide"))
+    }
+
+    private fun leave(check: () -> Unit) {
         walk.settle()
+        back()
+        walk.waitFor(hasText(LEAVE))
         check()
         walk.tap("Quitter")
-        walk.waitFor(walk.title("Ma ferme"))
-        rule.onAllNodes(hasContentDescription("Recherche")).onFirst().performClick()
-        walk.waitFor(hasSetTextAction())
-        check()
     }
+
+    private fun back() = rule.onNode(hasContentDescription("Retour")).performClick()
 
     private fun assertClear(fold: Rect) {
         walk.settle()
@@ -133,7 +176,17 @@ class FoldTest {
 
     private val name = hasText("Nom de ta ferme") and hasSetTextAction()
 
+    private val count = hasText("Nombre") and hasSetTextAction()
+
+    /** « 2 janvier 2027 » : la date proposée, celle du jour. */
+    private val date =
+        SemanticsMatcher("une date écrite") { node ->
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { WRITTEN_DATE.matches(it.text) }
+        }
+
     private companion object {
+        val WRITTEN_DATE = Regex("""\d+(er)? \p{L}+ \d{4}""")
+        const val ARTICLE = "Lire l’écran Aujourd’hui"
         const val WIDTH = 840f
         const val HEIGHT = 900f
         const val CENTER_X = WIDTH / 2

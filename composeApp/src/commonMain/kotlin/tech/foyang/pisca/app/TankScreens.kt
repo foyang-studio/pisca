@@ -1,25 +1,19 @@
 package tech.foyang.pisca.app
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.koin.compose.koinInject
-import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.stocking.OpenStocking
 import tech.foyang.pisca.core.domain.stocking.StockTank
 import tech.foyang.pisca.core.domain.tank.ReadTankSheet
 import tech.foyang.pisca.core.domain.tank.ReadTanks
 import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.SettingKey
-import tech.foyang.pisca.core.ui.screen.LocalSideInset
-import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.feature.bacs.TankDetailScreen
 import tech.foyang.pisca.feature.bacs.TankDetailViewModel
 import tech.foyang.pisca.feature.bacs.TanksScreen
@@ -88,10 +82,5 @@ internal fun StockingOf(
     val open = koinInject<OpenStocking>()
     val stock = koinInject<StockTank>()
     val viewModel = viewModel { StockingViewModel(route.tankId, open, stock, onFailure = { crashRecorder?.record(it) }) }
-    // Cet écran ne laisse pas encore la place de la barre de gauche : on la lui laisse ici, l'eau de son en-tête comprise.
-    Box(Modifier.besideBar()) {
-        CompositionLocalProvider(LocalSideInset provides PiscaSpacing.space0) {
-            StockingScreen(viewModel, remember(stack) { StackStockingNavigation(stack, route, onSearch, onHelp) })
-        }
-    }
+    StockingScreen(viewModel, remember(stack, route) { StackStockingNavigation(stack, route, onSearch, onHelp) })
 }

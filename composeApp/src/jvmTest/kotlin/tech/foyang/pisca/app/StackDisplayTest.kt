@@ -28,6 +28,7 @@ import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.OnBackCompletedFallback
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import tech.foyang.pisca.core.model.Route
+import tech.foyang.pisca.core.model.TankId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -70,6 +71,18 @@ class StackDisplayTest {
             sees("search 0 0")
             runOnIdle { stack.select(Destination.Today) }
             sees("search 1 1")
+        }
+
+    @Test
+    fun `une saisie commencee pour un bac ne ressort jamais pour un autre`() =
+        display {
+            val (first, second) = List(2) { Route.Stocking(TankId.new()) }
+            runOnIdle { stack.open(first) }
+            tap("${first.screenKey()} 0 0")
+            runOnIdle { stack.open(second) }
+            sees("${second.screenKey()} 0 0")
+            runOnIdle { stack.back() }
+            sees("${first.screenKey()} 1 1")
         }
 
     /** Le retour du système : sans écran où revenir, NavDisplay le lui laisse, et l'app se quitte. */

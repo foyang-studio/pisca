@@ -65,7 +65,31 @@
     <string name="stocking_more">Ce que tu sais d’autre</string>
     <string name="stocking_more_detail">Rien n’est obligatoire. Chaque réponse rend les calculs plus justes.</string>
     <string name="stocking_more_open">Ajouter ce que je sais</string>
+    <string name="stocking_more_edit">Modifier ce que je sais</string>
     <string name="stocking_more_close">Replier</string>
+    <!-- Le résumé de la partie repliée : « 150 F l’un · 22 morts · 24 kg vendus ». Le nombre reste collé à son mot (espace insécable). -->
+    <string name="stocking_known_start">%1$s au départ</string>
+    <string name="stocking_known_each">%1$s l’un</string>
+    <string name="stocking_known_target">%1$s à la vente</string>
+    <plurals name="stocking_known_deaths">
+        <item quantity="one">%1$s mort</item>
+        <item quantity="many">%1$s morts</item>
+        <item quantity="other">%1$s morts</item>
+    </plurals>
+    <plurals name="stocking_known_sold">
+        <item quantity="one">%1$s vendu</item>
+        <item quantity="many">%1$s vendus</item>
+        <item quantity="other">%1$s vendus</item>
+    </plurals>
+    <string name="stocking_known_sold_weight">%1$s vendus</string>
+    <string name="stocking_known_sales">%1$s de ventes</string>
+    <plurals name="stocking_known_bags">
+        <item quantity="one">%1$s sac</item>
+        <item quantity="many">%1$s sacs</item>
+        <item quantity="other">%1$s sacs</item>
+    </plurals>
+    <string name="stocking_known_bag_price">%1$s le sac</string>
+    <string name="stocking_known_other">%1$s d’autres dépenses</string>
     <string name="stocking_bought">À l’achat</string>
     <string name="stocking_bought_weight">Poids d’un seul</string>
     <string name="stocking_bought_weight_hint">Souvent %1$s.</string>
@@ -102,7 +126,7 @@
     <string name="stocking_save_under_way">Suivre ce lot</string>
     <string name="stocking_saving">Enregistrement…</string>
     <string name="stocking_save_failed">L’enregistrement n’a pas marché. Tes réponses sont toujours là.</string>
-    <string name="stocking_problems">Corrige d’abord ce qui est en rouge plus haut.</string>
+    <string name="stocking_problems">Corrige d’abord ce qui est signalé plus haut.</string>
     <string name="stocking_done">C’est enregistré.</string>
     <string name="stocking_done_detail">Pisca suit maintenant ce lot (%1$s).</string>
     <string name="stocking_done_close">Terminer</string>

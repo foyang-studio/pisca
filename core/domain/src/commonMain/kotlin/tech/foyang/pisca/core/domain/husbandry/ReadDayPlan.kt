@@ -18,7 +18,8 @@ import tech.foyang.pisca.core.model.species.SpeciesParameters
  * La journée d'un lot (US-20, US-20b, US-29), relue depuis son journal et les réglages de son bac. L'écran et la
  * notification du repas passent par ici (CA-27.2).
  *
- * Le poids moyen vient de la dernière pesée, sinon de la courbe du pack (CA-29.5). Sans relevé d'eau ni pêche prévue
+ * Le poids moyen vient de la dernière pesée, sinon de la courbe du pack (CA-29.5), recalée sur le poids
+ * dit à la mise en charge s'il est connu. Sans relevé d'eau ni pêche prévue
  * enregistrés, la température est celle du pack et le plan le signale (CA-20.4).
  */
 public class ReadDayPlan(
@@ -85,7 +86,7 @@ public class ReadDayPlan(
     ): WeightEstimate {
         val last = events.weighings(batch.details.stockedOn).lastOrNull()
         val day = batch.details.stockedOn.daysUntil(today)
-        return weight.estimate(maxOf(day, last?.day ?: 0), last)
+        return weight.estimate(maxOf(day, last?.day ?: 0), last, batch.details.stockedWeightG?.toDouble())
     }
 
     private val HusbandryEvent.meal get() = (entry as? HusbandryEntry.Meal)?.meal

@@ -130,7 +130,8 @@ Sauf mention contraire, tout se passe le même jour. Chaque ligne est un golden 
 - la fourchette vient de deux sources :
   - la dispersion de l'échantillon pesé : ± 1,96 × écart-type / √n quand on a les poids individuels ; sinon ± 10 % [pack : `weighing.defaultSpreadPct`, HYPOTHÈSE] ;
   - une dérive de ± 1 % par jour depuis la pesée [pack : `growth.driftPctPerDay`, HYPOTHÈSE].
-- **sans aucune pesée**, la courbe du pack s'applique avec ± 25 % [pack : `growth.curveOnlySpreadPct`] (CA-10.3, « estimé, pèse 10 poissons »).
+- **sans aucune pesée**, la courbe du pack s'applique avec ± 25 % [pack : `growth.curveOnlySpreadPct`] (CA-10.3, « estimé, pèse 10 poissons ») ;
+- **le poids dit à la mise en charge** (`batch.stockedWeightG`) recale cette courbe, comme une pesée du jour 0. Personne n'a pesé : la base reste « courbe », la fourchette reste ± 25 %, sans dérive ni signal « trop ancienne ». La première pesée le remplace. Sans poids dit, la courbe du pack. Goldens G4bis.10 à G4bis.12 (décision de la Coordination du 2026-12-29 pour le recalage).
 - avec une pesée, les deux sources s'**additionnent**, en % : `± (dispersion + dérive × jours depuis la pesée)`. C'est la lecture prudente : une pesée de 10 % de dispersion vue 7 jours plus tard donne ± 17 %. z vient du pack (`weighing.sampleConfidenceZ` = 1,96) ;
 - sans pesée, ± 25 % fixes autour de la courbe, sans dérive ajoutée ;
 - la borne basse ne descend jamais sous zéro : 100 jours après une pesée sans poids individuels, 10 + 100 × 1 = 110 % donnerait une borne négative, elle vaut 0. Aucun plafond n'est ajouté à la fourchette ;

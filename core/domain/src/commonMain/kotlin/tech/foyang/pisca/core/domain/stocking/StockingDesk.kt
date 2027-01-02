@@ -104,7 +104,8 @@ public data class StockingDesk(
     ): WeightEstimate? =
         species?.parameters?.let { parameters ->
             val weighing = entry.meanWeightG.given()?.let { Weighing(day, it.toDouble()) }
-            WeightEstimator(parameters.growth.defaultCurve, parameters.twin).estimate(day, weighing)
+            val told = entry.stockedWeightG.given()?.toDouble()
+            WeightEstimator(parameters.growth.defaultCurve, parameters.twin).estimate(day, weighing, told)
         }
 
     private fun load(entry: StockingEntry): HarvestLoad? {
