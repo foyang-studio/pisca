@@ -10,6 +10,7 @@ import tech.foyang.pisca.core.domain.engine.Missing
 import tech.foyang.pisca.core.domain.engine.Reading
 import tech.foyang.pisca.core.domain.engine.meal.Appetite
 import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
+import tech.foyang.pisca.core.domain.engine.meal.MealSlot
 import tech.foyang.pisca.core.domain.engine.meal.UnitWeight
 import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
 import tech.foyang.pisca.core.domain.husbandry.MarkFed
@@ -88,7 +89,7 @@ class FarmDayChainTest {
         }
 
     @Test
-    fun `un repas est à venir, à donner, puis en retard quand le suivant est arrivé`() =
+    fun `un repas est à venir, à donner, puis pas encore noté quand le suivant est arrivé`() =
         runTest {
             val stocked = day(farm()).stocked()
 
@@ -96,12 +97,32 @@ class FarmDayChainTest {
                 hour: Int,
                 minute: Int = 0,
             ) = stocked.plan.meals.map { stocked.moment(it, LocalTime(hour, minute)) }
-            val (late, due, upcoming) = Triple(MealMoment.Late, MealMoment.Due, MealMoment.Upcoming)
+            val (unrecorded, due, upcoming) = Triple(MealMoment.Unrecorded, MealMoment.Due, MealMoment.Upcoming)
             assertEquals(listOf(upcoming, upcoming, upcoming, upcoming), at(6, 59))
             assertEquals(listOf(due, upcoming, upcoming, upcoming), at(7))
             assertEquals(listOf(due, upcoming, upcoming, upcoming), at(10, 59))
-            assertEquals(listOf(late, due, upcoming, upcoming), at(11))
-            assertEquals(listOf(late, late, late, due), at(23, 59))
+            assertEquals(listOf(unrecorded, due, upcoming, upcoming), at(11))
+            // Le dernier, à 19 h après celui de 15 h, attend quatre heures lui aussi.
+            assertEquals(listOf(unrecorded, unrecorded, unrecorded, due), at(22, 59))
+            assertEquals(listOf(unrecorded, unrecorded, unrecorded, unrecorded), at(23))
+        }
+
+    @Test
+    fun `le dernier repas ne passe jamais minuit, et un repas seul tient toute la journée`() =
+        runTest {
+            val stocked = day(farm()).stocked()
+
+            fun last(vararg hours: Int): MealMoment {
+                val meals =
+                    hours.mapIndexed { index, hour ->
+                        val meal = stocked.plan.meals.first()
+                        meal.copy(slot = MealSlot(index + 1, hours.size), planned = meal.planned.copy(time = LocalTime(hour, 0)))
+                    }
+                return stocked.copy(plan = stocked.plan.copy(meals = meals)).moment(meals.last(), LocalTime(23, 59, 59))
+            }
+            assertEquals(MealMoment.Due, last(8))
+            assertEquals(MealMoment.Due, last(8, 16))
+            assertEquals(MealMoment.Unrecorded, last(8, 15))
         }
 
     @Test

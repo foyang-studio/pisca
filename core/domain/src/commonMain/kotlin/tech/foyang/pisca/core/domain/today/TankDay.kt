@@ -30,14 +30,25 @@ public sealed interface TankDay {
         public fun moment(
             meal: DayMeal,
             now: LocalTime,
-        ): MealMoment {
-            val next = plan.meals.getOrNull(meal.slot.rank)
-            return when {
+        ): MealMoment =
+            when {
                 meal.fed != null -> MealMoment.Fed
                 meal.planned.time > now -> MealMoment.Upcoming
-                next != null && next.planned.time <= now -> MealMoment.Late
+                secondsOf(now) >= endOf(meal) -> MealMoment.Unrecorded
                 else -> MealMoment.Due
             }
+
+        /**
+         * La seconde du jour où [meal] passe à « pas encore noté » : l'heure du repas suivant. Le dernier du jour attend
+         * autant qu'il y a eu entre le précédent et lui ; un repas seul, ou une attente qui dépasse minuit, tient la journée.
+         */
+        private fun endOf(meal: DayMeal): Int {
+            val times = plan.meals.map { secondsOf(it.planned.time) }
+            val own = secondsOf(meal.planned.time)
+            val previous = times.getOrNull(meal.slot.rank - 2)
+            return times.getOrNull(meal.slot.rank) ?: if (previous == null) Int.MAX_VALUE else own + (own - previous)
         }
+
+        private fun secondsOf(time: LocalTime): Int = time.toSecondOfDay()
     }
 }

@@ -5,10 +5,10 @@ public enum class MealMoment {
     /** Donné. */
     Fed,
 
-    /** Son heure est passée, et celle du repas suivant aussi. */
-    Late,
+    /** « Pas encore noté » : le repas suivant est arrivé. L'éleveur a pu nourrir sans le dire à l'app. */
+    Unrecorded,
 
-    /** Son heure est passée, celle du repas suivant non. */
+    /** Son heure est passée, le repas suivant n'est pas arrivé. */
     Due,
 
     /** Son heure n'est pas venue. */
