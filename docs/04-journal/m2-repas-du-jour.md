@@ -30,3 +30,7 @@ E2 : US-20, US-20b, US-21, US-22. Module : `feature:today` ; calculs dans `core:
 - Un repas d'hier non noté se retrouvera dans l'historique du bac, sur l'écran Bacs : pas fait ici.
 
 **Non vérifié** : Android, TalkBack réel.
+
+## Gardes éprouvées
+
+Sept violations volontaires, toutes refusées : heure dite ignorée, petit repas arrondi à rien, proposition inversée, double appui écrit deux fois, correction perdue dans une panne (`FarmDayChainTest`, `TodayViewModelTest`), annonce qui reste, ligne sans sa quantité (`MealsContentTest`).
