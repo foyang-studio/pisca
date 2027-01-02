@@ -231,7 +231,7 @@ class MealsContentTest {
     private fun RealFarm.fed(appetite: Appetite? = null) =
         apply {
             runBlocking { day().line(key(1))!!.let { gestures.feed(it.tank.plan, it.meal) } }
-            appetite?.let(::noted)
+            appetite?.let { noted(it) }
         }
 
     private companion object {
