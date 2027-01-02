@@ -6,6 +6,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import tech.foyang.pisca.core.data.HusbandryFixture.Companion.TODAY
 import tech.foyang.pisca.core.data.HusbandryFixture.Companion.meal
+import tech.foyang.pisca.core.domain.engine.meal.Appetite
 import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import tech.foyang.pisca.core.domain.engine.stock.StockReading
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
@@ -120,12 +121,22 @@ class ReadTanksTest {
             base.journal.record(farm.id, batch.id, deaths)
             val wrong = base.journal.record(farm.id, batch.id, HusbandryEntry.Count(5))
             base.journal.reverse(farm.id, batch.id, wrong)
-            base.journal.record(farm.id, batch.id, fed)
+            val served = base.journal.record(farm.id, batch.id, fed)
+            base.journal.record(farm.id, batch.id, HusbandryEntry.Appetite(served.id, Appetite.AteFast))
             val sheet = assertNotNull(readSheet(tank.id))
             assertEquals(listOf(fed, deaths), sheet.events.map { it.entry })
             val current = sheet.overview.current
             assertEquals(batch.id, current?.batch?.id)
             assertEquals(emptyList(), assertNotNull(readSheet(farm.tank("Bac 2").id)).events)
             assertNull(readSheet(TankId.new()))
+        }
+
+    @Test
+    fun `le bac d'une autre ferme n'a pas de fiche ici`() =
+        runTest {
+            val elsewhere = farm().tank("Bac 1")
+            assertNotNull(readSheet(elsewhere.id))
+            farm()
+            assertNull(readSheet(elsewhere.id))
         }
 }

@@ -321,5 +321,6 @@ internal fun FloatingBarPreview(
             selected = 3,
             onSelect = {},
         )
+        FloatingBar(listOf(today, tanks, farm), selected = 1, onSelect = {}, vertical = true)
     }
 }

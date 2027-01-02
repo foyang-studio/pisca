@@ -3,10 +3,6 @@ package tech.foyang.pisca.feature.settings.farm
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,12 +12,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
-import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.model.SettingKey
+import tech.foyang.pisca.core.ui.screen.LocalWindowFold
+import tech.foyang.pisca.core.ui.screen.ScreenBody
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.clearOfFold
 import tech.foyang.pisca.feature.settings.resources.Res
 import tech.foyang.pisca.feature.settings.resources.farm_leave_quit
 import tech.foyang.pisca.feature.settings.resources.farm_leave_stay
@@ -69,14 +68,7 @@ internal fun FarmSettingsContent(
 ) {
     Column(modifier.fillMaxSize()) {
         ScreenHeader(stringResource(Res.string.farm_title), onBack = onBack, onSearch = actions::search, onHelp = actions::help)
-        Column(
-            modifier =
-                Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
-                    .widthIn(max = PiscaLayout.proseMaxWidth),
-            verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
-        ) {
+        ScreenBody(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6)) {
             if (state.missing) {
                 Text(stringResource(Res.string.farm_missing), style = MaterialTheme.typography.bodyLarge)
             } else if (state.initial != null) {
@@ -94,9 +86,12 @@ private fun LeaveDialog(
 ) {
     AlertDialog(
         onDismissRequest = onStay,
+        modifier = Modifier.clearOfFold(),
         title = { Text(stringResource(Res.string.farm_leave_title)) },
         text = { Text(stringResource(Res.string.farm_leave_text)) },
         confirmButton = { TextButton(onStay) { Text(stringResource(Res.string.farm_leave_stay)) } },
         dismissButton = { TextButton(onQuit) { Text(stringResource(Res.string.farm_leave_quit)) } },
+        // La largeur d'Android centrerait la question, sous la pliure d'un appareil à moitié ouvert.
+        properties = DialogProperties(usePlatformDefaultWidth = LocalWindowFold.current == null),
     )
 }

@@ -23,6 +23,7 @@ import tech.foyang.pisca.core.model.TankShape
 import tech.foyang.pisca.core.model.TankType
 import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** Aujourd'hui ne dit que ce qui est enregistré (R8), et rien tant que rien n'est lu. */
@@ -59,6 +60,25 @@ class TodayContentTest {
 
     @Test
     fun `avant la lecture, aucun bac n'est annonce`() = shows(TodayUiState(), "0 bac" to 0, "Tes bacs" to 0)
+
+    /** Le contenu fait la largeur de la fenêtre moins 32 dp de marges. */
+    @Test
+    fun `deux colonnes des 520 dp de contenu, une seule en dessous ou en tres gros texte`() {
+        val state = TodayUiState(loaded = true, tanks = listOf(tank("A", 1_000)))
+        for ((width, mode, beside) in listOf(
+            Triple(551, ScreenPreviewMode.Light, false),
+            Triple(552, ScreenPreviewMode.Light, true),
+            Triple(900, ScreenPreviewMode.Largest, false),
+        )) {
+            runDesktopComposeUiTest(width = width, height = 780) {
+                setContent { ScreenPreviewFrame(mode) { TodayContent(state) } }
+                val tanks = onNode(hasText("Tes bacs")).getUnclippedBoundsInRoot()
+                val next = onNode(hasText(NEXT, substring = true)).getUnclippedBoundsInRoot()
+                assertEquals(beside, next.left > tanks.left, "$width, $mode")
+                assertEquals(beside, next.top == tanks.top, "$width, $mode")
+            }
+        }
+    }
 
     /** La barre flotte sur le bas de l'écran : défilé à fond, le dernier texte s'arrête au-dessus d'elle. */
     @Test

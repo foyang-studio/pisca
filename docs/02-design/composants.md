@@ -253,6 +253,7 @@ Ajoutée au lot V5b (ADR-017). Une pilule flottante, au-dessus du contenu ; chaq
 - **Active :** la pilule glisse (`fastSpatial`) et le nom passe en gras. En mouvement réduit, elle change de place d'un coup.
 - **Cibles :** toute la case se touche, 56 dp de haut au moins.
 - **Aucun nom coupé :** la barre mesure ses noms. Quand ils ne tiennent plus côte à côte, ils passent sur deux rangées, coins `extraLarge` ; une rangée incomplète est centrée.
+- **Verticale :** à gauche des grands écrans (ADR-017), les destinations s'empilent, cases de 64 dp, aussi larges que le plus long nom en gras. Dans une fenêtre trop basse, elle défile.
 - **TalkBack :** un groupe d'onglets ; l'onglet choisi est annoncé.
 - **Tokens :** `comp.floatingBar`, `scenery.header`.
 

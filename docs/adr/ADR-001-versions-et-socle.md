@@ -161,3 +161,11 @@ Bibliothèques de test ajoutées pour `RecreationTest` (`androidApp`), qui recr�
 ## Annexe — relevé des versions
 
 Script exécuté le 2026-12-09 (bash) : pour chaque artefact, lecture de `maven-metadata.xml`, filtrage des versions `alpha`, `beta`, `rc`, `dev`, `eap` et `snapshot` (à relancer en filtrant aussi `next` : pour Vico, `latest` et `release` pointent sur `3.4.0-next.2`, constaté le 2026-12-15), tri par version, et relevé de `lastUpdated`. Préversions vues au même moment, non retenues : AGP 9.6.0-alpha08, Room 3.1.0-alpha04, sqlite 2.8.0-alpha04, Koin 4.3.0-Beta1, Material3 Adaptive 1.4.0-alpha01, Hot Reload 1.4.0-alpha01, Vico 3.4.0-next.2.
+
+## 10. Avenant du 2027-01-02 : pliure simulée
+
+`material3-adaptive`, déjà retenue ici, entre dans `composeApp` avec le lot V5c : elle donne la pliure de l'appareil. Pour l'éprouver sur la JVM, une bibliothèque de test, relevée à la source le 2027-01-02 :
+
+| Élément | Version | Source | Pourquoi |
+|---|---|---|---|
+| AndroidX Window Testing | **1.5.0** | GM `androidx.window:window-testing` | Simule une pliure dans `FoldTest`. La 1.5.1 existe ; on garde la version d'AndroidX Window que tire Material3 Adaptive 1.3.0 |

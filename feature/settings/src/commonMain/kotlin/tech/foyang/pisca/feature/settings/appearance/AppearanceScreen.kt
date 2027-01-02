@@ -3,10 +3,6 @@ package tech.foyang.pisca.feature.settings.appearance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -15,9 +11,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.components.rememberDynamicPaletteSeed
-import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.model.SettingKey
+import tech.foyang.pisca.core.ui.screen.ScreenBody
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.feature.settings.resources.Res
 import tech.foyang.pisca.feature.settings.resources.appearance_title
@@ -63,14 +59,7 @@ internal fun AppearanceContent(
             onHelp = actions::help,
         )
         if (state != null) {
-            Column(
-                modifier =
-                    Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
-                        .widthIn(max = PiscaLayout.proseMaxWidth),
-                verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4),
-            ) {
+            ScreenBody(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space4)) {
                 AppearancePreviewCard()
                 ThemeSection(state.theme, highlight == SettingKey.Theme, actions::theme)
                 PaletteSection(state.palette, dynamicSeed, highlight == SettingKey.Palette, actions::palette)

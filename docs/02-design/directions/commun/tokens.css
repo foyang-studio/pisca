@@ -1014,10 +1014,15 @@
   --comp-floating-bar-stacked-shape: var(--shape-extra-large);
   --comp-floating-bar-margin: 16px;
   --comp-floating-bar-max-width: 480px;
+  --comp-floating-bar-side-item-height: 64px;
   --comp-floating-bar-border: 1px;
   --comp-floating-bar-border-opacity: 0.14;
   --comp-floating-bar-fill-opacity: 0.96;
   --comp-floating-bar-columns: 2;
+  --comp-tank-panes-from: 640px;
+  --comp-tank-panes-list-min: 264px;
+  --comp-tank-panes-list-max: 400px;
+  --comp-tank-panes-list-share: 0.4;
   --comp-day-ribbon-height: 108px;
   --comp-day-ribbon-event: 32px;
   --comp-day-ribbon-lanes: 2;

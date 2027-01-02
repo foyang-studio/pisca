@@ -10,9 +10,14 @@
 2. **On ne montre que ce qui marche** (ENF-0). Aujourd'hui et Ma ferme d'abord ; Bacs avec sa liste ; Argent en M3. Chacune prend alors sa place définitive.
 3. **La barre est un composant de Pisca** (`FloatingBar`), pas une `NavigationBar` recolorée : une pilule d'eau sombre aux couleurs de la palette, un filet clair, une ombre. Une pilule plus claire passe derrière l'icône **et** le nom de la destination active.
 4. **Chaque destination garde sa pile, sa saisie et son défilement.** Le retour revient à Aujourd'hui, puis quitte l'app. Toucher la destination où l'on est ramène à son premier écran. Changer de destination ne demande rien, même avec une saisie en cours ; mais si le retour allait quitter l'app en l'abandonnant, il ramène à cette saisie et pose sa question.
-5. **Où elle se montre.** Au téléphone : sur le premier écran de chaque destination, jamais à l'accueil, ni pendant l'ouverture, ni sur le refus d'une base trop récente ; elle s'efface devant le clavier. Sur grand écran (V5c) : à gauche, verticale, toujours là.
+5. **Où elle se montre.** Au téléphone : sur le premier écran de chaque destination, jamais à l'accueil, ni pendant l'ouverture, ni sur le refus d'une base trop récente ; elle s'efface devant le clavier. Sur grand écran : à gauche, verticale, centrée, toujours là une fois l'accueil fini, même dans les écrans profonds et devant le clavier.
+   - **À gauche** dès 600 dp de large, ou sous 480 dp de haut si la fenêtre fait au moins 480 dp de large. Une petite fenêtre partagée de 360 x 400 dp la garde donc en bas.
+   - **La mesure est celle de la fenêtre**, pas de la place qui reste au-dessus du clavier : la barre ne change pas de côté pendant une saisie.
 6. **« Noter » (+) est séparé de la barre**, au-dessus d'elle à droite. Il arrive en M2 avec ses premiers gestes, pas avant.
 7. **La recherche reste en haut** de chaque écran, avec l'aide.
+
+8. **Sur grand écran** : la liste des bacs et une fiche côte à côte dès 640 dp, Aujourd'hui sur deux colonnes, les réglages et les textes bornés à 640 dp. Tant qu'aucun bac n'est choisi, la fiche du premier est ouverte ; elle n'entre pas dans la pile, donc replier l'appareil ramène à la liste. En très gros texte, un seul volet.
+9. **Pliable à moitié ouvert, ou charnière** : ni texte ni bouton dessous. Verticale, elle sépare la liste des bacs de la fiche ; les autres écrans prennent un côté, et l'eau couvre l'autre. Horizontale, tout prend le plus grand côté. Un pli à plat ne change rien.
 
 ## Conséquences
 

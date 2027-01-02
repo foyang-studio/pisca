@@ -7,6 +7,7 @@ import tech.foyang.pisca.core.model.TankId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -353,5 +354,21 @@ class RouteStackTest {
         val again = RouteStack.Saver.restore(old)!!
         again.resetTo(Route.Today)
         assertRoutes(again, Route.Today)
+    }
+
+    /** Changer de destination ne répond pas à la question : elle se reposera au prochain retour, pas ici. */
+    @Test
+    fun `changer de destination retire la question en attente, et garde la saisie`() {
+        val stack = farmStack()
+        stack.hold(Route.FarmSettings(), unsaved = true)
+        stack.back()
+        assertNotNull(stack.leaving)
+        stack.select(Destination.Today)
+        assertNull(stack.leaving)
+        stack.select(Destination.Farm)
+        assertNull(stack.leaving)
+        assertEquals(Route.FarmSettings().screenKey(), stack.top?.screenKey())
+        stack.back()
+        assertNotNull(stack.leaving)
     }
 }

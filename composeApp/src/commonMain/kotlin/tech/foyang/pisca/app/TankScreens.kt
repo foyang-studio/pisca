@@ -2,7 +2,10 @@ package tech.foyang.pisca.app
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.koin.compose.koinInject
 import tech.foyang.pisca.core.domain.stocking.OpenStocking
@@ -14,6 +17,7 @@ import tech.foyang.pisca.core.model.SettingKey
 import tech.foyang.pisca.feature.bacs.TankDetailScreen
 import tech.foyang.pisca.feature.bacs.TankDetailViewModel
 import tech.foyang.pisca.feature.bacs.TanksScreen
+import tech.foyang.pisca.feature.bacs.TanksUiState
 import tech.foyang.pisca.feature.bacs.TanksViewModel
 import tech.foyang.pisca.feature.stocking.StockingScreen
 import tech.foyang.pisca.feature.stocking.StockingViewModel
@@ -22,19 +26,27 @@ import tech.foyang.pisca.feature.stocking.StockingViewModel
 @Composable
 internal fun TankList(
     stack: RouteStack,
+    panes: TankPanes,
     crashRecorder: CrashRecorder?,
     underBar: PaddingValues,
     onSearch: () -> Unit,
     onHelp: () -> Unit,
 ) {
     val readTanks = koinInject<ReadTanks>()
+    val viewModel = viewModel { TanksViewModel(readTanks, onFailure = { crashRecorder?.record(it) }) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state, panes) {
+        val tanks = (state as? TanksUiState.Ready)?.tanks ?: return@LaunchedEffect
+        panes.noteFirst(tanks.firstOrNull()?.run { tank.id })
+    }
     TanksScreen(
-        viewModel { TanksViewModel(readTanks, onFailure = { crashRecorder?.record(it) }) },
-        onOpen = { stack.open(Route.TankDetail(it)) },
+        viewModel,
+        onOpen = { panes.choose(stack, it) },
         onDescribeTank = { stack.open(Route.FarmSettings(SettingKey.Tanks)) },
         onSearch = onSearch,
         onHelp = onHelp,
         contentPadding = underBar,
+        beside = panes.sheetOf(stack),
     )
 }
 
@@ -43,6 +55,7 @@ internal fun TankList(
 internal fun TankSheetOf(
     route: Route.TankDetail,
     stack: RouteStack,
+    panes: TankPanes,
     crashRecorder: CrashRecorder?,
     onSearch: () -> Unit,
     onHelp: () -> Unit,
@@ -50,7 +63,7 @@ internal fun TankSheetOf(
     val readSheet = koinInject<ReadTankSheet>()
     TankDetailScreen(
         viewModel { TankDetailViewModel(route.tankId, readSheet, onFailure = { crashRecorder?.record(it) }) },
-        onBack = stack::back,
+        onBack = stack::back.takeIf { !panes.together(stack) },
         onStock = { stack.open(Route.Stocking(route.tankId)) },
         onSearch = onSearch,
         onHelp = onHelp,

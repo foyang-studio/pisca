@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.PiscaTheme
@@ -29,7 +30,10 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.stocking.StockingDesk
 import tech.foyang.pisca.core.ui.format.waterLiters
+import tech.foyang.pisca.core.ui.screen.LocalWindowFold
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.besideBar
+import tech.foyang.pisca.core.ui.screen.clearOfFold
 import tech.foyang.pisca.feature.stocking.resources.Res
 import tech.foyang.pisca.feature.stocking.resources.stocking_back
 import tech.foyang.pisca.feature.stocking.resources.stocking_done
@@ -100,6 +104,7 @@ internal fun StockingContent(
                 Column(
                     modifier =
                         Modifier
+                            .besideBar()
                             .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
                             .widthIn(max = PiscaLayout.proseMaxWidth),
                     verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
@@ -239,10 +244,13 @@ private fun LeaveDialog(
 ) {
     AlertDialog(
         onDismissRequest = onStay,
+        modifier = Modifier.clearOfFold(),
         title = { Text(stringResource(Res.string.stocking_leave_title)) },
         text = { Text(stringResource(Res.string.stocking_leave_text)) },
         confirmButton = { TextButton(onStay) { Text(stringResource(Res.string.stocking_leave_stay)) } },
         dismissButton = { TextButton(onQuit) { Text(stringResource(Res.string.stocking_leave_quit)) } },
+        // La largeur d'Android centrerait la question, sous la pliure d'un appareil à moitié ouvert.
+        properties = DialogProperties(usePlatformDefaultWidth = LocalWindowFold.current == null),
     )
 }
 

@@ -56,10 +56,18 @@ public object PiscaComponentTokens {
         public val stackedShape: PiscaShapeToken = PiscaShapeToken.ExtraLarge
         public val margin: Dp = 16.dp
         public val maxWidth: Dp = 480.dp
+        public val sideItemHeight: Dp = 64.dp
         public val border: Dp = 1.dp
         public const val BORDER_OPACITY: Float = 0.14f
         public const val FILL_OPACITY: Float = 0.96f
         public const val COLUMNS: Int = 2
+    }
+
+    public object TankPanes {
+        public val from: Dp = 640.dp
+        public val listMin: Dp = 264.dp
+        public val listMax: Dp = 400.dp
+        public const val LIST_SHARE: Float = 0.4f
     }
 
     public object DayRibbon {

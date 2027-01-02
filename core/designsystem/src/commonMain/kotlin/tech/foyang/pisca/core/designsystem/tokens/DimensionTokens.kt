@@ -51,4 +51,14 @@ public object PiscaLayout {
     /** ENF-5.2 : 56 dp pour Nourri, Mort et l'appétit. */
     public val touchTargetCritical: Dp = 56.dp
     public val proseMaxWidth: Dp = 640.dp
+
+    /** La largeur où un contenu passe sur deux colonnes. */
+    public val columnsFrom: Dp = 520.dp
+
+    /** La barre passe à gauche dès cette largeur de fenêtre... */
+    public val sideBarFrom: Dp = 600.dp
+
+    /** ... ou sous cette hauteur, si la fenêtre fait au moins [sideBarMinWidth] de large (ADR-017). */
+    public val sideBarBelowHeight: Dp = 480.dp
+    public val sideBarMinWidth: Dp = 480.dp
 }
