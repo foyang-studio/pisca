@@ -14,18 +14,24 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
 import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import tech.foyang.pisca.core.domain.engine.stock.StockEstimate
 import tech.foyang.pisca.core.domain.engine.stock.StockReading
 import tech.foyang.pisca.core.domain.husbandry.HusbandryEntry
+import tech.foyang.pisca.core.domain.husbandry.HusbandryEvent
 import tech.foyang.pisca.core.domain.tank.FeedingChoices
 import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.Estimate
 import tech.foyang.pisca.core.model.EstimateBasis
 import tech.foyang.pisca.core.model.Money
+import tech.foyang.pisca.core.model.PiscaId
+import tech.foyang.pisca.core.model.RecordSource
 import tech.foyang.pisca.core.model.TankId
 import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
@@ -107,6 +113,42 @@ class BacsContentTest {
                 HusbandryEntry.OpeningCosts(9, francs(19_500), francs(0)) to "Dépenses d’avant : 9 sacs d’aliment à 19 500 F",
             )
         for ((entry, line) in lines) assertEquals(line, written { eventText(entry, emptyMap()).orEmpty() }.plainSpaces())
+    }
+
+    /** Une reprise résume des semaines : la dater d'aujourd'hui serait faux. */
+    @Test
+    fun `une reprise ne montre pas de date, une saisie si`() {
+        val deaths = HusbandryEntry.Deaths(12)
+        events(event(deaths, RecordSource.Takeover)) {
+            onNodeWithText("noté au début du suivi").assertExists()
+            onNodeWithText("il y a 3 jours").assertDoesNotExist()
+        }
+        events(event(deaths, RecordSource.Entry)) {
+            onNodeWithText("il y a 3 jours").assertExists()
+            onNodeWithText("noté au début du suivi").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `la fiche montre les cinq derniers evenements`() =
+        events(*Array(6) { event(HusbandryEntry.Deaths(it + 1L)) }) {
+            for (shown in 1..5) onNodeWithText("Morts : $shown").assertExists()
+            onNodeWithText("Morts : 6").assertDoesNotExist()
+        }
+
+    private fun event(
+        entry: HusbandryEntry,
+        source: RecordSource = RecordSource.Entry,
+    ) = LocalDate(2026, 12, 26).let { HusbandryEvent(PiscaId.new(), entry, it.atStartOfDayIn(TimeZone.UTC), it, source, false) }
+
+    /** La fiche d'un bac dont le lot a ces événements, du plus récent au plus ancien. */
+    private fun events(
+        vararg events: HusbandryEvent,
+        check: ComposeUiTest.() -> Unit,
+    ) {
+        val tank = emptyTanks(1).single()
+        val sheet = tank.copy(current = current(tank.tank.id, null)).sheet().copy(events = events.toList())
+        screen(content = { TankDetailContent(TankDetailUiState.Ready(sheet)) }, check = check)
     }
 
     @Test
