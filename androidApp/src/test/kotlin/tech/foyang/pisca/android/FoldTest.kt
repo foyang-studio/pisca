@@ -181,7 +181,10 @@ class FoldTest {
     /** « 2 janvier 2027 » : la date proposée, celle du jour. */
     private val date =
         SemanticsMatcher("une date écrite") { node ->
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { WRITTEN_DATE.matches(it.text) }
+            node.config
+                .getOrNull(SemanticsProperties.Text)
+                .orEmpty()
+                .any { WRITTEN_DATE.matches(it.text) }
         }
 
     private companion object {
