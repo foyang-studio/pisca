@@ -47,7 +47,16 @@ La première passe a trouvé une garde manquante (un lot ouvert depuis une autre
 - **Chaque saisie est retenue pour soi.** La pile n'en retenait qu'une : commencer le lot d'un second bac, ou corriger la ferme, faisait oublier la première, qui pouvait alors se fermer sans question. Elle les retient toutes, par écran et par bac. Fermer deux saisies d'un coup pose deux questions, une par écran.
 - **De bout en bout**, sur une vraie base (`StockFromTankTest`) : un bac vide, le bouton, 240 silures, le retour sur la fiche avec son lot et ses poissons, puis la liste.
 
-VIOLATIONS_LOT
+Huit violations de plus, toutes refusées, témoin vert :
+
+| Ce qu'on a cassé | Ce qui le refuse |
+|---|---|
+| Une seule saisie retenue, quitter les oublie toutes, une seule relue après recréation | `RouteStackTest` |
+| Une saisie commune à tous les bacs | `StackDisplayTest`, `RouteStackTest` |
+| La question posée par les deux écrans à la fois | `StackStockingNavigationTest` |
+| Un bouton qui n'ouvre pas l'écran du lot, une fiche lue une seule fois, une fiche sans poissons | `StockFromTankTest` |
+
+Une neuvième ne prouvait rien : relire la fiche à sa création plutôt qu'à son affichage ne change rien sur ce parcours, car l'écran est recréé en y revenant. Le retour depuis une autre app, lui, est gardé par `FreshOnReturnTest`.
 
 ## Non vérifié
 
