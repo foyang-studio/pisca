@@ -13,6 +13,7 @@ public object RouteCodec {
             Route.Settings -> SETTINGS
             is Route.FarmSettings -> listOfNotNull(FARM_SETTINGS, route.highlight?.name).joinToString(SEPARATOR)
             is Route.Appearance -> listOfNotNull(APPEARANCE, route.highlight?.name).joinToString(SEPARATOR)
+            is Route.Stocking -> STOCKING + SEPARATOR + route.tankId.value
             Route.Search -> SEARCH
             Route.Help -> HELP
             is Route.HelpArticle -> HELP_ARTICLE + SEPARATOR + route.id
@@ -28,6 +29,7 @@ public object RouteCodec {
             SETTINGS -> Route.Settings
             FARM_SETTINGS -> Route.FarmSettings(setting(argument))
             APPEARANCE -> Route.Appearance(setting(argument))
+            STOCKING -> tank(argument)?.let(Route::Stocking)
             SEARCH -> Route.Search
             HELP -> Route.Help
             HELP_ARTICLE -> argument.takeIf { it.isNotEmpty() }?.let(Route::HelpArticle)
@@ -37,6 +39,9 @@ public object RouteCodec {
 
     private fun setting(name: String): SettingKey? = SettingKey.entries.firstOrNull { it.name == name }
 
+    /** Un identifiant abîmé ne rouvre pas un écran sur un autre bac. */
+    private fun tank(id: String): TankId? = runCatching { TankId.of(id) }.getOrNull()
+
     private const val SEPARATOR = ":"
     private const val TODAY = "today"
     private const val WELCOME = "welcome"
@@ -44,6 +49,7 @@ public object RouteCodec {
     private const val SETTINGS = "settings"
     private const val FARM_SETTINGS = "farm-settings"
     private const val APPEARANCE = "appearance"
+    private const val STOCKING = "stocking"
     private const val SEARCH = "search"
     private const val HELP = "help"
     private const val HELP_ARTICLE = "help-article"

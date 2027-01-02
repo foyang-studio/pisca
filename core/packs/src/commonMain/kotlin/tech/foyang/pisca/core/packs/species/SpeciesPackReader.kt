@@ -1,6 +1,7 @@
 package tech.foyang.pisca.core.packs.species
 
 import kotlinx.serialization.json.JsonArray
+import tech.foyang.pisca.core.model.pack.PackValue
 import tech.foyang.pisca.core.model.species.CurvePoint
 import tech.foyang.pisca.core.model.species.DensityParameters
 import tech.foyang.pisca.core.model.species.FaoRationTable
@@ -58,6 +59,14 @@ public object SpeciesPackReader {
         // Une erreur de champ prime : la règle d'un constructeur qui échoue en est souvent la conséquence.
         if (fields.errors.isNotEmpty()) throw InvalidPackException(pack.id, fields.errors.toList())
         return parameters.getOrElse { throw InvalidPackException(pack.id, listOf(it.message ?: "incohérent")) }
+    }
+
+    /** Le poids habituel d'un jeune à l'achat (`stocking.defaultWeightG`) : l'écran le propose, aucun moteur ne le lit. */
+    public fun stockingWeightG(pack: Pack): PackValue<Double> {
+        val fields = PackFields(pack.content)
+        val weight = fields.doubleValue("stocking.defaultWeightG")
+        if (fields.errors.isNotEmpty()) throw InvalidPackException(pack.id, fields.errors.toList())
+        return weight
     }
 
     private fun ration(fields: PackFields): RationParameters =

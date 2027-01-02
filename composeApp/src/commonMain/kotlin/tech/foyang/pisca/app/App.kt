@@ -41,6 +41,8 @@ import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
+import tech.foyang.pisca.core.domain.stocking.OpenStocking
+import tech.foyang.pisca.core.domain.stocking.StockTank
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.StartDestination
@@ -65,6 +67,8 @@ import tech.foyang.pisca.feature.settings.farm.FarmSettingsScreen
 import tech.foyang.pisca.feature.settings.farm.FarmSettingsViewModel
 import tech.foyang.pisca.feature.settings.welcome.WelcomeScreen
 import tech.foyang.pisca.feature.settings.welcome.WelcomeViewModel
+import tech.foyang.pisca.feature.stocking.StockingScreen
+import tech.foyang.pisca.feature.stocking.StockingViewModel
 import tech.foyang.pisca.feature.today.TodayScreen
 import tech.foyang.pisca.feature.today.TodayViewModel
 
@@ -194,18 +198,7 @@ private fun Screen(
     val help: () -> Unit = { stack.open(HelpArticles.articleFor(route)?.let { Route.HelpArticle(it.id) } ?: Route.Help) }
     when (route) {
         Route.Today -> {
-            val activeFarm = koinInject<ActiveFarm>()
-            val farms = koinInject<FarmRepository>()
-            val tanks = koinInject<TankRepository>()
-            TodayScreen(
-                viewModel {
-                    TodayViewModel(activeFarm, farms, tanks)
-                },
-                onSearch = search,
-                onHelp = help,
-                onRead = onFirstRead,
-                contentPadding = underBar,
-            )
+            Today(underBar, onFirstRead, search, help)
         }
 
         Route.Welcome -> {
@@ -238,6 +231,13 @@ private fun Screen(
             AppearanceScreen(viewModel { AppearanceViewModel(store) }, route.highlight, stack::back, search, help)
         }
 
+        is Route.Stocking -> {
+            val open = koinInject<OpenStocking>()
+            val stock = koinInject<StockTank>()
+            val viewModel = viewModel { StockingViewModel(route.tankId, open, stock, onFailure = { crashRecorder?.record(it) }) }
+            StockingScreen(viewModel, remember(stack) { StackStockingNavigation(stack, route, search, help) })
+        }
+
         Route.Search -> {
             val contributors = koinInject<List<SearchContributor>>()
             SearchScreen(
@@ -256,6 +256,25 @@ private fun Screen(
             Article(route.id, stack)
         }
     }
+}
+
+@Composable
+private fun Today(
+    underBar: PaddingValues,
+    onRead: () -> Unit,
+    onSearch: () -> Unit,
+    onHelp: () -> Unit,
+) {
+    val activeFarm = koinInject<ActiveFarm>()
+    val farms = koinInject<FarmRepository>()
+    val tanks = koinInject<TankRepository>()
+    TodayScreen(
+        viewModel { TodayViewModel(activeFarm, farms, tanks) },
+        onSearch = onSearch,
+        onHelp = onHelp,
+        onRead = onRead,
+        contentPadding = underBar,
+    )
 }
 
 /** L'article [id], ou le sommaire s'il n'existe pas. */

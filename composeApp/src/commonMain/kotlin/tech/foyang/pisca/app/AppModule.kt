@@ -6,6 +6,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import tech.foyang.pisca.core.data.farm.RoomActiveFarm
+import tech.foyang.pisca.core.data.repository.RoomBatchRepository
 import tech.foyang.pisca.core.data.repository.RoomFarmCorrection
 import tech.foyang.pisca.core.data.repository.RoomFarmRepository
 import tech.foyang.pisca.core.data.repository.RoomFarmSetup
@@ -19,15 +20,20 @@ import tech.foyang.pisca.core.domain.farm.FarmCorrection
 import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.farm.ReadFarmDraft
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
+import tech.foyang.pisca.core.domain.husbandry.BatchRepository
 import tech.foyang.pisca.core.domain.search.SearchContributor
 import tech.foyang.pisca.core.domain.settings.AppearanceStore
 import tech.foyang.pisca.core.domain.settings.OpeningMemory
+import tech.foyang.pisca.core.domain.stocking.FarmPacks
+import tech.foyang.pisca.core.domain.stocking.OpenStocking
+import tech.foyang.pisca.core.domain.stocking.StockTank
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.welcome.CompleteWelcome
 import tech.foyang.pisca.core.domain.welcome.FarmSetup
 import tech.foyang.pisca.core.domain.welcome.ResolveStart
 import tech.foyang.pisca.core.domain.welcome.WelcomeCatalog
 import tech.foyang.pisca.core.domain.welcome.WelcomeMemory
+import tech.foyang.pisca.core.packs.EmbeddedFarmPacks
 import tech.foyang.pisca.core.packs.PackWelcomeCatalog
 import tech.foyang.pisca.feature.help.HelpSearchContributor
 import tech.foyang.pisca.feature.settings.search.SettingsSearchContributor
@@ -54,6 +60,10 @@ public fun appModule(storage: AppStorage): Module =
         single { StartGate(storage.newerDatabase, AppDispatchers.io) { get<ResolveStart>() } }
         factory { ReadFarmName(get(), get()) }
         factory { ReadFarmDraft(get(), get(), get()) }
+        single<BatchRepository> { RoomBatchRepository(get(), get()) }
+        single<FarmPacks> { EmbeddedFarmPacks(get()) }
+        factory { OpenStocking(get(), get(), get(), get(), get(), get()) }
+        factory { StockTank(get()) }
         single<FarmCorrection> { RoomFarmCorrection(get()) }
         factory { CorrectFarm(get(), get()) }
         single { DeviceSettings.inDirectory(storage.directory, get(), get(), storage::finishRestore) }

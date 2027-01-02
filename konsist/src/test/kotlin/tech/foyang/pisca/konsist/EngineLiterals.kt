@@ -13,6 +13,8 @@ object EngineLiterals {
         setOf(
             // Grammes par kilogramme : conversion d'unité (DensityCalculator).
             "const val GRAMS_PER_KG = 1_000.0",
+            // Litres par mètre cube : conversion d'unité (StockingDesk).
+            "const val LITERS_PER_M3 = 1_000.0",
             // Milieu de deux valeurs : constante mathématique (Interpolation.kt).
             "): Double = (a + b) / 2",
             // Deux demi-boîtes par boîte, et le demi de l'arrondi « demi vers le haut » : règle d'arrondi (RationRounding).

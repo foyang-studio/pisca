@@ -38,6 +38,14 @@ import tech.foyang.pisca.feature.help.resources.help_search_step2
 import tech.foyang.pisca.feature.help.resources.help_search_step3
 import tech.foyang.pisca.feature.help.resources.help_search_tip
 import tech.foyang.pisca.feature.help.resources.help_search_title
+import tech.foyang.pisca.feature.help.resources.help_stocking_brief
+import tech.foyang.pisca.feature.help.resources.help_stocking_keywords
+import tech.foyang.pisca.feature.help.resources.help_stocking_step1
+import tech.foyang.pisca.feature.help.resources.help_stocking_step2
+import tech.foyang.pisca.feature.help.resources.help_stocking_step3
+import tech.foyang.pisca.feature.help.resources.help_stocking_step4
+import tech.foyang.pisca.feature.help.resources.help_stocking_tip
+import tech.foyang.pisca.feature.help.resources.help_stocking_title
 import tech.foyang.pisca.feature.help.resources.help_tank_brief
 import tech.foyang.pisca.feature.help.resources.help_tank_keywords
 import tech.foyang.pisca.feature.help.resources.help_tank_step1
@@ -124,6 +132,23 @@ public object HelpArticles {
                 tip = Res.string.help_box_tip,
                 // Décrits à l'accueil, corrigés dans Paramètres, Ferme ; leurs écrans propres viennent en M2.
                 screens = setOf(Route.Welcome::class),
+                seeAlso = listOf("tank"),
+            ),
+            HelpArticle(
+                id = "stocking",
+                topic = HelpTopic.Tanks,
+                title = Res.string.help_stocking_title,
+                keywords = Res.string.help_stocking_keywords,
+                brief = Res.string.help_stocking_brief,
+                steps =
+                    listOf(
+                        Res.string.help_stocking_step1,
+                        Res.string.help_stocking_step2,
+                        Res.string.help_stocking_step3,
+                        Res.string.help_stocking_step4,
+                    ),
+                tip = Res.string.help_stocking_tip,
+                screens = setOf(Route.Stocking::class),
                 seeAlso = listOf("tank"),
             ),
             HelpArticle(

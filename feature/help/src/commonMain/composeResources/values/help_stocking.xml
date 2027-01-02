@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_stocking_title">Mettre un lot dans un bac</string>
+    <string name="help_stocking_keywords">lot nouveau reprendre reprise cours cycle empoissonner alevins nombre départ effectif morts vendus date batch stock start</string>
+    <string name="help_stocking_brief">Un lot, c’est ce que tu élèves ensemble dans un bac. Il peut commencer aujourd’hui, ou être déjà en cours.</string>
+    <string name="help_stocking_step1">Dis si le lot commence ou s’il est déjà en cours, et depuis quand. À quelques jours près, ça suffit.</string>
+    <string name="help_stocking_step2">Dis combien il y en a : entre deux nombres, d’après le nombre de départ, ou « Je ne sais pas ».</string>
+    <string name="help_stocking_step3">Ajoute ce que tu sais d’autre : morts, ventes, sacs d’aliment, dépenses. Rien n’est obligatoire.</string>
+    <string name="help_stocking_step4">Lis « Ce que Pisca comprend », puis enregistre.</string>
+    <string name="help_stocking_tip">Un bac porte un seul lot à la fois.</string>
+</resources>
