@@ -103,6 +103,27 @@ class WeightEstimatorTest {
     }
 
     @Test
+    fun `golden - le poids dit à la mise en charge recale la courbe, plus lourd ou plus léger (G4bis_10 à G4bis_12)`() {
+        // Calcul à la main : 15 g sont au jour ln(15 / 6) / 0,092806 = 9,873 de la courbe ; le jour 28 en est le 37,873,
+        // entre (28 ; 55) et (42 ; 90) : 55 × exp(ln(90 / 55) × 9,873 / 14) = 77,84 g.
+        assertBand(77.8389, 58.3792, 97.2986, estimator.estimate(28, null, 15.0), tolerance = 1e-3)
+        // 4 g rejoignent 6 g en 4,369 jours ; le jour 28 est le 23,631 de la courbe, entre (14 ; 22) et (28 ; 55).
+        assertBand(41.3217, 30.9913, 51.6521, estimator.estimate(28, null, 4.0), tolerance = 1e-3)
+        // Sans poids dit : la courbe du pack.
+        assertBand(55.0, 41.25, 68.75, estimator.estimate(28, null))
+    }
+
+    @Test
+    fun `un poids dit n'est pas une pesée - la base reste la courbe, jamais « trop ancienne », et une pesée le remplace`() {
+        assertBand(15.0, 11.25, 18.75, estimator.estimate(0, null, 15.0))
+        val later = estimator.estimate(60, null, 15.0)
+        assertEquals(EstimateBasis.Curve to emptySet(), later.basis to later.signals)
+        assertEquals(setOf(WeightSignal.BelowCurveStart), estimator.estimate(1, null, 4.0).signals)
+        val weighing = Weighing(20, 30.0)
+        assertEquals(estimator.estimate(28, weighing), estimator.estimate(28, weighing, 15.0))
+    }
+
+    @Test
     fun `une pesée de moins de 10 jours n'est pas trop ancienne, à 10 jours elle l'est, et la fourchette ne change pas`() {
         val weighing = Weighing(28, 55.0)
         assertEquals(emptySet(), estimator.estimate(37, weighing).signals)
