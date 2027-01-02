@@ -20,7 +20,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import kotlin.test.assertFalse
 
 /** La ferme en tête de Ma ferme. Sa lecture sur une vraie base est dans `StockFromTankTest`. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -48,18 +48,20 @@ class FarmGlanceViewModelTest {
     @Test
     fun `une lecture ratee se note, ne montre rien de faux, et la suivante se montre`() =
         runTest {
+            val empty = FarmGlanceState(FarmGlance(name = null, emptyList()), answered = true)
+            assertFalse(viewModel.state.value.answered)
             viewModel.refresh()
             advanceUntilIdle()
-            assertNull(viewModel.farm.value)
+            assertEquals(FarmGlanceState(farm = null, answered = true), viewModel.state.value)
             assertEquals(listOf("base illisible"), failures.map { it.message })
             broken = false
             viewModel.refresh()
             advanceUntilIdle()
-            assertEquals(FarmGlance(name = null, emptyList()), viewModel.farm.value)
+            assertEquals(empty, viewModel.state.value)
             broken = true
             viewModel.refresh()
             advanceUntilIdle()
-            assertEquals(FarmGlance(name = null, emptyList()), viewModel.farm.value)
+            assertEquals(empty, viewModel.state.value)
         }
 
     private inline fun <reified T> untouched(): T =

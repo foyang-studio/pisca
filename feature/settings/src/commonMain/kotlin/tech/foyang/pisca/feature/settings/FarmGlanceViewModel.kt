@@ -7,6 +7,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tech.foyang.pisca.core.domain.farm.ReadFarmName
 import tech.foyang.pisca.core.domain.tank.ReadTanks
@@ -18,10 +19,10 @@ public class FarmGlanceViewModel(
     /** Reçoit la panne d'une lecture ratée, pour le journal de plantage local (ENF-7). */
     private val onFailure: (Throwable) -> Unit = {},
 ) : ViewModel() {
-    private val mutableFarm = MutableStateFlow<FarmGlance?>(null)
+    private val mutableState = MutableStateFlow(FarmGlanceState())
 
-    /** `null` tant que rien n'est lu. Une lecture ratée laisse ce qui était affiché : les rubriques, dessous, marchent toujours. */
-    public val farm: StateFlow<FarmGlance?> = mutableFarm.asStateFlow()
+    /** Une lecture ratée laisse ce qui était affiché : les rubriques, dessous, marchent toujours. */
+    public val state: StateFlow<FarmGlanceState> = mutableState.asStateFlow()
 
     private var reading: Job? = null
 
@@ -32,11 +33,12 @@ public class FarmGlanceViewModel(
         reading =
             viewModelScope.launch {
                 try {
-                    mutableFarm.value = FarmGlance(readName(), readTanks())
+                    mutableState.value = FarmGlanceState(FarmGlance(readName(), readTanks()), answered = true)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (failure: Exception) {
                     onFailure(failure)
+                    mutableState.update { it.copy(answered = true) }
                 }
             }
     }

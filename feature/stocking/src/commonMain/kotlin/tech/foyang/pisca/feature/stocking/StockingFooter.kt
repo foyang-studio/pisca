@@ -19,6 +19,7 @@ import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
 import tech.foyang.pisca.core.domain.engine.stock.StockReading
 import tech.foyang.pisca.core.domain.stocking.StockingPreview
+import tech.foyang.pisca.core.model.Estimate
 import tech.foyang.pisca.core.ui.format.PiscaNumbers
 import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.core.ui.weight.formattedWeight
@@ -77,10 +78,16 @@ private fun StockingUiState.action() =
 /** « environ 235 dans le bac, 194 kg en tout », ou le bac trop plein ; `null` tant que l'effectif n'est pas connu. */
 @Composable
 internal fun inShort(preview: StockingPreview): String? {
-    if (preview.load?.tooDense == true) return stringResource(Res.string.stocking_bar_dense)
-    val fish = (preview.stock as? StockReading.Known)?.estimate?.fish ?: return null
-    val count =
-        stringResource(if (fish.isExact) Res.string.stocking_bar_count else Res.string.stocking_bar_about, PiscaNumbers.group(fish.value))
-    val total = preview.biomassG ?: return count
-    return stringResource(Res.string.stocking_bar_weight, count, formattedWeight(readable(total.value)))
+    val fish = (preview.stock as? StockReading.Known)?.estimate?.fish
+    val total = preview.biomassG
+    return when {
+        preview.load?.tooDense == true -> stringResource(Res.string.stocking_bar_dense)
+        fish == null -> null
+        total == null -> inTank(fish)
+        else -> stringResource(Res.string.stocking_bar_weight, inTank(fish), formattedWeight(readable(total.value)))
+    }
 }
+
+@Composable
+private fun inTank(fish: Estimate): String =
+    stringResource(if (fish.isExact) Res.string.stocking_bar_count else Res.string.stocking_bar_about, PiscaNumbers.group(fish.value))

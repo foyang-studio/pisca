@@ -13,7 +13,7 @@
     <string name="stocking_start">Où en est ce lot ?</string>
     <string name="stocking_start_now">Il commence</string>
     <string name="stocking_start_now_detail">Tu le mets dans le bac maintenant.</string>
-    <string name="stocking_start_under_way">Il est déjà en cours</string>
+    <string name="stocking_start_under_way">Déjà en cours</string>
     <string name="stocking_start_under_way_detail">Tu commences à le suivre dans Pisca. Des nombres à peu près suffisent.</string>
 
     <string name="stocking_date">Depuis quand est-il dans le bac ?</string>

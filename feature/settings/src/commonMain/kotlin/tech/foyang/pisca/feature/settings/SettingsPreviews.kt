@@ -26,7 +26,7 @@ import tech.foyang.pisca.core.model.species.FeedingMode
 internal fun SettingsPreview(
     @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
 ) {
-    ScreenPreviewFrame(mode) { SettingsContent(previewFarm, {}, {}, onSearch = {}, onHelp = {}) }
+    ScreenPreviewFrame(mode) { SettingsContent(previewState, {}, {}, onSearch = {}, onHelp = {}) }
 }
 
 /** Une ferme à un seul bac : il se dessine en grand. */
@@ -36,7 +36,7 @@ internal fun SettingsOneTankPreview(
     @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
 ) {
     val farm = FarmGlance(name = null, previewFarm.tanks.take(1))
-    ScreenPreviewFrame(mode) { SettingsContent(farm, {}, {}, onSearch = {}, onHelp = {}) }
+    ScreenPreviewFrame(mode) { SettingsContent(FarmGlanceState(farm, answered = true), {}, {}, onSearch = {}, onHelp = {}) }
 }
 
 private val farmId = FarmId.new()
@@ -53,6 +53,8 @@ private fun tank(
     val batch = day?.let { Batch(BatchId.new(), farmId, BatchDraft(tank.id, today.minus(it, DateTimeUnit.DAY))) }
     return TankOverview(tank, batch?.let { CurrentBatch(it, today, day, emptyMap(), stock = null) })
 }
+
+internal val previewState: FarmGlanceState get() = FarmGlanceState(previewFarm, answered = true)
 
 internal val previewFarm: FarmGlance =
     FarmGlance(

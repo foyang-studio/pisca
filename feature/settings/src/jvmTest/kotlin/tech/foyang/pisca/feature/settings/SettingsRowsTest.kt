@@ -1,5 +1,8 @@
 package tech.foyang.pisca.feature.settings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
@@ -20,12 +23,13 @@ class SettingsRowsTest {
     private val opened = mutableListOf<Route>()
     private val tanks = mutableListOf<TankId>()
     private var contextual = 0
+    private var state by mutableStateOf(previewState)
 
     private fun settings(check: ComposeUiTest.() -> Unit) =
         runDesktopComposeUiTest(width = 360, height = 780) {
             setContent {
                 ScreenPreviewFrame(ScreenPreviewMode.Light) {
-                    SettingsContent(previewFarm, { opened += it }, { tanks += it }, onSearch = {}, onHelp = { contextual++ })
+                    SettingsContent(state, { opened += it }, { tanks += it }, onSearch = {}, onHelp = { contextual++ })
                 }
             }
             check()
@@ -50,6 +54,19 @@ class SettingsRowsTest {
                 onNode(hasText(value) and hasText(label)).assertExists("$value $label")
             }
         }
+
+    /** Un appui sur « Ferme » pendant la lecture ouvrait un bac : la ferme, en arrivant, poussait les rubriques sous le doigt. */
+    @Test
+    fun `les rubriques attendent la ferme, et ne bougent plus ensuite`() {
+        state = FarmGlanceState()
+        settings {
+            onNodeWithText("Ma ferme").assertExists()
+            onNodeWithText("Apparence").assertDoesNotExist()
+            state = FarmGlanceState(answered = true)
+            waitForIdle()
+            onNodeWithText("Apparence").assertExists()
+        }
+    }
 
     @Test
     fun `un bac touche ouvre sa fiche`() =

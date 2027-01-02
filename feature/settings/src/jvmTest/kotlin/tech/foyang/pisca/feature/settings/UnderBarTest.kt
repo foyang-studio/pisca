@@ -24,7 +24,7 @@ class UnderBarTest {
             runDesktopComposeUiTest(width = 360, height = HEIGHT) {
                 setContent {
                     ScreenPreviewFrame(mode) {
-                        SettingsContent(previewFarm, {}, {}, onSearch = {}, onHelp = {}, contentPadding = PaddingValues(bottom = BAR.dp))
+                        SettingsContent(previewState, {}, {}, onSearch = {}, onHelp = {}, contentPadding = PaddingValues(bottom = BAR.dp))
                     }
                 }
                 val last = onNode(hasText(HELP))

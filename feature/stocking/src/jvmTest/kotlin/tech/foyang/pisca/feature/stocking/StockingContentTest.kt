@@ -137,7 +137,7 @@ class StockingContentTest {
             waitForIdle()
             onNodeWithText("Il commence").performClick()
             assertEquals(today, entry.stockedOn)
-            onNodeWithText("Il est déjà en cours").performClick()
+            onNodeWithText("Déjà en cours").performClick()
             assertEquals(null, entry.stockedOn)
         }
 

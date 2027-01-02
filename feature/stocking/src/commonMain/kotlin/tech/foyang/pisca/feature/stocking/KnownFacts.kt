@@ -94,7 +94,7 @@ private fun BoughtFacts(
     state: StockingUiState,
     desk: StockingDesk,
     edit: Edit,
-    modifier: Modifier = Modifier,
+    place: Modifier,
 ) {
     val entry = state.entry
     val usual =
@@ -102,7 +102,7 @@ private fun BoughtFacts(
             ?.stockingWeightG
             ?.value
             ?.roundToLong()
-    Question(stringResource(Res.string.stocking_bought), modifier) {
+    Question(stringResource(Res.string.stocking_bought), place) {
         if (entry.underWay && entry.headcount != Headcount.FromStart) StartCountField(entry, state.problems, edit)
         FieldPair(
             first = { modifier ->
@@ -135,10 +135,10 @@ private fun GoneFacts(
     state: StockingUiState,
     desk: StockingDesk,
     edit: Edit,
-    modifier: Modifier = Modifier,
+    place: Modifier,
 ) {
     val entry = state.entry
-    Question(stringResource(Res.string.stocking_gone), modifier) {
+    Question(stringResource(Res.string.stocking_gone), place) {
         FieldPair(
             first = { modifier ->
                 AmountField(entry.deaths, { n -> edit { it.copy(deaths = n) } }, stringResource(Res.string.stocking_deaths), modifier)
@@ -171,11 +171,11 @@ private fun SpentFacts(
     state: StockingUiState,
     desk: StockingDesk,
     edit: Edit,
-    modifier: Modifier = Modifier,
+    place: Modifier,
 ) {
     val entry = state.entry
     val currency = rememberMoneyNotation(desk.currency).symbol
-    Question(stringResource(Res.string.stocking_spent), modifier) {
+    Question(stringResource(Res.string.stocking_spent), place) {
         FieldPair(
             first = { modifier ->
                 AmountField(entry.feedBags, { n -> edit { it.copy(feedBags = n) } }, stringResource(Res.string.stocking_bags), modifier)

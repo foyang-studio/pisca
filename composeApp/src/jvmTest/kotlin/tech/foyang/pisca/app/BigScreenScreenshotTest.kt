@@ -32,6 +32,7 @@ import tech.foyang.pisca.feature.bacs.TankDetailUiState
 import tech.foyang.pisca.feature.bacs.TanksContent
 import tech.foyang.pisca.feature.bacs.TanksUiState
 import tech.foyang.pisca.feature.settings.FarmGlance
+import tech.foyang.pisca.feature.settings.FarmGlanceState
 import tech.foyang.pisca.feature.settings.SettingsContent
 import tech.foyang.pisca.feature.today.TodayContent
 import tech.foyang.pisca.feature.today.TodayUiState
@@ -118,7 +119,7 @@ class BigScreenScreenshotTest {
             }
 
             else -> {
-                val glance = FarmGlance("Ferme Mbouda", overviews)
+                val glance = FarmGlanceState(FarmGlance("Ferme Mbouda", overviews), answered = true)
                 SettingsContent(glance, {}, {}, onSearch = {}, onHelp = {}, contentPadding = underBar)
             }
         }

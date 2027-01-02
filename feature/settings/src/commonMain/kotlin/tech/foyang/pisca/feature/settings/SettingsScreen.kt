@@ -37,21 +37,20 @@ public fun SettingsScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val farm by viewModel.farm.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.refresh() }
-    SettingsContent(farm, onOpen, onOpenTank, onSearch, onHelp, modifier, contentPadding)
+    SettingsContent(state, onOpen, onOpenTank, onSearch, onHelp, modifier, contentPadding)
 }
 
 /**
  * Ma ferme (E1, ADR-017) : la ferme, puis ses rubriques, l'apparence et l'aide. Le premier écran de sa destination : pas de
  * flèche de retour, la barre est là. Le « ? » ouvre l'article de cet écran, la dernière rangée toute l'aide.
  *
- * @param farm `null` tant qu'elle n'est pas lue : rien ne s'affiche à sa place.
  * @param contentPadding la place que la barre cache.
  */
 @Composable
 public fun SettingsContent(
-    farm: FarmGlance?,
+    state: FarmGlanceState,
     onOpen: (Route) -> Unit,
     onOpenTank: (TankId) -> Unit,
     onSearch: () -> Unit,
@@ -65,10 +64,11 @@ public fun SettingsContent(
         contentPadding = contentPadding,
         header = {
             ScreenHeader(stringResource(Res.string.settings_title), onSearch = onSearch, onHelp = onHelp, clock = clock) {
-                if (farm != null) FarmHead(farm, clock, onOpenTank)
+                state.farm?.let { FarmHead(it, clock, onOpenTank) }
             }
         },
     ) {
+        if (!state.answered) return@ScreenBody
         RowGroup {
             ListRow(
                 title = stringResource(Res.string.farm_title),

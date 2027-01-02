@@ -64,8 +64,9 @@ internal fun FarmHead(
     val width = if (farm.tanks.size == 1) ALONE else AMONG
     LazyRow(
         Modifier.fillMaxWidth().padding(bottom = PiscaSpacing.space4),
-        contentPadding = PaddingValues(horizontal = PiscaLayout.marginCompact),
-        horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3),
+        // Chaque bac a sa marge, pour que rien ne soit rogné dans ses coins : son nom reste aligné sur le titre.
+        contentPadding = PaddingValues(horizontal = PiscaLayout.marginCompact - TILE),
+        horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space1),
     ) {
         items(farm.tanks, key = { it.tank.id.value }) { DrawnTank(it, clock, Modifier.width(width)) { onOpenTank(it.tank.id) } }
     }
@@ -97,7 +98,7 @@ private fun DrawnTank(
         color = Color.Transparent,
         contentColor = LocalContentColor.current,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
+        Column(Modifier.padding(TILE), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
             TankPicture(tank.shape, tank.type, overview.current != null, Modifier.fillMaxWidth(), onWater = true, clock = clock)
             Text(tank.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val batch = overview.current
@@ -108,6 +109,8 @@ private fun DrawnTank(
 }
 
 private const val LITERS_PER_TENTH = 100L
+
+private val TILE = PiscaSpacing.space2
 
 private val AMONG = PiscaSpacing.space16 * 2
 
