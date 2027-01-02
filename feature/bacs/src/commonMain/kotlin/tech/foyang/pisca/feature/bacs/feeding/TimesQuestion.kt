@@ -77,7 +77,7 @@ internal fun TimesQuestion(
                 stringResource(Res.string.feeding_times_own_detail),
                 entry.meals.isNotEmpty(),
             ) {
-                actions.edit { if (it.meals.isEmpty()) it.withTimes(desk.usualTimes) else it }
+                actions.edit { if (it.meals.isEmpty()) desk.withOwnTimes(it) else it }
             }
             if (entry.meals.isEmpty()) return@Question
         }
@@ -108,7 +108,7 @@ private fun AddAndFill(
             actions.edit { it.withTime(null, time) }
         }
     }
-    if (filling) FillDialog(desk, { filling = false }) { times -> actions.edit { it.withTimes(times) } }
+    if (filling) FillDialog(desk, entry.meals.map { it.time }, { filling = false }) { times -> actions.edit { it.withTimes(times) } }
 }
 
 @Composable

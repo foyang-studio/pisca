@@ -112,7 +112,7 @@ class FeedingContentTest {
             onNodeWithContentDescription("Premier repas\u00a0: plus").performClick()
             onNodeWithText("Valider").performClick()
             assertEquals(
-                LocalTime(7, 30),
+                LocalTime(7, 15),
                 form.state.entry.meals
                     .first()
                     .time,

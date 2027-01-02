@@ -112,7 +112,12 @@ class BacsContentTest {
     @Test
     fun `les repas disent la methode, les heures et les quantites de l'eleveur`() {
         val hours = listOf(LocalTime(7, 0), LocalTime(17, 30))
-        val own = FeedingChoices(times = hours, ownPct = 2.5, ownQuantities = listOf(FeedQuantity.Units(3, "u"), FeedQuantity.Grams(300)))
+        val own =
+            FeedingChoices(
+                times = hours,
+                ownPct = 2.5,
+                ownQuantities = hours.zip(listOf(FeedQuantity.Units(3, "u"), FeedQuantity.Grams(300))).toMap(),
+            )
         assertEquals("7 h, 17 h 30", written { timesText(FeedingMode.Satiety, own, emptyMap()) }.plainSpaces())
         assertEquals(
             "7 h : 1,5 × boîte\n17 h 30 : 300 g",

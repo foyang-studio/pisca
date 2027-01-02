@@ -9,6 +9,7 @@ import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import tech.foyang.pisca.core.domain.engine.meal.OverReferenceSettings
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
 import tech.foyang.pisca.core.domain.farm.ActiveFarmState
+import tech.foyang.pisca.core.domain.farm.FarmRepository
 import tech.foyang.pisca.core.domain.feeding.FeedingDesk
 import tech.foyang.pisca.core.domain.feeding.FeedingEntry
 import tech.foyang.pisca.core.domain.feeding.FeedingOpening
@@ -61,11 +62,16 @@ class FeedingChainTest {
         return base.tanks.tanks(farm.id).single()
     }
 
-    private suspend fun open(tank: Tank): FeedingOpening {
+    /** [farms] est lu par l'ouverture seule ; [active] est la ferme ouverte dans l'app. */
+    private suspend fun open(
+        tank: Tank,
+        active: FarmId = tank.farmId,
+        farms: FarmRepository = base.farms,
+    ): FeedingOpening {
         val packs = EmbeddedFarmPacks()
         val current = ReadCurrentBatches(base.batches, base.journal, packs, base.clock)
-        val tanks = ReadTanks(Active(tank.farmId), base.farms, base.tanks, current)
-        return OpenFeeding(tanks, base.farms, base.feeding, base.units, packs)(tank.id)
+        val tanks = ReadTanks(Active(active), base.farms, base.tanks, current)
+        return OpenFeeding(tanks, farms, base.feeding, base.units, packs)(tank.id)
     }
 
     private suspend fun desk(tank: Tank): FeedingDesk = assertIs<FeedingOpening.Ready>(open(tank)).desk
@@ -149,9 +155,98 @@ class FeedingChainTest {
             // Un quatrième repas sans quantité : à satiété, il ne manque rien, et les trois quantités restent enregistrées.
             save(reopened, reopened.choose(reopened.start, FeedingMode.Satiety).withTime(null, usual.last()).copy(percentHundredths = null))
             val stored = base.feeding.choices(tank.farmId, tank.id)
-            assertEquals(List(3) { FeedQuantity.Units(3, bowl) }, stored.ownQuantities)
+            assertEquals(usual.dropLast(1).associateWith { FeedQuantity.Units(3, bowl) }, stored.ownQuantities)
             assertEquals(usual to 2.5, stored.times to stored.ownPct)
             assertFalse(stored.overReference.enabled)
+        }
+
+    private fun FeedingEntry.amounts() = meals.map { it.time.hour to it.amount }
+
+    /** « Mes quantités » : 100, 200, 300 et 400 g aux quatre heures habituelles. */
+    private suspend fun fourQuantities(tank: Tank) {
+        val desk = desk(tank)
+        val grams = desk.choose(desk.start, FeedingMode.OwnQuantities).withUnit(null)
+        save(desk, usual.foldIndexed(grams) { index, entry, time -> entry.withAmount(time, (index + 1) * 100L) })
+    }
+
+    @Test
+    fun `chaque quantité reste à son heure quand les heures changent sous une autre méthode`() =
+        runTest {
+            val tank = tank()
+            fourQuantities(tank)
+            val satiety = desk(tank)
+            save(satiety, satiety.choose(satiety.start, FeedingMode.Satiety).withTime(null, LocalTime(9, 0)))
+
+            val added = desk(tank)
+            val own = added.choose(added.start, FeedingMode.OwnQuantities)
+            assertEquals(listOf(7 to 100L, 9 to null, 11 to 200L, 15 to 300L, 19 to 400L), own.amounts())
+            assertEquals(setOf(FeedingProblem.QuantityMissing), added.problems(own))
+
+            save(added, added.start.without(LocalTime(11, 0)))
+            val removed = desk(tank)
+            assertEquals(listOf(7 to 100L, 9 to null, 15 to 300L, 19 to 400L), removed.start.amounts())
+            save(removed, removed.start.withTime(LocalTime(15, 0), LocalTime(16, 0)).withTime(null, LocalTime(15, 0)))
+            assertEquals(listOf(7 to 100L, 9 to null, 15 to null, 16 to 300L, 19 to 400L), desk(tank).start.amounts())
+        }
+
+    @Test
+    fun `les quantités reviennent avec leurs heures après « Pisca choisit »`() =
+        runTest {
+            val tank = tank()
+            fourQuantities(tank)
+            val desk = desk(tank)
+            save(desk, desk.choose(desk.start, FeedingMode.Calculated).withTimes(emptyList()))
+            val reopened = desk(tank)
+            assertEquals(emptyList(), reopened.start.meals)
+            val own = reopened.choose(reopened.start, FeedingMode.OwnQuantities)
+            assertEquals(listOf(7 to 100L, 11 to 200L, 15 to 300L, 19 to 400L), own.amounts())
+        }
+
+    @Test
+    fun `le lot donne l'espèce, pas la ferme, et un bac d'une autre ferme ne s'ouvre pas`() =
+        runTest {
+            val tank = tank()
+            val elsewhere =
+                object : FarmRepository by base.farms {
+                    override suspend fun farm(farmId: FarmId) = base.farms.farm(farmId)?.copy(speciesId = "inconnue")
+                }
+            assertIs<FeedingOpening.NoModel>(open(tank, farms = elsewhere))
+            HusbandryFixture(base, base.farms.farm(tank.farmId)!!, tank).start()
+            assertIs<FeedingOpening.Ready>(open(tank, farms = elsewhere))
+            val draft = TankDraft("Bac 9", TankType.Tarp, TankShape.Known(4_000))
+            val other = base.setup.complete(FarmDraft("Ferme B", "CM", "Africa/Douala", "clarias-gariepinus", true, null, listOf(draft)))
+            assertIs<FeedingOpening.Missing>(open(tank, active = other.id))
+        }
+
+    @Test
+    fun `l'unité de ses quantités se montre même hors service, les autres non`() =
+        runTest {
+            val tank = tank()
+            val (bowl, cup) = listOf("bol", "tasse").map { base.units.add(tank.farmId, it).id }
+            val desk = desk(tank)
+            save(
+                desk,
+                desk
+                    .choose(desk.start, FeedingMode.OwnQuantities)
+                    .withUnit(bowl.value)
+                    .withAmount(usual.first(), 3)
+                    .evenly(),
+            )
+            for (unit in listOf(bowl, cup)) base.units.setInUse(tank.farmId, unit, false)
+            val reopened = desk(tank)
+            assertEquals(listOf(bowl), reopened.units.map { it.id })
+            assertEquals(bowl.value, reopened.start.unitId)
+        }
+
+    @Test
+    fun `un pourcentage impossible ne s'enregistre pas sous l'ancien`() =
+        runTest {
+            val tank = tank()
+            base.feeding.save(tank.farmId, tank.id, FeedingMode.Satiety, FeedingChoices(ownPct = 2.5))
+            val desk = desk(tank)
+            val wrong = desk.choose(desk.start, FeedingMode.OwnPercent).copy(percentHundredths = 10_001)
+            assertFailsWith<IllegalArgumentException> { save(desk, wrong) }
+            assertEquals(FeedingMode.Satiety, desk(tank).start.mode)
         }
 
     @Test

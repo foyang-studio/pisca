@@ -73,6 +73,7 @@ import tech.foyang.pisca.feature.bacs.resources.feeding_table_blended
 import tech.foyang.pisca.feature.bacs.resources.feeding_table_blended_detail
 import tech.foyang.pisca.feature.bacs.resources.feeding_table_field
 import tech.foyang.pisca.feature.bacs.resources.feeding_table_field_detail
+import tech.foyang.pisca.feature.bacs.resources.feeding_table_unset
 import tech.foyang.pisca.feature.bacs.resources.feeding_unit
 import tech.foyang.pisca.feature.bacs.resources.feeding_unknown
 import tech.foyang.pisca.feature.bacs.resources.feeding_unknown_detail
@@ -192,7 +193,8 @@ internal fun CalculatedQuestions(
         Switch(economy, onCheckedChange = null)
     }
     Question(stringResource(Res.string.feeding_table)) {
-        val blended = entry.table == RationTable.Blended
+        val blended = (entry.table ?: RationTable.Proposed) == RationTable.Blended
+        if (entry.table == null) QuietText(stringResource(Res.string.feeding_table_unset))
         AnswerRow(stringResource(Res.string.feeding_table_field), stringResource(Res.string.feeding_table_field_detail), !blended) {
             actions.edit { it.copy(table = RationTable.Field) }
         }

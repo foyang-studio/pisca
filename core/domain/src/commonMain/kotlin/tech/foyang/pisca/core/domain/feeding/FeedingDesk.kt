@@ -25,7 +25,7 @@ public class FeedingDesk(
     private val saved: FeedingChoices,
     units: List<FeedingUnit>,
 ) {
-    private val savedUnit = (saved.ownQuantities.firstOrNull() as? FeedQuantity.Units)?.unitId
+    private val savedUnit = (saved.ownQuantities.values.firstOrNull() as? FeedQuantity.Units)?.unitId
 
     public val units: List<FeedingUnit> = units.filter { it.inUse || it.id.value == savedUnit }
 
@@ -41,7 +41,7 @@ public class FeedingDesk(
     public val start: FeedingEntry =
         FeedingEntry(
             mode = overview.tank.feedingMode,
-            meals = saved.times.mapIndexed { index, time -> MealEntry(time, savedAmount(index)) },
+            meals = saved.times.map { MealEntry(it, savedAmount(it)) },
             unitId = if (saved.ownQuantities.isEmpty()) units.find { it.inUse && it.measuringBox }?.id?.value else savedUnit,
             percentHundredths = saved.ownPct?.let { (it * HUNDREDTHS).roundToLong() },
             pace = saved.pace,
@@ -60,11 +60,25 @@ public class FeedingDesk(
         val times = entry.meals.map { it.time }
         val chosen = entry.copy(mode = mode)
         return when {
-            mode.needsTimes && times.isEmpty() -> chosen.withTimes(usualTimes)
-            !mode.needsTimes && saved.times.isEmpty() && times == usualTimes -> chosen.withTimes(emptyList())
+            mode.needsTimes && times.isEmpty() -> withOwnTimes(chosen)
+            !mode.needsTimes && untouched(entry) -> chosen.withTimes(emptyList())
             else -> chosen
         }
     }
+
+    /** Les heures de ses quantités déjà enregistrées, chacune avec la sienne ; sans elles, celles que l'app propose. */
+    public fun withOwnTimes(entry: FeedingEntry): FeedingEntry {
+        val hours = saved.ownQuantities.keys.sorted()
+        return when {
+            hours.isEmpty() -> entry.withTimes(usualTimes)
+            entry.unitId == savedUnit -> entry.copy(meals = hours.map { MealEntry(it, savedAmount(it)) })
+            else -> entry.withTimes(hours)
+        }
+    }
+
+    /** Vrai si les heures montrées sont encore celles de l'app, sans rien de l'éleveur. */
+    private fun untouched(entry: FeedingEntry): Boolean =
+        saved.times.isEmpty() && entry.meals.all { it.amount == null } && entry.meals.map { it.time } == usualTimes
 
     /** « Je ne sais pas » (CA-29.4) : la question suivante, ou la méthode proposée. */
     public fun advise(answers: List<Boolean>): AdviceStep = MethodAdvisor(meals).next(answers)
@@ -93,19 +107,27 @@ public class FeedingDesk(
      * Ce qui s'enregistre. Une réponse incomplète d'une autre méthode ne remplace pas celle déjà enregistrée, et l'alerte de
      * dépassement reste telle qu'elle était.
      */
-    public fun choices(entry: FeedingEntry): FeedingChoices {
-        val said = entry.meals.isNotEmpty() && entry.meals.all { it.isSaid }
-        return saved.copy(
+    public fun choices(entry: FeedingEntry): FeedingChoices =
+        saved.copy(
             times = entry.meals.map { it.time },
             pace = entry.pace,
             table = entry.table,
             ownPct = entry.percent ?: saved.ownPct,
-            ownQuantities = if (said) entry.meals.mapNotNull { it.quantity(entry.unitId) } else saved.ownQuantities,
+            ownQuantities = quantities(entry),
         )
+
+    private fun quantities(entry: FeedingEntry): Map<LocalTime, FeedQuantity> {
+        val said = entry.meals.filter { it.isSaid }
+        val complete = said.size == entry.meals.size
+        return if (said.isEmpty() || (!complete && entry.unitId != savedUnit)) {
+            saved.ownQuantities
+        } else {
+            said.mapNotNull { meal -> meal.quantity(entry.unitId)?.let { meal.time to it } }.toMap()
+        }
     }
 
-    private fun savedAmount(index: Int): Long? =
-        when (val quantity = saved.ownQuantities.getOrNull(index)) {
+    private fun savedAmount(time: LocalTime): Long? =
+        when (val quantity = saved.ownQuantities[time]) {
             is FeedQuantity.Units -> quantity.halfUnits.takeIf { quantity.unitId == savedUnit }
             is FeedQuantity.Grams -> quantity.grams.takeIf { savedUnit == null }
             null -> null

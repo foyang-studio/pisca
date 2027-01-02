@@ -30,8 +30,9 @@
     <string name="feeding_economy">Rythme économie</string>
     <string name="feeding_economy_detail">Un peu moins d’aliment chaque jour, pour dépenser moins.</string>
     <string name="feeding_table">Quelle table de ration ?</string>
+    <string name="feeding_table_unset">Tu n’as pas encore choisi : Pisca propose celle qui est cochée.</string>
     <string name="feeding_table_field">Table de terrain</string>
-    <string name="feeding_table_field_detail">Celle que Pisca propose.</string>
+    <string name="feeding_table_field_detail">Des rations mesurées, proches de ce que les éleveurs donnent.</string>
     <string name="feeding_table_blended">Table FAO</string>
     <string name="feeding_table_blended_detail">Des rations plus fortes, ramenées à la table de terrain quand ils grossissent.</string>
     <string name="feeding_times">À quelles heures ?</string>

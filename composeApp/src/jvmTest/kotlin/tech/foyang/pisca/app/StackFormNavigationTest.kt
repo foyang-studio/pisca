@@ -29,10 +29,12 @@ class StackFormNavigationTest {
 
     @Test
     fun `ouvert depuis une autre partie de l'app, il va dans Bacs`() {
-        stack.select(Destination.Farm)
-        stack.open(route)
-        assertEquals(Destination.Tanks, stack.current)
-        assertEquals(route, stack.top)
+        for (form in listOf(route, Route.FeedingMethod(tank.tankId))) {
+            stack.select(Destination.Farm)
+            stack.open(form)
+            assertEquals(Destination.Tanks, stack.current)
+            assertEquals(form, stack.top)
+        }
     }
 
     @Test

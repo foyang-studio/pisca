@@ -27,8 +27,8 @@ class FeedingChoicesTest {
         val grams = FeedQuantity.Grams(500)
         assertEquals(always, fitting(FeedingChoices()))
         assertEquals(always + FeedingMode.OwnPercent, fitting(FeedingChoices(ownPct = 3.0)))
-        assertEquals(always + FeedingMode.OwnQuantities, fitting(FeedingChoices(listOf(seven), ownQuantities = listOf(grams))))
-        assertEquals(always, fitting(FeedingChoices(listOf(seven), ownQuantities = listOf(grams, grams))))
+        assertEquals(always + FeedingMode.OwnQuantities, fitting(FeedingChoices(listOf(seven), ownQuantities = mapOf(seven to grams))))
+        assertEquals(always, fitting(FeedingChoices(listOf(seven), ownQuantities = mapOf(LocalTime(8, 0) to grams))))
     }
 
     @Test

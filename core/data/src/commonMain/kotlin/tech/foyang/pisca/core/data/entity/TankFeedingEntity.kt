@@ -7,7 +7,8 @@ import androidx.room3.PrimaryKey
 
 /**
  * Les réglages d'alimentation d'un bac (US-29) ; sa méthode est dans [TankEntity.feedingMode]. Sans ligne, l'app propose.
- * [times] et [ownQuantities] sont des tableaux JSON : ils se lisent et se remplacent toujours en entier. `null` dans
+ * [times] et [ownQuantities] sont des tableaux JSON : ils se lisent et se remplacent toujours en entier. Chaque
+ * quantité porte l'heure de son repas. `null` dans
  * [overReferencePct] et [overReferenceDays] garde la valeur du pack ; dans [rationTable], l'éleveur n'a pas choisi, et la
  * table suit la proposition de l'app.
  */

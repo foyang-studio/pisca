@@ -47,7 +47,10 @@ public class RoomTankFeedingSettings(
             val tank = activeTank(farmId, tankId.value)
             if (!choices.fits(mode)) refuse(HusbandryRefusal.IncompleteFeeding)
             val units = db.batchDao().units(farmId.value).map { it.id }
-            val cited = choices.ownQuantities.filterIsInstance<FeedQuantity.Units>().map { it.unitId }
+            val cited =
+                choices.ownQuantities.values
+                    .filterIsInstance<FeedQuantity.Units>()
+                    .map { it.unitId }
             if (!units.containsAll(cited)) refuse(HusbandryRefusal.UnknownUnit)
             if (choices != db.feedingChoices(farmId, tank.id)) saveChoices(farmId, tank.id, choices)
             if (tank.feedingMode != mode.packId) {
@@ -60,6 +63,9 @@ public class RoomTankFeedingSettings(
 }
 
 private const val FEEDING_ENTITY = "tank_feeding"
+
+/** L'heure du repas que la quantité accompagne. */
+private const val AT = "at"
 private const val GRAMS = "g"
 private const val HALF_UNITS = "halfUnits"
 private const val UNIT = "unitId"
@@ -77,7 +83,12 @@ private suspend fun WriteScope.saveChoices(
     val before = db.tankDao().feeding(farmId.value, tankId)
     val stamp = stamp()
     val times = JsonArray(choices.times.map { JsonPrimitive(it.toString()) })
-    val quantities = JsonArray(choices.ownQuantities.map { it.toJson() })
+    val quantities =
+        JsonArray(
+            choices.ownQuantities.entries
+                .sortedBy { it.key }
+                .map { (time, quantity) -> quantity.toJson(time) },
+        )
     val entity =
         TankFeedingEntity(
             tankId = tankId,
@@ -122,7 +133,7 @@ private fun TankFeedingEntity.toChoices(): FeedingChoices =
         pace = paceOf(pace),
         table = rationTable?.let(::rationTableOf),
         ownPct = ownPct,
-        ownQuantities = Json.parseToJsonElement(ownQuantities).jsonArray.map { it.jsonObject.toQuantity() },
+        ownQuantities = Json.parseToJsonElement(ownQuantities).jsonArray.associate { it.jsonObject.time(AT) to it.jsonObject.toQuantity() },
         overReference =
             OverReferenceSettings(
                 enabled = overReferenceEnabled,
@@ -131,8 +142,9 @@ private fun TankFeedingEntity.toChoices(): FeedingChoices =
             ),
     )
 
-private fun FeedQuantity.toJson(): JsonObject =
+private fun FeedQuantity.toJson(time: LocalTime): JsonObject =
     buildJsonObject {
+        put(AT, time.toString())
         when (val quantity = this@toJson) {
             is FeedQuantity.Grams -> {
                 put(GRAMS, quantity.grams)
@@ -144,6 +156,8 @@ private fun FeedQuantity.toJson(): JsonObject =
             }
         }
     }
+
+private fun JsonObject.time(key: String): LocalTime = LocalTime.parse(getValue(key).jsonPrimitive.content)
 
 private fun JsonObject.toQuantity(): FeedQuantity =
     get(GRAMS)?.let { FeedQuantity.Grams(it.jsonPrimitive.long) }

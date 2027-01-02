@@ -56,7 +56,8 @@ internal fun timesText(
     unitNames: Map<String, String?>,
 ): String {
     val hours = choices.times.map { hourText(it) }
-    val quantities = if (mode == FeedingMode.OwnQuantities) choices.ownQuantities.map { quantityText(it, unitNames) } else emptyList()
+    val own = if (mode == FeedingMode.OwnQuantities) choices.times.mapNotNull { choices.ownQuantities[it] } else emptyList()
+    val quantities = own.map { quantityText(it, unitNames) }
     return when {
         hours.isEmpty() -> stringResource(Res.string.bacs_meals_no_times)
         quantities.size != hours.size -> hours.joinToString()

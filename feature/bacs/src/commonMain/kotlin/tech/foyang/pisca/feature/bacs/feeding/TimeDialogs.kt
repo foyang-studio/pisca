@@ -93,23 +93,32 @@ private fun typedTime(
     return hour?.takeIf { it < HOURS_PER_DAY && minutes < MINUTES_PER_HOUR }?.let { LocalTime(it.toInt(), minutes.toInt()) }
 }
 
-/** « De 7 h à 19 h, toutes les 4 h » : une première heure, un intervalle et une dernière heure remplissent la journée. */
+/**
+ * « De 7 h à 19 h, toutes les 4 h » : une première heure, un intervalle et une dernière heure remplissent la journée.
+ *
+ * @param current les heures déjà choisies : la première et la dernière servent de départ, à la minute près.
+ */
 @Composable
 internal fun FillDialog(
     desk: FeedingDesk,
+    current: List<LocalTime>,
     onClose: () -> Unit,
     onFill: (List<LocalTime>) -> Unit,
 ) {
     val usual = desk.usualTimes
     val usualGap = usual.zipWithNext().firstOrNull()?.let { (a, b) -> b.minutes - a.minutes } ?: desk.minIntervalMinutes
-    var first by rememberSaveable { mutableStateOf(usual.first().minutes) }
-    var last by rememberSaveable { mutableStateOf(usual.last().minutes) }
+    var first by rememberSaveable { mutableStateOf((current.firstOrNull() ?: usual.first()).minutes) }
+    var last by rememberSaveable {
+        mutableStateOf(
+            maxOf((current.lastOrNull()?.takeIf { current.size > 1 } ?: usual.last()).minutes, first),
+        )
+    }
     var gap by rememberSaveable { mutableStateOf(usualGap) }
     val times = desk.filled(timeOf(first), gap.minutes, timeOf(last))
     Dialog(stringResource(Res.string.feeding_fill), onClose, onConfirm = { onFill(times) }) {
-        Stepper(stringResource(Res.string.feeding_fill_first), first, 0..last) { first = it }
-        Stepper(stringResource(Res.string.feeding_fill_last), last, first..LAST_MINUTE) { last = it }
-        Stepper(stringResource(Res.string.feeding_fill_every), gap, desk.minIntervalMinutes..LAST_MINUTE) { gap = it }
+        Stepper(stringResource(Res.string.feeding_fill_first), first, 0..last, QUARTER_HOUR) { first = it }
+        Stepper(stringResource(Res.string.feeding_fill_last), last, first..LAST_MINUTE, QUARTER_HOUR) { last = it }
+        Stepper(stringResource(Res.string.feeding_fill_every), gap, desk.minIntervalMinutes..LONGEST_GAP, HALF_HOUR) { gap = it }
         Text(
             pluralStringResource(Res.plurals.feeding_fill_result, times.size, times.size, times.map { hourText(it) }.joinToString()),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -145,12 +154,13 @@ private fun Dialog(
     )
 }
 
-/** Des minutes par demi-heures, dans [range]. */
+/** Des minutes, de [step] en [step], dans [range]. */
 @Composable
 private fun Stepper(
     label: String,
     value: Int,
     range: IntRange,
+    step: Int,
     onChange: (Int) -> Unit,
 ) {
     Column {
@@ -160,7 +170,7 @@ private fun Stepper(
                 stringResource(Res.string.feeding_earlier, label),
                 false,
                 value > range.first,
-            ) { onChange((value - HALF_HOUR).coerceIn(range)) }
+            ) { onChange((value - step).coerceIn(range)) }
             Text(
                 hourText(timeOf(value)),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -170,7 +180,7 @@ private fun Stepper(
                 stringResource(Res.string.feeding_later, label),
                 true,
                 value < range.last,
-            ) { onChange((value + HALF_HOUR).coerceIn(range)) }
+            ) { onChange((value + step).coerceIn(range)) }
         }
     }
 }
@@ -195,7 +205,11 @@ private fun timeOf(minutes: Int) = LocalTime(minutes / MINUTES_PER_HOUR, minutes
 
 private const val HOURS_PER_DAY = 24
 private const val MINUTES_PER_HOUR = 60
+private const val QUARTER_HOUR = 15
 private const val HALF_HOUR = 30
 
-/** 23 h 30 : la dernière demi-heure du jour. */
-private const val LAST_MINUTE = 1_410
+/** Douze heures entre deux repas, au plus. */
+private const val LONGEST_GAP = 720
+
+/** 23 h 59. */
+private const val LAST_MINUTE = 1_439

@@ -64,7 +64,7 @@ class TankFeedingTest {
                     farm.id,
                     tank.id,
                     FeedingMode.OwnQuantities,
-                    FeedingChoices(listOf(seven, noon), ownQuantities = quantities),
+                    FeedingChoices(listOf(seven, noon), ownQuantities = listOf(seven, noon).zip(quantities).toMap()),
                 )
                 val batch = start(null)
                 val request =
@@ -89,7 +89,7 @@ class TankFeedingTest {
                         pace = FeedingPace.Economy,
                         table = RationTable.Field,
                         ownPct = 2.5,
-                        ownQuantities = listOf(FeedQuantity.Units(1, bowl), FeedQuantity.Grams(0)),
+                        ownQuantities = mapOf(LocalTime(6, 30) to FeedQuantity.Units(1, bowl), noon to FeedQuantity.Grams(0)),
                         overReference = OverReferenceSettings(false, ExactDecimal.parse("30.5"), 4),
                     )
                 for (mode in FeedingMode.entries) {
@@ -128,7 +128,7 @@ class TankFeedingTest {
                 assertRefused(HusbandryRefusal.IncompleteFeeding) {
                     base.feeding.save(farm.id, tank.id, FeedingMode.OwnPercent, FeedingChoices(listOf(seven)))
                 }
-                val unknown = FeedingChoices(listOf(seven), ownQuantities = listOf(FeedQuantity.Units(1, "ailleurs")))
+                val unknown = FeedingChoices(listOf(seven), ownQuantities = mapOf(seven to FeedQuantity.Units(1, "ailleurs")))
                 assertRefused(HusbandryRefusal.UnknownUnit) { base.feeding.save(farm.id, tank.id, FeedingMode.OwnQuantities, unknown) }
                 assertRefused(HusbandryRefusal.IncompleteFeeding) {
                     base.tanks.add(farm.id, TankDraft("Bac 2", TankType.Tarp, TankShape.Known(4_000), FeedingMode.OwnPercent))

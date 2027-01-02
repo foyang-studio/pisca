@@ -161,5 +161,5 @@ internal fun TimeDialogPreview(
 internal fun FillDialogPreview(
     @PreviewParameter(ScreenPreviewModeProvider::class) mode: ScreenPreviewMode,
 ) {
-    ScreenPreviewFrame(mode) { FillDialog(previewDesk, onClose = {}, onFill = {}) }
+    ScreenPreviewFrame(mode) { FillDialog(previewDesk, hours, onClose = {}, onFill = {}) }
 }
