@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -34,6 +35,8 @@ import tech.foyang.pisca.core.ui.form.ErrorText
 import tech.foyang.pisca.core.ui.form.FieldPair
 import tech.foyang.pisca.core.ui.form.QuietText
 import tech.foyang.pisca.core.ui.input.AmountField
+import tech.foyang.pisca.core.ui.screen.LocalWindowFold
+import tech.foyang.pisca.core.ui.screen.clearOfFold
 import tech.foyang.pisca.feature.bacs.hourText
 import tech.foyang.pisca.feature.bacs.resources.Res
 import tech.foyang.pisca.feature.bacs.resources.feeding_cancel
@@ -137,6 +140,8 @@ private fun Dialog(
 ) {
     AlertDialog(
         onDismissRequest = onClose,
+        modifier = Modifier.clearOfFold(),
+        properties = DialogProperties(usePlatformDefaultWidth = LocalWindowFold.current == null),
         title = { Text(title) },
         text = {
             Column(

@@ -49,6 +49,7 @@ public fun ScreenHeader(
     WaterHeader(
         modifier = modifier,
         clock = clock,
+        inset = LocalSideInset.current,
         leading = {
             if (onBack != null) HeaderIcons { IconButton(onBack) { Icon(PiscaIcons.Back, stringResource(Res.string.screen_back)) } }
         },

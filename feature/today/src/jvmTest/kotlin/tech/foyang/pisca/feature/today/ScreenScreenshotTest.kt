@@ -35,6 +35,18 @@ class ScreenScreenshotTest {
     @Test
     fun meals() = captureAll("today_meals", 1500, largest = 2900) { TodayMealsPreview(it, state(afternoon)) }
 
+    /** Sur une tablette, la journée à gauche et les bacs à droite. */
+    @Test
+    fun tablet() {
+        for ((name, size) in mapOf("landscape" to (1280 to 800), "portrait" to (800 to 1280))) {
+            for (mode in listOf(ScreenPreviewMode.Light, ScreenPreviewMode.Dark)) {
+                capture("today_meals_${name}_${mode.name.lowercase()}", size.second, width = size.first) {
+                    TodayMealsPreview(mode, state(afternoon))
+                }
+            }
+        }
+    }
+
     /** Un repas vient d'être noté, l'animal avait refusé celui d'avant : l'alerte en haut, l'annonce en bas. */
     @Test
     fun noted() {
@@ -102,8 +114,9 @@ class ScreenScreenshotTest {
         name: String,
         height: Int,
         window: SemanticsMatcher = isRoot(),
+        width: Int = WIDTH,
         content: @Composable () -> Unit,
-    ) = runDesktopComposeUiTest(width = WIDTH, height = height) {
+    ) = runDesktopComposeUiTest(width = width, height = height) {
         setContent(content)
         onNode(window).captureRoboImage("src/jvmTest/snapshots/screens/$name.png")
     }

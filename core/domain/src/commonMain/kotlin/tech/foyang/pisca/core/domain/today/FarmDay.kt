@@ -39,15 +39,17 @@ public data class FarmDay(
 
     /**
      * La quantité portée par le bouton « Nourri » (CA-20b.3) ; `null` si l'app n'en connaît aucune. « À satiété », elle se
-     * mesure dans l'unité de l'éleveur dès que son poids est connu ; ailleurs, elle reste en grammes.
+     * mesure dans l'unité de l'éleveur dès que son poids est connu ; ailleurs, elle reste en grammes. Une habitude prise dans une
+     * unité retirée du service passe dans celle qui sert, ou en grammes ; sans son poids, rien n'est proposé.
      */
     public fun offer(
         tank: TankDay.Stocked,
         meal: DayMeal,
     ): FeedQuantity? {
         val planned = meal.planned.quantity.valueOrNull
-        val measured = planned is FeedQuantity.Grams && !planned.isZero && tank.plan.feeding.mode == FeedingMode.Satiety
-        return if (measured) inMeasure(meal, planned.grams) ?: planned else planned
+        if (tank.plan.feeding.mode != FeedingMode.Satiety || planned == null || planned.isZero) return planned
+        val serves = planned is FeedQuantity.Units && units.any { it.inUse && it.id.value == planned.unitId }
+        return if (serves) planned else grams(meal, planned).valueOrNull?.let { inMeasure(meal, it) ?: FeedQuantity.Grams(it) }
     }
 
     /** [grams] dans l'unité de l'éleveur, à la demi-unité la plus proche et jamais nul ; `null` sans unité ou sans son poids. */

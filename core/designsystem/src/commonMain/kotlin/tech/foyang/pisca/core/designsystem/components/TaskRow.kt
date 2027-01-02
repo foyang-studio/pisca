@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -90,7 +89,6 @@ private fun TaskRowBody(
     Row(
         modifier =
             modifier
-                .alpha(if (state == TaskState.PastDone) PiscaComponentTokens.TaskRow.PAST_OPACITY else 1f)
                 .padding(
                     start = PiscaSpacing.space3,
                     end = PiscaSpacing.space2,

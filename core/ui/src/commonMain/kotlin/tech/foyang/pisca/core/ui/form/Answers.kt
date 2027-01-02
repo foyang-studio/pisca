@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.window.DialogProperties
 import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
@@ -33,6 +34,8 @@ import tech.foyang.pisca.core.ui.resources.Res
 import tech.foyang.pisca.core.ui.resources.form_leave_quit
 import tech.foyang.pisca.core.ui.resources.form_leave_stay
 import tech.foyang.pisca.core.ui.resources.form_leave_title
+import tech.foyang.pisca.core.ui.screen.LocalWindowFold
+import tech.foyang.pisca.core.ui.screen.clearOfFold
 
 /** Une question et ses réponses. */
 @Composable
@@ -145,9 +148,12 @@ public fun LeaveDialog(
 ) {
     AlertDialog(
         onDismissRequest = navigation::stay,
+        modifier = Modifier.clearOfFold(),
         title = { Text(stringResource(Res.string.form_leave_title)) },
         text = { Text(lost) },
         confirmButton = { TextButton(navigation::stay) { Text(stringResource(Res.string.form_leave_stay)) } },
         dismissButton = { TextButton(navigation::quit) { Text(stringResource(Res.string.form_leave_quit)) } },
+        // La largeur d'Android centrerait la question, sous la pliure d'un appareil à moitié ouvert.
+        properties = DialogProperties(usePlatformDefaultWidth = LocalWindowFold.current == null),
     )
 }

@@ -25,6 +25,7 @@ import tech.foyang.pisca.core.domain.engine.meal.FeedQuantity
 import tech.foyang.pisca.core.domain.farm.ActiveFarm
 import tech.foyang.pisca.core.domain.farm.ActiveFarmState
 import tech.foyang.pisca.core.domain.farm.FarmRepository
+import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusal
 import tech.foyang.pisca.core.domain.husbandry.HusbandryRefusedException
 import tech.foyang.pisca.core.domain.tank.TankRepository
 import tech.foyang.pisca.core.domain.today.FarmDay
@@ -107,7 +108,7 @@ public class TodayViewModel(
         val day = state.value.day ?: return
         val line = day.line(key)?.takeIf { it.meal.fed == null && key !in entry.value.saving } ?: return
         val given = quantity ?: entry.value.quantity(day, line)
-        if (given == null || given.isZero) open(key) else record(day, line, given, at)
+        if (given == null || given.isZero) open(key) else record(day, line, given, at, typed = quantity)
     }
 
     private fun record(
@@ -115,11 +116,17 @@ public class TodayViewModel(
         line: MealLine,
         given: FeedQuantity,
         at: LocalTime?,
+        typed: FeedQuantity?,
     ) {
         val key = line.key
+        val failed = { notice: DayNotice? ->
+            // Ce que l'éleveur vient de taper reste sur le bouton : il n'a pas à le redire.
+            val kept: Map<MealKey, FeedQuantity> = if (notice == null || typed == null) emptyMap() else mapOf(key to typed)
+            entry.update { it.copy(saving = it.saving - key, notice = notice, adjusted = it.adjusted + kept) }
+        }
         entry.update { it.copy(saving = it.saving + key, opened = null, notice = null) }
         viewModelScope.launch {
-            attempt({ notice -> entry.update { it.copy(saving = it.saving - key, notice = notice) } }) {
+            attempt(failed) {
                 val time =
                     at ?: line.meal.planned.time
                         .takeIf { line.moment == MealMoment.Unrecorded }
@@ -167,8 +174,8 @@ public class TodayViewModel(
     }
 
     /**
-     * Un refus attendu, comme un repas déjà marqué ailleurs, se lit sur la journée relue : rien à annoncer. Toute autre panne
-     * va au journal ; ses types vivent dans `core:data`, que ce module ne voit pas.
+     * Un refus attendu, comme un repas déjà marqué ailleurs, se lit sur la journée relue : rien à annoncer, sauf une heure à
+     * venir, que l'éleveur doit changer. Toute autre panne va au journal ; ses types vivent dans `core:data`, que ce module ne voit pas.
      */
     @Suppress("TooGenericExceptionCaught")
     private suspend fun attempt(
@@ -179,8 +186,8 @@ public class TodayViewModel(
             block()
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (_: HusbandryRefusedException) {
-            failed(null)
+        } catch (refused: HusbandryRefusedException) {
+            failed(DayNotice.InFuture.takeIf { refused.refusal == HusbandryRefusal.InTheFuture })
         } catch (failure: Exception) {
             onFailure(failure)
             failed(DayNotice.Failed)

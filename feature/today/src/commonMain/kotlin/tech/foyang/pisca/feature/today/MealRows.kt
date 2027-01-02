@@ -5,8 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,6 +22,8 @@ import tech.foyang.pisca.core.designsystem.components.TaskRow
 import tech.foyang.pisca.core.designsystem.components.TaskState
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
+import tech.foyang.pisca.core.designsystem.water.WaterClock
+import tech.foyang.pisca.core.designsystem.water.WaterScene
 import tech.foyang.pisca.core.domain.engine.meal.MealBasis
 import tech.foyang.pisca.core.domain.today.FarmDay
 import tech.foyang.pisca.core.domain.today.MealMoment
@@ -37,28 +40,36 @@ import tech.foyang.pisca.feature.today.resources.today_more
 import tech.foyang.pisca.feature.today.resources.today_other
 import tech.foyang.pisca.feature.today.resources.today_quantity_unknown
 
-/** Le repas à donner maintenant : sa quantité, son bouton, et de quoi la corriger avant ou en détail. */
+/** Le repas à donner maintenant : l'heure et le bac sous l'eau, comme une carte de Bacs, puis son bouton sur toute la largeur. */
 @Composable
 internal fun DueMeal(
     day: FarmDay,
     line: MealLine,
     entry: DayEntry,
     actions: DayActions,
+    clock: WaterClock,
 ) {
-    Surface(Modifier.fillMaxWidth(), MaterialTheme.shapes.large, MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(
-            Modifier.padding(PiscaSpacing.space4),
-            verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Column(Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface),
+    ) {
+        WaterScene(clock, Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(PiscaSpacing.space4), verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space1)) {
                 Text(
                     stringResource(Res.string.today_meal, hourText(line.meal.planned.time), line.tank.tank.name),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineSmall,
                 )
-                Text(day.basisText(line), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(day.basisText(line), style = MaterialTheme.typography.bodyLarge)
             }
-            if (line.meal.planned.basis !is MealBasis.Fasting) {
+        }
+        if (line.meal.planned.basis !is MealBasis.Fasting) {
+            Column(
+                Modifier
+                    .padding(horizontal = PiscaSpacing.space4)
+                    .padding(top = PiscaSpacing.space3, bottom = PiscaSpacing.space1),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 FeedControl(day, line, entry, actions)
                 TextButton({ actions.open(line.key) }, Modifier.heightIn(min = PiscaLayout.touchTargetMin)) {
                     Text(stringResource(Res.string.today_other), textAlign = TextAlign.Center)
@@ -77,11 +88,11 @@ private fun FeedControl(
     actions: DayActions,
 ) {
     if (line.tank.plan.feeding.mode != FeedingMode.Satiety) {
-        Feed(day, line, entry, actions, FeedState.Due)
+        Feed(day, line, entry, actions, FeedState.Due, Modifier.fillMaxWidth())
         return
     }
     SatietyFeedControl(
-        feedButton = { Feed(day, line, entry, actions, FeedState.Due) },
+        feedButton = { Feed(day, line, entry, actions, FeedState.Due, Modifier.fillMaxWidth()) },
         referenceText = referenceText(line),
         lessSpoken = stringResource(Res.string.today_less),
         moreSpoken = stringResource(Res.string.today_more),
@@ -121,6 +132,7 @@ private fun Feed(
     entry: DayEntry,
     actions: DayActions,
     state: FeedState,
+    modifier: Modifier = Modifier,
 ) {
     val quantity = entry.quantity(day, line)?.takeIf { !it.isZero }
     val unknown = stringResource(Res.string.today_quantity_unknown)
@@ -130,6 +142,7 @@ private fun Feed(
         label = stringResource(Res.string.today_fed),
         spokenText = stringResource(Res.string.today_fed_spoken, line.tank.tank.name, spoken, hourSpoken(line.meal.planned.time)),
         onFeed = { actions.feed(line.key) },
+        modifier = modifier,
         quantity = if (quantity == null) unknown else day.quantityText(line, quantity),
         onFeedOtherwise = { actions.open(line.key) },
     )

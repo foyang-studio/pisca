@@ -30,6 +30,7 @@ import tech.foyang.pisca.core.ui.form.FormNavigation
 import tech.foyang.pisca.core.ui.form.LeaveDialog
 import tech.foyang.pisca.core.ui.form.QuietText
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
+import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.feature.bacs.resources.Res
 import tech.foyang.pisca.feature.bacs.resources.feeding_back
 import tech.foyang.pisca.feature.bacs.resources.feeding_leave
@@ -97,6 +98,7 @@ internal fun FeedingContent(
             Column(
                 modifier =
                     Modifier
+                        .besideBar()
                         .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
                         .widthIn(max = PiscaLayout.proseMaxWidth),
                 verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),

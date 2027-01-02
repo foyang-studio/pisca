@@ -123,6 +123,35 @@ class FloatingBarTest {
         }
     }
 
+    /** À gauche d'un grand écran : les noms s'empilent dans l'ordre, entiers, chacun dans une case d'au moins 56 dp. */
+    @Test
+    fun `verticale, chaque nom tient en gras dans sa case, a toute taille de texte`() {
+        for ((pairing, scale) in PiscaTypePairing.entries.flatMap { pairing -> listOf(1f, 1.3f, 2f).map { pairing to it } }) {
+            runDesktopComposeUiTest(width = 480, height = 640) {
+                var selected by mutableIntStateOf(0)
+                setContent {
+                    CompositionLocalProvider(LocalDensity provides Density(1f, scale)) {
+                        val items = names.map { FloatingBarItem(PiscaIcons.Water, it) }
+                        PiscaTheme(typePairing = pairing) { FloatingBar(items, selected, { selected = it }, vertical = true) }
+                    }
+                }
+                val cells =
+                    names.map { name ->
+                        onNode(hasText(name)).assertHeightIsAtLeast(56.dp).performClick().assertIsSelected()
+                        val layout = mutableListOf<TextLayoutResult>()
+                        val node = onNode(hasText(name)).fetchSemanticsNode()
+                        assertTrue(checkNotNull(node.config[SemanticsActions.GetTextLayoutResult].action)(layout))
+                        val text = layout.single()
+                        assertEquals(1, text.lineCount, "$name, $pairing à $scale")
+                        assertTrue(text.multiParagraph.maxIntrinsicWidth <= text.size.width, "$name, $pairing à $scale")
+                        onNode(hasText(name)).getUnclippedBoundsInRoot()
+                    }
+                assertEquals(1, cells.map { it.left }.toSet().size)
+                assertEquals(cells.sortedBy { it.top }, cells)
+            }
+        }
+    }
+
     /** Dp par dp, la largeur passe par la limite où un nom tient en maigre et pas en gras : c'est le gras, choisi, qui serait coupé. */
     @Test
     fun `le nom choisi tient a la limite exacte d'une rangee`() {

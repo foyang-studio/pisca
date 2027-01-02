@@ -189,7 +189,8 @@ internal class RouteStack(
 
     private val first: Route? get() = routesOf(Destination.Today).firstOrNull()
 
-    private val started: Boolean get() = first == Route.Today
+    /** Vrai une fois l'accueil fini, si la base se lit : il y a des destinations où aller. */
+    val started: Boolean get() = first == Route.Today
 
     companion object {
         /** Les piles, chacune derrière le nom de sa destination, la courante, les écrans retenus, puis ce qui attend une réponse. */

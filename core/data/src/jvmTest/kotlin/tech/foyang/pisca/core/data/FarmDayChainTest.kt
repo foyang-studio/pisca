@@ -35,7 +35,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 
 /** La journée de toute la ferme, relue d'une vraie base avec le vrai pack, et les gestes qui la changent. */
 class FarmDayChainTest {
@@ -224,6 +226,43 @@ class FarmDayChainTest {
             val day = day(farmId)
             MarkFed(base.journal)(day.stocked().plan, day.firstMeal(), at = at)
             assertEquals(at, day(farmId).firstMeal().fed?.at)
+        }
+
+    @Test
+    fun `une heure à venir est refusée, et rien n'est écrit`() =
+        runTest {
+            val farmId = farm()
+            val day = day(farmId)
+            assertRefused(HusbandryRefusal.InTheFuture) {
+                MarkFed(base.journal)(day.stocked().plan, day.firstMeal(), at = base.clock.now() + 1.minutes)
+            }
+            assertNull(day(farmId).firstMeal().fed)
+        }
+
+    @Test
+    fun `une habitude prise dans une unité retirée du service ne la propose plus`() =
+        runTest {
+            val farmId = farm()
+            val (bowl, bucket) = listOf("bol", "seau").map { base.units.add(farmId, it) }
+            base.units.weigh(farmId, UnitWeight(bowl.id.value, 180, LocalDateTime(LocalDate(2027, 1, 1), LocalTime(0, 0))))
+            val given = listOf(FeedQuantity.Units(3, bowl.id.value), FeedQuantity.Units(4, bucket.id.value))
+            val plan = day(farmId).stocked().plan
+            given.forEachIndexed { index, quantity -> MarkFed(base.journal)(plan, plan.meals[index], quantity) }
+            base.clock.set(base.clock.now() + 1.days)
+
+            suspend fun offers(): List<FeedQuantity?> {
+                val day = day(farmId)
+                return day
+                    .stocked()
+                    .plan.meals
+                    .take(2)
+                    .map { day.offer(day.stocked(), it) }
+            }
+            assertEquals(given, offers())
+            base.units.setInUse(farmId, bowl.id, false)
+            base.units.setInUse(farmId, bucket.id, false)
+            // Le bol avait un poids, le seau non : ses grammes ne s'inventent pas.
+            assertEquals(listOf(FeedQuantity.Grams(270), null), offers())
         }
 
     private fun FarmDay.firstMeal() = stocked().plan.meals.first()

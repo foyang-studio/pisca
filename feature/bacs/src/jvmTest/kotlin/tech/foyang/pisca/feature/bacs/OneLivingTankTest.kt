@@ -6,8 +6,11 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -42,6 +45,22 @@ class OneLivingTankTest {
             mainClock.advanceTimeBy(SETTLE)
             check(central() != before) { "la liste n'a pas défilé" }
             assertEquals(setOf(central()), moving())
+        }
+
+    @Test
+    fun `a cote d'une fiche, la liste attend et marque le bac ouvert`() =
+        runDesktopComposeUiTest(width = 360, height = HEIGHT) {
+            mainClock.autoAdvance = false
+            val tanks = emptyTanks(3)
+            setContent {
+                CompositionLocalProvider(LocalWindowInfo provides focused) {
+                    PiscaTheme { TanksContent(TanksUiState.Ready(tanks), beside = tanks.first().tank.id) }
+                }
+            }
+            mainClock.advanceTimeBy(SETTLE)
+            assertEquals(emptySet(), moving())
+            onNodeWithText("Bac 1", substring = true).assertIsSelected()
+            onNodeWithText("Bac 2", substring = true).assert(isSelected().not())
         }
 
     /** Les bacs visibles, et leur place à l'écran. */

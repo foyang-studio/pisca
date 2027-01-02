@@ -21,6 +21,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -181,5 +182,34 @@ class TodayViewModelTest {
             model.note(real.key(1), Appetite.Refused)
             runCurrent()
             assertEquals(Appetite.Refused, model.meal(1).appetite)
+        }
+
+    /** Chaque étage le refuse seul : l'écran demande la quantité, et le geste n'écrit rien. */
+    @Test
+    fun `une quantite nulle n'est pas un repas donne`() =
+        runTest(main) {
+            real.at(7)
+            val model = model()
+            model.feed(real.key(1), FeedQuantity.Grams(0))
+            runCurrent()
+            assertEquals(real.key(1), model.state.value.entry.opened)
+            val line = checkNotNull(real.day().line(real.key(1)))
+            val refused =
+                assertFailsWith<HusbandryRefusedException> { real.gestures.feed(line.tank.plan, line.meal, FeedQuantity.Grams(0)) }
+            assertEquals(HusbandryRefusal.NoQuantity, refused.refusal)
+            assertTrue(real.todayMeals().isEmpty())
+        }
+
+    @Test
+    fun `une heure a venir est refusee et se dit, et la quantite tapee reste`() =
+        runTest(main) {
+            real.at(7, 5)
+            val model = model()
+            model.feed(real.key(1), boxes(8), LocalTime(7, 6))
+            runCurrent()
+            val entry = model.state.value.entry
+            assertEquals(DayNotice.InFuture, entry.notice)
+            assertEquals(mapOf<MealKey, FeedQuantity>(real.key(1) to boxes(8)), entry.adjusted)
+            assertTrue(entry.saving.isEmpty() && real.todayMeals().isEmpty() && failures.isEmpty())
         }
 }

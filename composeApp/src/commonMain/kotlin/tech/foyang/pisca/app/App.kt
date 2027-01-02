@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +54,7 @@ import tech.foyang.pisca.core.model.Route
 import tech.foyang.pisca.core.model.ThemeMode
 import tech.foyang.pisca.core.platform.SystemClocks
 import tech.foyang.pisca.core.ui.opening.Opening
+import tech.foyang.pisca.core.ui.screen.LocalWindowFold
 import tech.foyang.pisca.core.ui.start.NewerDataScreen
 import tech.foyang.pisca.feature.help.HelpArticles
 import tech.foyang.pisca.feature.help.screen.HelpArticleScreen
@@ -178,8 +180,12 @@ private fun Screens(
     crashRecorder: CrashRecorder?,
     onFirstRead: () -> Unit,
 ) {
-    WithDestinationBar(stack) { underBar ->
-        StackDisplay(stack) { Screen(it, stack, crashRecorder, underBar, onFirstRead) }
+    val window = rememberWindowShape()
+    val panes = rememberTankPanes(window)
+    CompositionLocalProvider(LocalWindowFold provides window.fold) {
+        WithDestinationBar(stack, window = window, spread = panes.spread(stack)) { underBar ->
+            StackDisplay(stack, panes) { Screen(it, stack, panes, crashRecorder, underBar, onFirstRead) }
+        }
     }
 }
 
@@ -187,6 +193,7 @@ private fun Screens(
 private fun Screen(
     route: Route,
     stack: RouteStack,
+    panes: TankPanes,
     crashRecorder: CrashRecorder?,
     underBar: PaddingValues,
     onFirstRead: () -> Unit,
@@ -229,11 +236,11 @@ private fun Screen(
         }
 
         Route.Tanks -> {
-            TankList(stack, crashRecorder, underBar, search, help)
+            TankList(stack, panes, crashRecorder, underBar, search, help)
         }
 
         is Route.TankDetail -> {
-            TankSheetOf(route, stack, crashRecorder, search, help)
+            TankSheetOf(route, stack, panes, crashRecorder, search, help)
         }
 
         is Route.Stocking -> {
