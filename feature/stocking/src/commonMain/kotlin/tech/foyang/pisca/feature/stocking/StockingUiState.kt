@@ -22,4 +22,7 @@ public data class StockingUiState(
 ) {
     /** Quitter maintenant perdrait une réponse. */
     val unsaved: Boolean get() = phase == StockingPhase.Form && desk != null && entry != desk.blank()
+
+    /** Le bac dessiné a ses poissons : la réponse vient d'en mettre, même sans pouvoir dire combien. */
+    val inhabited: Boolean get() = phase == StockingPhase.Saved || preview.stock != null
 }

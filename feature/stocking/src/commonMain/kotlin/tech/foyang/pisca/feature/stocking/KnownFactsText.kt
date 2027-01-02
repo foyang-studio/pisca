@@ -42,7 +42,7 @@ private fun bought(
             ?.let { text(Res.string.stocking_known_start, PiscaNumbers.group(it)) },
         entry.stockedWeightG?.let { text(Res.string.stocking_known_each, formattedWeight(it)) },
         entry.unitPrice?.let { text(Res.string.stocking_known_each, formattedMoney(Money(it, currency))) },
-        entry.targetWeightG?.takeIf { entry.underWay }?.let { text(Res.string.stocking_known_target, formattedWeight(it)) },
+        entry.targetWeightG?.let { text(Res.string.stocking_known_target, formattedWeight(it)) },
     )
 
 @Composable

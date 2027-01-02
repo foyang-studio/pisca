@@ -1,9 +1,6 @@
 package tech.foyang.pisca.feature.stocking
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,10 +11,9 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import org.jetbrains.compose.resources.stringResource
-import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
+import tech.foyang.pisca.core.designsystem.icons.PiscaIcons
 import tech.foyang.pisca.core.domain.stocking.Headcount
 import tech.foyang.pisca.core.domain.stocking.StockingDesk
-import tech.foyang.pisca.core.domain.stocking.StockingEntry
 import tech.foyang.pisca.core.domain.stocking.StockingProblem
 import tech.foyang.pisca.core.ui.money.rememberMoneyNotation
 import tech.foyang.pisca.core.ui.weight.formattedWeight
@@ -31,7 +27,6 @@ import tech.foyang.pisca.feature.stocking.resources.stocking_bought_weight
 import tech.foyang.pisca.feature.stocking.resources.stocking_bought_weight_hint
 import tech.foyang.pisca.feature.stocking.resources.stocking_deaths
 import tech.foyang.pisca.feature.stocking.resources.stocking_gone
-import tech.foyang.pisca.feature.stocking.resources.stocking_more
 import tech.foyang.pisca.feature.stocking.resources.stocking_more_close
 import tech.foyang.pisca.feature.stocking.resources.stocking_more_detail
 import tech.foyang.pisca.feature.stocking.resources.stocking_more_edit
@@ -53,38 +48,43 @@ internal fun KnownFacts(
     state: StockingUiState,
     desk: StockingDesk,
     edit: Edit,
+    spots: Spots,
 ) {
     var opened by rememberSaveable { mutableStateOf(false) }
-    val expanded = opened || state.problems.any { it.isInFacts(state.entry) }
+    val expanded = opened || state.problems.any { it.spot(state.entry).folded }
     val known = knownFacts(state.entry, desk.currency)
-    val closedLabel = if (known.isEmpty()) Res.string.stocking_more_open else Res.string.stocking_more_edit
-    Question(stringResource(Res.string.stocking_more)) {
-        QuietText(stringResource(Res.string.stocking_more_detail))
-        OutlinedButton(
-            onClick = { opened = !expanded },
-            modifier =
-                Modifier.fillMaxWidth().heightIn(min = PiscaLayout.touchTargetMin).semantics {
-                    // TalkBack dit « réduit » ou « développé ».
-                    if (expanded) {
-                        collapse {
-                            opened = false
-                            true
-                        }
-                    } else {
-                        expand {
-                            opened = true
-                            true
-                        }
+    val title =
+        when {
+            expanded -> Res.string.stocking_more_close
+            known.isEmpty() -> Res.string.stocking_more_open
+            else -> Res.string.stocking_more_edit
+        }
+    TapCard(
+        title = stringResource(title),
+        detail = known.takeIf { it.isNotEmpty() && !expanded }?.joinToString(" · ") ?: stringResource(Res.string.stocking_more_detail),
+        icon = if (expanded) PiscaIcons.Remove else PiscaIcons.Add,
+        onClick = { opened = !expanded },
+        modifier =
+            Modifier.semantics {
+                // TalkBack dit « réduit » ou « développé ».
+                if (expanded) {
+                    collapse {
+                        opened = false
+                        true
                     }
-                },
-        ) { Text(stringResource(if (expanded) Res.string.stocking_more_close else closedLabel)) }
-        if (!expanded && known.isNotEmpty()) QuietText(known.joinToString(" · "))
-    }
+                } else {
+                    expand {
+                        opened = true
+                        true
+                    }
+                }
+            },
+    )
     if (expanded) {
-        BoughtFacts(state, desk, edit)
+        BoughtFacts(state, desk, edit, spots.mark(Spot.Bought))
         if (state.entry.underWay) {
-            GoneFacts(state, desk, edit)
-            SpentFacts(state, desk, edit)
+            GoneFacts(state, desk, edit, spots.mark(Spot.Gone))
+            SpentFacts(state, desk, edit, spots.mark(Spot.Spent))
         }
     }
 }
@@ -94,6 +94,7 @@ private fun BoughtFacts(
     state: StockingUiState,
     desk: StockingDesk,
     edit: Edit,
+    modifier: Modifier = Modifier,
 ) {
     val entry = state.entry
     val usual =
@@ -101,7 +102,7 @@ private fun BoughtFacts(
             ?.stockingWeightG
             ?.value
             ?.roundToLong()
-    Question(stringResource(Res.string.stocking_bought)) {
+    Question(stringResource(Res.string.stocking_bought), modifier) {
         if (entry.underWay && entry.headcount != Headcount.FromStart) StartCountField(entry, state.problems, edit)
         FieldPair(
             first = { modifier ->
@@ -125,7 +126,7 @@ private fun BoughtFacts(
                 )
             },
         )
-        if (entry.underWay) TargetField(entry, state.problems, desk, edit)
+        TargetField(entry, state.problems, desk, edit)
     }
 }
 
@@ -134,9 +135,10 @@ private fun GoneFacts(
     state: StockingUiState,
     desk: StockingDesk,
     edit: Edit,
+    modifier: Modifier = Modifier,
 ) {
     val entry = state.entry
-    Question(stringResource(Res.string.stocking_gone)) {
+    Question(stringResource(Res.string.stocking_gone), modifier) {
         FieldPair(
             first = { modifier ->
                 AmountField(entry.deaths, { n -> edit { it.copy(deaths = n) } }, stringResource(Res.string.stocking_deaths), modifier)
@@ -169,10 +171,11 @@ private fun SpentFacts(
     state: StockingUiState,
     desk: StockingDesk,
     edit: Edit,
+    modifier: Modifier = Modifier,
 ) {
     val entry = state.entry
     val currency = rememberMoneyNotation(desk.currency).symbol
-    Question(stringResource(Res.string.stocking_spent)) {
+    Question(stringResource(Res.string.stocking_spent), modifier) {
         FieldPair(
             first = { modifier ->
                 AmountField(entry.feedBags, { n -> edit { it.copy(feedBags = n) } }, stringResource(Res.string.stocking_bags), modifier)
@@ -197,19 +200,3 @@ private fun SpentFacts(
         )
     }
 }
-
-/** Vrai si ce qu'il faut corriger est dans la partie repliée. */
-private fun StockingProblem.isInFacts(entry: StockingEntry): Boolean =
-    when (this) {
-        StockingProblem.StockedWeightZero, StockingProblem.SaleWithoutQuantity, StockingProblem.BagsIncomplete,
-        StockingProblem.MoreGoneThanStocked,
-        -> true
-
-        StockingProblem.StartCountZero -> entry.underWay && entry.headcount != Headcount.FromStart
-
-        StockingProblem.TargetWeightZero -> entry.underWay
-
-        StockingProblem.DateMissing, StockingProblem.DateInFuture, StockingProblem.StartCountMissing, StockingProblem.RangeIncomplete,
-        StockingProblem.RangeReversed, StockingProblem.MeanWeightZero,
-        -> false
-    }

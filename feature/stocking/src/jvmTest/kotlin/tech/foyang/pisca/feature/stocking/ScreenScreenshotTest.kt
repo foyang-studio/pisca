@@ -14,13 +14,13 @@ class ScreenScreenshotTest {
     private val species = RealSpecies.clarias
 
     @Test
-    fun blank() = captureAll("stocking_blank", 1500, largest = 2300) { StockingBlankPreview(it, species) }
+    fun blank() = captureAll("stocking_blank", 780, largest = 2300) { StockingBlankPreview(it, species) }
 
     @Test
     fun underWay() = captureAll("stocking_under_way", 1700, largest = 3400) { StockingUnderWayPreview(it, species) }
 
     @Test
-    fun new() = captureAll("stocking_new", 1500, largest = 2800) { StockingNewPreview(it, species) }
+    fun new() = captureAll("stocking_new", 780, largest = 2800) { StockingNewPreview(it, species) }
 
     @Test
     fun problems() = captureAll("stocking_problems", 2200, largest = 4400) { StockingProblemsPreview(it, species) }

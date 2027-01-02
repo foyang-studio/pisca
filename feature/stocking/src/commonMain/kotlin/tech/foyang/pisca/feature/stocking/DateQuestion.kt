@@ -1,11 +1,8 @@
 package tech.foyang.pisca.feature.stocking
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,7 +19,7 @@ import kotlinx.datetime.number
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
+import tech.foyang.pisca.core.designsystem.icons.PiscaIcons
 import tech.foyang.pisca.core.domain.stocking.StockingProblem
 import tech.foyang.pisca.core.ui.screen.clearOfFold
 import tech.foyang.pisca.feature.stocking.resources.Res
@@ -46,20 +43,24 @@ internal fun DateQuestion(
     today: LocalDate,
     day: Int?,
     problems: List<StockingProblem>,
+    modifier: Modifier = Modifier,
     onChange: (LocalDate) -> Unit,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    Question(stringResource(Res.string.stocking_date)) {
-        OutlinedButton({ picking = true }, Modifier.fillMaxWidth().heightIn(min = PiscaLayout.touchTargetCritical)) {
-            Text(date?.let { writtenDate(it) } ?: stringResource(Res.string.stocking_date_empty))
-        }
-        when {
-            StockingProblem.DateMissing in problems -> ErrorText(stringResource(Res.string.stocking_problem_date))
-            StockingProblem.DateInFuture in problems -> ErrorText(stringResource(Res.string.stocking_problem_date_future))
-            day == null -> QuietText(stringResource(Res.string.stocking_date_hint))
-            day == 0 -> QuietText(stringResource(Res.string.stocking_date_today))
-            else -> QuietText(pluralStringResource(Res.plurals.stocking_date_ago, day, day))
-        }
+    Question(stringResource(Res.string.stocking_date), modifier) {
+        TapCard(
+            title = date?.let { writtenDate(it) } ?: stringResource(Res.string.stocking_date_empty),
+            detail =
+                when (day) {
+                    null -> stringResource(Res.string.stocking_date_hint)
+                    0 -> stringResource(Res.string.stocking_date_today)
+                    else -> pluralStringResource(Res.plurals.stocking_date_ago, day, day)
+                },
+            icon = PiscaIcons.Clock,
+            onClick = { picking = true },
+        )
+        problems.text(StockingProblem.DateMissing, Res.string.stocking_problem_date)?.let { ErrorText(it) }
+        problems.text(StockingProblem.DateInFuture, Res.string.stocking_problem_date_future)?.let { ErrorText(it) }
     }
     if (picking) {
         DateDialog(date, today, onDismiss = { picking = false }) {

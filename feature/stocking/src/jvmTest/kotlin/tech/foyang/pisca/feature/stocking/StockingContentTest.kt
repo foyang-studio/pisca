@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -14,11 +16,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import tech.foyang.pisca.core.designsystem.PiscaTheme
+import tech.foyang.pisca.core.domain.stocking.Headcount
 import tech.foyang.pisca.core.domain.stocking.StockingDesk
 import tech.foyang.pisca.core.domain.stocking.StockingEntry
+import tech.foyang.pisca.core.domain.stocking.StockingProblem
 import tech.foyang.pisca.core.model.CurrencyCode
 import tech.foyang.pisca.core.model.FarmId
 import tech.foyang.pisca.core.model.Tank
@@ -29,6 +34,7 @@ import tech.foyang.pisca.core.model.species.FeedingMode
 import tech.foyang.pisca.core.ui.screen.LocalSideInset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** L'écran, touché comme par un doigt : chaque champ écrit sa réponse, et ce que l'app comprend suit. */
@@ -154,12 +160,83 @@ class StockingContentTest {
                     PiscaTheme { StockingContent(StockingUiState(StockingPhase.Form, desk, entry, desk.preview(entry))) }
                 }
             }
-            for (text in listOf("Mettre un lot dans ce bac", "Où en est ce lot ?")) {
+            for (text in listOf("Mettre un lot", "Où en est ce lot ?")) {
                 assertTrue(onNodeWithText(text).getUnclippedBoundsInRoot().left >= BAR, text)
             }
         }
 
+    /** Un petit téléphone, puis le même avec son clavier ouvert : le bouton est là sans rien faire défiler. */
+    @Test
+    fun `le bouton reste sous la main, clavier ouvert compris`() {
+        for (height in listOf(640, 340)) {
+            runDesktopComposeUiTest(width = 360, height = height) {
+                show()
+                onNodeWithText("Suivre ce lot").assertIsDisplayed()
+                onNodeWithText("Ajouter ce que je sais").performScrollTo()
+                onNodeWithText("Suivre ce lot").assertIsDisplayed()
+            }
+        }
+    }
+
+    @Test
+    fun `le titre tient sur une ligne`() =
+        runDesktopComposeUiTest(width = 360, height = 780) {
+            show()
+            val title = onNodeWithText("Mettre un lot").getUnclippedBoundsInRoot()
+            assertTrue(title.bottom - title.top < ONE_LINE, "${title.bottom - title.top}")
+        }
+
+    /** La réponse refusée est loin du bouton, dans une partie repliée : elle vient sous les yeux, à chaque appui. */
+    @Test
+    fun `un appui refuse montre la premiere reponse a corriger`() =
+        runDesktopComposeUiTest(width = 360, height = 640) {
+            entry = entry.copy(low = 150, high = 200, feedBags = 9)
+            var problems by mutableStateOf(emptyList<StockingProblem>())
+            setContent {
+                PiscaTheme {
+                    StockingContent(
+                        StockingUiState(StockingPhase.Form, desk, entry, desk.preview(entry), problems),
+                        onSubmit = { problems = desk.problems(entry) },
+                    )
+                }
+            }
+            val wrong = "Écris le nombre de sacs et le prix d’un sac, ou laisse les deux vides."
+            repeat(2) {
+                onNodeWithText("Suivre ce lot").performClick()
+                waitForIdle()
+                onNodeWithText(wrong).assertIsDisplayed()
+                onNodeWithText("Où en est ce lot ?").performScrollTo()
+                onNodeWithText(wrong).assertIsNotDisplayed()
+            }
+        }
+
+    @Test
+    fun `chaque probleme a sa place, et les parties repliees s'ouvrent`() {
+        val started = StockingEntry(underWay = true, headcount = Headcount.FromStart)
+        assertEquals(Spot.Count, StockingProblem.StartCountZero.spot(started))
+        assertEquals(Spot.Bought, StockingProblem.StartCountZero.spot(started.copy(headcount = Headcount.Approximate)))
+        assertEquals(Spot.Bought, StockingProblem.TargetWeightZero.spot(StockingEntry(underWay = false)))
+        assertEquals(listOf(Spot.Bought, Spot.Gone, Spot.Spent), Spot.entries.filter { it.folded })
+    }
+
+    /** Ce que l'app comprend se lit au-dessus du bouton, et les silures du bac dessiné arrivent avec la réponse. */
+    @Test
+    fun `la reponse se lit tout de suite, et le bac se peuple`() =
+        runComposeUiTest {
+            show()
+            assertFalse(StockingUiState(StockingPhase.Form, desk, entry, desk.preview(entry)).inhabited)
+            write("Au moins", "220")
+            write("Au plus", "250")
+            waitForIdle()
+            onNodeWithText("Environ 235 dans le bac, 194\u00A0kg en tout").assertExists()
+            assertTrue(StockingUiState(StockingPhase.Form, desk, entry, desk.preview(entry)).inhabited)
+            entry = StockingEntry(underWay = false, stockedOn = today, stockedCount = 400)
+            waitForIdle()
+            onNodeWithText("À la récolte, ce bac sera trop plein.").assertExists()
+        }
+
     private companion object {
+        val ONE_LINE = 56.dp
         val BAR = 112.dp
     }
 }

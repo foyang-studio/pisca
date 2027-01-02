@@ -1,11 +1,14 @@
 package tech.foyang.pisca.feature.stocking
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -18,6 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -28,12 +37,13 @@ import org.jetbrains.compose.resources.stringResource
 import tech.foyang.pisca.core.designsystem.PiscaTheme
 import tech.foyang.pisca.core.designsystem.tokens.PiscaLayout
 import tech.foyang.pisca.core.designsystem.tokens.PiscaSpacing
-import tech.foyang.pisca.core.domain.stocking.StockingDesk
+import tech.foyang.pisca.core.designsystem.water.rememberWaterClock
 import tech.foyang.pisca.core.ui.format.waterLiters
 import tech.foyang.pisca.core.ui.screen.LocalWindowFold
 import tech.foyang.pisca.core.ui.screen.ScreenHeader
 import tech.foyang.pisca.core.ui.screen.besideBar
 import tech.foyang.pisca.core.ui.screen.clearOfFold
+import tech.foyang.pisca.core.ui.tank.TankPicture
 import tech.foyang.pisca.feature.stocking.resources.Res
 import tech.foyang.pisca.feature.stocking.resources.stocking_back
 import tech.foyang.pisca.feature.stocking.resources.stocking_done
@@ -46,12 +56,7 @@ import tech.foyang.pisca.feature.stocking.resources.stocking_leave_title
 import tech.foyang.pisca.feature.stocking.resources.stocking_missing
 import tech.foyang.pisca.feature.stocking.resources.stocking_occupied
 import tech.foyang.pisca.feature.stocking.resources.stocking_occupied_why
-import tech.foyang.pisca.feature.stocking.resources.stocking_problems
 import tech.foyang.pisca.feature.stocking.resources.stocking_retry
-import tech.foyang.pisca.feature.stocking.resources.stocking_save_failed
-import tech.foyang.pisca.feature.stocking.resources.stocking_save_new
-import tech.foyang.pisca.feature.stocking.resources.stocking_save_under_way
-import tech.foyang.pisca.feature.stocking.resources.stocking_saving
 import tech.foyang.pisca.feature.stocking.resources.stocking_tank
 import tech.foyang.pisca.feature.stocking.resources.stocking_title
 import tech.foyang.pisca.feature.stocking.resources.stocking_unreadable
@@ -92,46 +97,87 @@ internal fun StockingContent(
     onHelp: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    // Un texte très grossi a besoin de tout l'écran : l'en-tête défile alors avec le reste.
-    val pinned = !PiscaTheme.enlarged
-    val header = @Composable { Header(state.desk, onBack, onSearch, onHelp) }
-    Column(modifier.fillMaxSize()) {
-        if (pinned) header()
-        // Le résultat se lit depuis son début, pas depuis le bouton du bas du formulaire.
-        key(state.phase) {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (!pinned) header()
-                Column(
-                    modifier =
-                        Modifier
-                            .besideBar()
-                            .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
-                            .widthIn(max = PiscaLayout.proseMaxWidth),
-                    verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
-                ) { Phase(state, edit, onSubmit, onRetry, onBack) }
+    val spots = remember { Spots() }
+    var tries by remember { mutableIntStateOf(0) }
+    ShowProblem(tries, state, spots)
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        // Un texte très grossi, ou un clavier ouvert, a besoin de tout l'écran : l'en-tête défile alors avec le reste.
+        val pinned = !PiscaTheme.enlarged && maxHeight >= PiscaLayout.sideBarBelowHeight
+        val anchored = state.phase == StockingPhase.Form && maxHeight >= PiscaLayout.sideBarBelowHeight / 2
+        val header = @Composable { Header(state, onBack, onSearch, onHelp) }
+        val footer = @Composable {
+            StockingFooter(state) {
+                onSubmit()
+                tries++
             }
+        }
+        Column(Modifier.fillMaxSize()) {
+            if (pinned) header()
+            // Le résultat se lit depuis son début, pas depuis le bas du formulaire.
+            key(state.phase) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    if (!pinned) header()
+                    Column(
+                        modifier =
+                            Modifier
+                                .besideBar()
+                                .padding(horizontal = PiscaLayout.marginCompact, vertical = PiscaSpacing.space4)
+                                .widthIn(max = PiscaLayout.proseMaxWidth),
+                        verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space6),
+                    ) { Phase(state, edit, spots, onRetry, onBack) }
+                    if (state.phase == StockingPhase.Form && !anchored) footer()
+                }
+            }
+            if (anchored) footer()
         }
     }
 }
 
+/** Après un appui refusé, la première réponse à corriger vient sous les yeux. */
+@Composable
+private fun ShowProblem(
+    tries: Int,
+    state: StockingUiState,
+    spots: Spots,
+) {
+    val current by rememberUpdatedState(state)
+    LaunchedEffect(tries) {
+        if (tries == 0) return@LaunchedEffect
+        // Une partie repliée s'ouvre d'abord sur ce qu'il faut y corriger.
+        withFrameNanos { }
+        current.problems.minOfOrNull { it.spot(current.entry) }?.let { spots.show(it) }
+    }
+}
+
+/** Le bac est dessiné dans l'en-tête, et ses silures arrivent avec la réponse. */
 @Composable
 private fun Header(
-    desk: StockingDesk?,
+    state: StockingUiState,
     onBack: () -> Unit,
     onSearch: () -> Unit,
     onHelp: () -> Unit,
 ) {
-    ScreenHeader(stringResource(Res.string.stocking_title), onBack = onBack, onSearch = onSearch, onHelp = onHelp) {
-        if (desk == null) return@ScreenHeader
-        Column(Modifier.padding(horizontal = PiscaLayout.marginCompact).padding(bottom = PiscaSpacing.space4)) {
-            Text(
-                stringResource(Res.string.stocking_tank, desk.tank.name, waterLiters(desk.tank.volumeLiters)),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            desk.species
-                ?.names
-                ?.get(LANGUAGE)
-                ?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    val clock = rememberWaterClock()
+    ScreenHeader(stringResource(Res.string.stocking_title), onBack = onBack, onSearch = onSearch, onHelp = onHelp, clock = clock) {
+        val desk = state.desk ?: return@ScreenHeader
+        Row(
+            Modifier.padding(horizontal = PiscaLayout.marginCompact).padding(bottom = PiscaSpacing.space4),
+            horizontalArrangement = Arrangement.spacedBy(PiscaSpacing.space3),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(Res.string.stocking_tank, desk.tank.name, waterLiters(desk.tank.volumeLiters)),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                desk.species
+                    ?.names
+                    ?.get(LANGUAGE)
+                    ?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
+            if (!PiscaTheme.enlarged) {
+                TankPicture(desk.tank.shape, desk.tank.type, state.inhabited, Modifier.width(PICTURE), onWater = true, clock = clock)
+            }
         }
     }
 }
@@ -140,7 +186,7 @@ private fun Header(
 private fun Phase(
     state: StockingUiState,
     edit: Edit,
-    onSubmit: () -> Unit,
+    spots: Spots,
     onRetry: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -163,9 +209,8 @@ private fun Phase(
         }
 
         StockingPhase.Form -> {
-            state.desk?.let { StockingQuestions(state, it, edit) }
+            state.desk?.let { StockingQuestions(state, it, edit, spots) }
             StockingSummary(state.entry, state.preview)
-            Footer(state, onSubmit)
         }
 
         StockingPhase.Saved -> {
@@ -204,32 +249,7 @@ private fun Message(
 }
 
 @Composable
-private fun Footer(
-    state: StockingUiState,
-    onSubmit: () -> Unit,
-) {
-    Column(
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(PiscaSpacing.space2),
-    ) {
-        if (state.saveFailed) {
-            ErrorText(stringResource(Res.string.stocking_save_failed))
-        } else if (state.problems.isNotEmpty()) {
-            ErrorText(stringResource(Res.string.stocking_problems))
-        }
-        val label =
-            when {
-                state.saving -> Res.string.stocking_saving
-                state.saveFailed -> Res.string.stocking_retry
-                state.entry.underWay -> Res.string.stocking_save_under_way
-                else -> Res.string.stocking_save_new
-            }
-        BigButton(stringResource(label), onSubmit, enabled = !state.saving)
-    }
-}
-
-@Composable
-private fun BigButton(
+internal fun BigButton(
     label: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
@@ -256,3 +276,6 @@ private fun LeaveDialog(
 
 /** La langue de l'app : le français, seul jusqu'à l'arrivée des autres. */
 private const val LANGUAGE = "fr"
+
+/** La largeur du bac dessiné : il laisse la place de son nom et de son volume. */
+private val PICTURE = PiscaSpacing.space16 * 2

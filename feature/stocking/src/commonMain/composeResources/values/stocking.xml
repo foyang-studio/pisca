@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Mettre un lot dans un bac (US-10, US-11). Les textes ne nomment aucune espèce : le nom vient du pack (ADR-018). -->
-    <string name="stocking_title">Mettre un lot dans ce bac</string>
+    <string name="stocking_title">Mettre un lot</string>
     <string name="stocking_tank">%1$s · %2$s</string>
     <string name="stocking_missing">Ce bac n’est plus en service.</string>
     <string name="stocking_unreadable">Impossible de lire ta ferme pour le moment.</string>
@@ -62,7 +62,6 @@
     <string name="stocking_mean">Poids moyen aujourd’hui</string>
     <string name="stocking_mean_hint">Vide : Pisca l’estime d’après l’âge du lot.</string>
 
-    <string name="stocking_more">Ce que tu sais d’autre</string>
     <string name="stocking_more_detail">Rien n’est obligatoire. Chaque réponse rend les calculs plus justes.</string>
     <string name="stocking_more_open">Ajouter ce que je sais</string>
     <string name="stocking_more_edit">Modifier ce que je sais</string>
@@ -122,11 +121,17 @@
     <string name="stocking_summary_load_fits">Ce bac suffit : environ %1$s kg par m³ d’eau, pour %2$s conseillés au plus.</string>
     <string name="stocking_summary_load_dense">Ce bac sera trop plein : environ %1$s kg par m³ d’eau, pour %2$s conseillés au plus. Il faudrait %3$s m³ d’eau, ou un lot plus petit. Tu peux enregistrer quand même.</string>
 
+    <!-- Au-dessus du bouton, pendant la saisie : « environ 235 dans le bac, 194 kg en tout ». -->
+    <string name="stocking_bar_count">%1$s dans le bac</string>
+    <string name="stocking_bar_about">Environ %1$s dans le bac</string>
+    <string name="stocking_bar_weight">%1$s, %2$s en tout</string>
+    <string name="stocking_bar_dense">À la récolte, ce bac sera trop plein.</string>
+
     <string name="stocking_save_new">Démarrer le lot</string>
     <string name="stocking_save_under_way">Suivre ce lot</string>
     <string name="stocking_saving">Enregistrement…</string>
     <string name="stocking_save_failed">L’enregistrement n’a pas marché. Tes réponses sont toujours là.</string>
-    <string name="stocking_problems">Corrige d’abord ce qui est signalé plus haut.</string>
+    <string name="stocking_problems">Corrige d’abord ce qui est signalé.</string>
     <string name="stocking_done">C’est enregistré.</string>
     <string name="stocking_done_detail">Pisca suit maintenant ce lot (%1$s).</string>
     <string name="stocking_done_close">Terminer</string>

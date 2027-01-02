@@ -58,7 +58,7 @@ class StockFromTankTest {
             val count = hasText("Nombre") and hasSetTextAction()
             sees(count)
             onNode(count).performScrollTo().performTextInput("240")
-            scrollTo("Démarrer le lot")
+            tap(hasText("Démarrer le lot") and hasClickAction())
             sees(hasText("C’est enregistré."))
             scrollTo("Terminer")
 

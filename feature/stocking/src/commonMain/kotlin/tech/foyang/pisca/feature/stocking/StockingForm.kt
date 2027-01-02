@@ -1,7 +1,6 @@
 package tech.foyang.pisca.feature.stocking
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.StringResource
@@ -50,6 +49,7 @@ internal fun StockingQuestions(
     state: StockingUiState,
     desk: StockingDesk,
     edit: Edit,
+    spots: Spots,
 ) {
     val entry = state.entry
     StartQuestion(entry.underWay) { underWay ->
@@ -59,22 +59,24 @@ internal fun StockingQuestions(
             current.copy(underWay = underWay, stockedOn = if (untouched) desk.today.takeUnless { underWay } else current.stockedOn)
         }
     }
-    DateQuestion(entry.stockedOn, desk.today, state.preview.day, state.problems) { date -> edit { it.copy(stockedOn = date) } }
+    DateQuestion(entry.stockedOn, desk.today, state.preview.day, state.problems, spots.mark(Spot.Date)) { date ->
+        edit { it.copy(stockedOn = date) }
+    }
     if (entry.underWay) {
-        LeftQuestion(entry, state.problems, edit)
+        LeftQuestion(entry, state.problems, edit, spots.mark(Spot.Count))
         AmountField(
             value = entry.meanWeightG,
             onValueChange = { grams -> edit { it.copy(meanWeightG = grams) } },
             label = stringResource(Res.string.stocking_mean),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = spots.mark(Spot.Weight).fillMaxWidth(),
             unit = rememberWeightNotation().gramSymbol,
             hint = desk.species?.let { stringResource(Res.string.stocking_mean_hint) },
             error = state.problems.text(StockingProblem.MeanWeightZero, Res.string.stocking_problem_zero),
         )
     } else {
-        NewQuestion(entry, state.problems, desk, edit)
+        NewQuestion(entry, state.problems, edit, spots.mark(Spot.Count))
     }
-    KnownFacts(state, desk, edit)
+    KnownFacts(state, desk, edit, spots)
 }
 
 @Composable
@@ -82,30 +84,33 @@ private fun StartQuestion(
     underWay: Boolean,
     onChange: (Boolean) -> Unit,
 ) {
-    Question(stringResource(Res.string.stocking_start), Modifier.selectableGroup()) {
-        AnswerRow(
-            title = stringResource(Res.string.stocking_start_now),
-            detail = stringResource(Res.string.stocking_start_now_detail),
-            selected = !underWay,
-            onSelect = { onChange(false) },
-        )
-        AnswerRow(
-            title = stringResource(Res.string.stocking_start_under_way),
-            detail = stringResource(Res.string.stocking_start_under_way_detail),
-            selected = underWay,
-            onSelect = { onChange(true) },
-        )
-    }
+    ChoiceQuestion(
+        stringResource(Res.string.stocking_start),
+        listOf(
+            Choice(
+                title = stringResource(Res.string.stocking_start_now),
+                detail = stringResource(Res.string.stocking_start_now_detail),
+                selected = !underWay,
+                onSelect = { onChange(false) },
+            ),
+            Choice(
+                title = stringResource(Res.string.stocking_start_under_way),
+                detail = stringResource(Res.string.stocking_start_under_way_detail),
+                selected = underWay,
+                onSelect = { onChange(true) },
+            ),
+        ),
+    )
 }
 
 @Composable
 private fun NewQuestion(
     entry: StockingEntry,
     problems: List<StockingProblem>,
-    desk: StockingDesk,
     edit: Edit,
+    modifier: Modifier = Modifier,
 ) {
-    Question(stringResource(Res.string.stocking_count_new)) {
+    Question(stringResource(Res.string.stocking_count_new), modifier) {
         AmountField(
             value = entry.stockedCount,
             onValueChange = { count -> edit { it.copy(stockedCount = count) } },
@@ -114,7 +119,6 @@ private fun NewQuestion(
             hint = stringResource(Res.string.stocking_count_hint),
             error = problems.text(StockingProblem.StartCountZero, Res.string.stocking_problem_zero),
         )
-        TargetField(entry, problems, desk, edit)
     }
 }
 
@@ -148,29 +152,25 @@ private fun LeftQuestion(
     entry: StockingEntry,
     problems: List<StockingProblem>,
     edit: Edit,
+    modifier: Modifier = Modifier,
 ) {
-    Question(stringResource(Res.string.stocking_left), Modifier.selectableGroup()) {
-        val select = { headcount: Headcount -> edit { it.copy(headcount = headcount) } }
-        AnswerRow(
-            title = stringResource(Res.string.stocking_left_range),
-            detail = stringResource(Res.string.stocking_left_range_detail),
-            selected = entry.headcount == Headcount.Approximate,
-            onSelect = { select(Headcount.Approximate) },
-        )
-        if (entry.headcount == Headcount.Approximate) RangeFields(entry, problems, edit)
-        AnswerRow(
-            title = stringResource(Res.string.stocking_left_start),
-            detail = stringResource(Res.string.stocking_left_start_detail),
-            selected = entry.headcount == Headcount.FromStart,
-            onSelect = { select(Headcount.FromStart) },
-        )
-        if (entry.headcount == Headcount.FromStart) StartCountField(entry, problems, edit)
-        AnswerRow(
-            title = stringResource(Res.string.stocking_left_unknown),
-            detail = stringResource(Res.string.stocking_left_unknown_detail),
-            selected = entry.headcount == Headcount.Unknown,
-            onSelect = { select(Headcount.Unknown) },
-        )
+    val choice = @Composable { headcount: Headcount, title: StringResource, detail: StringResource ->
+        Choice(stringResource(title), stringResource(detail), entry.headcount == headcount) { edit { it.copy(headcount = headcount) } }
+    }
+    ChoiceQuestion(
+        stringResource(Res.string.stocking_left),
+        listOf(
+            choice(Headcount.Approximate, Res.string.stocking_left_range, Res.string.stocking_left_range_detail),
+            choice(Headcount.Unknown, Res.string.stocking_left_unknown, Res.string.stocking_left_unknown_detail),
+            choice(Headcount.FromStart, Res.string.stocking_left_start, Res.string.stocking_left_start_detail),
+        ),
+        modifier,
+    ) {
+        when (entry.headcount) {
+            Headcount.Approximate -> RangeFields(entry, problems, edit)
+            Headcount.FromStart -> StartCountField(entry, problems, edit)
+            Headcount.Unknown -> Unit
+        }
     }
 }
 
