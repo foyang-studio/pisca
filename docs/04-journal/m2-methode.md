@@ -1,6 +1,6 @@
 # M2 : choisir comment nourrir un bac
 
-Date : 2027-01-02. US-29 (CA-29.1, 29.2, 29.4, 29.5 ; CA-29.3 en partie). Aucun changement de schéma : dans la colonne `ownQuantities`, chaque quantité porte en plus son heure (`at`). Aucun écran n'écrivait encore cette colonne.
+Date : 2027-01-02. US-29 (CA-29.1, 29.2, 29.4, 29.5 ; CA-29.3 en partie). Aucun changement de schéma : dans la colonne `ownQuantities`, chaque quantité porte en plus son heure (`at`). Détail au §2.
 
 ## 1. Ce qui est livré
 
@@ -15,6 +15,12 @@ Date : 2027-01-02. US-29 (CA-29.1, 29.2, 29.4, 29.5 ; CA-29.3 en partie). Aucun 
 ## 2. Où est le calcul
 
 `FeedingDesk` (`core:domain`) propose, juge et traduit la saisie ; `SaveFeeding` l'enregistre. `FeedingChainTest` vérifie sur une vraie base et le vrai pack que le plan du jour suit la méthode enregistrée.
+
+**Pourquoi l'ancienne forme, sans `at`, n'est pas relue.** Aucune base installée ne peut la contenir, vérifié le 2027-01-02 :
+
+- APK d'essai 1 à 3 : la colonne `ownQuantities` est absente de leur code (recherche dans les fichiers `.dex`).
+- `main` (b9641e4) : `TankFeedingSettings.save` est le seul chemin d'écriture, et seuls des tests l'appellent. La correction de la ferme change la méthode, jamais les quantités.
+- Tout l'historique : le premier appelant hors tests est cette PR, dans son premier commit (`98fdebc`), jamais remis à personne.
 
 ## 3. Lectures à confirmer
 

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlinx.datetime.LocalTime
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewFrame
 import tech.foyang.pisca.core.designsystem.screen.ScreenPreviewMode
+import tech.foyang.pisca.core.domain.engine.ration.RationTable
 import tech.foyang.pisca.core.domain.feeding.FeedingEntry
 import tech.foyang.pisca.core.model.species.FeedingMode
 import kotlin.test.Test
@@ -118,6 +119,26 @@ class FeedingContentTest {
                     .time,
             )
             assertEquals(listOf(7, 11, 15), form.hours())
+        }
+
+    @Test
+    fun `remplir la journee part des heures de l'eleveur, a la minute pres`() {
+        val own = listOf(LocalTime(6, 50), LocalTime(18, 0))
+        on(previewDesk.start.withTimes(own)) { form ->
+            tap("Remplir la journée")
+            onNodeWithText("Valider").performClick()
+            val filled = listOf(LocalTime(6, 50), LocalTime(10, 50), LocalTime(14, 50))
+            assertEquals(filled, form.state.entry.meals.map { it.time })
+        }
+    }
+
+    @Test
+    fun `une table jamais choisie se dit, et la choisir le fait taire`() =
+        on(previewDesk.choose(previewDesk.start, FeedingMode.Calculated)) { form ->
+            onNodeWithText("Tu n’as pas encore choisi", substring = true).assertExists()
+            tap("Table de terrain")
+            assertEquals(RationTable.Field, form.state.entry.table)
+            onNodeWithText("Tu n’as pas encore choisi", substring = true).assertDoesNotExist()
         }
 
     @Test
